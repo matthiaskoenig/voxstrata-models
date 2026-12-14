@@ -33,12 +33,30 @@ dev = [
     "ty>=0.0.110",
 ]
 
+[tool.hatch.build]
+# Keep the local outputs ignored by the model packages out of distributions.
+exclude = [
+    "**/__pycache__/**",
+    "**/*.pyc",
+    "**/*.omex",
+    "**/results/**",
+    "**/apap_liver_minimal_11.md",
+    "**/spt_liver_zonated__*",
+]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/voxstrata_models"]
-# Model outputs, measurements and figures are package resources even when
-# regenerated simulation results are ignored by git.
-ignore-vcs = true
-exclude = ["**/__pycache__/**", "**/*.pyc"]
+
+# Preserve the archived results that were tracked in the migrated model tree.
+[tool.hatch.build.targets.wheel.force-include]
+"src/voxstrata_models/icg/results/body_coupled_model.png" = "voxstrata_models/icg/results/body_coupled_model.png"
+"src/voxstrata_models/icg/results/body_debug.tsv" = "voxstrata_models/icg/results/body_debug.tsv"
+"src/voxstrata_models/tumor_growth/results/tumor_growth_equation.svg" = "voxstrata_models/tumor_growth/results/tumor_growth_equation.svg"
+
+[tool.hatch.build.targets.sdist.force-include]
+"src/voxstrata_models/icg/results/body_coupled_model.png" = "src/voxstrata_models/icg/results/body_coupled_model.png"
+"src/voxstrata_models/icg/results/body_debug.tsv" = "src/voxstrata_models/icg/results/body_debug.tsv"
+"src/voxstrata_models/tumor_growth/results/tumor_growth_equation.svg" = "src/voxstrata_models/tumor_growth/results/tumor_growth_equation.svg"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
