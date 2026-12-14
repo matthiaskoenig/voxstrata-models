@@ -12,10 +12,11 @@ MODELS = sorted(path.parents[1].name for path in TPM.glob("*/models/factory.py")
 
 
 def test_tpm_models_exist() -> None:
-    """The six packages of cell models have a factory."""
+    """Every supported tissue model family has a factory."""
     assert MODELS == [
         "acetaminophen",
         "fat",
+        "gdeobdtpa",
         "icg",
         "iri",
         "spt",

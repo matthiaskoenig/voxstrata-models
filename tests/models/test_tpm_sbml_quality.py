@@ -52,6 +52,7 @@ def test_models_found() -> None:
     """The SBML files of the cell models are found."""
     assert "droplets_liver" in IDS
     assert "spt_liver" in IDS
+    assert "gdeobdtpa_liver" in IDS
 
 
 def test_elements_have_names(model: libsbml.Model) -> None:

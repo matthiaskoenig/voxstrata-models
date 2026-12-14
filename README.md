@@ -5,10 +5,13 @@ The Python package `voxstrata_models` contains the models, their SBML factories,
 simulation scripts, tests and supporting data. It runs independently of
 `pkdb_models`.
 
+Read the [Zensical documentation and individual model reports](https://matthiaskoenig.github.io/voxstrata-models/).
+
 | Package | Models |
 | --- | --- |
 | `acetaminophen` | Acetaminophen metabolism in a hepatocyte |
 | `fat` | Liver fat and lipid droplets, including coupled IRI and SPT models |
+| `gdeobdtpa` | Gadoxetate transport across plasma, hepatocytes and bile |
 | `icg` | Indocyanine green transport in the liver |
 | `iri` | Ischemia-reperfusion injury and perfusion |
 | `spt` | Substrate perfusion and transport, including the liver cell variant |
@@ -46,6 +49,13 @@ See the [model conventions and coupling interface](src/voxstrata_models/README.m
 and the README of each model for its equations, inputs and simulation workflows.
 The tests cover model factories, archive contents, reproducibility of tracked
 outputs, SBML quality, consistency between cell models and their simulations.
+
+## Voxel model concept
+
+The [voxel model design proposal](docs/voxel-model-concept.md) describes extensible
+phases, SBML processes, field coupling, material properties, visualization and
+evaluation for liver tissue, with a path to kidney models. It distinguishes the
+current simulator capabilities from the proposed remodeling contract.
 
 ## Migration
 
