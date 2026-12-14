@@ -48,6 +48,14 @@ nav = [
     { "Tumor growth" = "reports/tumor_growth/index.md" },
   ] },
   { "Voxel model concept" = "voxel-model-concept.md" },
+  { "Research" = [
+    { "Overview" = "research/index.md" },
+    { "Concepts and simulators" = "research/simulators.md" },
+    { "Tissue properties" = "research/tissue-properties.md" },
+  ] },
+  { "Reference" = [
+    { "Phase and property keys" = "reference/phase-keys.md" },
+  ] },
   { "Development" = "development.md" },
 ]
 

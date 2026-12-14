@@ -26,3 +26,8 @@ The [voxel model concept](voxel-model-concept.md) describes the current
 solver and proposes extensions for tissue composition and remodeling.
 The [development guide](development.md) covers the Python package, tests
 and provenance of the models available here.
+
+The [literature research](research/index.md) compares existing tissue mixture
+concepts and simulators and records evidence for material and transport
+properties. Use the [phase and property keys](reference/phase-keys.md) to name
+materials consistently while keeping their measurement conditions explicit.

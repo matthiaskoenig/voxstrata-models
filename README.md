@@ -57,6 +57,11 @@ phases, SBML processes, field coupling, material properties, visualization and
 evaluation for liver tissue, with a path to kidney models. It distinguishes the
 current simulator capabilities from the proposed remodeling contract.
 
+The [literature review](docs/research/index.md) provides the modeling precedents,
+simulator comparisons and tissue-property evidence. The
+[standard phase and property keys](docs/reference/phase-keys.md) are available
+as a versioned JSON catalog and through `voxstrata_models.phases`.
+
 ## Migration
 
 The complete `pkdb_models/tpm` folder and its tests were migrated from

@@ -31,6 +31,8 @@ The following baseline refers to Voxstrata at `eb161a3b` and this repository at 
 
 Let `H` be the geometric voxel volume in litres and `theta` its tissue fraction. The available tissue volume is `Vt = theta * H`. For each disjoint material or fluid occupying tissue, store or derive a volume `Vi`. In the first saturated profile, `sum(Vi) = Vt`, `Vi >= 0`. The tissue fraction of phase i is `fi = Vi / Vt`. Its whole-voxel share is `theta * fi`. A resolved vessel outside this budget retains its own storage. Skip the tissue ODE where `Vt = 0` and mark tissue fractions undefined.
 
+Use the [standard phase keys](reference/phase-keys.md) for material identity. Local instance names such as `blood` and `hepatocyte` remain model-specific: the `phase_key` is `plasma` for plasma-equivalent blood storage and `cell` for a hepatocyte population. These keys classify material; they do not activate a new simulator law or field.
+
 Use a hierarchy with **only leaves contributing to the sum**. A phase is a material with a volume budget. A population identifies a cell phenotype. A process defines a rate. An SBML compartment gives the space in which a species is measured. These concepts can be related without requiring one compartment per phase.
 
 | Proposed leaf or group | Accounting and behavior | Default display |
@@ -68,8 +70,8 @@ version: 0.1.0
 profile: closed-fixed/1
 sbml: {file: spt_liver_cell.xml, model: spt_liver_cell, time: min, amount: mmol, volume: L}
 phases:
-  blood: {fraction: phi, compartment: Vext, material: fluid.plasma}
-  hepatocyte: {fraction: "1 - phi", compartment: Vli, material: cell.liver}
+  blood: {phase_key: plasma, fraction: phi, compartment: Vext, material: fluid.plasma}
+  hepatocyte: {phase_key: cell, population_id: hepatocyte, fraction: "1 - phi", compartment: Vli, material: cell.liver}
 bindings:
   - {mode: parameter, field: lobule.position, target: position, unit: "1", when: start}
   - {mode: linked, field: S, target: S_ext, phase: blood, unit: mmol/L}
@@ -167,9 +169,9 @@ version: 0.1.0
 profile: closed-fixed/1
 sbml: {file: gdeobdtpa_liver.xml, model: gdeobdtpa_liver, time: min, amount: mmol, volume: L}
 phases:
-  blood: {fraction: phi, compartment: Vext, material: fluid.plasma}
-  hepatocyte: {fraction: "1 - phi - beta", compartment: Vli, material: cell.liver}
-  bile: {fraction: beta, compartment: Vbi, material: fluid.bile}
+  blood: {phase_key: plasma, fraction: phi, compartment: Vext, material: fluid.plasma}
+  hepatocyte: {phase_key: cell, population_id: hepatocyte, fraction: "1 - phi - beta", compartment: Vli, material: cell.liver}
+  bile: {phase_key: bile, fraction: beta, compartment: Vbi, material: fluid.bile}
 bindings:
   - {mode: linked, field: ged, target: ged_ext, phase: blood, unit: mmol/L}
   - {mode: linked, field: ged_bile, target: ged_bi, phase: bile, unit: mmol/L}
