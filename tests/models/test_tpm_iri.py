@@ -1,6 +1,7 @@
 """The ischemia-reperfusion model of the liver integrates through the necrosis."""
 
 import re
+from collections.abc import Iterator
 from pathlib import Path
 
 import libsbml
@@ -85,26 +86,38 @@ def test_iri_starts_at_the_atp_threshold(tolerances: str, atp: float) -> None:
     assert s["necrosis"].min() >= 0
 
 
+def scan_points(tolerances: str) -> Iterator[tuple[float, float]]:
+    """Yield the ischemia duration in minutes and the temperature in kelvin."""
+    for duration in np.linspace(1, 7 * 60, num=31):
+        for temperature in np.linspace(1, 42, num=31):
+            yield duration, temperature + 273.15
+
+    if tolerances == "point":
+        # After prolonged warm ischemia, CVODE could fail during reperfusion
+        # at isolated points of a finer grid. Tiny shifts moved the failures.
+        durations = np.linspace(1, 7 * 60, num=61)
+        temperatures = np.linspace(1, 42, num=61)
+        for duration in durations[durations > 200]:
+            for temperature in temperatures[temperatures > 38.5]:
+                for shift in (0, -1e-13, 1e-13):
+                    yield duration, (temperature + 273.15) * (1 + shift)
+
+
 @pytest.mark.parametrize("tolerances", TOLERANCES)
 def test_iri_temperature_scan_integrates(tolerances: str) -> None:
-    """The scan of duration of the ischemia and temperature integrates everywhere.
-
-    The grid of the scan of the script: a failure of a few points of the grid passes
-    on a coarse one.
-    """
+    """The full temperature and duration scan integrates through reperfusion."""
     r = simulate_model.load_model()
     atol, rtol = TOLERANCES[tolerances]
     if atol is not None and rtol is not None:
         r.set_integrator_settings(absolute_tolerance=atol, relative_tolerance=rtol)
-    for t_ischemia in np.linspace(1, 7 * 60, num=31):
-        for temperature in np.linspace(1, 42, num=31):
-            data = simulate_model.TimecourseData(
-                title="",
-                changes={"temperature": temperature + 273.15},
-                t_ischemia=float(t_ischemia),
-                t_perfusion_post=10,
-            )
-            simulate_model.simulate_ischemia(r, data)
+    for duration, temperature in scan_points(tolerances):
+        data = simulate_model.TimecourseData(
+            title="",
+            changes={"temperature": temperature},
+            t_ischemia=float(duration),
+            t_perfusion_post=10,
+        )
+        simulate_model.simulate_ischemia(r, data)
 
 
 def test_failed_simulation_names_its_point() -> None:

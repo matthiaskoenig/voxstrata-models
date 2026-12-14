@@ -9,7 +9,7 @@ models are in `deprecated/TODO.md`, the ones of the fat models also in `fat/TODO
   `1 dimensionless` (`1 dimensionless * uniform(...)` still fails). Keep the workaround or fix libsbml.
 - [ ] The tpm models are not isolated, unlike the models of `pkdb_models/models` and
   `pkdb_models/misc`: they import `voxstrata_models.common` and `fat` imports `voxstrata_models.iri`.
-  A change below `src/voxstrata_models` selects all tpm models (`.github/scripts/changed-models.sh`).
+  Changes to shared code and coupled models must be validated against all model families.
 
 ## acetaminophen
 

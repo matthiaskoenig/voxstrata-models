@@ -51,7 +51,7 @@ outputs, SBML quality, consistency between cell models and their simulations.
 
 The complete `pkdb_models/tpm` folder and its tests were migrated from
 [`pkdb_models`](https://github.com/matthiaskoenig/pkdb_models) at commit
-`f6de346392`. Imports formerly under `pkdb_models.tpm` are now under
+`750fbe733f`. Imports formerly under `pkdb_models.tpm` are now under
 `voxstrata_models`, for example `voxstrata_models.common.simulation`.
 Model equations are preserved. Generated outputs can be rebuilt with the factories
 and the dependency versions recorded in `uv.lock`.
