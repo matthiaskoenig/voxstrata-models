@@ -1,0 +1,64 @@
+# Voxstrata models
+
+Tissue and perfusion models for [Voxstrata](https://github.com/matthiaskoenig/voxstrata).
+The Python package `voxstrata_models` contains the models, their SBML factories,
+simulation scripts, tests and supporting data. It runs independently of
+`pkdb_models`.
+
+| Package | Models |
+| --- | --- |
+| `acetaminophen` | Acetaminophen metabolism in a hepatocyte |
+| `fat` | Liver fat and lipid droplets, including coupled IRI and SPT models |
+| `icg` | Indocyanine green transport in the liver |
+| `iri` | Ischemia-reperfusion injury and perfusion |
+| `spt` | Substrate perfusion and transport, including the liver cell variant |
+| `tumor_growth` | Tumor growth in liver tissue |
+
+`common` holds shared units, annotations, model construction and simulation code.
+`deprecated` preserves the legacy whole-body and zonated models for reference;
+these remain outside the active model test suite.
+
+## Development
+
+Install Python 3.14 or newer and [uv](https://docs.astral.sh/uv/), then run:
+
+```bash
+uv sync --locked
+uv run pytest -q -x
+uv run ruff check .
+uv run ruff format --check .
+uv run ty check --output-format concise
+```
+
+Create a model and its COMBINE archive with its factory, for example:
+
+```bash
+uv run python -m voxstrata_models.spt.models.factory
+```
+
+Run a simulation with its module, for example:
+
+```bash
+uv run python -m voxstrata_models.spt.simulations.spt_liver_core
+```
+
+See the [model conventions and coupling interface](src/voxstrata_models/README.md)
+and the README of each model for its equations, inputs and simulation workflows.
+The tests cover model factories, archive contents, reproducibility of tracked
+outputs, SBML quality, consistency between cell models and their simulations.
+
+## Migration
+
+The complete `pkdb_models/tpm` folder and its tests were migrated from
+[`pkdb_models`](https://github.com/matthiaskoenig/pkdb_models) at commit
+`f6de346392`. Imports formerly under `pkdb_models.tpm` are now under
+`voxstrata_models`, for example `voxstrata_models.common.simulation`.
+Model equations are preserved. Generated outputs can be rebuilt with the factories
+and the dependency versions recorded in `uv.lock`.
+
+## License
+
+The Python code is licensed under [MIT](LICENSE). Model and documentation licenses
+are stated in their files and the license texts included by each factory in its
+COMBINE archive. The SPT documentation uses CC BY 4.0; the other active models use
+CC BY-SA 4.0. Existing scientific authorship and citations are preserved.

@@ -1,0 +1,112 @@
+"""The parts of the factories of the tpm cell models.
+
+A factory collects its files as results, one entry per file of the COMBINE archive.
+"""
+
+from copy import deepcopy
+from pathlib import Path
+from typing import Any
+
+from pymetadata.omex import EntryFormat, ManifestEntry, Omex
+from sbmlsim.licenses import License, write_license
+from sbmlsim_core import OdeSystem
+from sbmlutils.factory import Model, create_model
+
+from voxstrata_models.common.cell import declare_calculated_parameters
+
+type Results = dict[str, dict[str, Any]]
+
+
+def file_result(
+    path: Path, location: str, format: EntryFormat, master: bool = False
+) -> dict[str, Any]:
+    """Get the result of a file: its path and its entry in the COMBINE archive."""
+    return {
+        "path": path,
+        "entry": ManifestEntry(location=location, format=format, master=master),
+    }
+
+
+def license_results(
+    directory: Path, years: str, documentation: License = License.CC_BY_SA_4_0
+) -> Results:
+    """Write the license texts and get their results.
+
+    Args:
+        directory: directory of the license texts.
+        years: years of the MIT copyright, e.g. `2021-2026`.
+        documentation: the Creative Commons license of the documentation.
+
+    Returns:
+        The results `cc-by` and `mit`.
+    """
+    cc_path = write_license(directory, documentation)
+    return {
+        "cc-by": file_result(cc_path, f"./{cc_path.name}", EntryFormat.TXT),
+        "mit": file_result(
+            write_license(directory, License.MIT, copyright=f"{years} Matthias König"),
+            "./mit.txt",
+            EntryFormat.TXT,
+        ),
+    }
+
+
+def create_sbml(model: Model | list[Model], output_dir: Path) -> Path:
+    """Create the SBML file of a model, of merged models named after the last one.
+
+    The definitions stay as they are: other models merge them, and their files must not
+    depend on the factories which ran before.
+
+    Args:
+        model: the model or the models to merge.
+        output_dir: directory of the SBML file.
+
+    Returns:
+        The path of the SBML file.
+    """
+    parts = deepcopy(model if isinstance(model, list) else [model])
+    for part in parts:
+        declare_calculated_parameters(part)
+    return create_model(
+        model=parts if isinstance(model, list) else parts[0],
+        filepath=output_dir / f"{parts[-1].sid}.xml",
+        sbml_level=3,
+        sbml_version=2,
+    ).sbml_path
+
+
+def add_sbml(results: Results, key: str, path: Path, master: bool = False) -> None:
+    """Add an SBML file to the results."""
+    results[key] = file_result(
+        path, f"./models/{path.name}", EntryFormat.SBML_L3V2, master
+    )
+
+
+def add_odes(results: Results, key: str, sbml_path: Path) -> Path:
+    """Write the ODEs of a model next to its SBML file and add them to the results.
+
+    The markdown lists the constructs the ODE system does not express in a section
+    of its own, e.g. the random initial value of a distrib function.
+
+    Args:
+        results: the results to add the entry `<key>_md` to.
+        key: the key of the model.
+        sbml_path: path of the SBML file.
+
+    Returns:
+        The path of the ODEs.
+    """
+    md_path = sbml_path.with_suffix(".md")
+    OdeSystem.from_sbml(sbml_path).write(md_path)
+    results[f"{key}_md"] = file_result(
+        md_path, f"./models/{md_path.name}", EntryFormat.MARKDOWN
+    )
+    return md_path
+
+
+def write_omex(results: Results, omex_path: Path) -> None:
+    """Write the COMBINE archive of the results."""
+    omex = Omex()
+    for info in results.values():
+        omex.add_entry(entry_path=info["path"], entry=info["entry"])
+    omex.to_omex(omex_path=omex_path)

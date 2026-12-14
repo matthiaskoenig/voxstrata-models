@@ -1,0 +1,6 @@
+# the results of the simulations, fits and analyses, regenerated
+/results/
+# the COMBINE archives, created by the factory
+*.omex
+# the ODEs of the minimal liver model, created by the factory
+/models/output/apap_liver_minimal_11.md
