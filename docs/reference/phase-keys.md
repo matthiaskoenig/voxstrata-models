@@ -96,7 +96,7 @@ Specify the order of the sides for ratios and fluxes.
 | `fiber_direction`, `fiber_orientation_tensor` | `1` | phase |
 | `interfacial_tension` | `N/m` | interface |
 | `connected_porosity` | `1` | network |
-| `accessible_porosity` | `1` | network_species |
+| `accessible_porosity` | `1` | phase_species or network_species |
 | `intrinsic_permeability` | `m^2` | network |
 | `hydraulic_mobility` | `m^2/(Pa*s)` | network |
 | `hydraulic_conductivity` | `m/s` | network |
@@ -116,7 +116,8 @@ flux (`Lp`), an osmotic gradient driving water flux (`Pf`) and a concentration
 difference driving solute flux (`P`). Equal units do not imply equal coefficients.
 
 Specify the reference volume and connectivity criterion for connected porosity,
-and probe and time scale for accessible porosity. Neither follows from volume
+and probe and time scale for accessible porosity. Accessibility can refer to a
+phase-associated pore space or a transport network. Neither follows from volume
 fraction alone. For directional flow and diffusion, supply the tensor frame
 and configuration. Passive symmetric tensors must be positive semidefinite.
 A fiber direction is a unit vector. Define weighting and normalization for a
