@@ -1,0 +1,92 @@
+[project]
+site_name = "Voxstrata models"
+site_description = "SBML models of liver tissue, perfusion and transport for Voxstrata"
+site_url = "https://matthiaskoenig.github.io/voxstrata-models/"
+site_author = "Matthias König"
+repo_url = "https://github.com/matthiaskoenig/voxstrata-models"
+repo_name = "matthiaskoenig/voxstrata-models"
+
+nav = [
+  { "Home" = "index.md" },
+  { "Installation" = "installation.md" },
+  { "Models" = [
+    { "Model guide" = "models/index.md" },
+    { "Acetaminophen" = "models/acetaminophen.md" },
+    { "Fat and lipid droplets" = "models/fat.md" },
+    { "Gd-EOB-DTPA" = "models/gdeobdtpa.md" },
+    { "Indocyanine green" = "models/icg.md" },
+    { "Ischemia-reperfusion injury" = "models/iri.md" },
+    { "SPT" = "models/spt.md" },
+    { "Tumor growth" = "models/tumor_growth.md" },
+  ] },
+  { "Reports" = [
+    { "Standard reports" = "reports/index.md" },
+    { "Acetaminophen" = "reports/acetaminophen/index.md" },
+    { "Fat and lipid droplets" = [
+      { "Fat and lipid droplets" = "reports/fat/index.md" },
+      { "Triglycerides" = "reports/fat/fat_liver.md" },
+      { "Triglycerides, fixed inputs" = "reports/fat/fat_liver_fixed.md" },
+      { "Lipid droplets" = "reports/fat/droplets_liver.md" },
+      { "Droplets, fixed inputs" = "reports/fat/droplets_liver_fixed.md" },
+      { "Droplets with IRI" = "reports/fat/droplets_iri_liver.md" },
+      { "Droplets with SPT" = "reports/fat/droplets_spt_liver.md" },
+    ] },
+    { "Gd-EOB-DTPA" = "reports/gdeobdtpa/index.md" },
+    { "Indocyanine green" = "reports/icg/index.md" },
+    { "Ischemia-reperfusion injury" = [
+      { "Ischemia-reperfusion injury" = "reports/iri/index.md" },
+      { "Liver" = "reports/iri/iri_liver.md" },
+      { "Perfusion" = "reports/iri/iri_perfusion.md" },
+    ] },
+    { "SPT" = [
+      { "SPT" = "reports/spt/index.md" },
+      { "Liver" = "reports/spt/spt_liver.md" },
+      { "Cell variant" = "reports/spt/spt_liver_cell.md" },
+      { "Perfusion" = "reports/spt/spt_liver_perfusion.md" },
+      { "Tumor" = "reports/spt/spt_liver_tumor.md" },
+    ] },
+    { "Tumor growth" = "reports/tumor_growth/index.md" },
+  ] },
+  { "Voxel model concept" = "voxel-model-concept.md" },
+  { "Development" = "development.md" },
+]
+
+[project.theme]
+language = "en"
+favicon = "images/voxel.svg"
+logo = "images/voxel.svg"
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.sections",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+  "toc.follow",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "teal"
+accent = "teal"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "teal"
+accent = "teal"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to system preference"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/matthiaskoenig/voxstrata-models"

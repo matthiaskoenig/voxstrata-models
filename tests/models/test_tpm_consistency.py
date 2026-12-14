@@ -33,6 +33,9 @@ from voxstrata_models.acetaminophen.models.apap_liver_minimal import (
 from voxstrata_models.common import cell, simulation, templates
 from voxstrata_models.common.merge import merge_cell_models
 from voxstrata_models.fat.models.model_fat import model_droplets_liver, model_fat_liver
+from voxstrata_models.gdeobdtpa.models.model_liver import (
+    model_liver as model_gdeobdtpa_liver,
+)
 from voxstrata_models.icg.models.model_liver import model_liver as model_icg_liver
 from voxstrata_models.iri.models.iri_liver import model_iri_liver
 from voxstrata_models.spt.models.spt_liver import model_spt_liver
@@ -44,6 +47,7 @@ INDEPENDENT: dict[str, Path] = {
     "apap": TPM / "acetaminophen/models/output/apap_liver_minimal_11.xml",
     "droplets": TPM / "fat/models/output/droplets_liver.xml",
     "fat_liver": TPM / "fat/models/output/fat_liver.xml",
+    "gdeobdtpa": TPM / "gdeobdtpa/models/output/models/gdeobdtpa_liver.xml",
     "icg": TPM / "icg/models/output/models/icg_liver.xml",
     "iri": TPM / "iri/models/output/iri_liver.xml",
     "spt": TPM / "spt/models/output/models/spt_liver.xml",
@@ -53,6 +57,7 @@ INDEPENDENT: dict[str, Path] = {
 CELL_MODELS: list[Model] = [
     model_apap_liver_minimal,
     model_droplets_liver,
+    model_gdeobdtpa_liver,
     model_icg_liver,
     model_iri_liver,
     model_spt_liver,
@@ -150,6 +155,7 @@ def test_fat_liver_merges_with_the_other_cell_models(tmp_path: Path) -> None:
     models = [
         model_apap_liver_minimal,
         model_fat_liver,
+        model_gdeobdtpa_liver,
         model_icg_liver,
         model_iri_liver,
         model_spt_liver,

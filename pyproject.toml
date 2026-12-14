@@ -24,6 +24,7 @@ dependencies = [
 [project.urls]
 Homepage = "https://github.com/matthiaskoenig/voxstrata-models"
 Issues = "https://github.com/matthiaskoenig/voxstrata-models/issues"
+Documentation = "https://matthiaskoenig.github.io/voxstrata-models/"
 
 [dependency-groups]
 dev = [
@@ -32,6 +33,7 @@ dev = [
     "ruff>=0.17.6",
     "ty>=0.0.110",
 ]
+docs = ["zensical>=0.1.6"]
 
 [tool.hatch.build]
 # Keep the local outputs ignored by the model packages out of distributions.
@@ -42,6 +44,9 @@ exclude = [
     "**/results/**",
     "**/apap_liver_minimal_11.md",
     "**/spt_liver_zonated__*",
+    "site/**",
+    "docs/reports/**",
+    ".cache/**",
 ]
 
 [tool.hatch.build.targets.wheel]
