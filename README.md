@@ -47,6 +47,13 @@ and the README of each model for its equations, inputs and simulation workflows.
 The tests cover model factories, archive contents, reproducibility of tracked
 outputs, SBML quality, consistency between cell models and their simulations.
 
+## Voxel model concept
+
+The [voxel model design proposal](docs/voxel-model-concept.md) describes extensible
+phases, SBML processes, field coupling, material properties, visualization and
+evaluation for liver tissue, with a path to kidney models. It distinguishes the
+current simulator capabilities from the proposed remodeling contract.
+
 ## Migration
 
 The complete `pkdb_models/tpm` folder and its tests were migrated from
