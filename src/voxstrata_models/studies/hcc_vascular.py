@@ -1,4 +1,4 @@
-"""Generate paired exclusive HCC studies on the Rectangle_quad_10 vessel trees."""
+"""Generate chronic and loading HCC studies on the Rectangle_quad_10 vessel trees."""
 
 import argparse
 import math
@@ -131,9 +131,23 @@ class VascularStudy:
             },
         }
 
+    def loading_study(self) -> dict[str, Any]:
+        """Resolve the first five minutes of a fresh 4 nM step exposure."""
+        study = self.study(4)
+        step_s = 0.5
+        study["cells"]["split_step"] = step_s
+        study["voxel"]["exclusive"]["step_s"] = step_s
+        study["voxel"]["curve_dt"] = step_s
+        study["time"].update(
+            end=300,
+            dt=step_s / 2,
+            outputs=[0, 0.5, 1, 2, 5, 10, 30, 60, 120, 300],
+        )
+        return study
+
 
 def generate(directory: Path, vessels: Path, settings: VascularStudy) -> None:
-    """Bundle both studies with their shared model, geometry and composition."""
+    """Bundle all studies with their shared model, geometry and composition."""
     graphs = vessels / "graphs"
     if not all((graphs / f"{tree}.arrow").is_file() for tree in "APV"):
         raise ValueError(f"Missing A, P or V vessel graph under {graphs}.")
@@ -144,10 +158,11 @@ def generate(directory: Path, vessels: Path, settings: VascularStudy) -> None:
     write_json(directory / "scene.json", settings.scene())
     for dose in (0, 4):
         write_json(directory / f"{dose}nM.study.json", settings.study(dose))
+    write_json(directory / "4nM-loading.study.json", settings.loading_study())
 
 
 def main() -> None:
-    """Generate self-contained 0 and 4 nM studies."""
+    """Generate self-contained 0 and 4 nM studies plus a 4 nM loading run."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument(

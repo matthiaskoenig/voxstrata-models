@@ -36,7 +36,7 @@ potential hazards at 4 nM. The spatial scheduler selects transitions by
 state and neighboring contacts. The differentiated thyroid cancer fit
 `TUMOR_20261212_054625__c7ce7` (run 0) is illustrative for HCC.
 
-## Generate the paired studies
+## Generate the chronic and loading studies
 
 Use a fresh destination and the Voxstrata set 10 graph directory.
 
@@ -45,7 +45,7 @@ uv run python -m voxstrata_models.studies.hcc_vascular build/tree-hcc \
   --vessels ../voxstrata/testdata/studies/vessels/Rectangle_quad_10
 ```
 
-The two inputs `0nM.study.json` and `4nM.study.json` share the scene,
+The two chronic inputs `0nM.study.json` and `4nM.study.json` share the scene,
 graphs, SBML, composition and random seed. Both arterial and portal roots
 supply the same concentration in each study (4 nM equals 0.000004 mM).
 The venous root drains blood at 540.4 Pa. The outer walls are sealed.
@@ -59,3 +59,12 @@ transport steps and hourly events. Snapshots include baseline, one hour,
 six hours and each day. CUDA runs use the native exclusive state and
 lineage files. Reconstruct physical fractions from the state and geometry
 using the table above.
+
+### Inspect the transport front
+
+Run `4nM-loading.study.json` independently to follow drug arrival from
+the arterial and portal trees into the tumor. It starts with zero drug
+and holds both inlets at 4 nM for 300 seconds. Compare concentration
+maps at 0.5, 1, 2, 5, 10, 30, 60, 120 and 300 seconds against baseline.
+Transport advances every 0.25 seconds and patch events every 0.5 seconds.
+The chronic studies start from their own zero-drug initial conditions.

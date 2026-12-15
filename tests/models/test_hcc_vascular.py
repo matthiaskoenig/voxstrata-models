@@ -96,3 +96,29 @@ def test_paired_tree_studies(tmp_path: Path) -> None:
     assert exclusive["step_s"] == cells["split_step"] == 3600
     assert study["time"]["outputs"][:4] == [0, 3600, 21600, 86400]
     assert all(t % exclusive["step_s"] == 0 for t in study["time"]["outputs"])
+    loading = json.loads((directory / "4nM-loading.study.json").read_text())
+    assert loading == VascularStudy().loading_study()
+
+
+def test_loading_changes_only_the_clock() -> None:
+    settings = VascularStudy(seed=13, days=7, step_s=1800)
+    chronic = settings.study(4)
+    loading = settings.loading_study()
+    assert settings.study(4) == chronic
+    assert chronic["time"]["end"] == 7 * 86400
+    assert chronic["time"]["dt"] == 900
+    assert chronic["voxel"]["exclusive"]["step_s"] == 1800
+    assert loading["time"] == {
+        "end": 300,
+        "dt": 0.25,
+        "adaptive": False,
+        "outputs": [0, 0.5, 1, 2, 5, 10, 30, 60, 120, 300],
+    }
+    step = loading["voxel"]["exclusive"]["step_s"]
+    assert step == loading["cells"]["split_step"] == loading["voxel"]["curve_dt"] == 0.5
+    assert all(t % step == 0 for t in loading["time"]["outputs"])
+    chronic["time"] = loading["time"]
+    chronic["voxel"]["exclusive"]["step_s"] = step
+    chronic["voxel"]["curve_dt"] = step
+    chronic["cells"]["split_step"] = step
+    assert loading == chronic
