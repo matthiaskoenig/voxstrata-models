@@ -110,15 +110,22 @@ Copying all extensive amounts into a second patch creates matter.
 
 ## Initialization and interpretation
 
-Use the spherical or rotated ellipsoidal seed as a region eligible for
-initial tumor. At equal patch size, choose the tumor count from
-`f_tumor_initial` times the number of eligible sites, then choose the
-resistant count from `f_res_tumor` times the tumor count. Record rounding.
-For the 552-site default sphere, nearest-integer rounding gives 110 tumor
-sites, of which 39 are resistant and 71 sensitive. The remaining 442 sites
-are H. With 20% initial fluid and zero matrix, tumor occupies about 15.94%
-of the region by volume. Report the achieved fractions and rare clones lost
-to rounding.
+The reference seeds tumor in 20% of the tissue in **every** selected
+voxel. With one full patch per site, filling the same sphere or ellipsoid
+changes the tumor burden. Choose the initialization goal explicitly.
+At 100 µm spacing with 20% fluid and no matrix, each patch occupies
+0.0008 mm³. For the default 552-site sphere the reference tumor volume
+is 0.08832 mm³.
+
+| Initialization goal | Sites inside the seed | Initial tumor volume |
+| --- | --- | --- |
+| Preserve burden | Grow connected clones within the eligible region. Rounding `552 * f_tumor_initial` gives 110 tumor sites and 442 H. The clones may occupy only part of the ellipsoid. | 0.088 mm³, about 0.36% below the reference |
+| Preserve dense lesion extent | Fill all 552 sites with tumor. | 0.4416 mm³, five times the reference |
+
+For either mode, round `f_res_tumor` times the tumor count to obtain the
+resistant count. The burden-matched example gives 39 R and 71 S. Save
+the mode, seed geometry, eligible and occupied counts, realized volume
+by phenotype and any rare clones lost to rounding.
 
 Specify founder locations or a seeded sampling law, then grow connected
 clones over allowed faces up to the target counts. Record any unmet target
@@ -197,16 +204,23 @@ events break that equivalence. Store independent site state, batch equal
 equations and evaluate six-face proposals in parallel. Use compact arrays,
 tile halos and one deterministic resolution pass per target. Keep the
 one-dimensional drug solve only while sources, storage and transport
-coefficients remain uniform across each cross-section. Heterogeneous uptake
-or changing mobile fluid generally requires three-dimensional transport.
+coefficients remain uniform across each cross-section. When events cause
+local changes in porosity, uptake or permeability, solve transport in
+three dimensions and update flow where needed. Remap solute amounts using
+the event transfers before dividing by the new mobile volume. Keeping the
+old concentration when storage changes would silently add or remove drug.
 
-Changing the grid width changes the patch size and the distance traveled
-per successful division. Holding a per-patch hazard fixed does not preserve
-front speed. Compare grid refinements in physical units. If individual
-fates matter, use multiple exclusive subcells or agents per transport voxel
-at a fixed physical scale. Their volumes can be aggregated into genuine
-mixed voxel fractions. Keep their interaction graph independent of the
-transport mesh and conserve amounts during transfer between resolutions.
+At fixed material shares, one patch event changes occupied volume by an
+amount proportional to the cube of the grid width. A division advances
+one grid width. Refining the grid therefore changes the size of fluctuations
+and can change front speed even with identical hazards. Reusing the tissue
+rate factors is a starting hypothesis for calibration at each patch scale.
+
+For cell-scale noise that persists under transport grid refinement, use
+multiple exclusive sites or agents per voxel with fixed physical cell
+volumes, interaction distances and event laws. Keep their interaction
+graph independent of the transport mesh. Aggregate their volumes into
+mixed voxel fractions and conserve amounts during transfer between meshes.
 
 | Test | Acceptance criterion |
 | --- | --- |
@@ -225,6 +239,6 @@ handles diffusible substrates with cell and bulk sources and sinks.
 [Morpheus](https://pubmed.ncbi.nlm.nih.gov/24443380/) combines cell-based
 models with ODEs and reaction-diffusion systems.
 [CompuCell3D](https://pythonscriptingmanual.readthedocs.io/en/stable/sbml_solver.html)
-can attach SBML solvers to individual cells. These examples support the
-architecture. The patch size, transfer rules and HCC event rates proposed
-here still need independent validation.
+can attach SBML solvers to individual cells. These systems illustrate
+ways to couple cells and fields. The one-patch-per-voxel representation,
+transfer rules and HCC event rates proposed here need independent validation.
