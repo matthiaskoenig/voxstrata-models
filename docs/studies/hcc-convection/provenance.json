@@ -1,0 +1,514 @@
+[
+  {
+    "mode": "diffusion",
+    "engine": {
+      "version": "0.2.0-rc.2",
+      "commit": "0a0729f5084b2618dfcebe5105fdb8273253659c",
+      "dirty": false,
+      "profile": "release",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "cuda": true
+    },
+    "simulation": {
+      "study": {
+        "name": "0.4nM.study.json",
+        "sha256": "cdde538e53c5655763c62576bd3636b0af09824450c737e739c3303dc77fce5e",
+        "bytes": 7283,
+        "stored": "inputs/0.4nM.study.json"
+      },
+      "scene": {
+        "name": "scene.json",
+        "sha256": "b74240615d1cb9ea2d895b464fe6ad5ba0caab486ec33ea88eb89e1462231732",
+        "bytes": 278,
+        "stored": "inputs/scene.json"
+      },
+      "vessels": null,
+      "cell_model": {
+        "name": "hcc_lenvatinib.xml",
+        "sha256": "f5e9e326ba6833a3e019c332147c499472568f65e552228a1d6aa912a69a4f52",
+        "bytes": 27816,
+        "stored": "inputs/hcc_lenvatinib.xml"
+      }
+    },
+    "grid": {
+      "min_um": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "voxel_um": 100.0,
+      "dims": [
+        30,
+        30,
+        30
+      ]
+    },
+    "bath_nM": 0.4,
+    "contract": "result/5",
+    "device": "cpu",
+    "threads": 4,
+    "pressure_drop_pa": 0.0,
+    "darcy_velocity_um_s": 0.0,
+    "pore_velocity_um_s": 0.0,
+    "peclet": 0.0,
+    "max_relative_balance_residual": 9.41597918837774e-15,
+    "max_profile_error_fraction_of_inlet": 0.020718078908284407,
+    "profile_times_s": [
+      0.0,
+      900.0,
+      3600.0,
+      21600.0,
+      86400.0,
+      604800.0,
+      14515200.0
+    ]
+  },
+  {
+    "mode": "diffusion",
+    "engine": {
+      "version": "0.2.0-rc.2",
+      "commit": "0a0729f5084b2618dfcebe5105fdb8273253659c",
+      "dirty": false,
+      "profile": "release",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "cuda": true
+    },
+    "simulation": {
+      "study": {
+        "name": "0nM.study.json",
+        "sha256": "a4f96beb0314e1263ee5bcf03ecbce21893cd112cb09284f8882394f5b69ce62",
+        "bytes": 7264,
+        "stored": "inputs/0nM.study.json"
+      },
+      "scene": {
+        "name": "scene.json",
+        "sha256": "b74240615d1cb9ea2d895b464fe6ad5ba0caab486ec33ea88eb89e1462231732",
+        "bytes": 278,
+        "stored": "inputs/scene.json"
+      },
+      "vessels": null,
+      "cell_model": {
+        "name": "hcc_lenvatinib.xml",
+        "sha256": "f5e9e326ba6833a3e019c332147c499472568f65e552228a1d6aa912a69a4f52",
+        "bytes": 27816,
+        "stored": "inputs/hcc_lenvatinib.xml"
+      }
+    },
+    "grid": {
+      "min_um": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "voxel_um": 100.0,
+      "dims": [
+        30,
+        30,
+        30
+      ]
+    },
+    "bath_nM": 0.0,
+    "contract": "result/5",
+    "device": "cpu",
+    "threads": 4,
+    "pressure_drop_pa": 0.0,
+    "darcy_velocity_um_s": 0.0,
+    "pore_velocity_um_s": 0.0,
+    "peclet": 0.0,
+    "max_relative_balance_residual": 0.0,
+    "max_profile_error_fraction_of_inlet": 0.0,
+    "profile_times_s": [
+      0.0,
+      900.0,
+      3600.0,
+      21600.0,
+      86400.0,
+      604800.0,
+      14515200.0
+    ]
+  },
+  {
+    "mode": "diffusion",
+    "engine": {
+      "version": "0.2.0-rc.2",
+      "commit": "0a0729f5084b2618dfcebe5105fdb8273253659c",
+      "dirty": false,
+      "profile": "release",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "cuda": true
+    },
+    "simulation": {
+      "study": {
+        "name": "40nM.study.json",
+        "sha256": "9d357f86e7cec977cf8648e71aa894b480da919a3c81c096f97d55cf90440bc0",
+        "bytes": 7266,
+        "stored": "inputs/40nM.study.json"
+      },
+      "scene": {
+        "name": "scene.json",
+        "sha256": "b74240615d1cb9ea2d895b464fe6ad5ba0caab486ec33ea88eb89e1462231732",
+        "bytes": 278,
+        "stored": "inputs/scene.json"
+      },
+      "vessels": null,
+      "cell_model": {
+        "name": "hcc_lenvatinib.xml",
+        "sha256": "f5e9e326ba6833a3e019c332147c499472568f65e552228a1d6aa912a69a4f52",
+        "bytes": 27816,
+        "stored": "inputs/hcc_lenvatinib.xml"
+      }
+    },
+    "grid": {
+      "min_um": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "voxel_um": 100.0,
+      "dims": [
+        30,
+        30,
+        30
+      ]
+    },
+    "bath_nM": 40.0,
+    "contract": "result/5",
+    "device": "cpu",
+    "threads": 4,
+    "pressure_drop_pa": 0.0,
+    "darcy_velocity_um_s": 0.0,
+    "pore_velocity_um_s": 0.0,
+    "peclet": 0.0,
+    "max_relative_balance_residual": 8.991044812910618e-15,
+    "max_profile_error_fraction_of_inlet": 0.020718094540224552,
+    "profile_times_s": [
+      0.0,
+      900.0,
+      3600.0,
+      21600.0,
+      86400.0,
+      604800.0,
+      14515200.0
+    ]
+  },
+  {
+    "mode": "diffusion",
+    "engine": {
+      "version": "0.2.0-rc.2",
+      "commit": "0a0729f5084b2618dfcebe5105fdb8273253659c",
+      "dirty": false,
+      "profile": "release",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "cuda": true
+    },
+    "simulation": {
+      "study": {
+        "name": "4nM.study.json",
+        "sha256": "2a1b3e6a1ef8ac484766935c05c9d8c88612c9c73a92570f476efa4a5dece91d",
+        "bytes": 7266,
+        "stored": "inputs/4nM.study.json"
+      },
+      "scene": {
+        "name": "scene.json",
+        "sha256": "b74240615d1cb9ea2d895b464fe6ad5ba0caab486ec33ea88eb89e1462231732",
+        "bytes": 278,
+        "stored": "inputs/scene.json"
+      },
+      "vessels": null,
+      "cell_model": {
+        "name": "hcc_lenvatinib.xml",
+        "sha256": "f5e9e326ba6833a3e019c332147c499472568f65e552228a1d6aa912a69a4f52",
+        "bytes": 27816,
+        "stored": "inputs/hcc_lenvatinib.xml"
+      }
+    },
+    "grid": {
+      "min_um": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "voxel_um": 100.0,
+      "dims": [
+        30,
+        30,
+        30
+      ]
+    },
+    "bath_nM": 4.0,
+    "contract": "result/5",
+    "device": "cpu",
+    "threads": 4,
+    "pressure_drop_pa": 0.0,
+    "darcy_velocity_um_s": 0.0,
+    "pore_velocity_um_s": 0.0,
+    "peclet": 0.0,
+    "max_relative_balance_residual": 8.160817427949184e-15,
+    "max_profile_error_fraction_of_inlet": 0.020718071802857008,
+    "profile_times_s": [
+      0.0,
+      900.0,
+      3600.0,
+      21600.0,
+      86400.0,
+      604800.0,
+      14515200.0
+    ]
+  },
+  {
+    "mode": "convection",
+    "engine": {
+      "version": "0.2.0-rc.2",
+      "commit": "0a0729f5084b2618dfcebe5105fdb8273253659c",
+      "dirty": false,
+      "profile": "release",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "cuda": true
+    },
+    "simulation": {
+      "study": {
+        "name": "0.4nM.study.json",
+        "sha256": "badb64ba0a6633889fa4dfccfe96964aa62eb9fa1a7bc62ba258242103f1004e",
+        "bytes": 7284,
+        "stored": "inputs/0.4nM.study.json"
+      },
+      "scene": {
+        "name": "scene.json",
+        "sha256": "b74240615d1cb9ea2d895b464fe6ad5ba0caab486ec33ea88eb89e1462231732",
+        "bytes": 278,
+        "stored": "inputs/scene.json"
+      },
+      "vessels": null,
+      "cell_model": {
+        "name": "hcc_lenvatinib.xml",
+        "sha256": "f5e9e326ba6833a3e019c332147c499472568f65e552228a1d6aa912a69a4f52",
+        "bytes": 27816,
+        "stored": "inputs/hcc_lenvatinib.xml"
+      }
+    },
+    "grid": {
+      "min_um": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "voxel_um": 100.0,
+      "dims": [
+        30,
+        30,
+        30
+      ]
+    },
+    "bath_nM": 0.4,
+    "contract": "result/5",
+    "device": "cpu",
+    "threads": 4,
+    "pressure_drop_pa": 60.0,
+    "darcy_velocity_um_s": 0.02,
+    "pore_velocity_um_s": 0.09999999999999999,
+    "peclet": 3.0,
+    "max_relative_balance_residual": 2.06737509539542e-15,
+    "max_profile_error_fraction_of_inlet": 0.01740323488577049,
+    "profile_times_s": [
+      0.0,
+      900.0,
+      3600.0,
+      21600.0,
+      86400.0,
+      604800.0,
+      14515200.0
+    ]
+  },
+  {
+    "mode": "convection",
+    "engine": {
+      "version": "0.2.0-rc.2",
+      "commit": "0a0729f5084b2618dfcebe5105fdb8273253659c",
+      "dirty": false,
+      "profile": "release",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "cuda": true
+    },
+    "simulation": {
+      "study": {
+        "name": "0nM.study.json",
+        "sha256": "2e99be94646209b43910e686e3890e54885f25bea7739e8c2354e7f3fda67e85",
+        "bytes": 7265,
+        "stored": "inputs/0nM.study.json"
+      },
+      "scene": {
+        "name": "scene.json",
+        "sha256": "b74240615d1cb9ea2d895b464fe6ad5ba0caab486ec33ea88eb89e1462231732",
+        "bytes": 278,
+        "stored": "inputs/scene.json"
+      },
+      "vessels": null,
+      "cell_model": {
+        "name": "hcc_lenvatinib.xml",
+        "sha256": "f5e9e326ba6833a3e019c332147c499472568f65e552228a1d6aa912a69a4f52",
+        "bytes": 27816,
+        "stored": "inputs/hcc_lenvatinib.xml"
+      }
+    },
+    "grid": {
+      "min_um": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "voxel_um": 100.0,
+      "dims": [
+        30,
+        30,
+        30
+      ]
+    },
+    "bath_nM": 0.0,
+    "contract": "result/5",
+    "device": "cpu",
+    "threads": 4,
+    "pressure_drop_pa": 60.0,
+    "darcy_velocity_um_s": 0.02,
+    "pore_velocity_um_s": 0.09999999999999999,
+    "peclet": 3.0,
+    "max_relative_balance_residual": 0.0,
+    "max_profile_error_fraction_of_inlet": 0.0,
+    "profile_times_s": [
+      0.0,
+      900.0,
+      3600.0,
+      21600.0,
+      86400.0,
+      604800.0,
+      14515200.0
+    ]
+  },
+  {
+    "mode": "convection",
+    "engine": {
+      "version": "0.2.0-rc.2",
+      "commit": "0a0729f5084b2618dfcebe5105fdb8273253659c",
+      "dirty": false,
+      "profile": "release",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "cuda": true
+    },
+    "simulation": {
+      "study": {
+        "name": "40nM.study.json",
+        "sha256": "77b9029dc4c4f998c75d5f511ab37420831cb16177235d792ab726772d871532",
+        "bytes": 7267,
+        "stored": "inputs/40nM.study.json"
+      },
+      "scene": {
+        "name": "scene.json",
+        "sha256": "b74240615d1cb9ea2d895b464fe6ad5ba0caab486ec33ea88eb89e1462231732",
+        "bytes": 278,
+        "stored": "inputs/scene.json"
+      },
+      "vessels": null,
+      "cell_model": {
+        "name": "hcc_lenvatinib.xml",
+        "sha256": "f5e9e326ba6833a3e019c332147c499472568f65e552228a1d6aa912a69a4f52",
+        "bytes": 27816,
+        "stored": "inputs/hcc_lenvatinib.xml"
+      }
+    },
+    "grid": {
+      "min_um": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "voxel_um": 100.0,
+      "dims": [
+        30,
+        30,
+        30
+      ]
+    },
+    "bath_nM": 40.0,
+    "contract": "result/5",
+    "device": "cpu",
+    "threads": 4,
+    "pressure_drop_pa": 60.0,
+    "darcy_velocity_um_s": 0.02,
+    "pore_velocity_um_s": 0.09999999999999999,
+    "peclet": 3.0,
+    "max_relative_balance_residual": 5.8164287253201134e-15,
+    "max_profile_error_fraction_of_inlet": 0.01740327183399266,
+    "profile_times_s": [
+      0.0,
+      900.0,
+      3600.0,
+      21600.0,
+      86400.0,
+      604800.0,
+      14515200.0
+    ]
+  },
+  {
+    "mode": "convection",
+    "engine": {
+      "version": "0.2.0-rc.2",
+      "commit": "0a0729f5084b2618dfcebe5105fdb8273253659c",
+      "dirty": false,
+      "profile": "release",
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "cuda": true
+    },
+    "simulation": {
+      "study": {
+        "name": "4nM.study.json",
+        "sha256": "3b32fa5ec66b9827a2e1779dc1c220cc248022f21b12534e09d82cc09b2083b5",
+        "bytes": 7267,
+        "stored": "inputs/4nM.study.json"
+      },
+      "scene": {
+        "name": "scene.json",
+        "sha256": "b74240615d1cb9ea2d895b464fe6ad5ba0caab486ec33ea88eb89e1462231732",
+        "bytes": 278,
+        "stored": "inputs/scene.json"
+      },
+      "vessels": null,
+      "cell_model": {
+        "name": "hcc_lenvatinib.xml",
+        "sha256": "f5e9e326ba6833a3e019c332147c499472568f65e552228a1d6aa912a69a4f52",
+        "bytes": 27816,
+        "stored": "inputs/hcc_lenvatinib.xml"
+      }
+    },
+    "grid": {
+      "min_um": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "voxel_um": 100.0,
+      "dims": [
+        30,
+        30,
+        30
+      ]
+    },
+    "bath_nM": 4.0,
+    "contract": "result/5",
+    "device": "cpu",
+    "threads": 4,
+    "pressure_drop_pa": 60.0,
+    "darcy_velocity_um_s": 0.02,
+    "pore_velocity_um_s": 0.09999999999999999,
+    "peclet": 3.0,
+    "max_relative_balance_residual": 2.6447016261516607e-15,
+    "max_profile_error_fraction_of_inlet": 0.017403249096625162,
+    "profile_times_s": [
+      0.0,
+      900.0,
+      3600.0,
+      21600.0,
+      86400.0,
+      604800.0,
+      14515200.0
+    ]
+  }
+]
