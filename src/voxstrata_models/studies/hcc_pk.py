@@ -163,6 +163,11 @@ class DailyPK:
 
     def write_study(self, directory: Path, study: dict[str, Any]) -> None:
         """Attach unbound concentrations to a fresh fixed-vascular study and archive its inputs."""
+        self.prepare_study(directory, study)
+        write_json(directory / "pk-daily.study.json", study)
+
+    def prepare_study(self, directory: Path, study: dict[str, Any]) -> None:
+        """Configure the snapshot schedule and both inlet profiles for a fresh study."""
         end = study["time"]["end"]
         if end % DAY or study["cells"]["split_step"] % 60:
             raise ValueError("Use full days and an event step divisible by 60 s.")
@@ -180,7 +185,7 @@ class DailyPK:
             if any(t % study["cells"]["split_step"] for t in outputs):
                 raise ValueError("PK snapshots must align with the patch event clock.")
             study["time"]["outputs"] = outputs
-        data, provenance = self.simulate(end // DAY)
+        data, provenance = self.simulate(study["time"]["end"] // DAY)
         dest = directory / "pk"
         dest.mkdir()
         raw = self.source.read_bytes()
@@ -200,4 +205,3 @@ class DailyPK:
             }
             for tag, sid in ROOTS.items()
         ]
-        write_json(directory / "pk-daily.study.json", study)

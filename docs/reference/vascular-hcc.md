@@ -128,3 +128,45 @@ Add `--output-every-hours 6` to the oral study command for 116 snapshots
 over 28 days. This records baseline, 1, 2 and 4 hours and each six-hour
 interval through the final time. All snapshot times must coincide with
 the patch event clock. Constant-inlet and loading schedules stay unchanged.
+
+## Resolve cellular response in the tumor region
+
+The two-stage protocol uses **500 µm vascular transport** across the
+whole vessel set and **50 µm tissue patches** in the tumor region.
+Only the whole-tree stage solves perfusion and drug transport. The
+regional stage uses the saved concentrations as a one-way input.
+
+```bash
+uv run python -m voxstrata_models.studies.hcc_roi build/tree-roi \
+  --vessels /path/to/Rectangle_quad_1000 \
+  --pk-driver ../pkdb_models/pkdb_models/models/lenvatinib/models/output/models/lenvatinib_body_flat.xml
+cd build/tree-roi
+voxstrata run global.study.json --out global --device cuda --threads 32
+voxstrata run-roi roi.json --exposure global/result.zarr --out roi --device cuda --threads 32 --check
+voxstrata run-roi roi.json --exposure global/result.zarr --out roi --device cuda --threads 32
+```
+
+The example keeps the 75 kg male, 12 mg daily regimen above. Both
+stages reference the same tree geometry, field and inlet profiles.
+The `--check` command validates the exposure and estimates memory needs
+before allocating the regional grid.
+
+1. `global.study.json` covers the 100 × 100 × 20 mm box with 1.6 million
+   voxels. It advances drug transport every minute without simulating
+   patch events. The 1,345 concentration fields include time zero and
+   each half-hour through day 28.
+2. `roi.json` selects `response.study.json` and the box from
+   (39, 41, 3) to (61, 59, 17) mm. This adds 1 mm around each semiaxis
+   of the initial ellipsoid. The regional grid has 440 × 360 × 280 sites
+   (44,352,000 before excluding lumen). The engine voxelizes the vessel
+   geometry at 50 µm for local tissue fractions. For each hourly event
+   interval it samples the whole-tree concentration at the midpoint,
+   weighting trilinear interpolation by available tissue fraction.
+   This approximation retains the spatial resolution of the original
+   500 µm drug field. It cannot resolve additional drug gradients within
+   a coarse voxel.
+
+The regional run records patch identities in 116 frames. Full lineage
+snapshots at the start and end and the intervening event log allow
+reconstruction of intermediate lineages. The regional response cannot
+change whole-tree exposure or the oral PK simulation.

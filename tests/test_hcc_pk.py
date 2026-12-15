@@ -10,6 +10,7 @@ import pytest
 
 from voxstrata_models.hcc_vascular import MODEL_PATH
 from voxstrata_models.studies.hcc_pk import DailyPK
+from voxstrata_models.studies.hcc_roi import generate as generate_roi
 from voxstrata_models.studies.hcc_vascular import VascularStudy, generate
 
 DAY = 86400
@@ -83,12 +84,18 @@ def test_control_and_patient_settings(body: Path) -> None:
         DailyPK(MODEL_PATH).simulate(1)
 
 
-def test_fine_grid_inputs_and_pk_snapshots(body: Path, tmp_path: Path) -> None:
-
+@pytest.fixture
+def trees(tmp_path: Path) -> Path:
     trees = tmp_path / "Rectangle_quad_1000"
     (trees / "graphs").mkdir(parents=True)
     for tree in "APV":
         (trees / "graphs" / f"{tree}.arrow").write_text(tree)
+    return trees
+
+
+def test_fine_grid_inputs_and_pk_snapshots(
+    body: Path, trees: Path, tmp_path: Path
+) -> None:
     directory = tmp_path / "inputs"
     settings = VascularStudy(voxel_um=50)
     generate(directory, trees, settings, DailyPK(body, output_every_hours=6))
@@ -108,3 +115,49 @@ def test_fine_grid_inputs_and_pk_snapshots(body: Path, tmp_path: Path) -> None:
         DailyPK(body, output_every_hours=6).write_study(
             tmp_path, VascularStudy(step_s=7200).study(0)
         )
+
+
+def test_whole_tree_transport_and_roi(body: Path, trees: Path, tmp_path: Path) -> None:
+    directory = tmp_path / "roi"
+    generate_roi(directory, trees, DailyPK(body))
+    roi = json.loads((directory / "roi.json").read_text())
+    assert roi == {
+        "version": "roi/1",
+        "study": "response.study.json",
+        "field": "lenvatinib",
+        "voxel_um": 50,
+        "bounds_um": [[39000, 41000, 3000], [61000, 59000, 17000]],
+    }
+    transport = json.loads((directory / "global.study.json").read_text())
+    response = json.loads((directory / roi["study"]).read_text())
+    assert "cells" not in transport
+    assert "exclusive" not in transport["voxel"]
+    assert transport["scene"] == response["scene"]
+    mesh = json.loads((directory / transport["scene"]).read_text())["mesh"]
+    assert mesh["voxel_um"] == 500
+    assert mesh["path"] == trees.name
+    assert transport["time"]["dt"] == response["time"]["dt"] == 60
+    assert (
+        transport["voxel"]["inflow_sampling"]
+        == response["voxel"]["inflow_sampling"]
+        == "step_mean"
+    )
+    assert transport["voxel"]["inflow"] == response["voxel"]["inflow"]
+    assert transport["fields"] == response["fields"]
+    assert transport["perfusion"] == response["perfusion"]
+    assert transport["voxel"]["curve_dt"] == 1800
+    assert transport["time"]["outputs"] == list(range(0, 28 * DAY + 1, 1800))
+    assert response["time"]["outputs"] == [
+        0,
+        3600,
+        7200,
+        14400,
+        *range(21600, 28 * DAY + 1, 21600),
+    ]
+    assert (
+        response["cells"]["split_step"]
+        == response["voxel"]["exclusive"]["step_s"]
+        == 3600
+    )
+    assert response["cells"]["model"] == MODEL_PATH.name
+    assert response["voxel"]["exclusive"]["coupling"] == "fixed_vascular"

@@ -146,10 +146,8 @@ class VascularStudy:
         return study
 
 
-def generate(
-    directory: Path, vessels: Path, settings: VascularStudy, pk: DailyPK | None = None
-) -> None:
-    """Bundle all studies with their shared model, geometry and composition."""
+def write_bundle(directory: Path, vessels: Path, settings: VascularStudy) -> None:
+    """Copy the shared geometry, tumor model and composition to a new directory."""
     graphs = vessels / "graphs"
     if not all((graphs / f"{tree}.arrow").is_file() for tree in "APV"):
         raise ValueError(f"Missing A, P or V vessel graph under {graphs}.")
@@ -159,6 +157,13 @@ def generate(
     for source in (MODEL_PATH, COMPOSITION_PATH):
         shutil.copyfile(source, directory / source.name)
     write_json(directory / "scene.json", settings.scene(trees))
+
+
+def generate(
+    directory: Path, vessels: Path, settings: VascularStudy, pk: DailyPK | None = None
+) -> None:
+    """Bundle all studies with their shared model, geometry and composition."""
+    write_bundle(directory, vessels, settings)
     for dose in (0, 4):
         write_json(directory / f"{dose}nM.study.json", settings.study(dose))
     write_json(directory / "4nM-loading.study.json", settings.loading_study())
