@@ -217,6 +217,12 @@ and all nested chunks.
 4. Switch to **Fluid velocity**. The zero field has no flow lines.
    Select later times to inspect the five `cells.f_voxel_*` images.
 
+[![Native sensitive-tumor fraction with inward lenvatinib flux in the Voxstrata viewer](hcc-lenvatinib/viewer-flux.png)](hcc-lenvatinib/viewer-flux.png)
+
+This is the native 4 nM result at 225 seconds. The scalar field is the
+sensitive-tumor volume divided by the whole voxel volume. Arrow direction
+and color show the signed substance flux and its magnitude.
+
 To run the viewer locally, run `npm ci` and then `npm exec vite` from
 the Voxstrata repository's `viewer/` directory. Open the local URL
 printed by Vite.

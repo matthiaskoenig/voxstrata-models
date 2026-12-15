@@ -20,7 +20,9 @@ update. A 100³ run advances 384 million such voxel steps.
 | 60³ | 50 | 216,000 | 21.75 | 21.65 to 26.47 | 15.31 | 5.62 | 3.96 |
 | 100³ | 30 | 1,000,000 | 134.17 | 123.18 to 218.98 | 106.88 | 25.63 | 2.90 |
 
-![Median wall, transport and cell time on a logarithmic scale, alongside combined solver throughput by grid size](hcc-benchmarks/scaling.png)
+[![Median wall, transport and cell time on a logarithmic scale, alongside combined solver throughput by grid size](hcc-benchmarks/scaling.png)](hcc-benchmarks/scaling.png)
+
+[Open the full-size benchmark plot](hcc-benchmarks/scaling.png).
 
 Moving from 30³ to 100³ increased the voxel count 37.0-fold
 and the median wall time 32.8-fold. On the largest grid,
