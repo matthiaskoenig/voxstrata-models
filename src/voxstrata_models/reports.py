@@ -19,6 +19,7 @@ from sbmlsim.plot.chart import Chart, ChartAxis
 
 from voxstrata_models.common.simulation import load_model
 from voxstrata_models.hcc_exclusive import HAZARDS, VOXEL_PHASES
+from voxstrata_models.hcc_vascular import VOXEL_PHASES as VASCULAR_PHASES
 
 PACKAGE = Path(__file__).parent
 REPOSITORY = "https://github.com/matthiaskoenig/voxstrata-models"
@@ -139,6 +140,14 @@ FAMILIES = {
         end=300,
     ),
 }
+FAMILIES["hcc_vascular"] = replace(
+    FAMILIES["hcc_exclusive"],
+    title="HCC patch hazards under fixed vascular exposure",
+    state_sum=VASCULAR_PHASES,
+    notes="The local patch sees a constant 4 nM free lenvatinib concentration in porous blood. "
+    "The host chooses applicable events. Clearance leaves interstitial fluid and preserves perfused blood volume. "
+    "The transferred thyroid cancer kinetics are illustrative for HCC.",
+)
 VARIANTS = {
     "fat_liver": replace(FAMILIES["fat"], title="Hepatic fat accumulation"),
     "fat_liver_fixed": replace(
@@ -249,7 +258,7 @@ def _report(path: Path, family: str, scenario: Scenario, dest: Path) -> None:
     model = doc.getModel()
     units = _units(model)
     cell = load_model(path)
-    if family == "hcc_exclusive":
+    if family in {"hcc_exclusive", "hcc_vascular"}:
         cell.reset(scenario.changes)
     else:
         cell.set_values(scenario.changes)
@@ -325,7 +334,7 @@ def _report(path: Path, family: str, scenario: Scenario, dest: Path) -> None:
             f"The figure displays time in {scenario.plot_time_unit}; "
             f"the CSV retains the native {units['time']} time unit.",
         )
-    if family == "hcc_exclusive":
+    if family in {"hcc_exclusive", "hcc_vascular"}:
         from voxstrata_models.hcc_exclusive.reference import isolated_patches
 
         count, seed = 100_000, 42
