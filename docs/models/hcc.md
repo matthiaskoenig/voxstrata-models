@@ -12,6 +12,11 @@ drug delivery from a constant bath. The
 [model source](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/hcc)
 documents the fitted parameters, provenance and SBML equations.
 
+The second [pressure-driven convection study](../studies/hcc-convection.md)
+compares bulk-fluid delivery with a matched diffusion control between supply
+and washout reservoirs. It uses the same SBML model and exports fluid and
+total-drug-flux vectors for the viewer.
+
 ## Tissue-volume budget
 
 Write the sensitive, resistant and dead fractions as `S`, `R` and `D`, and

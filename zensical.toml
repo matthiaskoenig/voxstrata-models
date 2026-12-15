@@ -51,6 +51,7 @@ nav = [
   ] },
   { "Studies" = [
     { "HCC and lenvatinib" = "studies/hcc-lenvatinib.md" },
+    { "HCC with convection" = "studies/hcc-convection.md" },
     { "Grid-size benchmarks" = "studies/hcc-benchmarks.md" },
   ] },
   { "Voxel model concept" = "voxel-model-concept.md" },

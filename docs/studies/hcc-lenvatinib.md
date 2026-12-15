@@ -15,6 +15,10 @@ systemic pharmacokinetics.
 
 ## What occupies one tumor voxel?
 
+For pressure-driven drug delivery through the tissue, see the second
+[HCC convection example](hcc-convection.md). It includes a diffusion control
+with the same supply and washout concentration boundaries.
+
 [![Five volume components as percentages of one central tumor voxel at four bath concentrations](hcc-lenvatinib/composition.svg)](hcc-lenvatinib/composition.svg)
 
 [Open the full-size composition plots](hcc-lenvatinib/composition.svg).
