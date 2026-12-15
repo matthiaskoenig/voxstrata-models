@@ -30,6 +30,7 @@ class DailyPK:
     dose_mg: float = 12.0
     weight_kg: float = 75.0
     cp_severity: float = 1.0
+    output_every_hours: int | None = None
 
     def __post_init__(self) -> None:
         """Check oral dosing and the domain of the SBML cirrhosis scale."""
@@ -39,6 +40,9 @@ class DailyPK:
             raise ValueError("Weight must be finite and positive.")
         if not 0 <= self.cp_severity <= 3:
             raise ValueError("CP severity must be between 0 and 3.")
+
+        if self.output_every_hours is not None and self.output_every_hours <= 0:
+            raise ValueError("PK output interval must be positive.")
 
     def simulate(self, days: int) -> tuple[pd.DataFrame, dict[str, Any]]:
         """Integrate each dose on the continuing state and retain one row per minute."""
@@ -162,6 +166,20 @@ class DailyPK:
         end = study["time"]["end"]
         if end % DAY or study["cells"]["split_step"] % 60:
             raise ValueError("Use full days and an event step divisible by 60 s.")
+        if self.output_every_hours is not None:
+            outputs = sorted(
+                {
+                    end,
+                    3600,
+                    7200,
+                    14400,
+                    21600,
+                    *range(0, end, self.output_every_hours * 3600),
+                }
+            )
+            if any(t % study["cells"]["split_step"] for t in outputs):
+                raise ValueError("PK snapshots must align with the patch event clock.")
+            study["time"]["outputs"] = outputs
         data, provenance = self.simulate(end // DAY)
         dest = directory / "pk"
         dest.mkdir()

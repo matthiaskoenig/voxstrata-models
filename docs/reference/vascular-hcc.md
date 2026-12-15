@@ -114,3 +114,17 @@ SHA-256, fit identifiers, solver versions, covariates and oral pool before
 and after each dose. The generator records how many negative samples it
 sets to zero for solver roundoff within 10⁻¹⁴ mM. It rejects larger
 negative concentrations.
+
+### Vary the vessel set and snapshot schedule
+
+`--vessels` selects the graph directory. The generator copies its name
+and graphs into the study bundle. For a set covering the same 100 × 100 ×
+20 mm box, use `--voxel-um` to change the resolution. At 50 µm the full
+grid has 2000 × 2000 × 400 sites. Input generation only writes the scene
+description and model files. Check simulation memory and storage capacity
+before running a grid of this size.
+
+Add `--output-every-hours 6` to the oral study command for 116 snapshots
+over 28 days. This records baseline, 1, 2 and 4 hours and each six-hour
+interval through the final time. All snapshot times must coincide with
+the patch event clock. Constant-inlet and loading schedules stay unchanged.

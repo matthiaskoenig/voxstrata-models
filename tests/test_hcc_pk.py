@@ -10,7 +10,7 @@ import pytest
 
 from voxstrata_models.hcc_vascular import MODEL_PATH
 from voxstrata_models.studies.hcc_pk import DailyPK
-from voxstrata_models.studies.hcc_vascular import VascularStudy
+from voxstrata_models.studies.hcc_vascular import VascularStudy, generate
 
 DAY = 86400
 
@@ -81,3 +81,30 @@ def test_control_and_patient_settings(body: Path) -> None:
     assert not profile.to_numpy().any()
     with pytest.raises(ValueError, match="flat"):
         DailyPK(MODEL_PATH).simulate(1)
+
+
+def test_fine_grid_inputs_and_pk_snapshots(body: Path, tmp_path: Path) -> None:
+
+    trees = tmp_path / "Rectangle_quad_1000"
+    (trees / "graphs").mkdir(parents=True)
+    for tree in "APV":
+        (trees / "graphs" / f"{tree}.arrow").write_text(tree)
+    directory = tmp_path / "inputs"
+    settings = VascularStudy(voxel_um=50)
+    generate(directory, trees, settings, DailyPK(body, output_every_hours=6))
+    mesh = json.loads((directory / "scene.json").read_text())["mesh"]
+    assert mesh["path"] == trees.name
+    assert mesh["voxel_um"] == 50
+    assert (directory / mesh["path"] / "graphs/A.arrow").is_file()
+    study = json.loads((directory / "pk-daily.study.json").read_text())
+    outputs = study["time"]["outputs"]
+    assert outputs == [0, 3600, 7200, 14400, *range(21600, 28 * DAY + 1, 21600)]
+    assert len(outputs) == 116
+    for dose in (0, 4):
+        assert json.loads(
+            (directory / f"{dose}nM.study.json").read_text()
+        ) == settings.study(dose)
+    with pytest.raises(ValueError, match="align"):
+        DailyPK(body, output_every_hours=6).write_study(
+            tmp_path, VascularStudy(step_s=7200).study(0)
+        )
