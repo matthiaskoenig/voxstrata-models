@@ -36,6 +36,7 @@ from voxstrata_models.fat.models.model_fat import model_droplets_liver, model_fa
 from voxstrata_models.gdeobdtpa.models.model_liver import (
     model_liver as model_gdeobdtpa_liver,
 )
+from voxstrata_models.hcc.models.hcc_lenvatinib import model_hcc_lenvatinib
 from voxstrata_models.icg.models.model_liver import model_liver as model_icg_liver
 from voxstrata_models.iri.models.iri_liver import model_iri_liver
 from voxstrata_models.spt.models.spt_liver import model_spt_liver
@@ -48,6 +49,7 @@ INDEPENDENT: dict[str, Path] = {
     "droplets": TPM / "fat/models/output/droplets_liver.xml",
     "fat_liver": TPM / "fat/models/output/fat_liver.xml",
     "gdeobdtpa": TPM / "gdeobdtpa/models/output/models/gdeobdtpa_liver.xml",
+    "hcc": TPM / "hcc/models/output/hcc_lenvatinib.xml",
     "icg": TPM / "icg/models/output/models/icg_liver.xml",
     "iri": TPM / "iri/models/output/iri_liver.xml",
     "spt": TPM / "spt/models/output/models/spt_liver.xml",
@@ -58,6 +60,7 @@ CELL_MODELS: list[Model] = [
     model_apap_liver_minimal,
     model_droplets_liver,
     model_gdeobdtpa_liver,
+    model_hcc_lenvatinib,
     model_icg_liver,
     model_iri_liver,
     model_spt_liver,
@@ -156,6 +159,7 @@ def test_fat_liver_merges_with_the_other_cell_models(tmp_path: Path) -> None:
         model_apap_liver_minimal,
         model_fat_liver,
         model_gdeobdtpa_liver,
+        model_hcc_lenvatinib,
         model_icg_liver,
         model_iri_liver,
         model_spt_liver,

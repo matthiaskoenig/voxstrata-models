@@ -14,6 +14,7 @@ nav = [
     { "Acetaminophen" = "models/acetaminophen.md" },
     { "Fat and lipid droplets" = "models/fat.md" },
     { "Gd-EOB-DTPA" = "models/gdeobdtpa.md" },
+    { "HCC tissue fractions" = "models/hcc.md" },
     { "Indocyanine green" = "models/icg.md" },
     { "Ischemia-reperfusion injury" = "models/iri.md" },
     { "SPT" = "models/spt.md" },
@@ -32,6 +33,7 @@ nav = [
       { "Droplets with SPT" = "reports/fat/droplets_spt_liver.md" },
     ] },
     { "Gd-EOB-DTPA" = "reports/gdeobdtpa/index.md" },
+    { "HCC tissue fractions" = "reports/hcc/index.md" },
     { "Indocyanine green" = "reports/icg/index.md" },
     { "Ischemia-reperfusion injury" = [
       { "Ischemia-reperfusion injury" = "reports/iri/index.md" },
@@ -46,6 +48,9 @@ nav = [
       { "Tumor" = "reports/spt/spt_liver_tumor.md" },
     ] },
     { "Tumor growth" = "reports/tumor_growth/index.md" },
+  ] },
+  { "Studies" = [
+    { "HCC and lenvatinib" = "studies/hcc-lenvatinib.md" },
   ] },
   { "Voxel model concept" = "voxel-model-concept.md" },
   { "Research" = [

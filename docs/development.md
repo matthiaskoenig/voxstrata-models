@@ -15,6 +15,10 @@ uv run ruff format --check .
 uv run ty check --output-format concise
 ```
 
+Install `uv sync --locked --extra spatial` for the spatial-study reader. To include
+the native spatial end-to-end test, set `VOXSTRATA_BIN` to a Voxstrata executable
+with avascular support and run `uv run --extra spatial pytest -q -x`.
+
 The default test selection skips long simulations. Run
 `uv run pytest -q -x -m slow` to select those separately.
 
@@ -25,7 +29,7 @@ command after changing a model or its experiment. The generated
 `docs/reports/` and `site/` directories stay out of version control.
 
 ```bash
-uv sync --locked --group docs
+uv sync --locked --group docs --extra spatial
 uv run --no-sync python -m voxstrata_models.reports --output-dir docs/reports
 uv run --no-sync zensical build --clean --strict
 uv run --no-sync zensical serve

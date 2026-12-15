@@ -17,7 +17,7 @@ dependencies = [
     "pymetadata>=0.10.0",
     "python-libsbml>=5.21.1",
     "sbmlsim>=0.79.2",
-    "sbmlsim-core>=0.91.0",
+    "sbmlsim-core>=0.91.1",
     "sbmlutils>=0.23.0",
 ]
 
@@ -25,6 +25,9 @@ dependencies = [
 Homepage = "https://github.com/matthiaskoenig/voxstrata-models"
 Issues = "https://github.com/matthiaskoenig/voxstrata-models/issues"
 Documentation = "https://matthiaskoenig.github.io/voxstrata-models/"
+
+[project.optional-dependencies]
+spatial = ["zarr>=3.4.2"]
 
 [dependency-groups]
 dev = [
