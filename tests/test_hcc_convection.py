@@ -13,6 +13,7 @@ import pytest
 from voxstrata_models.hcc import COMPOSITION_PATH, HCCParameters
 from voxstrata_models.studies.hcc_convection import (
     Channel,
+    _settings,
     discrete_steady,
     generate,
     main,
@@ -50,6 +51,13 @@ def test_matched_reservoirs_and_darcy_units(tmp_path: Path) -> None:
     assert replace(
         settings, parameters=HCCParameters(phi_ext=0.4)
     ).peclet == pytest.approx(1.5)
+
+
+def test_rotated_channel_roundtrip() -> None:
+    channel = Channel(semiaxes_um=(1000, 500, 250), rotation_deg=(15, -20, 30))
+    study = json.loads(json.dumps(channel.study(4)))
+    assert _settings(study) == channel
+    assert all("radius_um" not in p for p in study["voxel"]["initial_states"])
 
 
 def test_independent_continuum_and_discrete_limits() -> None:
