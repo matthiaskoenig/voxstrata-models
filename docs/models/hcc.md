@@ -73,10 +73,19 @@ field links rather than a separate phase-manifest parser.
 | Local component | Standard phase key | Distinguishing metadata |
 | --- | --- | --- |
 | Extracellular fluid | `interstitial_fluid` | Free extracellular lenvatinib storage |
-| Sensitive tumor | `cell` | HCC population, drug-sensitive phenotype |
-| Resistant tumor | `cell` | HCC population, drug-resistant phenotype |
+| Sensitive tumor | `cell` | HCC population, lenvatinib-sensitive response |
+| Resistant tumor | `cell` | HCC population, lenvatinib-resistant response |
 | Dead tumor | `necrotic_material` | Retained tumor debris |
-| Healthy-liver remainder | `cell` | Background liver occupancy in the closure |
+| Background-liver remainder | Unresolved aggregate | Background occupancy without a resolved material breakdown |
+
+The packaged `hcc/composition.json` records these bindings and the derived
+`tissue`, `tumor_derived` and `viable_tumor` groups. Groups add no volume.
+The healthy-liver remainder is an aggregate because the current equations do
+not resolve its hepatocytes, matrix or other constituents. It is not a measured
+hepatocyte volume. The `necrotic_material` key classifies retained dead material
+without asserting that the equations model a specific death mechanism.
+See [identity and neighborhoods](../reference/identity-neighborhoods.md) for the
+Python API, uncertainty handling and spatial coupling contract.
 
 ## Configuring a point simulation
 

@@ -2,11 +2,14 @@
 
 from pathlib import Path
 
+from voxstrata_models.hcc.identity import COMPOSITION, COMPOSITION_PATH
 from voxstrata_models.hcc.parameters import HCCParameters
 from voxstrata_models.hcc.simulation import run_timecourse
 
 __all__ = [
     "BASE_PATH",
+    "COMPOSITION",
+    "COMPOSITION_PATH",
     "MODEL_BASE_PATH",
     "MODEL_PATH",
     "RESULTS_PATH",

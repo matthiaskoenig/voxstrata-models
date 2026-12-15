@@ -27,8 +27,11 @@ occupancy within a fixed storage volume. Its explicit `Vvoxel` compartment and
 whole-voxel fraction readouts follow the implemented
 [voxel-volume convention](reference/voxel-volume.md). The study records the exact
 native engine revision with its input hashes.
-It does not implement the general phase descriptor, changing fluid storage or
-material feedback proposed below.
+The [composition contract](reference/identity-neighborhoods.md) now records
+material leaves, unresolved aggregates and biological identity for HCC.
+The native engine adds opt-in frozen neighborhood inputs on avascular CPU
+grids. Changing fluid storage, automatic material feedback and the general
+organ manifest proposed below remain future work.
 
 Shared factories now scale all active exports from a voxel reference. Composition
 rejects conflicting fixed-volume initialization and growing-volume laws before
@@ -48,7 +51,7 @@ Let `H` be the geometric voxel volume in litres and `theta` its tissue fraction.
 
 Use the [standard phase keys](reference/phase-keys.md) for material identity. Local instance names such as `blood` and `hepatocyte` remain model-specific: the `phase_key` is `plasma` for plasma-equivalent blood storage and `cell` for a hepatocyte population. These keys classify material; they do not activate a new simulator law or field.
 
-Use a hierarchy with **only leaves contributing to the sum**. A phase is a material with a volume budget. A population identifies a cell phenotype. A process defines a rate. An SBML compartment gives the space in which a species is measured. These concepts can be related without requiring one compartment per phase.
+Use a hierarchy with **only leaves contributing to the sum**. A phase is a material with a volume budget. A population identifies a biological cohort. Phenotype and drug-specific response describe that cohort separately. A process defines a rate. An SBML compartment gives the space in which a species is measured. These concepts can be related without requiring one compartment per phase. The implemented [identity and neighborhood contract](reference/identity-neighborhoods.md) binds HCC readouts to this hierarchy and keeps image uncertainty separate from physical composition.
 
 | Proposed leaf or group | Accounting and behavior | Default display |
 | --- | --- | --- |

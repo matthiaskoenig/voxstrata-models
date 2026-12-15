@@ -61,6 +61,7 @@ nav = [
   ] },
   { "Reference" = [
     { "Phase and property keys" = "reference/phase-keys.md" },
+    { "Identity and neighborhoods" = "reference/identity-neighborhoods.md" },
     { "Voxel volume and scaling" = "reference/voxel-volume.md" },
   ] },
   { "Development" = "development.md" },
