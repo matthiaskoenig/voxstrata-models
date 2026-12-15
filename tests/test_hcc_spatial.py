@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from voxstrata_models.hcc import MODEL_PATH, HCCParameters
+from voxstrata_models.hcc import COMPOSITION_PATH, MODEL_PATH, HCCParameters
 from voxstrata_models.studies.hcc_lenvatinib import (
     DAY,
     DEFAULT_BATHS,
@@ -28,6 +28,9 @@ from voxstrata_models.studies.hcc_lenvatinib import (
 def test_native_study_inputs(tmp_path: Path) -> None:
     paths = generate(tmp_path, Benchmark(), DEFAULT_BATHS)
     assert (tmp_path / MODEL_PATH.name).read_bytes() == MODEL_PATH.read_bytes()
+    assert (
+        tmp_path / COMPOSITION_PATH.name
+    ).read_bytes() == COMPOSITION_PATH.read_bytes()
     assert json.loads((tmp_path / "scene.json").read_text()) == SCENE
     for path, bath in zip(paths, DEFAULT_BATHS, strict=True):
         doc = json.loads(path.read_text())
@@ -63,6 +66,20 @@ def test_seed_and_parameter_override() -> None:
     assert all(s["outside"] == 0 for s in states)
     np.testing.assert_allclose([s["inside"] for s in states], [0.45, 0.15, 0])
     assert {"id": "kd_tumor", "value": 0} in doc["cells"]["parameters"]
+
+
+def test_reject_inconsistent_composition_before_native_run(tmp_path: Path) -> None:
+    """The HCC reducer must not contradict a recorded semantic interpretation."""
+    (path,) = generate(tmp_path / "inputs", Benchmark(days=1), (0.0,))
+    sidecar = json.loads(COMPOSITION_PATH.read_text())
+    sidecar["pools"][4]["fraction_symbol"] = "missing_sensitivity"
+    (path.parent / COMPOSITION_PATH.name).write_text(json.dumps(sidecar))
+    # A missing executable would fail if preflight validation did not run first.
+    with pytest.raises(ValueError, match="HCC readout contract"):
+        run(path, str(tmp_path / "no-executable"), 2)
+    assert not (tmp_path / "runs").exists()
+    with pytest.raises(ValueError, match="HCC readout contract"):
+        read_case(path.parent / "result.zarr")
 
 
 @pytest.mark.parametrize(
@@ -127,7 +144,11 @@ def test_native_untreated(tmp_path: Path) -> None:
         Benchmark(days=1, parameters=HCCParameters(phi_ext=0.4)),
         (0.0,),
     )
-    frame, _, _ = read_case(run(path, os.environ["VOXSTRATA_BIN"], 2))
+    store = run(path, os.environ["VOXSTRATA_BIN"], 2)
+    assert (
+        store.parent / COMPOSITION_PATH.name
+    ).read_bytes() == COMPOSITION_PATH.read_bytes()
+    frame, _, _ = read_case(store)
     assert (frame.seed_voxels == 552).all()
     assert frame.tumor_mm3.iloc[0] == pytest.approx(0.06624)
     np.testing.assert_allclose(frame.f_voxel_ext, 0.4)

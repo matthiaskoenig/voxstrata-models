@@ -13,8 +13,14 @@ import numpy as np
 import pandas as pd
 from sbmlsim.plot.chart import Chart, ChartAxis
 
-from voxstrata_models.hcc import MODEL_PATH, HCCParameters
+from voxstrata_models.hcc import (
+    COMPOSITION,
+    COMPOSITION_PATH,
+    MODEL_PATH,
+    HCCParameters,
+)
 from voxstrata_models.hcc.parameters import TISSUE_PHASES
+from voxstrata_models.identities import CompositionDefinition
 
 DAY = 86400
 MM_TO_NM = 1e6
@@ -141,6 +147,9 @@ def generate(
         )
     write_json(directory / "scene.json", SCENE)
     shutil.copyfile(MODEL_PATH, directory / MODEL_PATH.name)
+    # A portable semantic sidecar, separate from the native study/1 execution
+    # contract. It describes existing readouts and adds no simulation states.
+    shutil.copyfile(COMPOSITION_PATH, directory / COMPOSITION_PATH.name)
     paths = []
     for bath, doc in documents:
         path = directory / (str(float(bath)).removesuffix(".0") + "nM.study.json")
@@ -149,11 +158,27 @@ def generate(
     return paths
 
 
+def _composition_sidecar(path: Path) -> bytes | None:
+    """Keep the fixed HCC reducer and any recorded interpretation consistent.
+
+    Legacy stores have no sidecar and retain the packaged HCC interpretation.
+    This driver is specific to HCC; other compositions need their own reducer.
+    """
+    if not path.exists():
+        return None
+    payload = path.read_bytes()
+    definition = CompositionDefinition.from_json(payload.decode("utf-8"))
+    if definition != COMPOSITION:
+        raise ValueError(f"{path}: composition differs from the HCC readout contract.")
+    return payload
+
+
 def run(path: Path, binary: str, threads: int) -> Path:
     """Run one study in a new directory, keeping the native result/5 store."""
     out = path.parent.parent / "runs" / path.name.removesuffix(".study.json")
     if out.exists():
         raise FileExistsError(f"Native run directory already exists: {out}")
+    composition = _composition_sidecar(path.parent / COMPOSITION_PATH.name)
     subprocess.run(
         [
             binary,
@@ -168,6 +193,9 @@ def run(path: Path, binary: str, threads: int) -> Path:
         ],
         check=True,
     )
+    if composition is not None:
+        # Keep interpretation beside the store without changing result/5 metadata.
+        (out / COMPOSITION_PATH.name).write_bytes(composition)
     return out / "result.zarr"
 
 
@@ -177,6 +205,7 @@ def read_case(
     """Reduce native float32 images in double precision, one time at a time."""
     import zarr
 
+    _composition_sidecar(store.parent / COMPOSITION_PATH.name)
     root = zarr.open_group(store, mode="r")
     meta: Any = root.attrs["voxstrata"]
     if meta["contract"] != "result/5" or meta["grid"] != {
@@ -230,6 +259,7 @@ def read_case(
             and np.allclose(np.sum(whole, axis=0), 1.0, rtol=0, atol=1e-6)
         ):
             raise ValueError(f"{store} at {t}s: inconsistent whole-voxel fractions.")
+        COMPOSITION.evaluate(dict(zip(VOXEL_PHASES, whole, strict=True)), atol=1e-6)
         if not (
             np.isfinite(drug).all()
             and drug.min() >= -1e-7
@@ -312,7 +342,7 @@ def plot_composition(frame: pd.DataFrame, path: Path) -> None:
         ("f_voxel_sensitive", "Sensitive tumor", "#db6737"),
         ("f_voxel_resistant", "Resistant tumor", "#674692"),
         ("f_voxel_dead", "Dead tumor", "#d9ab39"),
-        ("f_voxel_liver", "Healthy liver", "#79b899"),
+        ("f_voxel_liver", "Background liver", "#79b899"),
         ("f_voxel_ext", "Extracellular fluid", "#76b7e5"),
     )
     for i, (bath, case) in enumerate(groups):
@@ -492,6 +522,7 @@ def summarize(stores: list[Path], destination: Path) -> None:
     plot_composition(frame, destination / "composition.svg")
     case, _, images = min(results, key=lambda r: abs(r[1]["bath_nM"] - 4))
     write_json(destination / "provenance.json", records)
+    write_json(destination / COMPOSITION_PATH.name, COMPOSITION.to_dict())
     plot_slices(case, images, destination / "slices.svg")
     profiles = pd.concat(
         [transport_profile(store) for store in stores], ignore_index=True
