@@ -115,6 +115,8 @@ def test_exclusive_cli(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     argv = [
         "hcc_exclusive",
         str(directory),
+        "--n",
+        "60",
         "--parameter",
         "f_tumor_initial=1",
         "--parameter",
@@ -134,6 +136,7 @@ def test_exclusive_cli(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert study["voxel"]["exclusive"]["tumor_fraction"] == 1
     assert study["voxel"]["exclusive"]["rotation_deg"] == [15, 30, 45]
     assert study["fields"][0]["porosity"] == 0.3
+    assert json.loads((directory / "scene.json").read_text())["mesh"]["voxel_um"] == 50
     assert study["perfusion"]["boundaries"][0]["pressure"] == 0
     inputs = {p["id"]: p["value"] for p in study["cells"]["parameters"]}
     assert inputs["k_resistance_tumor"] == 1e-7

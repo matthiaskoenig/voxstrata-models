@@ -35,6 +35,9 @@ with `exclusive/1` support and its `createVoxelSimulation` API. The native
 CLI does not run this variant. The default 3 mm cube has 20 sites per
 edge, a 60 Pa pressure drop along x, a 4 nM inlet and a drug-free outlet.
 The 28-day study records the initial state, six hours and each day.
+Use `--n 60` for 50 µm voxels in the 3 mm box (216,000 sites).
+The browser supports up to 60 sites per edge; this resolution requires
+larger memory budgets and takes longer than the default 20³ grid.
 Use `--pressure-drop-pa 0` for equal reservoir pressures. Fluid can
 still move as sites clear and refill.
 
@@ -157,7 +160,7 @@ is 0.08832 mm³.
 
 | Initialization goal | Sites inside the seed | Initial tumor volume |
 | --- | --- | --- |
-| Preserve burden | Grow connected clones within the eligible region. Rounding `552 * f_tumor_initial` gives 110 tumor sites and 442 H. The clones may occupy only part of the ellipsoid. | 0.088 mm³, about 0.36% below the reference |
+| Preserve burden | Fill a smaller centered ellipsoid in normalized radial order. Rounding `552 * f_tumor_initial` gives 110 tumor sites and 442 H, retaining the axis proportions and rotation. | 0.088 mm³, about 0.36% below the reference |
 | Preserve dense lesion extent | Fill all 552 sites with tumor. | 0.4416 mm³, five times the reference |
 
 For either mode, round `f_res_tumor` times the tumor count to obtain the
@@ -172,12 +175,16 @@ resulting tumor volume is 0.081 mm³. For the dense alternative use
 `--parameter f_tumor_initial=1`, which gives 0.3996 mm³.
 
 Growth of the initial region starts at the eligible site nearest the
-center and traverses connected faces in shells. A seeded founder within
-that tumor starts the resistant subset. Each connected component of a
-phenotype defines a clone. The seed defaults to 42. Record it together
-with the grid and geometry, since changing resolution changes the map.
-Repeat across seeds to assess sensitivity to the initial arrangement
-and subsequent stochastic events. A positive tumor fraction that rounds
+center in ellipsoidal coordinates and expands through face neighbors
+in increasing normalized radial distance. This keeps both spherical and
+stretched starts rounded, with exact rounded patch counts. The resistant
+subset expands from the same center, forming a core surrounded by sensitive
+tumor. Each connected component of a phenotype defines a clone. Geometry
+is independent of the random seed, which defaults to 42 and controls
+subsequent stochastic events. Record the seed together with grid and
+geometry; compare repeated seeds to assess event variability. Curved
+boundaries remain voxelized and become smoother under refinement.
+A positive tumor fraction that rounds
 to zero sites requires a finer grid or a larger seed. Use exactly zero
 for a tumor-free control.
 

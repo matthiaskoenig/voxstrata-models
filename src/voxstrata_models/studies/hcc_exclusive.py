@@ -41,12 +41,12 @@ class ExclusiveChannel:
     def scene(self) -> dict[str, Any]:
         """Build the avascular channel geometry in µm."""
         if (
-            not 1 <= self.n <= 30
+            not 1 <= self.n <= 60
             or not math.isfinite(self.length_um)
             or self.length_um <= 0
         ):
             raise ValueError(
-                "Require 1 to 30 sites per edge and a positive finite length."
+                "Require 1 to 60 sites per edge and a positive finite length."
             )
         return {
             "version": "scene/1",
