@@ -7,6 +7,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from voxstrata_models.hcc import COMPOSITION_PATH, HCCParameters
@@ -139,6 +140,38 @@ def test_decimal_dose_logs_cannot_collide(tmp_path: Path) -> None:
     for dose in ("0.1nM", "0.4nM"):
         run_native(binary, sha256(binary), Path(dose), tmp_path / dose, 1)
         assert (tmp_path / f"{dose}.log").read_text().strip() == dose
+
+
+def test_published_paired_reference() -> None:
+    """The report preserves the matched study, voxel budget and response data."""
+    report = Path(__file__).parents[1] / "docs/studies/hcc-convection"
+    trace = pd.read_csv(report / "timecourses.csv")
+    assert len(trace) == 8 * 336
+    assert set(trace["mode"]) == {"diffusion", "convection"}
+    columns = [
+        f"center_f_voxel_{name}"
+        for name in ("sensitive", "resistant", "dead", "liver", "ext")
+    ]
+    np.testing.assert_allclose(trace[columns].sum(axis=1), 1, atol=1e-7)
+    assert trace[columns].min().min() >= 0
+    final = trace[trace.day == 168].pivot(
+        index="bath_nM", columns="mode", values="viable_mm3"
+    )
+    assert len(final) == 4
+    assert final.loc[0, "diffusion"] == pytest.approx(
+        final.loc[0, "convection"], abs=1e-12
+    )
+    assert final.loc[4, "convection"] == pytest.approx(0.0247178, rel=1e-5)
+    assert (
+        final.loc[[0.4, 4, 40], "convection"] < final.loc[[0.4, 4, 40], "diffusion"]
+    ).all()
+    records = json.loads((report / "provenance.json").read_text())
+    assert len(records) == 8
+    assert all(not record["engine"]["dirty"] for record in records)
+    assert max(record["max_relative_balance_residual"] for record in records) < 1e-12
+    assert (
+        max(record["max_profile_error_fraction_of_inlet"] for record in records) < 0.04
+    )
 
 
 @pytest.mark.skipif(

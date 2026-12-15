@@ -116,6 +116,13 @@ Select `lenvatinib` and **lenvatinib flux** for substance transport, or
 zero fluid velocity but still has diffusive drug transport. Keep each
 Zarr directory intact when copying or importing it.
 
+![Native 4 nM result at six hours, with pressure and downstream fluid-velocity arrows](hcc-convection/viewer-fluid.png)
+
+The native viewer shows pressure in Pa and fluid velocity in µm/s at six
+hours. A separate [substance-flux view](hcc-convection/viewer-flux.png)
+shows the lenvatinib concentration with its total-flux arrows. Extracellular
+amounts are labeled from the native field metadata.
+
 The stored superficial velocity is in µm/s. Drug flux is in mM µm/s;
 the report multiplies it by `1e6` for nM µm/s. Snapshot vectors describe
 the instantaneous face rates at that state. Cumulative balance totals
