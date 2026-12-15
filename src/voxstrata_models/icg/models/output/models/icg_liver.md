@@ -43,6 +43,7 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{Vbi}$ | `Vbi` | bile | $0.0507142857142857$ | l | ✓ |
 | $\mathrm{Vfeces}$ | `Vfeces` | feces | $1$ | l | ✓ |
 | $\mathrm{Vbil}$ | `Vbil` | bilirubin compartment | $1$ | l | ✓ |
+| $\mathrm{Vvoxel}$ | `Vvoxel` | reference liver voxel volume | $5.55071428571429$ | l | ✓ |
 
 ## Species
 
@@ -60,6 +61,12 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | --- | --- | --- | --- | --- | :---: |
 | $f_{\mathrm{tpm}}$ | `f_tpm` | global flag for porous media modifications | $0$ | \- | ✓ |
 | $\mathrm{LIVER2BILE}_{\mathrm{icg\_flux}}$ | `LIVER2BILE_icg_flux` | value for out solute flux from pm simulation | $0$ | mmol/min | ✓ |
+| $\mathrm{LIVER2BILE}_{\mathrm{icg\_flux\_ref}}$ | `LIVER2BILE_icg_flux_ref` | value for out solute flux from pm simulation at reference voxel size | $0$ | mmol/min | ✓ |
+| $\mathrm{BODY2LIVER}_{\mathrm{icg\_flux\_ref}}$ | `BODY2LIVER_icg_flux_ref` | BODY2LIVER\_icg\_flux at reference voxel size | $0$ | mmol/min | ✓ |
+| $\mathrm{LIVER2BODY}_{\mathrm{icg\_flux\_ref}}$ | `LIVER2BODY_icg_flux_ref` | LIVER2BODY\_icg\_flux at reference voxel size | $0$ | mmol/min | ✓ |
+| $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vext relative to reference voxel volume |  | \- |  |
+| $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | Vli relative to reference voxel volume |  | \- |  |
+| $f_{\mathrm{voxel\_bile}}$ | `f_voxel_bile` | Vbi relative to reference voxel volume |  | \- |  |
 | $\mathrm{ICGIM}_{\mathrm{Vmax}}$ | `ICGIM_Vmax` | Vmax for icg import | $0.0369598840327503$ | mmol/min/l | ✓ |
 | $\mathrm{ICGIM}_{\mathrm{Km}}$ | `ICGIM_Km` | Km icg of icg import | $0.021659178617926$ | mmol/l | ✓ |
 | $\mathrm{ICGIM}_{\mathrm{ki\_bil}}$ | `ICGIM_ki_bil` | Ki bilirubin of icg import | $0.02$ | mmol/l | ✓ |
@@ -76,10 +83,28 @@ The model starts with these values at $t = 0$.
 
 $$
 \begin{aligned}
+\mathrm{Vext} &= 4 \cdot \frac{\mathrm{Vvoxel}}{5.55071428571429} \\[1ex]
+\mathrm{Vli} &= 1.5 \cdot \frac{\mathrm{Vvoxel}}{5.55071428571429} \\[1ex]
+\mathrm{Vbi} &= 0.0507142857142857 \cdot \frac{\mathrm{Vvoxel}}{5.55071428571429} \\[1ex]
+\mathrm{Vfeces} &= 1 \cdot \frac{\mathrm{Vvoxel}}{5.55071428571429} \\[1ex]
+\mathrm{Vbil} &= 1 \cdot \frac{\mathrm{Vvoxel}}{5.55071428571429} \\[1ex]
 \mathrm{icg}_{\mathrm{ext}} &= 0 \\[1ex]
 \mathrm{icg} &= 0 \\[1ex]
 \mathrm{icg}_{\mathrm{bi}} &= 0 \\[1ex]
-\mathrm{icg}_{\mathrm{feces}} &= 0 \cdot \mathrm{Vfeces}
+\mathrm{icg}_{\mathrm{feces}} &= 0 \cdot \mathrm{Vfeces} \\[1ex]
+\mathrm{LIVER2BILE}_{\mathrm{icg\_flux}} &= \mathrm{LIVER2BILE}_{\mathrm{icg\_flux\_ref}} \cdot \frac{\mathrm{Vvoxel}}{5.55071428571429} \\[1ex]
+\mathrm{BODY2LIVER}_{\mathrm{icg\_flux}} &= \mathrm{BODY2LIVER}_{\mathrm{icg\_flux\_ref}} \cdot \frac{\mathrm{Vvoxel}}{5.55071428571429} \\[1ex]
+\mathrm{LIVER2BODY}_{\mathrm{icg\_flux}} &= \mathrm{LIVER2BODY}_{\mathrm{icg\_flux\_ref}} \cdot \frac{\mathrm{Vvoxel}}{5.55071428571429}
+\end{aligned}
+$$
+
+The assignment rules hold at every time $t$:
+
+$$
+\begin{aligned}
+f_{\mathrm{voxel\_ext}} &= \frac{\mathrm{Vext}}{\mathrm{Vvoxel}} \\[1ex]
+f_{\mathrm{voxel\_tissue}} &= \frac{\mathrm{Vli}}{\mathrm{Vvoxel}} \\[1ex]
+f_{\mathrm{voxel\_bile}} &= \frac{\mathrm{Vbi}}{\mathrm{Vvoxel}}
 \end{aligned}
 $$
 

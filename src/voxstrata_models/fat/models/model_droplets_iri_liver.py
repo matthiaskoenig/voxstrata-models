@@ -114,17 +114,9 @@ _couple_beta_oxidation(model_droplets_iri_liver)
 
 if __name__ == "__main__":
     from sbmlsim_core import OdeSystem
-    from sbmlutils.factory import create_model
 
-    from voxstrata_models.fat import MODEL_PATH_DROPLETS_IRI_LIVER
+    from voxstrata_models.common.factory import create_sbml
+    from voxstrata_models.fat import MODEL_BASE_PATH
 
-    results = create_model(
-        model=model_droplets_iri_liver,
-        filepath=MODEL_PATH_DROPLETS_IRI_LIVER,
-        sbml_level=3,
-        sbml_version=2,
-    )
-
-    # ODE equations
-    ode_system = OdeSystem.from_sbml(results.sbml_path)
-    ode_system.write(results.sbml_path.with_suffix(".md"))
+    sbml_path = create_sbml(model_droplets_iri_liver, MODEL_BASE_PATH)
+    OdeSystem.from_sbml(sbml_path).write(sbml_path.with_suffix(".md"))

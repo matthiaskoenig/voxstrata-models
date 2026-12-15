@@ -13,6 +13,7 @@ from sbmlsim_core import OdeSystem
 from sbmlutils.factory import Model, create_model
 
 from voxstrata_models.common.cell import declare_calculated_parameters
+from voxstrata_models.common.voxel import add_voxel_reference
 
 type Results = dict[str, dict[str, Any]]
 
@@ -65,6 +66,7 @@ def create_sbml(model: Model | list[Model], output_dir: Path) -> Path:
         The path of the SBML file.
     """
     parts = deepcopy(model if isinstance(model, list) else [model])
+    add_voxel_reference(parts)
     for part in parts:
         declare_calculated_parameters(part)
     return create_model(

@@ -7,13 +7,11 @@ tumor cells above a threshold; sorafenib inhibits the secretion.
 from pkpdsim.templates import creators
 from sbmlutils.factory import (
     AssignmentRule,
-    FactoryResult,
     Model,
     Parameter,
     Reaction,
     Species,
     UnitDefinition,
-    create_model,
 )
 from sbmlutils.metadata import SBO
 
@@ -174,14 +172,8 @@ model_spt_liver_tumor: Model = _m
 if __name__ == "__main__":
     from sbmlsim_core import OdeSystem
 
+    from voxstrata_models.common.factory import create_sbml
     from voxstrata_models.spt import MODEL_BASE_PATH
 
-    results: FactoryResult = create_model(
-        model=model_spt_liver_tumor,
-        filepath=MODEL_BASE_PATH / f"{model_spt_liver_tumor.sid}.xml",
-        sbml_level=3,
-        sbml_version=2,
-    )
-    # create odes
-    ode_system = OdeSystem.from_sbml(results.sbml_path)
-    ode_system.write(MODEL_BASE_PATH / f"{model_spt_liver_tumor.sid}.md")
+    sbml_path = create_sbml(model_spt_liver_tumor, MODEL_BASE_PATH)
+    OdeSystem.from_sbml(sbml_path).write(sbml_path.with_suffix(".md"))

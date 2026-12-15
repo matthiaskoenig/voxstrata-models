@@ -2,7 +2,7 @@
   {
     "engine": {
       "version": "0.2.0-rc.2",
-      "commit": "99f8bb7a8d53fb204e3562eaf8fd54a203344ad2",
+      "commit": "02a9fed7a66951db14d94fb6d25caa827cbe315b",
       "dirty": false,
       "profile": "release",
       "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
@@ -11,8 +11,8 @@
     "simulation": {
       "study": {
         "name": "0nM.study.json",
-        "sha256": "b44210c5746562dcd254c7bf2026d024f4288bac1f451250b90d0884f7061522",
-        "bytes": 6692,
+        "sha256": "797fa7007c1b5593efa3938aaebf88f28baf59a3757ea35acc7debe0aeed4674",
+        "bytes": 6970,
         "stored": "inputs/0nM.study.json"
       },
       "scene": {
@@ -24,8 +24,8 @@
       "vessels": null,
       "cell_model": {
         "name": "hcc_lenvatinib.xml",
-        "sha256": "ebd31b2448ebabf714f741a5be94431179a07c95debbd889a696a8b9a831eb4d",
-        "bytes": 19644,
+        "sha256": "f5e9e326ba6833a3e019c332147c499472568f65e552228a1d6aa912a69a4f52",
+        "bytes": 27816,
         "stored": "inputs/hcc_lenvatinib.xml"
       }
     },
@@ -50,7 +50,7 @@
   {
     "engine": {
       "version": "0.2.0-rc.2",
-      "commit": "99f8bb7a8d53fb204e3562eaf8fd54a203344ad2",
+      "commit": "02a9fed7a66951db14d94fb6d25caa827cbe315b",
       "dirty": false,
       "profile": "release",
       "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
@@ -59,8 +59,8 @@
     "simulation": {
       "study": {
         "name": "0.4nM.study.json",
-        "sha256": "2cf7b3e3b172c8a458949268a9a0c34dcd68e3c5b5899be65c8f71caae1fe4a5",
-        "bytes": 6711,
+        "sha256": "e9be85b79b87a794d81727d6eaa46798def7ab5d7ffabd334bf38f7a460a0ec9",
+        "bytes": 6989,
         "stored": "inputs/0.4nM.study.json"
       },
       "scene": {
@@ -72,8 +72,8 @@
       "vessels": null,
       "cell_model": {
         "name": "hcc_lenvatinib.xml",
-        "sha256": "ebd31b2448ebabf714f741a5be94431179a07c95debbd889a696a8b9a831eb4d",
-        "bytes": 19644,
+        "sha256": "f5e9e326ba6833a3e019c332147c499472568f65e552228a1d6aa912a69a4f52",
+        "bytes": 27816,
         "stored": "inputs/hcc_lenvatinib.xml"
       }
     },
@@ -98,7 +98,7 @@
   {
     "engine": {
       "version": "0.2.0-rc.2",
-      "commit": "99f8bb7a8d53fb204e3562eaf8fd54a203344ad2",
+      "commit": "02a9fed7a66951db14d94fb6d25caa827cbe315b",
       "dirty": false,
       "profile": "release",
       "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
@@ -107,8 +107,8 @@
     "simulation": {
       "study": {
         "name": "4nM.study.json",
-        "sha256": "c86f58f61e8081282b4caef5ce0044b24a396be8d0de8701c6a4dc20eb8f491b",
-        "bytes": 6694,
+        "sha256": "92e42c8ca4d09e88a322733754deac089874c37d224f69af03c66a1ccd54ff8d",
+        "bytes": 6972,
         "stored": "inputs/4nM.study.json"
       },
       "scene": {
@@ -120,8 +120,8 @@
       "vessels": null,
       "cell_model": {
         "name": "hcc_lenvatinib.xml",
-        "sha256": "ebd31b2448ebabf714f741a5be94431179a07c95debbd889a696a8b9a831eb4d",
-        "bytes": 19644,
+        "sha256": "f5e9e326ba6833a3e019c332147c499472568f65e552228a1d6aa912a69a4f52",
+        "bytes": 27816,
         "stored": "inputs/hcc_lenvatinib.xml"
       }
     },
@@ -146,7 +146,7 @@
   {
     "engine": {
       "version": "0.2.0-rc.2",
-      "commit": "99f8bb7a8d53fb204e3562eaf8fd54a203344ad2",
+      "commit": "02a9fed7a66951db14d94fb6d25caa827cbe315b",
       "dirty": false,
       "profile": "release",
       "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
@@ -155,8 +155,8 @@
     "simulation": {
       "study": {
         "name": "40nM.study.json",
-        "sha256": "0eda0b55d5d9b70949bfa0bf478bc5835e66f8b6dd2f34d4d1dff2be91380bf7",
-        "bytes": 6694,
+        "sha256": "81e99d8849cf5f7860d0329dafcacef58dcbad016df53128c084d4b2c3fd68cb",
+        "bytes": 6972,
         "stored": "inputs/40nM.study.json"
       },
       "scene": {
@@ -168,8 +168,8 @@
       "vessels": null,
       "cell_model": {
         "name": "hcc_lenvatinib.xml",
-        "sha256": "ebd31b2448ebabf714f741a5be94431179a07c95debbd889a696a8b9a831eb4d",
-        "bytes": 19644,
+        "sha256": "f5e9e326ba6833a3e019c332147c499472568f65e552228a1d6aa912a69a4f52",
+        "bytes": 27816,
         "stored": "inputs/hcc_lenvatinib.xml"
       }
     },

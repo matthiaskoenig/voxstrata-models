@@ -6,13 +6,11 @@ to its maximum `cft_max`.
 
 from pkpdsim.templates import creators, terms_of_use
 from sbmlutils.factory import (
-    FactoryResult,
     Model,
     Parameter,
     Reaction,
     Species,
     UnitDefinition,
-    create_model,
 )
 from sbmlutils.metadata import (
     SBO,
@@ -121,15 +119,8 @@ model_tumor_growth = _m
 if __name__ == "__main__":
     from sbmlsim_core import OdeSystem
 
+    from voxstrata_models.common.factory import create_sbml
     from voxstrata_models.tumor_growth import MODEL_BASE_PATH
 
-    # SBML model
-    results: FactoryResult = create_model(
-        filepath=MODEL_BASE_PATH / f"{model_tumor_growth.sid}.xml",
-        model=model_tumor_growth,
-        sbml_level=3,
-        sbml_version=2,
-    )
-    # create ODEs
-    ode_system = OdeSystem.from_sbml(results.sbml_path)
-    ode_system.write(results.sbml_path.with_suffix(".md"))
+    sbml_path = create_sbml(model_tumor_growth, MODEL_BASE_PATH)
+    OdeSystem.from_sbml(sbml_path).write(sbml_path.with_suffix(".md"))

@@ -9,7 +9,8 @@ to resolve:
   `1 - (1 - a) * (1 - b)`, the cell dies from any of them,
 - the default of the point input `Vext` is the one of the first model,
 - models with a settable `Vli` move onto `Vli_nofat` when one model calculates `Vli`,
-- a compartment which a rule of one model calculates is taken from that model.
+- a compartment which a rule of one model calculates is taken from that model
+  only if no initial assignment also defines it.
 """
 
 from collections.abc import Sequence
@@ -163,6 +164,19 @@ def merge_cell_models(models: Sequence[Model], sid: str) -> Model:
     Raises:
         ValueError: if an element differs between the models, naming the element.
     """
+    # SBML 20803 also applies across model boundaries. Check before moving
+    # cytosol species, since a fixed tissue budget cannot be moved onto the
+    # non-lipid volume of a growing cell without changing its meaning.
+    calculated = {rule.variable: model.sid for model in models for rule in model.rules}
+    for model in models:
+        for assignment in model.assignments:
+            target = assignment.symbol
+            if target in calculated:
+                raise ValueError(
+                    f"Cannot merge '{target}': initial assignment in '{model.sid}' "
+                    f"conflicts with assignment rule in '{calculated[target]}'."
+                )
+
     parts = [deepcopy(model) for model in models]
 
     if any(rule.variable == "Vli" for model in parts for rule in model.rules):

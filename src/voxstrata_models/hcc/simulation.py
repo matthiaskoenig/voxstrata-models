@@ -7,7 +7,13 @@ import pandas as pd
 from sbmlsim.simulation import Simulation
 from sbmlsim.simulator import Simulator
 
-from voxstrata_models.hcc.parameters import DEFAULT_PARAMETERS, HCCParameters
+from voxstrata_models.hcc.parameters import (
+    DEFAULT_PARAMETERS,
+    DEFAULT_VOXEL_LITERS,
+    TISSUE_PHASES,
+    TRANSFERS,
+    HCCParameters,
+)
 
 MINUTES_PER_DAY = 1440
 SELECTIONS = (
@@ -20,11 +26,15 @@ SELECTIONS = (
     "f_liver",
     "f_viable",
     "f_tumor",
-    "growth_sensitive",
-    "growth_resistant",
-    "regression_resistant",
-    "kill_sensitive",
-    "clear_dead",
+    *TRANSFERS,
+    "Vvoxel",
+    "Vext",
+    "Vli",
+    "phi_ext",
+    "f_voxel_ext",
+    *(f"V_{phase}" for phase in TISSUE_PHASES),
+    *(f"f_voxel_{phase}" for phase in TISSUE_PHASES),
+    *(f"J_{transfer}" for transfer in TRANSFERS),
 )
 
 
@@ -32,18 +42,22 @@ def run_timecourse(
     concentration_mM: float,
     parameters: HCCParameters = DEFAULT_PARAMETERS,
     *,
+    voxel_liters: float = DEFAULT_VOXEL_LITERS,
     days: float = 168,
     steps: int = 168,
 ) -> pd.DataFrame:
     """Simulate a single point with free extracellular lenvatinib in mM.
 
     Returns the initial state and one row per interval, with time in minutes,
-    day in days, phase fractions and their transfer rates per minute.
+    day in days, volumes in litres, tissue and whole-voxel fractions,
+    fractional rates per minute and volume transfer rates in litres per minute.
     """
     from voxstrata_models.hcc import MODEL_PATH
 
     if not isfinite(concentration_mM) or concentration_mM < 0:
         raise ValueError("Free concentration must be finite and nonnegative.")
+    if not isfinite(voxel_liters) or voxel_liters <= 0:
+        raise ValueError("voxel_liters must be finite and positive.")
     if not isfinite(days) or days <= 0 or steps < 1:
         raise ValueError("Duration and number of intervals must be positive.")
     simulator = Simulator(
@@ -57,7 +71,11 @@ def run_timecourse(
         Simulation(
             end=days * MINUTES_PER_DAY,
             steps=steps,
-            preinit_changes={**asdict(parameters), "[lvn_ext]": concentration_mM},
+            preinit_changes={
+                **asdict(parameters),
+                "Vvoxel": voxel_liters,
+                "[lvn_ext]": concentration_mM,
+            },
         ),
     )
     frame = pd.DataFrame(result.values, columns=list(SELECTIONS))

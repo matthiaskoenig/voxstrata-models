@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 
 from voxstrata_models.hcc import MODEL_PATH, HCCParameters, run_timecourse
+from voxstrata_models.hcc.parameters import TRANSFERS
 
 P = HCCParameters()
 PHASES = ["f_sensitive", "f_resistant", "f_dead", "f_liver"]
@@ -140,3 +141,69 @@ def test_invalid_parameters(key: str, value: float) -> None:
 def test_invalid_exposure(dose: float) -> None:
     with pytest.raises(ValueError, match="concentration"):
         run_timecourse(dose)
+
+
+def test_voxel_compartments_and_transfer_units() -> None:
+    document = libsbml.readSBMLFromFile(str(MODEL_PATH))
+    model = document.getModel()
+    for key in ("Vvoxel", "Vext", "Vli"):
+        volume = model.getCompartment(key)
+        assert volume.getUnits() == "litre"
+        assert volume.getConstant()
+    assert model.getCompartment("Vvoxel").getSize() == 1e-9
+    for key in ("Vext", "Vli"):
+        assert model.getInitialAssignmentBySymbol(key) is not None
+    for phase in ("sensitive", "resistant", "dead", "liver"):
+        assert model.getParameter(f"V_{phase}").getUnits() == "litre"
+    for transfer in TRANSFERS:
+        assert model.getParameter(f"J_{transfer}").getUnits() == "l_per_min"
+
+
+@pytest.mark.parametrize("phi_ext", [0.05, 0.2, 0.4])
+def test_whole_voxel_phase_budget(phi_ext: float) -> None:
+    p = replace(P, phi_ext=phi_ext)
+    volume = 5e-9
+    case = run_timecourse(p.IC50_lvn, p, voxel_liters=volume)
+    np.testing.assert_allclose(case.Vvoxel, volume)
+    np.testing.assert_allclose(case.Vext, phi_ext * volume)
+    np.testing.assert_allclose(case.Vli, (1 - phi_ext) * volume)
+    np.testing.assert_allclose(case.f_voxel_ext, phi_ext)
+    np.testing.assert_allclose(case.I_lvn, 0.5)
+    np.testing.assert_allclose(case[PHASES].sum(axis=1), 1.0, atol=1e-14, rtol=0)
+    total = case.Vext
+    fractions = case.f_voxel_ext
+    for phase in ("sensitive", "resistant", "dead", "liver"):
+        physical = case[f"V_{phase}"]
+        fraction = case[f"f_voxel_{phase}"]
+        np.testing.assert_allclose(physical, case.Vli * case[f"f_{phase}"])
+        np.testing.assert_allclose(fraction, physical / volume)
+        total = total + physical
+        fractions = fractions + fraction
+    np.testing.assert_allclose(total, volume, rtol=1e-14)
+    np.testing.assert_allclose(fractions, 1.0, atol=1e-14, rtol=0)
+    for transfer in TRANSFERS:
+        np.testing.assert_allclose(case[f"J_{transfer}"], case.Vli * case[transfer])
+
+
+@pytest.mark.parametrize("multiple", [0.1, 10.0])
+def test_voxel_volume_scales_extensive_outputs_only(multiple: float) -> None:
+    # Exercise both positive resistant growth and regression.
+    small = run_timecourse(multiple * P.IC50_lvn, voxel_liters=1e-9)
+    large = run_timecourse(multiple * P.IC50_lvn, voxel_liters=2e-9)
+    for key in small:
+        factor = 2 if key.startswith(("V", "J_")) else 1
+        np.testing.assert_allclose(
+            large[key], factor * small[key], rtol=1e-9, err_msg=key
+        )
+
+
+@pytest.mark.parametrize("value", [0.0, 1.0, 1.1, -0.2, nan])
+def test_invalid_porosity(value: float) -> None:
+    with pytest.raises(ValueError, match="phi_ext"):
+        replace(P, phi_ext=value)
+
+
+@pytest.mark.parametrize("value", [0.0, -1.0, inf, nan])
+def test_invalid_voxel_volume(value: float) -> None:
+    with pytest.raises(ValueError, match="voxel_liters"):
+        run_timecourse(0.0, voxel_liters=value)

@@ -71,10 +71,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-15T08:56:45Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-15T10:15:44Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-15T08:56:45Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-15T10:15:44Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:occursIn>
             <rdf:Bag>
@@ -229,6 +229,26 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </compartment>
+      <compartment metaid="meta_Vvoxel" sboTerm="SBO:0000290" id="Vvoxel" name="reference liver voxel volume" size="3.05071428571429" units="litre" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Reference plasma, cell and optional bile volume. Growing lipid
+adds volume beyond this reference. Inflow and collection compartments
+scale with the model but do not contribute to the tissue budget.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vvoxel">
+              <bqbiol:isPartOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPartOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
     </listOfCompartments>
     <listOfSpecies>
       <species metaid="meta_ged_ext" sboTerm="SBO:0000247" id="ged_ext" name="Gd-EOB-DTPA (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
@@ -293,7 +313,51 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       <parameter sboTerm="SBO:0000002" id="f_MRP2" name="relative activity of MRP2" value="1" units="dimensionless" constant="true"/>
       <parameter sboTerm="SBO:0000186" id="GEDEX_k" name="Vmax for gadoxetate transport via MRP2" value="0.0174707387272233" units="mmole_per_min_l" constant="true"/>
       <parameter sboTerm="SBO:0000027" id="GEDEX_Km_ged" name="Km for gadoxetate transport via MRP2" value="1" units="mM" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_ext" name="Vext relative to reference voxel volume" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_tissue" name="Vli relative to reference voxel volume" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_bile" name="Vbi relative to reference voxel volume" units="dimensionless" constant="false"/>
     </listOfParameters>
+    <listOfInitialAssignments>
+      <initialAssignment symbol="Vext">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <times/>
+            <cn sbml:units="litre"> 1.5 </cn>
+            <apply>
+              <divide/>
+              <ci> Vvoxel </ci>
+              <cn sbml:units="litre"> 3.05071428571429 </cn>
+            </apply>
+          </apply>
+        </math>
+      </initialAssignment>
+      <initialAssignment symbol="Vli">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <times/>
+            <cn sbml:units="litre"> 1.5 </cn>
+            <apply>
+              <divide/>
+              <ci> Vvoxel </ci>
+              <cn sbml:units="litre"> 3.05071428571429 </cn>
+            </apply>
+          </apply>
+        </math>
+      </initialAssignment>
+      <initialAssignment symbol="Vbi">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <times/>
+            <cn sbml:units="litre"> 0.0507142857142857 </cn>
+            <apply>
+              <divide/>
+              <ci> Vvoxel </ci>
+              <cn sbml:units="litre"> 3.05071428571429 </cn>
+            </apply>
+          </apply>
+        </math>
+      </initialAssignment>
+    </listOfInitialAssignments>
     <listOfRules>
       <assignmentRule variable="GEDIM_OATP1B3_Vmax">
         <math xmlns="http://www.w3.org/1998/Math/MathML">
@@ -301,6 +365,33 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             <times/>
             <ci> f_OATP1B3_OATP1B1 </ci>
             <ci> GEDIM_OATP1B1_Vmax </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="Vext relative to reference voxel volume" variable="f_voxel_ext">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <divide/>
+            <ci> Vext </ci>
+            <ci> Vvoxel </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="Vli relative to reference voxel volume" variable="f_voxel_tissue">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <divide/>
+            <ci> Vli </ci>
+            <ci> Vvoxel </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="Vbi relative to reference voxel volume" variable="f_voxel_bile">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <divide/>
+            <ci> Vbi </ci>
+            <ci> Vvoxel </ci>
           </apply>
         </math>
       </assignmentRule>

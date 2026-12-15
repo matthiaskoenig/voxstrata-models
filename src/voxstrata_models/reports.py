@@ -37,6 +37,9 @@ class Scenario:
     state_sum: tuple[str, ...] = ()
     plot_time_factor: float = 1.0
     plot_time_unit: str | None = None
+    state_title: str = "State"
+    state_volume: str | None = None
+    notes: str = ""
 
 
 FAMILIES = {
@@ -62,18 +65,34 @@ FAMILIES = {
         "HCC tissue fractions under lenvatinib",
         ("lvn_ext",),
         (
-            "growth_sensitive",
-            "growth_resistant",
-            "regression_resistant",
-            "kill_sensitive",
-            "clear_dead",
+            "J_growth_sensitive",
+            "J_growth_resistant",
+            "J_regression_resistant",
+            "J_kill_sensitive",
+            "J_clear_dead",
         ),
         {"[lvn_ext]": 4e-6},
         end=168 * 24 * 60,
-        states=("f_sensitive", "f_resistant", "f_dead", "f_liver"),
-        state_sum=("f_sensitive", "f_resistant", "f_dead", "f_liver"),
+        states=(
+            "f_voxel_ext",
+            "f_voxel_sensitive",
+            "f_voxel_resistant",
+            "f_voxel_dead",
+            "f_voxel_liver",
+        ),
+        state_sum=(
+            "f_voxel_ext",
+            "f_voxel_sensitive",
+            "f_voxel_resistant",
+            "f_voxel_dead",
+            "f_voxel_liver",
+        ),
         plot_time_factor=1 / (24 * 60),
         plot_time_unit="day",
+        state_title="Voxel volume fraction",
+        state_volume="Vvoxel",
+        notes="The transferred thyroid-cancer fit is an illustrative HCC parameterization. "
+        "Fractions include extracellular fluid and use the whole voxel volume as denominator.",
     ),
     "icg": Scenario(
         "Indocyanine green transport",
@@ -169,7 +188,7 @@ def _plot(
         key for key in ("necrosis", "ltx", "tumor") if key in units
     )
     if states:
-        panels.append(("State", states))
+        panels.append((scenario.state_title, states))
     chart = Chart(590, 250 * len(panels), rows=len(panels))
     for row, (title, columns) in enumerate(panels):
         (unit,) = {units[col] for col in columns}
@@ -277,6 +296,8 @@ def _report(path: Path, family: str, scenario: Scenario, dest: Path) -> None:
         "This illustrative run does not assess agreement with experimental data.",
         f"![{scenario.title} over time]({sid}.svg)",
     ]
+    if scenario.notes:
+        sections.insert(-1, scenario.notes)
     if scenario.plot_time_factor != 1:
         sections.insert(
             -1,
@@ -290,19 +311,21 @@ def _report(path: Path, family: str, scenario: Scenario, dest: Path) -> None:
         upper = float(fractions.max().max())
         if drift > 1e-8 or lower < -1e-8 or upper > 1 + 1e-8:
             raise ValueError(f"Invalid tissue fractions in {sid}")
-        metadata["fraction_balance"] = {
+        fraction_balance: dict[str, object] = {
             "states": scenario.state_sum,
             "max_abs_drift": drift,
             "minimum": lower,
             "maximum": upper,
         }
+        if scenario.state_volume:
+            fraction_balance["volume_compartment"] = scenario.state_volume
+        metadata["fraction_balance"] = fraction_balance
         sections.extend(
             [
-                "## Tissue fraction balance",
+                "## Volume fraction balance",
                 f"The dimensionless fractions `{' + '.join(scenario.state_sum)}` sum to one. "
                 f"The largest absolute deviation is {drift:.3g}. "
-                "The transferred thyroid-cancer fit is an illustrative HCC parameterization. "
-                "See the model guide for the tissue-volume closure and configurable parameters.",
+                "See the model guide for the volume closure and configurable parameters.",
             ]
         )
     if scenario.conserved:

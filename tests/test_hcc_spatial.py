@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -15,8 +16,10 @@ from voxstrata_models.studies.hcc_lenvatinib import (
     DEFAULT_BATHS,
     SCENE,
     STATES,
+    VOXEL_PHASES,
     Benchmark,
     generate,
+    main,
     read_case,
     run,
 )
@@ -40,7 +43,14 @@ def test_native_study_inputs(tmp_path: Path) -> None:
         assert doc["time"]["outputs"][169] == 2 * DAY
         assert doc["time"]["outputs"][-1] == 168 * DAY
         assert doc["time"]["dt"] * 2 == doc["cells"]["split_step"]
-        assert doc["cells"]["volumes"] == {"blood": "Vext", "cells": "Vli"}
+        assert doc["cells"]["volumes"] == {
+            "blood": "Vext",
+            "cells": "Vli",
+            "voxel": "Vvoxel",
+        }
+        assert doc["voxel"]["cell_outputs"] == list(VOXEL_PHASES)
+        assert doc["voxel"]["fluxes"] == ["lenvatinib"]
+        assert drug["porosity"] == HCCParameters().phi_ext
 
 
 def test_seed_and_parameter_override() -> None:
@@ -60,7 +70,7 @@ def test_seed_and_parameter_override() -> None:
     [
         Benchmark(days=0),
         Benchmark(split_s=999),
-        Benchmark(porosity=1),
+        Benchmark(radius_um=0),
         Benchmark(radius_um=1500),
         Benchmark(diffusivity=0),
     ],
@@ -70,18 +80,62 @@ def test_invalid_study(config: Benchmark) -> None:
         config.study(4)
 
 
+@pytest.mark.parametrize(
+    "args", [("--porosity", "0.35"), ("--parameter", "phi_ext=0.35")]
+)
+def test_one_porosity_for_transport_and_sbml(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, args: tuple[str, str]
+) -> None:
+    monkeypatch.setattr(
+        sys, "argv", ["hcc", "generate", str(tmp_path), "--baths", "4", *args]
+    )
+    main()
+    doc = json.loads((tmp_path / "inputs/4nM.study.json").read_text())
+    params = {p["id"]: p["value"] for p in doc["cells"]["parameters"]}
+    assert params["phi_ext"] == doc["fields"][0]["porosity"] == 0.35
+
+
+def test_reject_ambiguous_porosity(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "hcc",
+            "generate",
+            str(tmp_path),
+            "--porosity",
+            "0.3",
+            "--parameter",
+            "phi_ext=0.4",
+        ],
+    )
+    with pytest.raises(SystemExit) as exc_info:
+        main()
+    assert exc_info.value.code == 2
+    assert not (tmp_path / "inputs").exists()
+
+
 @pytest.mark.skipif(
     "VOXSTRATA_BIN" not in os.environ, reason="set VOXSTRATA_BIN for a native run"
 )
 def test_native_untreated(tmp_path: Path) -> None:
     pytest.importorskip("zarr")
-    (path,) = generate(tmp_path / "inputs", Benchmark(days=1), (0.0,))
+    (path,) = generate(
+        tmp_path / "inputs",
+        Benchmark(days=1, parameters=HCCParameters(phi_ext=0.4)),
+        (0.0,),
+    )
     frame, _, _ = read_case(run(path, os.environ["VOXSTRATA_BIN"], 2))
     assert (frame.seed_voxels == 552).all()
-    assert frame.tumor_mm3.iloc[0] == pytest.approx(0.08832)
+    assert frame.tumor_mm3.iloc[0] == pytest.approx(0.06624)
+    np.testing.assert_allclose(frame.f_voxel_ext, 0.4)
+    np.testing.assert_allclose(frame.f_voxel_sensitive, 0.6 * frame.f_sensitive)
+    np.testing.assert_allclose(frame[list(VOXEL_PHASES)].sum(axis=1), 1)
     assert frame.tumor_mm3.iloc[-1] > frame.tumor_mm3.iloc[0]
     assert (frame.dead_mm3 == 0).all()
-    np.testing.assert_allclose(frame.liver_mm3 + frame.tumor_mm3, 21.6)
+    np.testing.assert_allclose(frame.liver_mm3 + frame.tumor_mm3, 16.2)
 
 
 def test_published_inputs_reproduce_benchmark(tmp_path: Path) -> None:
@@ -102,6 +156,26 @@ def test_published_timecourses() -> None:
     path = Path(__file__).parents[1] / "docs/studies/hcc-lenvatinib/timecourses.csv"
     frame = pd.read_csv(path)
     assert np.isfinite(frame.to_numpy()).all()
+    np.testing.assert_allclose(frame.voxel_liters, 1e-9)
+    np.testing.assert_allclose(frame.ext_mm3, 5.4)
+    center = frame[[f"center_{name}" for name in VOXEL_PHASES]]
+    np.testing.assert_allclose(center.sum(axis=1), 1.0, atol=1e-7)
+    np.testing.assert_allclose(frame.center_f_voxel_ext, 0.2)
+    np.testing.assert_allclose(frame.center_f_voxel_liver[frame.day == 0], 0.64)
+    treated = frame[(frame.bath_nM == 4) & np.isclose(frame.day, 900 / DAY)]
+    assert treated.center_f_voxel_dead.item() < treated.f_voxel_dead.item()
+    np.testing.assert_allclose(frame.f_voxel_ext, 0.2)
+    np.testing.assert_allclose(frame[list(VOXEL_PHASES)].sum(axis=1), 1, atol=1e-7)
+    np.testing.assert_allclose(frame.liver_mm3 + frame.tumor_mm3 + frame.ext_mm3, 27)
+    for phase in ("sensitive", "resistant", "dead", "liver"):
+        np.testing.assert_allclose(
+            frame[f"f_voxel_{phase}"], 0.8 * frame[f"f_{phase}"], rtol=1e-6
+        )
+    for phase in ("sensitive", "resistant", "dead"):
+        seed_mm3 = frame.seed_voxels * frame.voxel_liters * 1e6
+        np.testing.assert_allclose(
+            frame[f"{phase}_mm3"], seed_mm3 * frame[f"f_voxel_{phase}"], rtol=1e-6
+        )
     assert (frame.seed_voxels == 552).all()
     phases = frame[[*STATES, "f_liver"]]
     assert (phases >= -1e-10).all().all()
@@ -147,3 +221,28 @@ def test_center_diffusion_against_continuous_cube() -> None:
     expected = 1 - deficit**3
     measured = (samples.center_nM / samples.bath_nM).to_numpy()
     np.testing.assert_allclose(measured, expected, atol=0.015, rtol=0)
+
+
+def test_published_early_flux_is_inward_without_fluid_flow() -> None:
+    path = Path(__file__).parents[1] / "docs/studies/hcc-lenvatinib/transport.csv"
+    profiles = pd.read_csv(path)
+    assert np.isfinite(profiles.to_numpy()).all()
+    assert (profiles.time_s == 900).all()
+    assert (profiles.filter(regex="^velocity_") == 0).all().all()
+    for bath in DEFAULT_BATHS:
+        case = profiles[profiles.bath_nM == bath]
+        x = case.x_um.to_numpy()
+        np.testing.assert_array_equal(x, np.arange(50, 3000, 100))
+        concentration = case.concentration_nM.to_numpy()
+        flux = case.flux_x_nM_um_s.to_numpy()
+        if not bath:
+            assert (case.filter(regex="^flux_") == 0).all().all()
+            continue
+        assert np.all(flux[:15] > 0) and np.all(flux[15:] < 0)
+        np.testing.assert_allclose(flux, -flux[::-1], atol=1e-7 * bath)
+        # Reconstruct the two face fluxes from concentrations alone. The
+        # Dirichlet bath lies half a voxel from the first and last centers.
+        distances = np.diff(np.r_[0, x, 3000])
+        face_flux = -0.2 * 100 * np.diff(np.r_[bath, concentration, bath]) / distances
+        expected = 0.5 * (face_flux[:-1] + face_flux[1:])
+        np.testing.assert_allclose(flux, expected, rtol=1e-5, atol=1e-7 * bath)

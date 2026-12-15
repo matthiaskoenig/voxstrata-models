@@ -9,13 +9,11 @@ temperature via the Arrhenius equation.
 
 from pkpdsim.templates import creators, terms_of_use
 from sbmlutils.factory import (
-    FactoryResult,
     Model,
     Parameter,
     Reaction,
     Species,
     UnitDefinition,
-    create_model,
 )
 from sbmlutils.metadata import (
     SBO,
@@ -733,11 +731,7 @@ model_iri_liver = _m
 
 
 if __name__ == "__main__":
+    from voxstrata_models.common.factory import create_sbml
     from voxstrata_models.iri import MODEL_BASE_PATH
 
-    results: FactoryResult = create_model(
-        filepath=MODEL_BASE_PATH / f"{model_iri_liver.sid}.xml",
-        model=model_iri_liver,
-        sbml_level=3,
-        sbml_version=2,
-    )
+    create_sbml(model_iri_liver, MODEL_BASE_PATH)

@@ -2,7 +2,7 @@
 
 Model `hcc_lenvatinib`, SBML Level 3 Version 2, read from hcc\_lenvatinib.xml, written by sbmlsim-core 0.91.1.
 
-Local competition for a fixed tissue volume. Free extracellular drug drives the response without local uptake or metabolism. The tumor kinetics use the lenvatinib differentiated thyroid cancer fit TUMOR\_20261212\_054625\_\_c7ce7 (run 0), illustrative for HCC. Positive growth consumes background liver occupancy. Clearance and resistant regression restore background occupancy by volume balance.
+The whole voxel volume Vvoxel is partitioned into extracellular fluid Vext and tissue Vli. Tissue fractions refer to Vli. Whole-voxel fractions include extracellular fluid and refer to Vvoxel. Transfer rates in litres per minute scale with Vli. Local competition for a fixed tissue volume. Free extracellular drug drives the response without local uptake or metabolism. The tumor kinetics use the lenvatinib differentiated thyroid cancer fit TUMOR\_20261212\_054625\_\_c7ce7 (run 0), illustrative for HCC. Positive growth consumes background liver occupancy. Clearance and resistant regression restore background occupancy by volume balance.
 
 The content of this model has been carefully created in a manual research effort.
 
@@ -30,8 +30,9 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 
 | Symbol | Id | Name | Size | Unit | Constant |
 | --- | --- | --- | --- | --- | :---: |
-| $\mathrm{Vext}$ | `Vext` | extracellular fluid | $0.1$ | l | ✓ |
-| $\mathrm{Vli}$ | `Vli` | local tissue volume | $1$ | l | ✓ |
+| $\mathrm{Vvoxel}$ | `Vvoxel` | whole liver voxel volume | $10^{-9}$ | l | ✓ |
+| $\mathrm{Vext}$ | `Vext` | extracellular fluid | $2 \times 10^{-10}$ | l | ✓ |
+| $\mathrm{Vli}$ | `Vli` | local tissue volume | $8 \times 10^{-10}$ | l | ✓ |
 
 ## Species
 
@@ -43,6 +44,7 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 
 | Symbol | Id | Name | Value | Unit | Constant |
 | --- | --- | --- | --- | --- | :---: |
+| $\varphi_{\mathrm{ext}}$ | `phi_ext` | extracellular fluid share of voxel | $0.2$ | \- | ✓ |
 | $f_{\mathrm{tumor\_initial}}$ | `f_tumor_initial` | initial tumor fraction of tissue | $0.2$ | \- | ✓ |
 | $f_{\mathrm{res\_tumor}}$ | `f_res_tumor` | resistant fraction of initial tumor | $0.353233244593858$ | \- | ✓ |
 | $\mathrm{kg}_{\mathrm{tumor}}$ | `kg_tumor` | tumor growth rate constant | $1.9958180572443 \times 10^{-6}$ | 1/min | ✓ |
@@ -63,6 +65,20 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{regression}_{\mathrm{resistant}}$ | `regression_resistant` | resistant tumor regression |  | 1/min |  |
 | $\mathrm{kill}_{\mathrm{sensitive}}$ | `kill_sensitive` | sensitive tumor death |  | 1/min |  |
 | $\mathrm{clear}_{\mathrm{dead}}$ | `clear_dead` | dead tumor clearance |  | 1/min |  |
+| $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | extracellular fluid fraction of voxel |  | \- |  |
+| $V_{\mathrm{sensitive}}$ | `V_sensitive` | sensitive tissue volume |  | l |  |
+| $f_{\mathrm{voxel\_sensitive}}$ | `f_voxel_sensitive` | sensitive tissue fraction of voxel |  | \- |  |
+| $V_{\mathrm{resistant}}$ | `V_resistant` | resistant tissue volume |  | l |  |
+| $f_{\mathrm{voxel\_resistant}}$ | `f_voxel_resistant` | resistant tissue fraction of voxel |  | \- |  |
+| $V_{\mathrm{dead}}$ | `V_dead` | dead tissue volume |  | l |  |
+| $f_{\mathrm{voxel\_dead}}$ | `f_voxel_dead` | dead tissue fraction of voxel |  | \- |  |
+| $V_{\mathrm{liver}}$ | `V_liver` | liver tissue volume |  | l |  |
+| $f_{\mathrm{voxel\_liver}}$ | `f_voxel_liver` | liver tissue fraction of voxel |  | \- |  |
+| $J_{\mathrm{growth\_sensitive}}$ | `J_growth_sensitive` | volume transfer rate for growth sensitive |  | l/min |  |
+| $J_{\mathrm{growth\_resistant}}$ | `J_growth_resistant` | volume transfer rate for growth resistant |  | l/min |  |
+| $J_{\mathrm{regression\_resistant}}$ | `J_regression_resistant` | volume transfer rate for regression resistant |  | l/min |  |
+| $J_{\mathrm{kill\_sensitive}}$ | `J_kill_sensitive` | volume transfer rate for kill sensitive |  | l/min |  |
+| $J_{\mathrm{clear\_dead}}$ | `J_clear_dead` | volume transfer rate for clear dead |  | l/min |  |
 
 ## Initial values and assignment rules
 
@@ -70,6 +86,8 @@ The model starts with these values at $t = 0$.
 
 $$
 \begin{aligned}
+\mathrm{Vext} &= \varphi_{\mathrm{ext}} \cdot \mathrm{Vvoxel} \\[1ex]
+\mathrm{Vli} &= \mathopen{}\left(1 - \varphi_{\mathrm{ext}}\right) \cdot \mathrm{Vvoxel} \\[1ex]
 f_{\mathrm{sensitive}} &= f_{\mathrm{tumor\_initial}} \cdot \mathopen{}\left(1 - f_{\mathrm{res\_tumor}}\right) \\[1ex]
 f_{\mathrm{resistant}} &= f_{\mathrm{tumor\_initial}} \cdot f_{\mathrm{res\_tumor}} \\[1ex]
 f_{\mathrm{dead}} &= 0
@@ -89,7 +107,21 @@ I_{\mathrm{lvn}} &= \frac{\mathrm{lvn}_{\mathrm{ext}}}{\mathrm{lvn}_{\mathrm{ext
 \mathrm{growth}_{\mathrm{resistant}} &= \frac{\mathopen{}\left(\mathopen{}\left| \mathrm{net}_{\mathrm{resistant}} \right| + \mathrm{net}_{\mathrm{resistant}}\right) \cdot f_{\mathrm{resistant}} \cdot f_{\mathrm{liver}}}{2} \\[1ex]
 \mathrm{regression}_{\mathrm{resistant}} &= \frac{\mathopen{}\left(\mathopen{}\left| \mathrm{net}_{\mathrm{resistant}} \right| - \mathrm{net}_{\mathrm{resistant}}\right) \cdot f_{\mathrm{resistant}}}{2} \\[1ex]
 \mathrm{kill}_{\mathrm{sensitive}} &= \mathrm{kd}_{\mathrm{tumor}} \cdot I_{\mathrm{lvn}} \cdot f_{\mathrm{sensitive}} \\[1ex]
-\mathrm{clear}_{\mathrm{dead}} &= k_{\mathrm{clear\_tumor}} \cdot f_{\mathrm{dead}}
+\mathrm{clear}_{\mathrm{dead}} &= k_{\mathrm{clear\_tumor}} \cdot f_{\mathrm{dead}} \\[1ex]
+f_{\mathrm{voxel\_ext}} &= \frac{\mathrm{Vext}}{\mathrm{Vvoxel}} \\[1ex]
+V_{\mathrm{sensitive}} &= \mathrm{Vli} \cdot f_{\mathrm{sensitive}} \\[1ex]
+f_{\mathrm{voxel\_sensitive}} &= \frac{V_{\mathrm{sensitive}}}{\mathrm{Vvoxel}} \\[1ex]
+V_{\mathrm{resistant}} &= \mathrm{Vli} \cdot f_{\mathrm{resistant}} \\[1ex]
+f_{\mathrm{voxel\_resistant}} &= \frac{V_{\mathrm{resistant}}}{\mathrm{Vvoxel}} \\[1ex]
+V_{\mathrm{dead}} &= \mathrm{Vli} \cdot f_{\mathrm{dead}} \\[1ex]
+f_{\mathrm{voxel\_dead}} &= \frac{V_{\mathrm{dead}}}{\mathrm{Vvoxel}} \\[1ex]
+V_{\mathrm{liver}} &= \mathrm{Vli} \cdot f_{\mathrm{liver}} \\[1ex]
+f_{\mathrm{voxel\_liver}} &= \frac{V_{\mathrm{liver}}}{\mathrm{Vvoxel}} \\[1ex]
+J_{\mathrm{growth\_sensitive}} &= \mathrm{Vli} \cdot \mathrm{growth}_{\mathrm{sensitive}} \\[1ex]
+J_{\mathrm{growth\_resistant}} &= \mathrm{Vli} \cdot \mathrm{growth}_{\mathrm{resistant}} \\[1ex]
+J_{\mathrm{regression\_resistant}} &= \mathrm{Vli} \cdot \mathrm{regression}_{\mathrm{resistant}} \\[1ex]
+J_{\mathrm{kill\_sensitive}} &= \mathrm{Vli} \cdot \mathrm{kill}_{\mathrm{sensitive}} \\[1ex]
+J_{\mathrm{clear\_dead}} &= \mathrm{Vli} \cdot \mathrm{clear}_{\mathrm{dead}}
 \end{aligned}
 $$
 

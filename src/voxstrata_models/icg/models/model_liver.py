@@ -2,12 +2,10 @@
 
 from sbmlutils.factory import (
     Compartment,
-    FactoryResult,
     Model,
     Parameter,
     Reaction,
     Species,
-    create_model,
 )
 from sbmlutils.metadata import (
     BQB,
@@ -336,15 +334,8 @@ model_liver = _m
 if __name__ == "__main__":
     from sbmlsim_core import OdeSystem
 
+    from voxstrata_models.common.factory import create_sbml
     from voxstrata_models.icg import MODEL_BASE_PATH
 
-    results: FactoryResult = create_model(
-        model=model_liver,
-        filepath=MODEL_BASE_PATH / f"{model_liver.sid}.xml",
-        sbml_level=3,
-        sbml_version=2,
-    )
-
-    # ODE equations
-    ode_system = OdeSystem.from_sbml(results.sbml_path)
-    ode_system.write(results.sbml_path.parent / f"{results.sbml_path.stem}.md")
+    sbml_path = create_sbml(model_liver, MODEL_BASE_PATH)
+    OdeSystem.from_sbml(sbml_path).write(sbml_path.with_suffix(".md"))

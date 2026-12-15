@@ -32,6 +32,7 @@ draw the same numbers.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from math import isfinite
 from pathlib import Path
 from typing import Any
 
@@ -207,16 +208,27 @@ class CellModel:
         self.seed = int(seed)
         self._rng = np.random.default_rng(self.seed)
         self._settings: dict[str, Any] = self.model.request_settings()
-        self._rules = frozenset(model.symbols.assignment_rules)
+        symbols = model.symbols
+        self._rules = frozenset(symbols.assignment_rules)
+        # Initialize independent inputs before the SBML assignments. Their
+        # targets remain available for absolute overrides after initialization.
+        dependencies = symbols.initial_assignment_dependencies or {}
+        independent = (symbols.parameters | symbols.compartments) - (
+            symbols.initial_assignments | symbols.rate_rules | self._rules
+        )
+        self._initial_inputs = independent.intersection(
+            key for keys in dependencies.values() for key in keys
+        )
         self._stepper: Any = None
         self._restart()
 
-    def _restart(self) -> None:
+    def _restart(self, inputs: Mapping[str, float] | None = None) -> None:
         """Start a stepper of the model as loaded, its draws drawn anew."""
         changes = {
             pid: float(self._rng.uniform(low, high))
             for pid, (low, high) in self._draws.items()
         }
+        changes.update(inputs or {})
         self._stepper = self.model.loaded.stepper(self._settings, changes or None)
 
     @property
@@ -254,10 +266,23 @@ class CellModel:
         """Reset the model to the state it was loaded in and set the changes.
 
         Args:
-            changes: values of the model by selection, set one after the other.
+            changes: inputs such as voxel size, reference fluxes and initial
+                fractions are applied before initial assignments. Other selections,
+                including absolute phase volumes and concentrations, are applied
+                afterwards in the given order.
         """
-        self._restart()
-        self.set_values(changes or {})
+        overrides = dict(changes or {})
+        inputs = {
+            k: overrides.pop(k) for k in tuple(overrides) if k in self._initial_inputs
+        }
+        if "Vvoxel" in inputs and (
+            not isfinite(inputs["Vvoxel"]) or inputs["Vvoxel"] <= 0
+        ):
+            raise ValueError("Vvoxel must be finite and positive.")
+        if "phi_ext" in inputs and not 0 < inputs["phi_ext"] < 1:
+            raise ValueError("phi_ext must be strictly between zero and one.")
+        self._restart(inputs)
+        self.set_values(overrides)
 
     def set_values(self, changes: Mapping[str, float]) -> None:
         """Set values of the state by selection, one after the other.
@@ -265,6 +290,9 @@ class CellModel:
         Args:
             changes: values by selection (`S`, `[S]`, a parameter, a compartment).
         """
+        for key in changes:
+            if key in self._initial_inputs:
+                raise ValueError(f"{key} is an initialization input. Use reset().")
         for key, value in changes.items():
             self._stepper.set_values({key: float(value)})
 

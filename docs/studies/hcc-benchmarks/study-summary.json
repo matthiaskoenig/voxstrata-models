@@ -1,0 +1,135 @@
+{
+  "version": "voxel-summary/3",
+  "device": {
+    "requested": "cpu",
+    "used": "cpu",
+    "precision": "double"
+  },
+  "threads": {
+    "count": 4,
+    "source": "cli"
+  },
+  "grid": {
+    "min_um": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "voxel_um": 100.0,
+    "dims": [
+      30,
+      30,
+      30
+    ]
+  },
+  "perfusion": {
+    "terminals": null,
+    "nodes": 0,
+    "roots": [],
+    "held": [],
+    "terminal_flows": [],
+    "iterations": 0,
+    "well_links": null,
+    "residual": 0.0,
+    "imbalance": 0.0,
+    "imbalance_tolerance": 0.0,
+    "bile": null,
+    "fluid": null
+  },
+  "transport_batches": [
+    {
+      "fields": [
+        "lenvatinib"
+      ],
+      "phase": "blood",
+      "coupling": "cells",
+      "lanes": 1,
+      "tile": 1,
+      "diffusion_tile": 1,
+      "diffuses": [
+        "lenvatinib"
+      ],
+      "diffusion_classes": [
+        {
+          "porosity": 0.2,
+          "diffusion": 100.0,
+          "fields": [
+            "lenvatinib"
+          ]
+        }
+      ],
+      "dt": 10800.0,
+      "steps": 1672,
+      "depth": 1,
+      "order": "chain",
+      "well_links": null,
+      "passes": null,
+      "timings": {
+        "plan": 0.016793725,
+        "steps": 10.463797683,
+        "output": 4.3547547479999995
+      }
+    }
+  ],
+  "transport": [
+    {
+      "field": "lenvatinib",
+      "phase": "blood",
+      "batch": 0,
+      "diffusion": {
+        "kappa": 972.0,
+        "class": 0,
+        "method": "cg",
+        "preconditioner": "v_cycle",
+        "iterations_max": 7,
+        "iterations_mean": 2.8367224880382773
+      },
+      "courant": 0.0,
+      "residual": 1.8111230452372013e-16
+    }
+  ],
+  "cells": {
+    "model": "hcc_lenvatinib.xml",
+    "links": [
+      {
+        "field": "lenvatinib",
+        "species": "lvn_ext",
+        "phase": "blood",
+        "closes": true
+      }
+    ],
+    "states": [
+      "f_sensitive",
+      "f_resistant",
+      "f_dead"
+    ],
+    "laws": [
+      [
+        "lvn_ext"
+      ]
+    ],
+    "split_step": 21600.0,
+    "split_steps": 836,
+    "rtol": 1e-8,
+    "atol": 1e-12,
+    "steps_accepted": 23843568,
+    "steps_rejected": 0,
+    "projection": 0.0,
+    "timings": {
+      "setup": 0.014072839,
+      "steps": 2.754955455
+    }
+  },
+  "observation": null,
+  "phases": {
+    "setup": 0.0008189720000000017,
+    "perfusion": 0.0,
+    "bile": 0.0,
+    "transport": 10.480591407999999,
+    "cells": 2.769028294,
+    "observation": 3.2185129780000006,
+    "output": 42.09282356599999,
+    "total": 58.602501959
+  },
+  "mapping": null
+}

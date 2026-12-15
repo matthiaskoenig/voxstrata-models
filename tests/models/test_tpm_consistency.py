@@ -1,8 +1,7 @@
 """The tpm cell models are consistent with each other.
 
-An id of two cell models means the same thing and all cell models have the same units,
-so that they can be consolidated into a single model later;
-`merge_cell_models` merges them into one model and proves it.
+Shared ids and units are checked across all profiles. Biochemical models can
+merge when their compartment definitions describe compatible volumes.
 """
 
 import math
@@ -56,11 +55,9 @@ INDEPENDENT: dict[str, Path] = {
     "spt_tumor": TPM / "spt/models/output/models/spt_liver_tumor.xml",
     "tumor_growth": TPM / "tumor_growth/models/output/tumor_growth_liver.xml",
 }
-CELL_MODELS: list[Model] = [
+BIOCHEMICAL_MODELS: list[Model] = [
     model_apap_liver_minimal,
-    model_droplets_liver,
     model_gdeobdtpa_liver,
-    model_hcc_lenvatinib,
     model_icg_liver,
     model_iri_liver,
     model_spt_liver,
@@ -68,8 +65,12 @@ CELL_MODELS: list[Model] = [
     model_tumor_growth,
 ]
 
+FAT_MODELS = [model_droplets_liver, model_fat_liver]
+CELL_MODELS = [*BIOCHEMICAL_MODELS, *FAT_MODELS, model_hcc_lenvatinib]
+
 # ids which differ on purpose, with the reason
 ALLOWED = {
+    "Vvoxel": "initialization input preserving the original volumes",
     "Vext": "point input, the coupling sets it",
     "Vli": "settable or calculated, see merge_cell_models",
     "Vli_fat": (
@@ -143,9 +144,10 @@ def test_all_cell_models_use_min_mmole_litre(name: str) -> None:
     assert model.getVolumeUnits() == "litre"
 
 
-def test_cell_models_merge(tmp_path: Path) -> None:
-    """All cell models merge into one valid model which simulates."""
-    merged = merge_cell_models(CELL_MODELS, "merged_liver")
+@pytest.mark.parametrize("fat", FAT_MODELS, ids=lambda m: m.sid)
+def test_cell_models_merge(tmp_path: Path, fat: Model) -> None:
+    """Each lipid model merges with the biochemical models and simulates."""
+    merged = merge_cell_models([*BIOCHEMICAL_MODELS, fat], "merged_liver")
     path = tmp_path / "merged_liver.xml"
     create_model(model=merged, filepath=path, sbml_level=3, sbml_version=2)
     assert validate_sbml(path).error_count == 0
@@ -153,25 +155,14 @@ def test_cell_models_merge(tmp_path: Path) -> None:
     assert len(s) == 11
 
 
-def test_fat_liver_merges_with_the_other_cell_models(tmp_path: Path) -> None:
-    """The fat liver merges with the cell models without droplets and simulates."""
-    models = [
-        model_apap_liver_minimal,
-        model_fat_liver,
-        model_gdeobdtpa_liver,
-        model_hcc_lenvatinib,
-        model_icg_liver,
-        model_iri_liver,
-        model_spt_liver,
-        model_spt_liver_tumor,
-        model_tumor_growth,
-    ]
-    merged = merge_cell_models(models, "merged_fat_liver")
-    path = tmp_path / "merged_fat_liver.xml"
-    create_model(model=merged, filepath=path, sbml_level=3, sbml_version=2)
-    assert validate_sbml(path).error_count == 0
-    s = simulation.load_model(path).simulate(0, 10, 10)
-    assert len(s) == 11
+@pytest.mark.parametrize("fat", FAT_MODELS, ids=lambda m: m.sid)
+def test_fixed_voxel_rejects_growing_liver(fat: Model) -> None:
+    """HCC fixes Vli at initialization while retained lipid increases it."""
+    for models in ([model_hcc_lenvatinib, fat], [fat, model_hcc_lenvatinib]):
+        with pytest.raises(
+            ValueError, match=r"'Vli'.*initial assignment.*assignment rule"
+        ):
+            merge_cell_models(models, "incompatible")
 
 
 def part(sid: str, species: Species) -> Model:

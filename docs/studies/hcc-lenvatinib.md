@@ -13,6 +13,32 @@ systemic pharmacokinetics.
     and boundary concentrations are benchmark choices. The results describe
     tissue occupancy, with no calibration to HCC, lesion diameters or oral doses.
 
+## What occupies one tumor voxel?
+
+[![Five phases as percentages of one central tumor voxel at four bath concentrations](hcc-lenvatinib/composition.svg)](hcc-lenvatinib/composition.svg)
+
+[Open the full-size composition plots](hcc-lenvatinib/composition.svg).
+
+Each panel follows one tumor voxel centered at (1550, 1550, 1550) µm,
+one of the eight nearest the center of the cube. The five bands
+divide its entire volume, including extracellular fluid. They sum to 100% at each time. The fluid share stays at 20%
+because this example fixes porosity. The other four phases compete
+for the remaining 80%.
+
+| Phase | Initial share of the whole voxel | SBML readout |
+| --- | ---: | --- |
+| Sensitive tumor | 10.35% | `f_voxel_sensitive` |
+| Resistant tumor | 5.65% | `f_voxel_resistant` |
+| Dead tumor | 0% | `f_voxel_dead` |
+| Healthy liver | 64% | `f_voxel_liver` |
+| Extracellular fluid | 20% | `f_voxel_ext` |
+
+The initial tumor occupies 20% of the **tissue** in each seeded voxel.
+It therefore occupies 0.20 × 0.80 = 16% of the **whole voxel**.
+As sensitive cells die, the dead tumor band widens. Clearance then
+returns space to background liver. At 0 nM, viable tumor instead grows
+into the available background.
+
 ## Tumor burden and phases
 
 [![Viable and total tumor volume and four phase fractions over 168 days](hcc-lenvatinib/burden.svg)](hcc-lenvatinib/burden.svg)
@@ -20,11 +46,10 @@ systemic pharmacokinetics.
 [Open the full-size burden and phase plots](hcc-lenvatinib/burden.svg).
 
 The top panels integrate viable and total tumor tissue across the whole
-cube. The four lower panels show mean fractions **within the original
-seed**. Each seeded voxel starts with 20% viable tumor and 80% background
-liver. The sensitive pool loses tissue to the dead pool under exposure.
-Clearance takes time, so total burden initially changes more slowly than
-viable burden. The resistant pool still responds to growth inhibition.
+cube. The four lower panels show mean whole-voxel fractions within
+the original seed, each on its own scale. The fixed fluid share appears
+in the composition plots above. Clearance takes time, so total burden
+initially changes more slowly than viable burden. The resistant pool still responds to growth inhibition.
 The fitted maximum inhibition exceeds one, allowing net regression at
 higher concentrations.
 
@@ -46,7 +71,7 @@ the simulation. At 4 and 40 nM both viable fractions decline.
 [Open the full-size spatial slices](hcc-lenvatinib/slices.svg).
 
 The 4 nM bath case is shown at the voxel plane centered at z = 1.55 mm.
-The drug concentration is in nM. The other images show dimensionless
+The drug concentration is in nM. The other images show whole-voxel
 fractions, each with its own color scale. The boundary stays fixed while
 the interior fills by diffusion. With no local uptake or metabolism, the
 interior tends toward the bath concentration. In the 4 nM case the
@@ -58,6 +83,26 @@ space to that background by volume balance. This assumption does not
 model hepatocyte regeneration. An initially healthy voxel remains
 tumor-free. Changes in burden occur without migration, invasion, a moving
 interface or mesh deformation.
+
+## Drug transport and fluid velocity
+
+[![Free drug concentration, signed drug flux and fluid velocity through the center of the cube](hcc-lenvatinib/transport.svg)](hcc-lenvatinib/transport.svg)
+
+[Open the profiles](hcc-lenvatinib/transport.svg) or
+[download all four bath profiles](hcc-lenvatinib/transport.csv).
+
+The 4 nM bath drives drug into the cube by diffusion. After 15 minutes,
+concentration is highest near the two faces. The signed x component of
+drug flux is positive on the left and negative on the right, so both
+sides transport drug inward. At the two outer voxel centers the flux is
++0.156 and -0.156 nM µm/s, respectively. **Fluid velocity is zero everywhere** in
+this avascular geometry. The profiles run along x at y = z = 1.55 mm.
+
+The native solver averages the two signed face flux densities for each
+cell and axis. In this example the flux follows `-phi_ext × D × ∇C`.
+The viewer uses mM µm/s. The profile plot and CSV use nM µm/s,
+multiplying each native component by 10⁶. The CSV includes all three
+components of drug flux and fluid velocity.
 
 ## Geometry and units
 
@@ -72,11 +117,19 @@ interface or mesh deformation.
 | SBML concentration and time | mM and minutes, with 1 nM = 10⁻⁶ mM |
 | Transport and coupling | Native Voxstrata CPU voxel engine, double precision |
 
-The tissue budget per voxel is 0.8 × (0.1 mm)³ = 0.0008 mm³. For each
-phase the volume is the sum of its fractions multiplied by this budget.
-The initial viable burden is therefore 552 × 0.2 × 0.0008 = 0.08832 mm³.
-The volume link called `blood` in the input schema binds `Vext` to the
-extracellular fluid. It adds no vessels. `Vli` holds the tissue budget.
+The native engine sets the SBML compartment `Vvoxel` from the voxel
+edge length. A 100 µm cube has volume 10⁻⁹ L or 0.001 mm³. The parameter
+`phi_ext` determines both the transport porosity and the fraction
+assigned to `Vext`. The volume link called `blood` in the input schema
+binds `Vext` to the extracellular fluid. It adds no vessels.
+
+The tissue compartment `Vli` occupies 0.8 × 0.001 = 0.0008 mm³.
+Each local tissue volume is its tissue fraction times `Vli`. Dividing
+by `Vvoxel` yields its whole-voxel fraction. Summing over the seed gives
+an initial viable burden of 552 × 0.16 × 0.001 = 0.08832 mm³. At a fixed
+free concentration and porosity, doubling the voxel volume doubles the
+physical volumes and volume transfer rates. The fraction trajectories
+remain unchanged.
 
 Each split step consists of half a transport step, a local SBML update
 over the full interval and the other transport half. Requested outputs
@@ -103,15 +156,19 @@ to stay below 1.5% of the bath concentration.
 
 At every output the reader checks the initial seed geometry or its
 continued confinement, bounds the drug concentration against the bath
-and checks that all four fractions stay in [0, 1] within float32 storage
-tolerance. The tests verify conservation of the 21.6 mm³ tissue budget
+and checks the four tissue fractions against the unit interval. The
+five whole-voxel fractions are native SBML assignment readouts. The
+reader checks each against the tissue states and transport porosity,
+and checks their sum against one in every voxel within float32 storage
+tolerance. The tests verify conservation of the 27 mm³ voxel budget
+(21.6 mm³ tissue and 5.4 mm³ extracellular fluid)
 and agreement of untreated burden with the logistic solution to within
 a relative tolerance of 10⁻⁶.
 
 ## Reproduce the study
 
-The reference runs use [Voxstrata commit 99f8bb7a](https://github.com/matthiaskoenig/voxstrata/commit/99f8bb7a8d53fb204e3562eaf8fd54a203344ad2) with the `avascular` mesh and `voxel.initial_states`
-support. The executable must be on the path or supplied with `--binary`.
+The reference runs use [Voxstrata commit 02a9fed7](https://github.com/matthiaskoenig/voxstrata/commit/02a9fed7a66951db14d94fb6d25caa827cbe315b) with the `avascular` mesh, `cells.volumes.voxel` link,
+`voxel.initial_states`, `voxel.cell_outputs` and `voxel.fluxes` support. The executable must be on the path or supplied with `--binary`.
 Run the following from the model repository, choosing a fresh directory
 for each experiment.
 
@@ -130,14 +187,65 @@ concentration. Each case produces `runs/<concentration>/result.zarr` and
 [run provenance and input hashes](hcc-lenvatinib/provenance.json).
 In the CSV, `center_nM` samples the central voxel at (1.55, 1.55, 1.55) mm,
 `seed_nM` averages over the seed and columns ending in `_mm3` give
-whole-domain volumes.
+whole-domain volumes. The `center_f_voxel_*` columns give the five phase
+fractions in the selected voxel. Columns beginning with `f_voxel_` give the
+average whole-voxel fractions over the original seed. The four columns
+`f_sensitive`, `f_resistant`, `f_dead` and `f_liver` use the tissue volume
+as their denominator. `voxel_liters` is the volume of one voxel.
 
 For a sensitivity study use `generate` with `--parameter f_res_tumor=0.75`,
 `--diffusivity 50` or `--baths 0 1 4 16`. Parameter IDs and units follow
 the [SBML model](hcc-lenvatinib/inputs/hcc_lenvatinib.xml). Repeat
 `--parameter` to change several values in one experiment. The initial
 occupancy and resistant share are set before seeding, so changing either
-updates the initial states as well as the SBML parameters.
+updates the initial states as well as the SBML parameters. Set porosity
+once using either `--porosity 0.3` or `--parameter phi_ext=0.3`. Both
+forms update the fluid share in the transport and SBML models together.
+
+### Open the native results in Voxstrata
+
+Each `result.zarr` is a complete native `result/5` store. Keep the
+directory intact, including `zarr.json`, `fields/`, `properties/`
+and all nested chunks.
+
+1. In Chrome or Edge, open the [Voxstrata viewer](https://matthiaskoenig.github.io/voxstrata/viewer/app/index.html?open=1).
+2. Choose **Open folder** and select `build/hcc/runs/4nM/result.zarr`,
+   the directory containing the root `zarr.json`.
+3. In **Variables**, select `cells.f_voxel_sensitive`. Set the time to
+   **225 s** and choose **lenvatinib flux** under **Vectors**. Inspect the
+   inward arrows in a 2D slice or the instantaneous lines in 3D.
+4. Switch to **Fluid velocity**. The zero field has no flow lines.
+   Select later times to inspect the five `cells.f_voxel_*` images.
+
+[![Native sensitive-tumor fraction with inward lenvatinib flux in the Voxstrata viewer](hcc-lenvatinib/viewer-flux.png)](hcc-lenvatinib/viewer-flux.png)
+
+This is the native 4 nM result at 225 seconds. The scalar field is the
+sensitive-tumor volume divided by the whole voxel volume. Arrow direction
+and color show the signed substance flux and its magnitude.
+
+To run the viewer locally, run `npm ci` and then `npm exec vite` from
+the Voxstrata repository's `viewer/` directory. Open the local URL
+printed by Vite.
+
+To serve the results locally, run the following from the Voxstrata
+source repository, substituting the absolute path to the study runs.
+
+```bash
+python3 scripts/serve_zarr.py /path/to/build/hcc/runs 8765
+```
+
+Paste `http://127.0.0.1:8765/4nM/result.zarr` into **Result URL**
+and choose **Open**. Alternatively, append this query to the viewer URL
+to select the sensitive fraction and drug flux directly.
+
+```text
+?result=http://127.0.0.1:8765/4nM/result.zarr&vars=cells.f_voxel_sensitive&time=225&vectors=flux.lenvatinib
+```
+
+The server supports cross-origin requests and byte ranges, including
+suffix ranges for the Zarr shard index. A range request must return
+HTTP 206 and a `Content-Range` header. The standard `python -m http.server`
+does not support this workflow. Stop the local server with Ctrl+C.
 
 ### Native inputs
 
