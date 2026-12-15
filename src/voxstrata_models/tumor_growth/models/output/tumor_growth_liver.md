@@ -41,6 +41,7 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{Vext}$ | `Vext` | fluid volume | $0.1$ | l | ✓ |
 | $\mathrm{Vli}$ | `Vli` | liver | $1.5$ | l | ✓ |
 | $\mathrm{Vmem}$ | `Vmem` | plasma membrane | $1$ | m<sup>2</sup> | ✓ |
+| $\mathrm{Vvoxel}$ | `Vvoxel` | reference liver voxel volume | $1.6$ | l | ✓ |
 
 ## Species
 
@@ -52,6 +53,8 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 
 | Symbol | Id | Name | Value | Unit | Constant |
 | --- | --- | --- | --- | --- | :---: |
+| $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vext relative to reference voxel volume |  | \- |  |
+| $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | Vli relative to reference voxel volume |  | \- |  |
 | $\mathrm{cft}_{\mathrm{max}}$ | `cft_max` | CFT maximum value | $9.8 \times 10^{-7}$ | mmol/l | ✓ |
 | $\mathrm{cft}_{\mathrm{Vmax}}$ | `cft_Vmax` | growth rate of CFT | $60$ | 1/min | ✓ |
 
@@ -61,7 +64,18 @@ The model starts with these values at $t = 0$.
 
 $$
 \begin{aligned}
+\mathrm{Vext} &= 0.1 \cdot \frac{\mathrm{Vvoxel}}{1.6} \\[1ex]
+\mathrm{Vli} &= 1.5 \cdot \frac{\mathrm{Vvoxel}}{1.6} \\[1ex]
 \mathrm{cft} &= 10^{-8}
+\end{aligned}
+$$
+
+The assignment rules hold at every time $t$:
+
+$$
+\begin{aligned}
+f_{\mathrm{voxel\_ext}} &= \frac{\mathrm{Vext}}{\mathrm{Vvoxel}} \\[1ex]
+f_{\mathrm{voxel\_tissue}} &= \frac{\mathrm{Vli}}{\mathrm{Vvoxel}}
 \end{aligned}
 $$
 

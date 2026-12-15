@@ -3,6 +3,16 @@
 from dataclasses import asdict, dataclass
 from math import isfinite
 
+DEFAULT_VOXEL_LITERS = 1e-9  # Cube with an edge of 100 µm.
+TISSUE_PHASES = ("sensitive", "resistant", "dead", "liver")
+TRANSFERS = (
+    "growth_sensitive",
+    "growth_resistant",
+    "regression_resistant",
+    "kill_sensitive",
+    "clear_dead",
+)
+
 
 @dataclass(frozen=True)
 class HCCParameters:
@@ -20,6 +30,7 @@ class HCCParameters:
     f_res_tumor: float = 0.35323324459385824
     Emax_growth_tumor: float = 3.3401954212488336
     IC50_lvn: float = 4e-6
+    phi_ext: float = 0.2
 
     def __post_init__(self) -> None:
         """Check the parameter domain required for bounded fractions."""
@@ -28,6 +39,8 @@ class HCCParameters:
                 raise ValueError(f"{key} must be finite and nonnegative.")
             if key in {"f_tumor_initial", "f_res_tumor"} and value > 1:
                 raise ValueError(f"{key} cannot exceed one.")
+        if not 0 < self.phi_ext < 1:
+            raise ValueError("phi_ext must be strictly between zero and one.")
         if self.IC50_lvn == 0:
             raise ValueError("IC50_lvn must be positive.")
 

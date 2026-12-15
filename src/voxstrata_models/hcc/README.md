@@ -48,6 +48,54 @@ Changing the potency and effect parameters supports sensitivity studies.
 A different drug needs its own exposure, pharmacodynamics and species
 annotation.
 
+## Voxel volume and tissue occupancy
+
+`Vvoxel` is the total volume in litres. Its default of 10⁻⁹ L corresponds
+to a cube with a 100 µm edge. Set `Vvoxel` and the extracellular volume
+fraction `phi_ext` before evaluating the SBML initial assignments.
+For a fixed porosity strictly between zero and one, the model partitions
+the voxel into two constant compartments.
+
+```text
+Vext = phi_ext * Vvoxel
+Vli  = (1 - phi_ext) * Vvoxel
+```
+
+The four tissue fractions sum to one within `Vli`. The five whole-voxel
+fractions sum to one within `Vvoxel`. The table gives both denominators
+and the physical volumes in litres.
+
+| Phase | Tissue fraction | Volume | Whole-voxel fraction |
+| --- | --- | --- | --- |
+| Extracellular fluid | Outside tissue | `Vext` | `f_voxel_ext` |
+| Sensitive tumor | `f_sensitive` | `V_sensitive` | `f_voxel_sensitive` |
+| Resistant tumor | `f_resistant` | `V_resistant` | `f_voxel_resistant` |
+| Dead tumor | `f_dead` | `V_dead` | `f_voxel_dead` |
+| Background liver | `f_liver` | `V_liver` | `f_voxel_liver` |
+
+For each tissue phase, multiply its tissue fraction by `Vli` to obtain
+the phase volume. Dividing each volume by `Vvoxel` gives the corresponding
+whole-voxel fraction. At the default 20% porosity, an initial tumor
+occupancy of 20% of tissue therefore fills 16% of the voxel. Background
+liver fills 64% and extracellular fluid fills 20%.
+
+The five transfer rates `growth_sensitive`, `growth_resistant`,
+`regression_resistant`, `kill_sensitive` and `clear_dead` have units of
+inverse minutes. Each corresponding `J_` readout multiplies that rate by
+`Vli`, giving litres per minute. For example, `J_kill_sensitive` is the
+volume transferred from sensitive to dead tumor per minute. At fixed
+porosity and free concentration, doubling `voxel_liters` doubles every
+phase volume and volume transfer rate while preserving both sets of
+fraction trajectories.
+
+```python
+from voxstrata_models.hcc import HCCParameters, run_timecourse
+
+p = HCCParameters(phi_ext=0.2)
+frame = run_timecourse(p.IC50_lvn, p, voxel_liters=2e-9)
+print(frame[["day", "V_sensitive", "J_kill_sensitive", "f_voxel_sensitive"]])
+```
+
 ## Local volume balance
 
 Let `S`, `R`, `D` denote `f_sensitive`, `f_resistant`, `f_dead`.
@@ -82,7 +130,8 @@ assignments. The latter splits the initial tumor into resistant and
 sensitive tissue. Dead tissue starts at zero. An unseeded point stays
 healthy. The model has no invasion, deformation or cell migration.
 
-All four fractions refer to the fixed tissue volume `Vli`. Only free
+Bind the grid volume to `Vvoxel` and match `phi_ext` to the transport
+field porosity. The tissue fractions refer to `Vli`. Only free
 lenvatinib (`lvn_ext`) is transported in the separate extracellular
 fluid volume `Vext`. Its local concentration replaces the source model's
 free venous concentration. The tissue equations neither consume drug

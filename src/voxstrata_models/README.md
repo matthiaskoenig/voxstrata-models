@@ -35,6 +35,10 @@ models means the same thing.
 
 - Units: time in `min`, substance in `mmole`, volume in `litre`
   (`common.templates`).
+- Voxel volume: every active export has `Vvoxel` in litres. Set it before
+  initialization to scale phase volumes, solute amounts and extensive rates.
+  Concentrations, fractions and rate constants stay intensive. See the
+  [voxel-volume convention](../../docs/reference/voxel-volume.md).
 - Volumes: `Vext` the plasma or fluid phase, `Vli` the liver or solid phase, `Vmem`
   the plasma membrane. A model with fat calculates
   `Vli := Vli_nofat + Vli_fat` and `f_fat`, its species are in `Vli_nofat`.

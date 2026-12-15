@@ -37,6 +37,7 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{Vext}$ | `Vext` | plasma | $1.5$ | l | ✓ |
 | $\mathrm{Vli}$ | `Vli` | liver | $1.5$ | l | ✓ |
 | $\mathrm{Vbi}$ | `Vbi` | bile | $0.0507142857142857$ | l | ✓ |
+| $\mathrm{Vvoxel}$ | `Vvoxel` | reference liver voxel volume | $3.05071428571429$ | l | ✓ |
 
 ## Species
 
@@ -65,6 +66,9 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $f_{\mathrm{MRP2}}$ | `f_MRP2` | relative activity of MRP2 | $1$ | \- | ✓ |
 | $\mathrm{GEDEX}_{\mathrm{k}}$ | `GEDEX_k` | Vmax for gadoxetate transport via MRP2 | $0.0174707387272233$ | mmol/min/l | ✓ |
 | $\mathrm{GEDEX}_{\mathrm{Km\_ged}}$ | `GEDEX_Km_ged` | Km for gadoxetate transport via MRP2 | $1$ | mmol/l | ✓ |
+| $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vext relative to reference voxel volume |  | \- |  |
+| $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | Vli relative to reference voxel volume |  | \- |  |
+| $f_{\mathrm{voxel\_bile}}$ | `f_voxel_bile` | Vbi relative to reference voxel volume |  | \- |  |
 
 ## Initial values and assignment rules
 
@@ -72,6 +76,9 @@ The model starts with these values at $t = 0$.
 
 $$
 \begin{aligned}
+\mathrm{Vext} &= 1.5 \cdot \frac{\mathrm{Vvoxel}}{3.05071428571429} \\[1ex]
+\mathrm{Vli} &= 1.5 \cdot \frac{\mathrm{Vvoxel}}{3.05071428571429} \\[1ex]
+\mathrm{Vbi} &= 0.0507142857142857 \cdot \frac{\mathrm{Vvoxel}}{3.05071428571429} \\[1ex]
 \mathrm{ged}_{\mathrm{ext}} &= 0 \\[1ex]
 \mathrm{ged} &= 0 \\[1ex]
 \mathrm{ged}_{\mathrm{bi}} &= 0
@@ -82,7 +89,10 @@ The assignment rules hold at every time $t$:
 
 $$
 \begin{aligned}
-\mathrm{GEDIM}_{\mathrm{OATP1B3\_Vmax}} &= f_{\mathrm{OATP1B3\_OATP1B1}} \cdot \mathrm{GEDIM}_{\mathrm{OATP1B1\_Vmax}}
+\mathrm{GEDIM}_{\mathrm{OATP1B3\_Vmax}} &= f_{\mathrm{OATP1B3\_OATP1B1}} \cdot \mathrm{GEDIM}_{\mathrm{OATP1B1\_Vmax}} \\[1ex]
+f_{\mathrm{voxel\_ext}} &= \frac{\mathrm{Vext}}{\mathrm{Vvoxel}} \\[1ex]
+f_{\mathrm{voxel\_tissue}} &= \frac{\mathrm{Vli}}{\mathrm{Vvoxel}} \\[1ex]
+f_{\mathrm{voxel\_bile}} &= \frac{\mathrm{Vbi}}{\mathrm{Vvoxel}}
 \end{aligned}
 $$
 

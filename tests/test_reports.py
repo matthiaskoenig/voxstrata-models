@@ -95,6 +95,14 @@ def test_hcc_fraction_report(tmp_path: Path) -> None:
     assert frame["f_viable"].iloc[-1] < frame["f_viable"].iloc[0]
     assert run["figure_time"] == {"unit": "day", "factor_from_native": 1 / 1440}
     assert frame["time"].iloc[-1] == 168 * 1440
+    assert run["fraction_balance"]["volume_compartment"] == "Vvoxel"
+    np.testing.assert_allclose(frame["Vvoxel"], 1e-9)
+    np.testing.assert_allclose(frame["f_voxel_ext"], 0.2)
+    for phase in ("sensitive", "resistant", "dead", "liver"):
+        np.testing.assert_allclose(
+            frame[f"f_voxel_{phase}"], frame[f"V_{phase}"] / frame["Vvoxel"]
+        )
+        np.testing.assert_allclose(frame[f"f_voxel_{phase}"], frame[f"f_{phase}"] * 0.8)
 
 
 def test_failed_build_preserves_previous_reports(

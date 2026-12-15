@@ -25,13 +25,7 @@ model_droplets_spt_liver = merge_cell_models(
 
 
 if __name__ == "__main__":
-    from sbmlutils.factory import create_model
+    from voxstrata_models.common.factory import create_sbml
+    from voxstrata_models.fat import MODEL_BASE_PATH
 
-    from voxstrata_models.fat import MODEL_PATH_DROPLETS_SPT_LIVER
-
-    create_model(
-        model=model_droplets_spt_liver,
-        filepath=MODEL_PATH_DROPLETS_SPT_LIVER,
-        sbml_level=3,
-        sbml_version=2,
-    )
+    create_sbml(model_droplets_spt_liver, MODEL_BASE_PATH)

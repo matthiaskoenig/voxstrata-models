@@ -32,6 +32,7 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | --- | --- | --- | --- | --- | :---: |
 | $\mathrm{Vext}$ | `Vext` | plasma | $1.5$ | l | ✓ |
 | $\mathrm{Vli}$ | `Vli` | liver | $1.5$ | l | ✓ |
+| $\mathrm{Vvoxel}$ | `Vvoxel` | reference liver voxel volume | $3$ | l | ✓ |
 
 ## Species
 
@@ -48,6 +49,8 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{tumor}$ | `tumor` | tumor state |  | \- |  |
 | $\mathrm{tumor}_{\mathrm{threshold}}$ | `tumor_threshold` | TFG threshold for tumor \[mM\] | $0.5$ | mmol/l | ✓ |
 | $\mathrm{tsim}$ | `tsim` | simulation time | $0$ | min |  |
+| $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vext relative to reference voxel volume |  | \- |  |
+| $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | Vli relative to reference voxel volume |  | \- |  |
 | $\mathrm{Ki}_{\mathrm{sor}}$ | `Ki_sor` | sorafenib inhibition of tumor growth \[mM\] | $0.001$ | mmol/l | ✓ |
 | $\mathrm{TFGSEC}_{\mathrm{k}}$ | `TFGSEC_k` | rate for TFG secretion | $1$ | mmol/min/l | ✓ |
 
@@ -57,6 +60,8 @@ The model starts with these values at $t = 0$.
 
 $$
 \begin{aligned}
+\mathrm{Vext} &= 1.5 \cdot \frac{\mathrm{Vvoxel}}{3} \\[1ex]
+\mathrm{Vli} &= 1.5 \cdot \frac{\mathrm{Vvoxel}}{3} \\[1ex]
 \mathrm{tfg}_{\mathrm{ext}} &= 0 \\[1ex]
 \mathrm{tsim} &= 0
 \end{aligned}
@@ -66,7 +71,9 @@ The assignment rules hold at every time $t$:
 
 $$
 \begin{aligned}
-\mathrm{tumor} &= \begin{cases} 1 & \text{if } \mathrm{tumor}_{\mathrm{init}} > 0.5 \\ 1 & \text{if } \mathrm{tfg}_{\mathrm{ext}} > \mathrm{tumor}_{\mathrm{threshold}} \\ 0 & \text{otherwise} \end{cases}
+\mathrm{tumor} &= \begin{cases} 1 & \text{if } \mathrm{tumor}_{\mathrm{init}} > 0.5 \\ 1 & \text{if } \mathrm{tfg}_{\mathrm{ext}} > \mathrm{tumor}_{\mathrm{threshold}} \\ 0 & \text{otherwise} \end{cases} \\[1ex]
+f_{\mathrm{voxel\_ext}} &= \frac{\mathrm{Vext}}{\mathrm{Vvoxel}} \\[1ex]
+f_{\mathrm{voxel\_tissue}} &= \frac{\mathrm{Vli}}{\mathrm{Vvoxel}}
 \end{aligned}
 $$
 

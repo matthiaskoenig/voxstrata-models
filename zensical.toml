@@ -51,6 +51,7 @@ nav = [
   ] },
   { "Studies" = [
     { "HCC and lenvatinib" = "studies/hcc-lenvatinib.md" },
+    { "Grid-size benchmarks" = "studies/hcc-benchmarks.md" },
   ] },
   { "Voxel model concept" = "voxel-model-concept.md" },
   { "Research" = [
@@ -60,6 +61,7 @@ nav = [
   ] },
   { "Reference" = [
     { "Phase and property keys" = "reference/phase-keys.md" },
+    { "Voxel volume and scaling" = "reference/voxel-volume.md" },
   ] },
   { "Development" = "development.md" },
 ]

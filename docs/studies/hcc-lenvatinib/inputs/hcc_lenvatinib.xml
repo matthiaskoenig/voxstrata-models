@@ -10,7 +10,11 @@
   <model metaid="meta_hcc_lenvatinib" id="hcc_lenvatinib" name="Illustrative HCC and liver tissue fractions under lenvatinib" substanceUnits="mmole" timeUnits="min" volumeUnits="litre" areaUnits="m2" lengthUnits="metre" extentUnits="mmole">
     <notes>
       <body xmlns="http://www.w3.org/1999/xhtml">
-        <p>Local competition for a fixed tissue volume. Free extracellular drug
+        <p>The whole voxel volume Vvoxel is partitioned into extracellular fluid
+Vext and tissue Vli. Tissue fractions refer to Vli. Whole-voxel fractions
+include extracellular fluid and refer to Vvoxel. Transfer rates in
+litres per minute scale with Vli.
+Local competition for a fixed tissue volume. Free extracellular drug
 drives the response without local uptake or metabolism. The tumor
 kinetics use the lenvatinib differentiated thyroid cancer fit
 TUMOR_20261212_054625__c7ce7 (run 0), illustrative for HCC.
@@ -50,10 +54,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-15T08:56:45Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-15T10:15:44Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-15T08:56:45Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-15T10:15:44Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>
@@ -135,7 +139,20 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       </unitDefinition>
     </listOfUnitDefinitions>
     <listOfCompartments>
-      <compartment metaid="meta_Vext" sboTerm="SBO:0000290" id="Vext" name="extracellular fluid" size="0.1" units="litre" constant="true">
+      <compartment metaid="meta_Vvoxel" sboTerm="SBO:0000290" id="Vvoxel" name="whole liver voxel volume" size="1e-09" units="litre" constant="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vvoxel">
+              <bqbiol:isPartOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPartOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+      <compartment metaid="meta_Vext" sboTerm="SBO:0000290" id="Vext" name="extracellular fluid" size="2e-10" units="litre" constant="true">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_Vext">
@@ -153,7 +170,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vli" sboTerm="SBO:0000290" id="Vli" name="local tissue volume" size="1" units="litre" constant="true">
+      <compartment metaid="meta_Vli" sboTerm="SBO:0000290" id="Vli" name="local tissue volume" size="8e-10" units="litre" constant="true">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_Vli">
@@ -189,6 +206,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       </species>
     </listOfSpecies>
     <listOfParameters>
+      <parameter sboTerm="SBO:0000002" id="phi_ext" name="extracellular fluid share of voxel" value="0.2" units="dimensionless" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="f_tumor_initial" name="initial tumor fraction of tissue" value="0.2" units="dimensionless" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="f_res_tumor" name="resistant fraction of initial tumor" value="0.353233244593858" units="dimensionless" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="kg_tumor" name="tumor growth rate constant" value="1.9958180572443e-06" units="per_min" constant="true"/>
@@ -209,8 +227,44 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       <parameter sboTerm="SBO:0000002" id="regression_resistant" name="resistant tumor regression" units="per_min" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="kill_sensitive" name="sensitive tumor death" units="per_min" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="clear_dead" name="dead tumor clearance" units="per_min" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_ext" name="extracellular fluid fraction of voxel" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="V_sensitive" name="sensitive tissue volume" units="litre" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_sensitive" name="sensitive tissue fraction of voxel" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="V_resistant" name="resistant tissue volume" units="litre" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_resistant" name="resistant tissue fraction of voxel" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="V_dead" name="dead tissue volume" units="litre" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_dead" name="dead tissue fraction of voxel" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="V_liver" name="liver tissue volume" units="litre" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_liver" name="liver tissue fraction of voxel" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="J_growth_sensitive" name="volume transfer rate for growth sensitive" units="l_per_min" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="J_growth_resistant" name="volume transfer rate for growth resistant" units="l_per_min" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="J_regression_resistant" name="volume transfer rate for regression resistant" units="l_per_min" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="J_kill_sensitive" name="volume transfer rate for kill sensitive" units="l_per_min" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="J_clear_dead" name="volume transfer rate for clear dead" units="l_per_min" constant="false"/>
     </listOfParameters>
     <listOfInitialAssignments>
+      <initialAssignment symbol="Vext">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> phi_ext </ci>
+            <ci> Vvoxel </ci>
+          </apply>
+        </math>
+      </initialAssignment>
+      <initialAssignment symbol="Vli">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <times/>
+            <apply>
+              <minus/>
+              <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+              <ci> phi_ext </ci>
+            </apply>
+            <ci> Vvoxel </ci>
+          </apply>
+        </math>
+      </initialAssignment>
       <initialAssignment symbol="f_sensitive">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
@@ -359,6 +413,132 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             <times/>
             <ci> k_clear_tumor </ci>
             <ci> f_dead </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="extracellular fluid fraction of voxel" variable="f_voxel_ext">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <divide/>
+            <ci> Vext </ci>
+            <ci> Vvoxel </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="sensitive tissue volume" variable="V_sensitive">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> Vli </ci>
+            <ci> f_sensitive </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="sensitive tissue fraction of voxel" variable="f_voxel_sensitive">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <divide/>
+            <ci> V_sensitive </ci>
+            <ci> Vvoxel </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="resistant tissue volume" variable="V_resistant">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> Vli </ci>
+            <ci> f_resistant </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="resistant tissue fraction of voxel" variable="f_voxel_resistant">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <divide/>
+            <ci> V_resistant </ci>
+            <ci> Vvoxel </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="dead tissue volume" variable="V_dead">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> Vli </ci>
+            <ci> f_dead </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="dead tissue fraction of voxel" variable="f_voxel_dead">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <divide/>
+            <ci> V_dead </ci>
+            <ci> Vvoxel </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="liver tissue volume" variable="V_liver">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> Vli </ci>
+            <ci> f_liver </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="liver tissue fraction of voxel" variable="f_voxel_liver">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <divide/>
+            <ci> V_liver </ci>
+            <ci> Vvoxel </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="volume transfer rate for growth sensitive" variable="J_growth_sensitive">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> Vli </ci>
+            <ci> growth_sensitive </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="volume transfer rate for growth resistant" variable="J_growth_resistant">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> Vli </ci>
+            <ci> growth_resistant </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="volume transfer rate for regression resistant" variable="J_regression_resistant">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> Vli </ci>
+            <ci> regression_resistant </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="volume transfer rate for kill sensitive" variable="J_kill_sensitive">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> Vli </ci>
+            <ci> kill_sensitive </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="volume transfer rate for clear dead" variable="J_clear_dead">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> Vli </ci>
+            <ci> clear_dead </ci>
           </apply>
         </math>
       </assignmentRule>

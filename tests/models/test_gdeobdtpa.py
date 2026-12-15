@@ -19,7 +19,15 @@ def test_voxel_phases() -> None:
     assert model.getId() == "gdeobdtpa_liver"
     assert not doc.isPackageEnabled("comp")
     assert not doc.isPackageEnabled("distrib")
-    assert {c.getId() for c in model.getListOfCompartments()} == {"Vext", "Vli", "Vbi"}
+    assert {c.getId() for c in model.getListOfCompartments()} == {
+        "Vvoxel",
+        "Vext",
+        "Vli",
+        "Vbi",
+    }
+    assert model.getCompartment("Vvoxel").getSize() == pytest.approx(
+        sum(model.getCompartment(sid).getSize() for sid in ("Vext", "Vli", "Vbi"))
+    )
     assert {s.getId(): s.getCompartment() for s in model.getListOfSpecies()} == {
         "ged_ext": "Vext",
         "ged": "Vli",

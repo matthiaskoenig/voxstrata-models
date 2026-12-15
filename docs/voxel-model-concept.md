@@ -23,9 +23,17 @@ The following baseline refers to Voxstrata at `eb161a3b` and this repository at 
 The subsequent [HCC lenvatinib study](studies/hcc-lenvatinib.md) implements a
 first subset: native avascular diffusion, spherical initialization of SBML
 fraction states, and changing sensitive, resistant, dead and background tissue
-occupancy within a fixed storage volume. It uses Voxstrata revision `99f8bb7a`.
+occupancy within a fixed storage volume. Its explicit `Vvoxel` compartment and
+whole-voxel fraction readouts follow the implemented
+[voxel-volume convention](reference/voxel-volume.md). The study records the exact
+native engine revision with its input hashes.
 It does not implement the general phase descriptor, changing fluid storage or
 material feedback proposed below.
+
+Shared factories now scale all active exports from a voxel reference. Composition
+rejects conflicting fixed-volume initialization and growing-volume laws before
+export. Combining the fixed-volume HCC profile with a growing lipid geometry
+requires a common allocation law.
 
 | Available today | What to keep or add |
 | --- | --- |

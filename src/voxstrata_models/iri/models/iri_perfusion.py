@@ -7,9 +7,7 @@ compartment `Vext` and liver volume `Vli` it uses.
 
 from pkpdsim.templates import creators, terms_of_use
 from sbmlutils.factory import (
-    FactoryResult,
     Model,
-    create_model,
 )
 
 from voxstrata_models.common import perfusion
@@ -67,15 +65,8 @@ model_iri_perfusion = _m
 
 
 if __name__ == "__main__":
+    from voxstrata_models.common.factory import create_sbml
     from voxstrata_models.iri import MODEL_BASE_PATH
     from voxstrata_models.iri.models.iri_liver import model_iri_liver
 
-    results: FactoryResult = create_model(
-        filepath=MODEL_BASE_PATH / f"{model_iri_perfusion.sid}.xml",
-        model=[
-            model_iri_liver,
-            model_iri_perfusion,
-        ],
-        sbml_level=3,
-        sbml_version=2,
-    )
+    create_sbml([model_iri_liver, model_iri_perfusion], MODEL_BASE_PATH)

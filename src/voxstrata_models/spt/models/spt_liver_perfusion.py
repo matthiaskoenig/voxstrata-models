@@ -6,11 +6,9 @@ The perfusion model is merged with the liver model into the model
 
 from pkpdsim.templates import creators
 from sbmlutils.factory import (
-    FactoryResult,
     Model,
     Parameter,
     Reaction,
-    create_model,
 )
 from sbmlutils.metadata import SBO
 
@@ -85,14 +83,7 @@ model_spt_perfusion: Model = _m
 
 
 if __name__ == "__main__":
+    from voxstrata_models.common.factory import create_sbml
     from voxstrata_models.spt import MODEL_BASE_PATH
 
-    results: FactoryResult = create_model(
-        filepath=MODEL_BASE_PATH / f"{model_spt_perfusion.sid}.xml",
-        model=[
-            model_spt_liver,
-            model_spt_perfusion,
-        ],
-        sbml_level=3,
-        sbml_version=2,
-    )
+    create_sbml([model_spt_liver, model_spt_perfusion], MODEL_BASE_PATH)

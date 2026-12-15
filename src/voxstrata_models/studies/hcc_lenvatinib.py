@@ -14,11 +14,13 @@ import pandas as pd
 from sbmlsim.plot.chart import Chart, ChartAxis
 
 from voxstrata_models.hcc import MODEL_PATH, HCCParameters
+from voxstrata_models.hcc.parameters import TISSUE_PHASES
 
 DAY = 86400
 MM_TO_NM = 1e6
 DEFAULT_BATHS = (0.0, 0.4, 4.0, 40.0)
 STATES = ("f_sensitive", "f_resistant", "f_dead")
+VOXEL_PHASES = ("f_voxel_ext", *(f"f_voxel_{name}" for name in TISSUE_PHASES))
 SCENE = {
     "version": "scene/1",
     "dimension": 3,
@@ -38,9 +40,13 @@ class Benchmark:
     days: int = 168
     split_s: int = 21600
     diffusivity: float = 100.0
-    porosity: float = 0.2
     radius_um: float = 500.0
     parameters: HCCParameters = field(default_factory=HCCParameters)
+
+    @property
+    def porosity(self) -> float:
+        """Share the SBML extracellular fraction with the transport solver."""
+        return self.parameters.phi_ext
 
     def study(self, bath_nM: float) -> dict[str, Any]:
         """Build a study/1 document with a spherical seed and no perfusion."""
@@ -48,8 +54,8 @@ class Benchmark:
             raise ValueError("The bath concentration must be finite and nonnegative.")
         if self.days < 1 or self.split_s < 1 or DAY % self.split_s:
             raise ValueError("Use positive days and a split interval dividing a day.")
-        if not 0 < self.porosity < 1 or not 50 * math.sqrt(3) < self.radius_um < 1500:
-            raise ValueError("Invalid porosity or radius.")
+        if not 50 * math.sqrt(3) < self.radius_um < 1500:
+            raise ValueError("Invalid seed radius.")
         if not math.isfinite(self.diffusivity) or self.diffusivity <= 0:
             raise ValueError("Diffusivity must be positive and finite.")
         p = self.parameters
@@ -84,7 +90,7 @@ class Benchmark:
                 "model": MODEL_PATH.name,
                 "time_unit_s": 60,
                 "species": [{"species": "lvn_ext", "field": "lenvatinib"}],
-                "volumes": {"blood": "Vext", "cells": "Vli"},
+                "volumes": {"blood": "Vext", "cells": "Vli", "voxel": "Vvoxel"},
                 "parameters": [{"id": k, "value": v} for k, v in asdict(p).items()],
                 "split_step": self.split_s,
                 "rtol": 1e-8,
@@ -92,6 +98,8 @@ class Benchmark:
                 "outputs": [],
             },
             "voxel": {
+                "cell_outputs": list(VOXEL_PHASES),
+                "fluxes": ["lenvatinib"],
                 "initial_states": [
                     {
                         "id": key,
@@ -101,7 +109,7 @@ class Benchmark:
                         "outside": 0.0,
                     }
                     for key, value in zip(STATES, initial, strict=True)
-                ]
+                ],
             },
             "time": {
                 "end": self.days * DAY,
@@ -181,11 +189,18 @@ def read_case(
     study = provenance["settings"]
     field = study["fields"][0]
     bath = field["boundaries"][0]["dirichlet"] * MM_TO_NM
-    voxel_mm3 = (meta["grid"]["voxel_um"] / 1000) ** 3 * (1 - field["porosity"])
+    porosity = field["porosity"]
+    voxel_liters = meta["grid"]["voxel_um"] ** 3 * 1e-15
+    tissue_mm3 = voxel_liters * 1e6 * (1 - porosity)
     times = meta["times"]
     if times != study["time"]["outputs"]:
         raise ValueError(f"{store}: incomplete time series.")
-    names = ["lenvatinib", *("cells." + s for s in STATES)]
+    names = ["lenvatinib", *("cells." + s for s in (*STATES, *VOXEL_PHASES))]
+    missing = set(names).difference(meta["fields"])
+    if missing:
+        raise ValueError(
+            f"{store}: regenerate and rerun the study to include {sorted(missing)}."
+        )
     arrays: list[Any] = [root[f"fields/{name}/0"] for name in names]
     rows = []
     slices = {}
@@ -195,7 +210,7 @@ def read_case(
     distance2 = sum((axis - 1500) ** 2 for axis in axes)
     seed = np.less_equal(distance2, initial[0]["radius_um"] ** 2)
     for i, t in enumerate(times):
-        drug, s, r, d = (np.asarray(a[i], dtype=float) for a in arrays)
+        drug, s, r, d, *whole = (np.asarray(a[i], dtype=float) for a in arrays)
         drug *= MM_TO_NM
         viable = s + r
         tumor = viable + d
@@ -207,6 +222,14 @@ def read_case(
             and phases.max() <= 1 + 1e-6
         ):
             raise ValueError(f"{store} at {t}s: nonphysical tissue fractions.")
+        # Read the SBML assignments from result/5 and independently verify
+        # their denominators using transport porosity and the native states.
+        if not (
+            np.allclose(whole[0], porosity, rtol=1e-6)
+            and np.allclose(whole[1:], (1 - porosity) * phases, rtol=1e-6, atol=1e-7)
+            and np.allclose(np.sum(whole, axis=0), 1.0, rtol=0, atol=1e-6)
+        ):
+            raise ValueError(f"{store} at {t}s: inconsistent whole-voxel fractions.")
         if not (
             np.isfinite(drug).all()
             and drug.min() >= -1e-7
@@ -227,8 +250,18 @@ def read_case(
                 "center_nM": drug[15, 15, 15],
                 "seed_nM": drug[seed].mean(),
                 "seed_voxels": seed.sum(),
+                "voxel_liters": voxel_liters,
+                "ext_mm3": drug.size * voxel_liters * 1e6 * porosity,
                 **{
-                    name + "_mm3": phase.sum() * voxel_mm3
+                    f"center_{name}": phase[15, 15, 15]
+                    for name, phase in zip(VOXEL_PHASES, whole, strict=True)
+                },
+                **{
+                    name: phase[seed].mean()
+                    for name, phase in zip(VOXEL_PHASES, whole, strict=True)
+                },
+                **{
+                    name + "_mm3": phase.sum() * tissue_mm3
                     for name, phase in zip(
                         ("sensitive", "resistant", "dead", "liver", "viable", "tumor"),
                         (s, r, d, liver, viable, tumor),
@@ -241,12 +274,13 @@ def read_case(
                 },
             }
         )
+        _, sensitive, resistant, dead, _ = whole
         if i == 1:
             slices["early"] = drug[15].copy()
         if t == min(10 * DAY, times[-1]):
-            slices["dead"] = d[15].copy()
+            slices["dead"] = dead[15].copy()
         if i == len(times) - 1:
-            slices["viable"] = viable[15].copy()
+            slices["viable"] = sensitive[15] + resistant[15]
     record = {key: provenance[key] for key in ("engine", "simulation")}
     record.update(
         {
@@ -260,6 +294,51 @@ def read_case(
     return pd.DataFrame(rows), record, slices
 
 
+def plot_composition(frame: pd.DataFrame, path: Path) -> None:
+    """Compare the five phase percentages in one voxel at the tumor center."""
+    groups = frame.groupby("bath_nM")
+    columns = min(2, len(groups))
+    rows = math.ceil(len(groups) / columns)
+    chart = Chart(
+        450 * columns,
+        275 * rows + 25,
+        title="Tumor voxel at (1550, 1550, 1550) µm",
+        rows=rows,
+        columns=columns,
+        legend_position="bottom",
+        legend_columns=5 if columns == 2 else 2,
+    )
+    palette = (
+        ("f_voxel_sensitive", "Sensitive tumor", "#db6737"),
+        ("f_voxel_resistant", "Resistant tumor", "#674692"),
+        ("f_voxel_dead", "Dead tumor", "#d9ab39"),
+        ("f_voxel_liver", "Healthy liver", "#79b899"),
+        ("f_voxel_ext", "Extracellular fluid", "#76b7e5"),
+    )
+    for i, (bath, case) in enumerate(groups):
+        axis = chart.plot(
+            i // columns,
+            i % columns,
+            title=f"{bath:g} nM bath",
+            x=ChartAxis(label="Time [days]", min=0, max=float(case.day.max())),
+            y=ChartAxis(label="Share of voxel [%]", min=0, max=100),
+        )
+        lower = np.zeros(len(case))
+        for key, label, color in palette:
+            upper = lower + 100 * case[f"center_{key}"].to_numpy()
+            axis.area(
+                case.day,
+                lower,
+                upper,
+                label=label if i == 0 else None,
+                color=color,
+                fill=color,
+                fill_opacity=1,
+            )
+            lower = upper
+    chart.save(path)
+
+
 def plot_curves(frame: pd.DataFrame, path: Path) -> None:
     """Compare viable and total burdens and the individual tumor phases."""
     chart = Chart(845, 800, rows=3, columns=2)
@@ -268,10 +347,10 @@ def plot_curves(frame: pd.DataFrame, path: Path) -> None:
         (
             ("viable_mm3", "Viable tumor"),
             ("tumor_mm3", "Total tumor including dead tissue"),
-            ("f_sensitive", "Sensitive tumor"),
-            ("f_resistant", "Resistant tumor"),
-            ("f_dead", "Dead tissue"),
-            ("f_liver", "Background liver"),
+            ("f_voxel_sensitive", "Sensitive tumor"),
+            ("f_voxel_resistant", "Resistant tumor"),
+            ("f_voxel_dead", "Dead tissue"),
+            ("f_voxel_liver", "Background liver"),
         )
     ):
         ax = chart.plot(
@@ -280,7 +359,7 @@ def plot_curves(frame: pd.DataFrame, path: Path) -> None:
             title=title,
             x=ChartAxis(label="Time [days]", min=0),
             y=ChartAxis(
-                label="Volume [mm³]" if i < 2 else "Seed fraction",
+                label="Volume [mm³]" if i < 2 else "Voxel fraction",
                 min=0 if i < 5 else None,
             ),
             legend=i == 0,
@@ -300,7 +379,7 @@ def plot_slices(frame: pd.DataFrame, images: dict[str, np.ndarray], path: Path) 
     """Render the central z plane at known times using physical voxel edges."""
     bath = frame.bath_nM.iloc[0]
     last = frame.day.iloc[-1]
-    chart = Chart(990, 310, columns=3)
+    chart = Chart(990, 332, columns=3, title=f"{bath:g} nM bath at z = 1.55 mm")
     edges = np.linspace(0, 3, 31)
     for col, (key, title, label, high) in enumerate(
         (
@@ -339,6 +418,67 @@ def plot_slices(frame: pd.DataFrame, images: dict[str, np.ndarray], path: Path) 
     chart.save(path)
 
 
+def transport_profile(store: Path) -> pd.DataFrame:
+    """Read the native x profile nearest 15 minutes through y = z = 1550 µm."""
+    import zarr
+
+    root = zarr.open_group(store, mode="r")
+    meta: Any = root.attrs["voxstrata"]
+    field = meta["provenance"]["settings"]["fields"][0]
+    bath = field["boundaries"][0]["dirichlet"] * MM_TO_NM
+    times = np.asarray(meta["times"])
+    i = int(np.argmin(np.abs(times - 900)))
+    h = meta["grid"]["voxel_um"]
+    centers = h * (np.arange(30) + 0.5)
+    result = {"bath_nM": bath, "time_s": times[i], "x_um": centers}
+    drug: Any = root["fields/lenvatinib/0"]
+    result["concentration_nM"] = np.asarray(drug[i, 15, 15, :], dtype=float) * MM_TO_NM
+    for axis in "xyz":
+        velocity = np.asarray(root[f"properties/velocity_{axis}/0"], dtype=float)
+        if not np.all(velocity == 0):
+            raise ValueError(f"{store}: nonzero fluid velocity in avascular model.")
+        vector: Any = root[f"fields/flux.lenvatinib.{axis}/0"]
+        flux = np.asarray(vector[i], dtype=float) * MM_TO_NM
+        if not np.isfinite(flux).all():
+            raise ValueError(f"{store}: nonfinite flux at {times[i]} s.")
+        result[f"velocity_{axis}_um_s"] = velocity[15, 15, :]
+        result[f"flux_{axis}_nM_um_s"] = flux[15, 15, :]
+    return pd.DataFrame(result)
+
+
+def plot_transport(profiles: pd.DataFrame, path: Path) -> None:
+    """Show the concentration, signed drug flux and stationary fluid together."""
+    bath = min(profiles.bath_nM.unique(), key=lambda b: abs(b - 4))
+    profile = profiles[profiles.bath_nM == bath]
+    chart = Chart(
+        960,
+        315,
+        columns=3,
+        title=f"{bath:g} nM bath at {profile.time_s.iloc[0] / 60:g} min",
+    )
+    for i, (key, title, label, color) in enumerate(
+        (
+            ("concentration_nM", "Free drug", "Concentration [nM]", "#274b75"),
+            ("flux_x_nM_um_s", "Drug flux along x", "Flux [nM µm/s]", "#962f69"),
+            ("velocity_x_um_s", "Fluid velocity along x", "Velocity [µm/s]", "#007f79"),
+        )
+    ):
+        axis = chart.plot(
+            column=i,
+            title=title,
+            legend=False,
+            x=ChartAxis(label="x [mm]", min=0, max=3),
+            y=ChartAxis(
+                label=label,
+                min=-1 if i == 2 else None,
+                max=1 if i == 2 else None,
+                grid=True,
+            ),
+        )
+        axis.curve(profile.x_um / 1000, profile[key], color=color, width=2)
+    chart.save(path)
+
+
 def summarize(stores: list[Path], destination: Path) -> None:
     """Write a compact report without copying the large native stores."""
     destination.mkdir(parents=True, exist_ok=True)
@@ -349,9 +489,15 @@ def summarize(stores: list[Path], destination: Path) -> None:
     frame.to_csv(destination / "timecourses.csv", index=False, float_format="%.10g")
     records = [r[1] for r in results]
     plot_curves(frame, destination / "burden.svg")
+    plot_composition(frame, destination / "composition.svg")
     case, _, images = min(results, key=lambda r: abs(r[1]["bath_nM"] - 4))
     write_json(destination / "provenance.json", records)
     plot_slices(case, images, destination / "slices.svg")
+    profiles = pd.concat(
+        [transport_profile(store) for store in stores], ignore_index=True
+    ).sort_values(["bath_nM", "x_um"])
+    profiles.to_csv(destination / "transport.csv", index=False, float_format="%.10g")
+    plot_transport(profiles, destination / "transport.svg")
 
 
 def main() -> None:
@@ -365,7 +511,9 @@ def main() -> None:
     inputs.add_argument("--days", type=int, default=168)
     inputs.add_argument("--split-s", type=int, default=21600)
     inputs.add_argument("--diffusivity", type=float, default=100.0)
-    inputs.add_argument("--porosity", type=float, default=0.2)
+    inputs.add_argument(
+        "--porosity", type=float, help="Override the extracellular fraction phi_ext."
+    )
     inputs.add_argument("--radius-um", type=float, default=500.0)
     inputs.add_argument(
         "--parameter", action="append", default=[], metavar="SBML_ID=VALUE"
@@ -389,11 +537,16 @@ def main() -> None:
                 overrides[key] = float(value)
             except ValueError:
                 parser.error(f"Expected SBML_ID=VALUE, got {item!r}.")
+        if args.porosity is not None:
+            if "phi_ext" in overrides:
+                parser.error(
+                    "Use only one of --porosity and --parameter phi_ext=VALUE."
+                )
+            overrides["phi_ext"] = args.porosity
         benchmark = Benchmark(
             days=args.days,
             split_s=args.split_s,
             diffusivity=args.diffusivity,
-            porosity=args.porosity,
             radius_um=args.radius_um,
             parameters=HCCParameters(**overrides),
         )

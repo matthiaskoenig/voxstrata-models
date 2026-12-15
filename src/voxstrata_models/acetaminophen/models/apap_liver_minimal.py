@@ -11,13 +11,11 @@ from pkpdsim.templates import terms_of_use
 from sbmlutils.factory import (
     AssignmentRule,
     Compartment,
-    FactoryResult,
     Model,
     Parameter,
     Reaction,
     Species,
     UnitDefinition,
-    create_model,
 )
 from sbmlutils.metadata import (
     BQB,
@@ -321,14 +319,7 @@ if __name__ == "__main__":
     from sbmlsim_core import OdeSystem
 
     from voxstrata_models.acetaminophen import MODEL_BASE_PATH
+    from voxstrata_models.common.factory import create_sbml
 
-    results: FactoryResult = create_model(
-        model=model_apap_liver_minimal,
-        filepath=MODEL_BASE_PATH / f"{model_apap_liver_minimal.sid}.xml",
-        sbml_level=3,
-        sbml_version=2,
-    )
-
-    # ODE equations
-    ode_system = OdeSystem.from_sbml(results.sbml_path)
-    ode_system.write(results.sbml_path.parent / f"{results.sbml_path.stem}.md")
+    sbml_path = create_sbml(model_apap_liver_minimal, MODEL_BASE_PATH)
+    OdeSystem.from_sbml(sbml_path).write(sbml_path.with_suffix(".md"))

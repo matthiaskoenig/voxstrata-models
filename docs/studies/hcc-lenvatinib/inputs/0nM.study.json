@@ -27,7 +27,8 @@
     ],
     "volumes": {
       "blood": "Vext",
-      "cells": "Vli"
+      "cells": "Vli",
+      "voxel": "Vvoxel"
     },
     "parameters": [
       {
@@ -57,6 +58,10 @@
       {
         "id": "IC50_lvn",
         "value": 4e-06
+      },
+      {
+        "id": "phi_ext",
+        "value": 0.2
       }
     ],
     "split_step": 21600,
@@ -65,6 +70,16 @@
     "outputs": []
   },
   "voxel": {
+    "cell_outputs": [
+      "f_voxel_ext",
+      "f_voxel_sensitive",
+      "f_voxel_resistant",
+      "f_voxel_dead",
+      "f_voxel_liver"
+    ],
+    "fluxes": [
+      "lenvatinib"
+    ],
     "initial_states": [
       {
         "id": "f_sensitive",

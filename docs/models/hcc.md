@@ -20,6 +20,23 @@ non-extracellular tissue volume, so `S+R+D+L=1`. The extracellular porosity is
 separate. With porosity `phi`, a voxel's physical composition is extracellular
 fluid `phi` plus the four tissue fractions multiplied by `1-phi`.
 
+`Vvoxel` is an explicit constant SBML compartment in litres. Its default
+`1e-9` L describes a cube with an edge of 100 µm. Initial assignments set
+`Vext = phi_ext * Vvoxel` and `Vli = (1-phi_ext) * Vvoxel`.
+
+| Whole-voxel readout | Definition |
+| --- | --- |
+| `f_voxel_ext` | `Vext / Vvoxel` |
+| `f_voxel_sensitive` | `V_sensitive / Vvoxel` |
+| `f_voxel_resistant` | `V_resistant / Vvoxel` |
+| `f_voxel_dead` | `V_dead / Vvoxel` |
+| `f_voxel_liver` | `V_liver / Vvoxel` |
+
+For each tissue phase, `V_phase = Vli * f_phase`. These five whole-voxel
+fractions sum to one. The container `Vvoxel` is the denominator and is not
+an additional material pool. The [spatial composition plots](../studies/hcc-lenvatinib.md)
+include fluid and use these whole-voxel readouts.
+
 For free extracellular drug concentration `C`, define
 
 ```text
@@ -67,8 +84,15 @@ field links rather than a separate phase-manifest parser.
 from voxstrata_models.hcc import HCCParameters, run_timecourse
 
 parameters = HCCParameters(f_tumor_initial=0.2)
-frame = run_timecourse(4e-6, parameters, days=168, steps=168)
+frame = run_timecourse(4e-6, parameters, voxel_liters=1e-9, days=168, steps=168)
 ```
+
+Doubling `voxel_liters` doubles all phase volumes and the five `J_*`
+volume-transfer readouts in L/min. Drug concentration, the fractions and
+their derivatives per minute remain unchanged for the same local exposure.
+Increasing a voxel's edge from 100 to 200 µm multiplies its volume by eight.
+See the [shared scaling convention](../reference/voxel-volume.md) for the
+other model families.
 
 Concentrations are in mM and the model's native time unit is minutes. Here,
 `4e-6` mM equals 4 nM. The plotting layer displays days. The native Voxstrata

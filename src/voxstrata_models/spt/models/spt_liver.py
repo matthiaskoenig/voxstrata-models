@@ -7,7 +7,6 @@ submodel of the whole-body model.
 from pkpdsim.templates import creators
 from sbmlutils.factory import (
     AssignmentRule,
-    FactoryResult,
     InitialAssignment,
     Model,
     NaN,
@@ -16,7 +15,6 @@ from sbmlutils.factory import (
     Reaction,
     Species,
     UnitDefinition,
-    create_model,
 )
 from sbmlutils.metadata import SBO
 
@@ -539,14 +537,8 @@ model_spt_liver_cell: Model = build_model(cell_variant=True)
 if __name__ == "__main__":
     from sbmlsim_core import OdeSystem
 
+    from voxstrata_models.common.factory import create_sbml
     from voxstrata_models.spt import MODEL_BASE_PATH
 
-    results: FactoryResult = create_model(
-        model=model_spt_liver,
-        filepath=MODEL_BASE_PATH / f"{model_spt_liver.sid}.xml",
-        sbml_level=3,
-        sbml_version=2,
-    )
-    # create odes
-    ode_system = OdeSystem.from_sbml(results.sbml_path)
-    ode_system.write(MODEL_BASE_PATH / f"{model_spt_liver.sid}.md")
+    sbml_path = create_sbml(model_spt_liver, MODEL_BASE_PATH)
+    OdeSystem.from_sbml(sbml_path).write(sbml_path.with_suffix(".md"))

@@ -65,7 +65,11 @@ as a versioned JSON catalog and through `voxstrata_models.phases`.
 
 The [HCC lenvatinib study](docs/studies/hcc-lenvatinib.md) runs a 30 × 30 × 30
 avascular liver grid with constant bath concentrations, native diffusive transport
-and changing tumor fractions. Its transferred thyroid-cancer fit is explicitly
+and changing tumor fractions. Its SBML readouts and composition plots use the whole
+voxel volume, including fluid. Native results can be imported directly into the
+Voxstrata viewer, with fluid velocity and substance-flux visualization.
+The [grid-size benchmarks](docs/studies/hcc-benchmarks.md) measure runtime and
+memory across resolutions. The transferred thyroid-cancer fit is explicitly
 illustrative, with configurable parameters. Install the `spatial` extra to run
 the study and read its native Voxstrata results:
 
