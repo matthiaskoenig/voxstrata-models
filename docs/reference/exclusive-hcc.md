@@ -61,6 +61,12 @@ replacement fluid as a separate immobile pool and specify its solute content.
 Record the volume and amounts transferred on filling and emptying it.
 A cleared site does not acquire viable liver automatically.
 
+For mobile fluid fraction `phi_f` and superficial velocity `u`, require
+`d(phi_f)/dt + div(u) = q_f`, with every fluid source `q_f` or boundary
+influx explicitly accounted for. A change in cellular occupancy does not
+by itself supply replacement fluid or its drug content. Porosity changes
+therefore require both fluid-volume and solute-amount balance.
+
 ## From tissue rates to events
 
 The [reference equations](../models/hcc.md#tissue-volume-budget) use free
@@ -152,6 +158,16 @@ are not current study options.
 | Event scheduler | Stable global site and clone IDs, transition eligibility, competing proposals, accepted events and material transfers. |
 | Transport solver | Mobile volumes, amounts, boundary exchanges and changes in storage, diffusivity or permeability. |
 | Results and restart | Categorical state, ancestry, physical volumes, continuous state, time, event counters, transfer totals and model versions. Store or reconstruct accepted events. |
+
+For visualization, give the categorical state its own codebook and discrete
+palette. Read the finest state map with nearest-neighbor sampling. Do not
+interpolate numeric state codes, or add one-hot state indicators to the physical
+volume budget. Volume rendering and iso-surfaces can use separate state masks.
+Keep the physical phase fractions, drug concentration and fluid/solute fluxes
+as separate readouts. At coarser pyramid levels a block can contain several
+exclusive sites, so any state proportions there are explicitly aggregate
+statistics. Record the displayed resolution. These categorical metadata and
+viewer controls are proposed extensions, not capabilities of the current demo.
 
 Initialize the local equations with the selected phenotype and compartment
 sizes. Define which continuous states persist, reset or partition at each
