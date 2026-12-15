@@ -29,7 +29,7 @@ can change drug penetration and therefore the exposure history.
 
 ## HCC composition
 
-The HCC model sets `Vext = phi_ext * Vvoxel` and
+The continuous HCC model sets `Vext = phi_ext * Vvoxel` and
 `Vli = (1-phi_ext) * Vvoxel`. The original `f_sensitive`, `f_resistant`,
 `f_dead` and `f_liver` states use `Vli` as denominator. The additional
 `f_voxel_*` readouts use `Vvoxel` and include extracellular fluid. Their
@@ -49,6 +49,13 @@ large = run_timecourse(4e-6, voxel_liters=8e-9)
 
 The runs have identical concentrations and fraction trajectories. The second
 has eight times the phase volumes and volume-transfer rates.
+
+In the [exclusive HCC model](exclusive-hcc.md), `Vli` is the capacity of
+the patch. A cleared site contains fluid in that space. The actual drug
+compartment is `Vext = (f_voxel_ext + f_voxel_vacant) * Vvoxel`. Adding
+`Vli` to `Vext` would double-count the replacement fluid in cleared sites.
+Use the six material leaves in that model's `composition.json` for the
+physical volume budget.
 
 ## Legacy biochemical models
 

@@ -18,6 +18,7 @@ def test_tpm_models_exist() -> None:
         "fat",
         "gdeobdtpa",
         "hcc",
+        "hcc_exclusive",
         "icg",
         "iri",
         "spt",

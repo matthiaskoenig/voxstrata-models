@@ -197,7 +197,7 @@ output times.
 
 ## Model choices and scaling
 
-See [Exclusive HCC states](exclusive-hcc.md) for a proposed model with
+See [Exclusive HCC states](exclusive-hcc.md) for a model with
 one tissue state per site, clonal division and stochastic death.
 
 The [spatial HCC study](../studies/hcc-lenvatinib.md) couples local

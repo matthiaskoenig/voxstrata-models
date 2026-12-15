@@ -34,6 +34,7 @@ nav = [
     ] },
     { "Gd-EOB-DTPA" = "reports/gdeobdtpa/index.md" },
     { "HCC tissue fractions" = "reports/hcc/index.md" },
+    { "Exclusive HCC patch hazards" = "reports/hcc_exclusive/index.md" },
     { "Indocyanine green" = "reports/icg/index.md" },
     { "Ischemia-reperfusion injury" = [
       { "Ischemia-reperfusion injury" = "reports/iri/index.md" },

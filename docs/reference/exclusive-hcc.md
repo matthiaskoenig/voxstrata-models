@@ -1,9 +1,11 @@
 # Exclusive HCC states in a voxel
 
-**Design proposal.** For a first spatial experiment, give each voxel one
-categorical tissue state. Keep fluid, cells, debris and matrix as physical
-volumes. Use local SBML equations for continuous processes and a separate
-event scheduler for changes in identity and occupation.
+The `hcc_exclusive` model gives every voxel one tissue state. Local SBML
+equations integrate potential transition hazards. The Voxstrata browser
+engine selects events, updates patch identities and transports drug in
+the resulting fluid space. This is an illustrative spatial model. The
+kinetic factors come from a thyroid cancer fit and lack HCC patch-scale
+calibration.
 
 The [published HCC model](../models/hcc.md) remains the continuous reference.
 Its sensitive, resistant and dead fractions describe distinct material in
@@ -13,24 +15,47 @@ the default seeded voxel contains 10.348% sensitive tumor and 5.652%
 resistant tumor by volume. Its largest component is background liver.
 Assigning the largest component to every voxel would erase the tumor.
 
+## Run the model
+
+The [point report](../reports/hcc_exclusive/index.md) includes the
+SBML file, integrated hazards at 4 nM and an independent ensemble of
+isolated sensitive patches. The ensemble draws continuous waiting times
+from the constant SBML rates. It has no division targets or transport.
+The SBML run alone holds the site identity fixed.
+
+Generate spatial inputs from the repository root with the following command.
+
+```bash
+uv run python -m voxstrata_models.studies.hcc_exclusive build/exclusive
+```
+
+This writes `scene.json`, `4nM.study.json`, `hcc_exclusive.xml` and
+`composition.json` into a new directory. Use a Voxstrata browser build
+with `exclusive/1` support and its `createVoxelSimulation` API. The native
+CLI does not run this variant. The default 3 mm cube has 20 sites per
+edge, a 60 Pa pressure drop along x, a 4 nM inlet and a drug-free outlet.
+The 28-day study records the initial state, six hours and each day.
+Use `--pressure-drop-pa 0` for equal reservoir pressures. Fluid can
+still move as sites clear and refill.
+
 ## What is exclusive?
 
-A site on the proposed lattice represents a **tissue patch**. At the
-benchmark spacing it spans 100 µm on each side and can contain many
-biological cells. All tumor cells in an occupied patch share a phenotype
-and fate. This approximation makes death
-and replacement discrete at patch scale. It cannot resolve individual cells,
-within-patch clonal competition or gradual loss of cells in one patch.
+A site represents a **tissue patch**. At the default spacing it spans
+150 µm on each side and can contain many biological cells. All tumor
+cells within a patch share a phenotype and fate. This approximation
+cannot resolve individual cells, within-patch clonal competition or
+gradual loss of cells in one patch.
 
 | Site code | Current occupant | Active lenvatinib response | History |
 | --- | --- | --- | --- |
-| H | Viable background liver | Unspecified | No tumor ancestry |
-| S | Viable HCC | Sensitive | Clone and parent patch |
-| R | Viable HCC | Resistant | Clone and parent patch |
-| D | Retained dead tumor material | None | Source phenotype and clone at death |
-| V | Cleared site available for occupation | None | Prior events remain in the log |
+| 0 (H) | Viable background liver | Unspecified | No tumor ancestry |
+| 1 (S) | Viable HCC | Sensitive | Clone and parent patch |
+| 2 (R) | Viable HCC | Resistant | Clone and parent patch |
+| 3 (D) | Retained dead tumor material | None | Source phenotype and clone at death |
+| 4 (V) | Cleared site available for occupation | None | Prior events remain in the log |
 
-Use a single integer code per site and derive five one-hot indicators.
+The host supplies an integer `state_code` per site. SBML derives the
+indicators `is_liver`, `is_sensitive`, `is_resistant`, `is_dead` and `is_vacant`.
 Their sum is one. An HCC site's lineage, current viability and response to
 a particular drug answer different questions. A dead site retains provenance
 but cannot divide, switch phenotype or respond to the drug.
@@ -39,10 +64,11 @@ Use the [phase catalog](phase-keys.md) for material and the
 [identity definitions](identity-neighborhoods.md) for annotations. H, S
 and R occupy the `cell` pool in this simplified model. D occupies
 `necrotic_material`, which here denotes retained debris without specifying
-a death mechanism. V has no cellular occupant. Matrix and interstitial
-fluid may coexist with any code. The published `liver_background` pool is
-an aggregate. Treating its replaceable part as viable liver requires an
-explicit new allocation.
+a death mechanism. V has no cellular occupant.
+Interstitial fluid can coexist with any code.
+Matrix is a separate physical material with zero volume in this version.
+The [continuous reference](../models/hcc.md) treats background liver as an
+aggregate. Here a healthy patch occupies the full replaceable volume.
 
 For a fixed grid, require nonnegative physical volumes in every voxel.
 
@@ -52,20 +78,27 @@ Vlive   = Vpatch * (1[H] + 1[S] + 1[R])
 Vdebris = Vpatch * 1[D]
 ```
 
-Here `Vpatch` is the replaceable volume. Start with a uniform patch size
-and fixed matrix. One simple closure replaces exported material by an equal
-volume of fluid from a named reservoir. V then contains more fluid. Decide
-which fluid carries drug. If all fluid is mobile, update porosity, storage
-and exchange at each change. A fixed-porosity experiment must instead track
-replacement fluid as a separate immobile pool and specify its solute content.
-Record the volume and amounts transferred on filling and emptying it.
-A cleared site does not acquire viable liver automatically.
+The patch capacity `Vpatch = Vli = (1 - phi_ext) * Vvoxel` stays fixed.
+Its contents can change. SBML initializes the drug compartment
+`Vext = phi_mobile * Vvoxel`, where
+`phi_mobile = f_voxel_ext + f_voxel_vacant`. The host updates `Vext`
+when the state changes. The readout `Vfluid` is this same compartment
+volume. Count the transported drug amount only once. The linked
+species `lvn_ext` reads its free concentration. Clearing D to V
+raises this fraction from 0.2 to 1 at the default porosity. Occupation
+of V returns it to 0.2. No healthy patch appears spontaneously.
 
-For mobile fluid fraction `phi_f` and superficial velocity `u`, require
-`d(phi_f)/dt + div(u) = q_f`, with every fluid source `q_f` or boundary
-influx explicitly accounted for. A change in cellular occupancy does not
-by itself supply replacement fluid or its drug content. Porosity changes
-therefore require both fluid-volume and solute-amount balance.
+The six disjoint readouts in `composition.json` sum to one. The base
+fluid and replacement fluid both use `interstitial_fluid`. Exclude
+`phi_mobile` and `f_voxel_tissue` from that sum since they overlap
+the leaves. The latter is the patch capacity even at V.
+
+With superficial velocity `u`, the solver balances storage and flow
+through `d(phi_mobile)/dt + div(u) = 0`. Pressure reservoirs supply or
+accept the displaced fluid. A change in cellular occupancy does not
+by itself supply replacement fluid or its drug content. Solute storage
+uses the mobile volume times concentration. A vacancy retains no
+intracellular drug inventory in this passive model.
 
 ## From tissue rates to events
 
@@ -73,17 +106,17 @@ The [reference equations](../models/hcc.md#tissue-volume-budget) use free
 extracellular concentration `C` in mM and rates per minute. Set
 `I = C / (C + IC50_lvn)` and
 `r = kg_tumor * (1 - Emax_growth_tumor * I)`. Use positive `IC50_lvn`.
-The table gives proposed hazards per eligible patch. Reusing an algebraic
+The table gives hazards per eligible patch. Reusing an algebraic
 factor from the reference does not establish a measured patch event rate.
 
 | Source and result | Candidate rate per minute | Interpretation and material transfer |
 | --- | --- | --- |
 | S → D | `kd_tumor * I` | The reference loss per sensitive volume. Transfer the full patch volume from `cell` to `necrotic_material`. |
 | D → V | `k_clear_tumor` | The reference loss per dead volume. Export debris, account for its solutes and admit replacement fluid. |
-| R → V | `max(-r, 0)` | The reference regression term bypasses D. Model direct export and fluid replacement as a first hypothesis. R → D would introduce a new debris source. |
+| R → D | `max(-r, 0)` | The continuous reference returns resistant regression directly to background. Here the same loss rate produces retained dead material that must clear. This is a new biological assumption. |
 | S + H/V → S + S | `kg_tumor * w_ij` per target | A viable parent at i places a daughter at j. Inherit clone and response. Supply daughter biomass and route displaced liver or replacement fluid to a named destination. |
 | R + H/V → R + R | `max(r, 0) * w_ij` per target | As above, using the parent's drug exposure. At high inhibition this rate vanishes. |
-| S → R | Disabled by default | A switch needs a separately estimated hazard. A mutation at division instead requires a probability per daughter. Neither quantity follows from `f_res_tumor`. |
+| S → R | `k_resistance_tumor`, default 0 | This optional switch needs separate calibration. The initial resistant fraction `f_res_tumor` supplies no switching rate. |
 
 For instance, 4 nM equals `4e-6` mM, the reference IC50. At this exposure
 `I = 0.5`, so S has a kill hazard of about `1.43e-4` per minute.
@@ -93,7 +126,7 @@ at the same exposure. Resistance here is a relative response.
 
 Use the six face neighbors for division. For equal cubic sites, take
 `w_ij = 1/6` for each accessible H or V neighbor and zero for other sites,
-blocked faces and missing neighbors. Keep the denominator six even where
+ineligible and missing neighbors. Keep the denominator six even where
 few neighbors are eligible. This makes the total birth hazard decrease
 when space runs out. In a well-mixed interior, the expected accessible
 share approximates the background factor in the reference growth law.
@@ -104,15 +137,14 @@ occupied parents.
 Healthy patches can become tumor only through successful placement by a
 viable neighbor. A V site can be recolonized under the same rule. A
 diffusible signal or a radius average alone never places a daughter.
-Use the same face convention as [blocked contacts](identity-neighborhoods.md#neighborhood-signals-in-a-study).
-Contact barriers and solute barriers need separate declarations.
+The initial version has no internal barriers. The
+[blocked contacts](identity-neighborhoods.md#neighborhood-signals-in-a-study)
+option belongs to continuous studies and cannot be combined with `exclusive/1`.
 
-Division adds live volume. State where its mass comes from, where displaced
-mass goes and how to initialize the daughter. A minimal open system can
-record biomass added from an external supply and export displaced liver.
-If intracellular amounts are modeled, specify partition at division,
-synthesis, release at death and clearance for every conserved species.
-Copying all extensive amounts into a second patch creates matter.
+Division adds live volume from an implicit external supply. The host
+accounts for new biomass, displaced healthy tissue and exported debris
+as volumes. A full metabolic balance for producing biomass and handling
+intracellular solutes would need additional equations.
 
 ## Initialization and interpretation
 
@@ -120,7 +152,7 @@ The reference seeds tumor in 20% of the tissue in **every** selected
 voxel. With one full patch per site, filling the same sphere or ellipsoid
 changes the tumor burden. Choose the initialization goal explicitly.
 At 100 µm spacing with 20% fluid and no matrix, each patch occupies
-0.0008 mm³. For the default 552-site sphere the reference tumor volume
+0.0008 mm³. For the continuous reference's 552-site sphere the reference tumor volume
 is 0.08832 mm³.
 
 | Initialization goal | Sites inside the seed | Initial tumor volume |
@@ -133,84 +165,77 @@ resistant count. The burden-matched example gives 39 R and 71 S. Save
 the mode, seed geometry, eligible and occupied counts, realized volume
 by phenotype and any rare clones lost to rounding.
 
-Specify founder locations or a seeded sampling law, then grow connected
-clones over allowed faces up to the target counts. Record any unmet target
-when barriers isolate a region. Save founder identities, spatial scale in
-µm, tie-breaking rules, generator version, seed and realized map.
-Compare several spatial arrangements with the same counts. Independent
-voxel draws impose a different contact structure.
+In the generated 20³ study, the ellipsoid has semi-axes of 600, 400
+and 500 µm, centered at (1500, 1500, 1500) µm and rotated 30° about z.
+Of 148 eligible sites, 30 start as tumor, with 19 S and 11 R. The
+resulting tumor volume is 0.081 mm³. For the dense alternative use
+`--parameter f_tumor_initial=1`, which gives 0.3996 mm³.
+
+Growth of the initial region starts at the eligible site nearest the
+center and traverses connected faces in shells. A seeded founder within
+that tumor starts the resistant subset. Each connected component of a
+phenotype defines a clone. The seed defaults to 42. Record it together
+with the grid and geometry, since changing resolution changes the map.
+Repeat across seeds to assess sensitivity to the initial arrangement
+and subsequent stochastic events. A positive tumor fraction that rounds
+to zero sites requires a finer grid or a larger seed. Use exactly zero
+for a tumor-free control.
 
 A measured mixture is physical partial volume. A label posterior describes
 uncertainty about which identity is present. Sample coherent alternative
 initial maps for uncertainty analysis and report ensemble probabilities
 separately from material fractions. See [image uncertainty](identity-neighborhoods.md#image-uncertainty-and-partial-volume).
 
-## Proposed execution contract
+## Execution contract
 
-Keep this model opt-in with a new versioned study definition and its own
-SBML file. The following entries describe the proposed interface. They
-are not current study options.
+The generator sets `voxel.exclusive.version` to `exclusive/1`.
+The other keys are `seed`, `step_s`, `tumor_fraction`, `resistant_fraction`,
+`center_um`, `semiaxes_um` and `rotation_deg`. Angles are right-handed
+rotations around fixed x, y and z in order. The two fractions come from
+`f_tumor_initial` and `f_res_tumor`. The host owns the site map. Omit
+`voxel.initial_states` and `voxel.neighborhoods`. The default event
+interval and cell split are 3600 s. Each transport half takes 1800 s.
+All outputs lie on interval boundaries.
 
-| Owner | Required data |
-| --- | --- |
-| Study | Grid and seed geometry, initial map or founder recipe, state codes, allowed events, neighbor barriers, event interval in seconds, random seed and algorithm version. |
-| Local SBML model | Continuous state and initial assignments, driven concentrations, current identity inputs and nonnegative finite hazard outputs with explicit time units. |
-| Event scheduler | Stable global site and clone IDs, transition eligibility, competing proposals, accepted events and material transfers. |
-| Transport solver | Mobile volumes, amounts, boundary exchanges and changes in storage, diffusivity or permeability. |
-| Results and restart | Categorical state, ancestry, physical volumes, continuous state, time, event counters, transfer totals and model versions. Store or reconstruct accepted events. |
+The SBML assignment rules use the prefix `hazard_` with suffixes
+`sensitive_divide`, `sensitive_death`, `sensitive_resistance`,
+`resistant_divide`, `resistant_death` and `clear_dead`. Each
+`integral_hazard_*` starts at zero and integrates the corresponding
+potential hazard over model time in minutes. The continuous reference's
+population ODEs are absent, so each transition changes volume only once.
 
-For visualization, give the categorical state its own codebook and discrete
-palette. Read the finest state map with nearest-neighbor sampling. Do not
-interpolate numeric state codes, or add one-hot state indicators to the physical
-volume budget. Volume rendering and iso-surfaces can use separate state masks.
-Keep the physical phase fractions, drug concentration and fluid/solute fluxes
-as separate readouts. At coarser pyramid levels a block can contain several
-exclusive sites, so any state proportions there are explicitly aggregate
-statistics. Record the displayed resolution. These categorical metadata and
-viewer controls are proposed extensions, not capabilities of the current demo.
+1. Advance fluid and drug by half an interval. Hold the resulting
+   concentration while advancing the SBML clocks for the full interval.
+   The host converts seconds to model minutes once.
+2. Take dimensionless clock increments for each site's current state.
+   Multiply the division increment by the eligible face count divided by
+   six. Let A be the sum of the applicable increments. For constant rates
+   the first-event probability is `1 - exp(-A)`. At zero propose nothing.
+   Otherwise draw the fractional waiting time `-log(U) / A` for a uniform
+   draw strictly between zero and one. For a wait below one, choose the
+   cause in proportion to its increment. Choose a division target uniformly
+   among eligible faces.
+3. Propose at most one event per source from the frozen map. Process
+   proposals by arrival time with source index breaking ties. For a
+   contested target only the earliest arrival places a daughter. Discard
+   losing proposals without consuming material. New daughters first act
+   in the next interval.
+4. Update patch volumes and advance the second transport half. Account
+   for the change in fluid storage and reconcile drug amounts with the
+   resulting flows.
 
-Initialize the local equations with the selected phenotype and compartment
-sizes. Define which continuous states persist, reset or partition at each
-event. The existing HCC fraction ODEs already implement growth, killing
-and clearance. Running them alongside events for those same processes would
-count the changes twice. A new SBML variant can compute inhibition and
-hazards by assignment rules and evolve intracellular signaling by ODEs
-where such kinetics are available.
+The random stream uses the seed, interval, site and draw purpose.
+The first-event formula is exact under constant hazards. The synchronous
+scheme approximates the full process by suppressing further events
+within an interval. Compare results under interval halving. For a small
+reference system, [Gillespie's direct method](https://doi.org/10.1021/j100540a008)
+can update propensities after each event under fixed external conditions.
 
-For a parallel first implementation, use fixed physical event intervals
-independent of rendering and output cadence.
-
-1. For a first-order scheme sample hazards at the start of the interval.
-   Freeze the site map, concentrations and neighbor eligibility for the
-   proposal pass. Advance transport and continuous state over the interval
-   with the old identities. Apply the proposed events at its end.
-2. Sum each site's sampled hazards, including each eligible division edge,
-   into `L`. Convert per-minute rates to per-second rates once. For constant
-   rates the first-event probability in `dt` seconds is
-   `1 - exp(-L * dt)`. At zero rate propose nothing. Otherwise draw a wait
-   `-log(U) / L` with `0 < U < 1`. If it falls within the interval, choose
-   cause k with probability `lambda_k / L`.
-3. Give each source at most one proposal. For a contested target accept
-   the earliest proposed arrival, breaking exact ties by stable global
-   source ID. Discard losing proposals without consuming material. With
-   H and V as the only targets, no target is also an active source.
-4. Commit accepted events together into a second buffer. Apply transfers
-   once, reconcile amounts with new volumes and refresh coefficients before
-   the next transport solve. A new daughter first acts next interval.
-
-The first-event formula is exact under frozen hazards. The synchronous
-scheme approximates the full process because it suppresses additional
-events in the interval. Check convergence under interval halving. For a
-small reference system, use [Gillespie's direct method](https://doi.org/10.1021/j100540a008)
-with updated propensities after each event under fixed external conditions.
-For continuously varying rates, integrate total hazard to the sampled
-threshold or control the error from freezing it.
-
-Use a counter-based random generator keyed by experiment seed, realization,
-global site ID, event interval, draw purpose and draw index. Derive new
-lineage identifiers deterministically from the accepted event. Keep
-initialization and simulation draws separate. Thread scheduling, tile
-ordering and output frequency must never select the random stream.
+Display categorical states with a discrete palette and nearest-neighbor
+sampling. Numeric interpolation between state codes can create spurious
+identities. At coarser levels, a block can contain several exclusive
+sites. Its state proportions are aggregate statistics. Keep physical
+phase fractions, concentration and fluxes separate from those statistics.
 
 ## Scaling and acceptance tests
 
@@ -237,6 +262,8 @@ multiple exclusive sites or agents per voxel with fixed physical cell
 volumes, interaction distances and event laws. Keep their interaction
 graph independent of the transport mesh. Aggregate their volumes into
 mixed voxel fractions and conserve amounts during transfer between meshes.
+
+The following checks include targets for future barrier and restart support.
 
 | Test | Acceptance criterion |
 | --- | --- |
