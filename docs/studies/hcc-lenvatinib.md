@@ -15,22 +15,22 @@ systemic pharmacokinetics.
 
 ## What occupies one tumor voxel?
 
-[![Five phases as percentages of one central tumor voxel at four bath concentrations](hcc-lenvatinib/composition.svg)](hcc-lenvatinib/composition.svg)
+[![Five volume components as percentages of one central tumor voxel at four bath concentrations](hcc-lenvatinib/composition.svg)](hcc-lenvatinib/composition.svg)
 
 [Open the full-size composition plots](hcc-lenvatinib/composition.svg).
 
 Each panel follows one tumor voxel centered at (1550, 1550, 1550) µm,
 one of the eight nearest the center of the cube. The five bands
 divide its entire volume, including extracellular fluid. They sum to 100% at each time. The fluid share stays at 20%
-because this example fixes porosity. The other four phases compete
+because this example fixes porosity. The other four tissue pools compete
 for the remaining 80%.
 
-| Phase | Initial share of the whole voxel | SBML readout |
+| Component | Initial share of the whole voxel | SBML readout |
 | --- | ---: | --- |
 | Sensitive tumor | 10.35% | `f_voxel_sensitive` |
 | Resistant tumor | 5.65% | `f_voxel_resistant` |
 | Dead tumor | 0% | `f_voxel_dead` |
-| Healthy liver | 64% | `f_voxel_liver` |
+| Background liver | 64% | `f_voxel_liver` |
 | Extracellular fluid | 20% | `f_voxel_ext` |
 
 The initial tumor occupies 20% of the **tissue** in each seeded voxel.
@@ -39,11 +39,17 @@ As sensitive cells die, the dead tumor band widens. Clearance then
 returns space to background liver. At 0 nM, viable tumor instead grows
 into the available background.
 
-## Tumor burden and phases
+The [composition registry](../reference/identity-neighborhoods.md) maps both
+live tumor cohorts to the `cell` material phase, with different lenvatinib
+responses. Background liver is an unresolved aggregate, rather than a resolved
+hepatocyte phase. These components own distinct shares of the voxel; their
+identity attributes create no additional volume.
 
-[![Viable and total tumor volume and four phase fractions over 168 days](hcc-lenvatinib/burden.svg)](hcc-lenvatinib/burden.svg)
+## Tumor burden and composition
 
-[Open the full-size burden and phase plots](hcc-lenvatinib/burden.svg).
+[![Viable and total tumor volume and four component fractions over 168 days](hcc-lenvatinib/burden.svg)](hcc-lenvatinib/burden.svg)
+
+[Open the full-size burden and composition plots](hcc-lenvatinib/burden.svg).
 
 The top panels integrate viable and total tumor tissue across the whole
 cube. The four lower panels show mean whole-voxel fractions within
@@ -165,6 +171,15 @@ tolerance. The tests verify conservation of the 27 mm³ voxel budget
 and agreement of untreated burden with the logistic solution to within
 a relative tolerance of 10⁻⁶.
 
+On 2026-12-15 all four 168-day cases were rerun with the clean
+[simulator revision 2fbd7319](https://github.com/matthiaskoenig/voxstrata/commit/2fbd73195ac8278c5b8df4ee88b6cf520d93a4c0).
+All 1,344 saved time-course rows matched this reference within relative
+tolerance `1e-10` and absolute tolerance `1e-11`. The
+[verification record](hcc-lenvatinib/verification-2fbd7319.json) identifies the
+executable's compiled revision. The reruns used the same equations, geometry,
+schedules and constant boundary concentrations. The optional neighborhood
+signals remain disabled in this reference study.
+
 ## Reproduce the study
 
 The reference runs use [Voxstrata commit 02a9fed7](https://github.com/matthiaskoenig/voxstrata/commit/02a9fed7a66951db14d94fb6d25caa827cbe315b) with the `avascular` mesh, `cells.volumes.voxel` link,
@@ -187,7 +202,7 @@ concentration. Each case produces `runs/<concentration>/result.zarr` and
 [run provenance and input hashes](hcc-lenvatinib/provenance.json).
 In the CSV, `center_nM` samples the central voxel at (1.55, 1.55, 1.55) mm,
 `seed_nM` averages over the seed and columns ending in `_mm3` give
-whole-domain volumes. The `center_f_voxel_*` columns give the five phase
+whole-domain volumes. The `center_f_voxel_*` columns give the five component
 fractions in the selected voxel. Columns beginning with `f_voxel_` give the
 average whole-voxel fractions over the original seed. The four columns
 `f_sensitive`, `f_resistant`, `f_dead` and `f_liver` use the tissue volume
