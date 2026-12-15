@@ -1,4 +1,4 @@
-"""Generate chronic and loading HCC studies on the Rectangle_quad_10 vessel trees."""
+"""Generate constant or oral PK-driven HCC studies on the Rectangle_quad_10 vessel trees."""
 
 import argparse
 import math
@@ -10,6 +10,7 @@ from typing import Any
 from voxstrata_models.hcc import HCCParameters
 from voxstrata_models.hcc_vascular import COMPOSITION_PATH, MODEL_PATH
 from voxstrata_models.studies.hcc_lenvatinib import DAY, MM_TO_NM, write_json
+from voxstrata_models.studies.hcc_pk import DailyPK
 
 EXTENT = (100_000, 100_000, 20_000)
 TREES = "Rectangle_quad_10"
@@ -146,7 +147,9 @@ class VascularStudy:
         return study
 
 
-def generate(directory: Path, vessels: Path, settings: VascularStudy) -> None:
+def generate(
+    directory: Path, vessels: Path, settings: VascularStudy, pk: DailyPK | None = None
+) -> None:
     """Bundle all studies with their shared model, geometry and composition."""
     graphs = vessels / "graphs"
     if not all((graphs / f"{tree}.arrow").is_file() for tree in "APV"):
@@ -159,10 +162,12 @@ def generate(directory: Path, vessels: Path, settings: VascularStudy) -> None:
     for dose in (0, 4):
         write_json(directory / f"{dose}nM.study.json", settings.study(dose))
     write_json(directory / "4nM-loading.study.json", settings.loading_study())
+    if pk is not None:
+        pk.write_study(directory, settings.study(0))
 
 
 def main() -> None:
-    """Generate self-contained 0 and 4 nM studies plus a 4 nM loading run."""
+    """Generate constant inlet controls and an optional oral PK study."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument(
@@ -178,8 +183,25 @@ def main() -> None:
     parser.add_argument(
         "--semiaxes-um", type=float, nargs=3, default=defaults.semiaxes_um
     )
+    parser.add_argument(
+        "--pk-driver",
+        type=Path,
+        help="Flat male or female lenvatinib body SBML for a daily oral study",
+    )
+    parser.add_argument("--dose-mg", type=float)
+    parser.add_argument("--weight-kg", type=float)
+    parser.add_argument("--cp-severity", type=float)
     args = vars(parser.parse_args())
-    generate(args.pop("directory"), args.pop("vessels"), VascularStudy(**args))
+    source = args.pop("pk_driver")
+    options = {
+        k: v
+        for k in ("dose_mg", "weight_kg", "cp_severity")
+        if (v := args.pop(k)) is not None
+    }
+    if options and source is None:
+        parser.error("Oral dosing and patient settings require --pk-driver.")
+    pk = DailyPK(source, **options) if source else None
+    generate(args.pop("directory"), args.pop("vessels"), VascularStudy(**args), pk)
 
 
 if __name__ == "__main__":

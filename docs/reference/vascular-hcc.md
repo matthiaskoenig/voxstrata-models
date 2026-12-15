@@ -68,3 +68,49 @@ and holds both inlets at 4 nM for 300 seconds. Compare concentration
 maps at 0.5, 1, 2, 5, 10, 30, 60, 120 and 300 seconds against baseline.
 Transport advances every 0.25 seconds and patch events every 0.5 seconds.
 The chronic studies start from their own zero-drug initial conditions.
+
+## Drive the inlets with daily oral lenvatinib
+
+Supply the flattened whole-body PBPK/PD model to add `pk-daily.study.json`
+alongside the constant-inlet studies. The XML is the only input needed
+from `pkdb_models`.
+
+```bash
+uv run python -m voxstrata_models.studies.hcc_vascular build/tree-pk \
+  --vessels ../voxstrata/testdata/studies/vessels/Rectangle_quad_10 \
+  --pk-driver ../pkdb_models/pkdb_models/models/lenvatinib/models/output/models/lenvatinib_body_flat.xml \
+  --dose-mg 12 --weight-kg 75 --cp-severity 1
+```
+
+The example follows the male point simulation in
+[Finn2024 used by Fig8Hcc](https://github.com/matthiaskoenig/pkdb_models/blob/606c9f1494a5859bdfe7a4d7717e6603edfd0b25/pkdb_models/models/lenvatinib/experiments/studies/finn2024.py).
+It uses the fasted state, advanced cancer (`CA_severity = 1`) and mild
+cirrhosis (Child-Pugh A). To select the female body model, pass
+`lenvatinib_body_female_flat.xml`. Set weight, dose and cirrhosis
+severity independently. This is a simulation scenario.
+
+The initial plasma concentration is zero. At time zero the solver sets
+`PODOSE_lvn` to 12 mg, then adds 12 mg every 24 hours through day 27.
+The complete ODE state carries forward, including residual drug. The final
+day 28 sample precedes any further dosing. The generator verifies the oral
+pool increments and continuity of arterial and portal concentrations at
+the repeated dose times before keeping one sample per minute.
+
+| Inlet | Unbound driver in mM | Total plasma in mM for comparison |
+| --- | --- | --- |
+| Arterial `A_root` | `Car_free_lvn` | `[Car_lvn]` |
+| Portal `P_root` | `Cpo_free_lvn` | `[Cpo_lvn]` |
+
+Each inlet uses the corresponding unbound plasma output directly.
+The SBML already accounts for binding. The transport solver averages
+the linearly interpolated input over each 60-second step. The tumor
+scheduler retains hourly events and the same illustrative HCC hazard
+model. The spatial outlet sends no drug back to the whole-body model.
+The whole-body tumor variables do not set voxel identities or hazards.
+
+The `pk/` directory contains the original SBML, `profile.csv` with time
+in seconds and all four concentrations, and `driver.json` with the SBML
+SHA-256, fit identifiers, solver versions, covariates and oral pool before
+and after each dose. The generator records how many negative samples it
+sets to zero for solver roundoff within 10⁻¹⁴ mM. It rejects larger
+negative concentrations.
