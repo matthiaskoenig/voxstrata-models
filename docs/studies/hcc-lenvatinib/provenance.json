@@ -11,8 +11,8 @@
     "simulation": {
       "study": {
         "name": "0nM.study.json",
-        "sha256": "31fc3969cb5aebdf1083f49631a20ac92713c50709d642eba8ebbaf5b9995d18",
-        "bytes": 5792,
+        "sha256": "b44210c5746562dcd254c7bf2026d024f4288bac1f451250b90d0884f7061522",
+        "bytes": 6692,
         "stored": "inputs/0nM.study.json"
       },
       "scene": {
@@ -59,8 +59,8 @@
     "simulation": {
       "study": {
         "name": "0.4nM.study.json",
-        "sha256": "ba2f9aa162a85bd2983af643403ac31a157970def9d6a9f19cf8e051697dd90f",
-        "bytes": 5811,
+        "sha256": "2cf7b3e3b172c8a458949268a9a0c34dcd68e3c5b5899be65c8f71caae1fe4a5",
+        "bytes": 6711,
         "stored": "inputs/0.4nM.study.json"
       },
       "scene": {
@@ -107,8 +107,8 @@
     "simulation": {
       "study": {
         "name": "4nM.study.json",
-        "sha256": "cf0922e0e41a7e176961700241a00ca2d56749610242521a7d8ab07ad8fc9d11",
-        "bytes": 5794,
+        "sha256": "c86f58f61e8081282b4caef5ce0044b24a396be8d0de8701c6a4dc20eb8f491b",
+        "bytes": 6694,
         "stored": "inputs/4nM.study.json"
       },
       "scene": {
@@ -155,8 +155,8 @@
     "simulation": {
       "study": {
         "name": "40nM.study.json",
-        "sha256": "5b91adddf6559bfad94cff1ce4a8503e6be4a5f346d10010664cdf868104cd5f",
-        "bytes": 5794,
+        "sha256": "0eda0b55d5d9b70949bfa0bf478bc5835e66f8b6dd2f34d4d1dff2be91380bf7",
+        "bytes": 6694,
         "stored": "inputs/40nM.study.json"
       },
       "scene": {

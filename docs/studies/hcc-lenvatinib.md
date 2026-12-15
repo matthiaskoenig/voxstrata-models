@@ -50,7 +50,7 @@ The drug concentration is in nM. The other images show dimensionless
 fractions, each with its own color scale. The boundary stays fixed while
 the interior fills by diffusion. With no local uptake or metabolism, the
 interior tends toward the bath concentration. In the 4 nM case the
-central voxel reaches 3.989 nM after six hours.
+central voxel reaches 3.992 nM after six hours.
 
 Cells compete locally for space. Positive growth consumes background
 liver occupancy. Dead tissue clearance and resistant regression return
@@ -80,18 +80,26 @@ extracellular fluid. It adds no vessels. `Vli` holds the tissue budget.
 
 Each split step consists of half a transport step, a local SBML update
 over the full interval and the other transport half. Requested outputs
-end split steps. During the first day these occur every 15 minutes,
-giving 450-second transport halves. Thereafter the maximum split interval
-is six hours and images are saved daily. The driver reads the full
+end split steps. The first six hours use 225-second split intervals
+with 112.5-second transport halves to resolve the incoming drug front.
+The rest of the first day uses 15-minute intervals. Thereafter the
+maximum interval is six hours and images are saved daily. Each run has
+836 split steps and 336 output times. The driver reads the full
 resolution images from each native `result/5` store and sums them in
 double precision.
 
 ### Numerical checks
 
-For the 4 nM bath, the first day of output-driven 15-minute steps matched
-a separate run with a fixed 15-minute split interval. The concentration
-and all three stored tissue fraction fields were byte-identical. The full
-168-day runs use 764 split steps and 264 output times per case.
+The cube has a known diffusion solution because all faces have the
+same fixed concentration and the drug has no local sinks. At the sampled
+voxel center (1550, 1550, 1550) µm the normalized concentration is
+`1 - u³`. Here `u` is the one-dimensional concentration deficit at
+1550 µm in a 3000 µm interval with zero deficit at both ends. The test
+evaluates its first 20 odd sine modes at every positive output time for
+all three nonzero baths. The largest absolute difference at this voxel
+was **1.186% of the bath concentration**, reached after 26.25 minutes.
+For the 4 nM bath this is 0.04743 nM. The test requires the difference
+to stay below 1.5% of the bath concentration.
 
 At every output the reader checks the initial seed geometry or its
 continued confinement, bounds the drug concentration against the bath

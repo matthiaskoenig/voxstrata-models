@@ -61,9 +61,10 @@ class Benchmark:
             0.0,
         ]
         # Native output times cut the split step. Resolve the initial gradient
-        # at 15 min intervals before switching to daily observations.
+        # at 225 s for six hours and then 900 s until the end of day one.
         times = [
-            *range(0, DAY, min(900, self.split_s)),
+            *range(0, DAY // 4, min(225, self.split_s)),
+            *range(DAY // 4, DAY, min(900, self.split_s)),
             *range(DAY, (self.days + 1) * DAY, DAY),
         ]
         return {

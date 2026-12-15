@@ -35,8 +35,9 @@ def test_native_study_inputs(tmp_path: Path) -> None:
             {"tag": "bath", "dirichlet": pytest.approx(bath * 1e-6)}
         ]
         assert doc["cells"]["time_unit_s"] == 60
-        assert doc["time"]["outputs"][:97] == list(range(0, DAY + 1, 900))
-        assert doc["time"]["outputs"][97] == 2 * DAY
+        assert doc["time"]["outputs"][:97] == list(range(0, DAY // 4 + 1, 225))
+        assert doc["time"]["outputs"][96:169] == list(range(DAY // 4, DAY + 1, 900))
+        assert doc["time"]["outputs"][169] == 2 * DAY
         assert doc["time"]["outputs"][-1] == 168 * DAY
         assert doc["time"]["dt"] * 2 == doc["cells"]["split_step"]
         assert doc["cells"]["volumes"] == {"blood": "Vext", "cells": "Vli"}
@@ -120,7 +121,7 @@ def test_published_timecourses() -> None:
         assert case.center_nM.iloc[-1] == pytest.approx(bath)
         if bath:
             assert 0 < case.center_nM.iloc[1] < case.seed_nM.iloc[1] < bath
-            assert case.center_nM.iloc[24] > 0.99 * bath
+            assert case.loc[case.day == 0.25, "center_nM"].item() > 0.99 * bath
             assert case.dead_mm3.max() > case.dead_mm3.iloc[-1]
         else:
             # At zero exposure tissue competition has an exact logistic solution.
@@ -128,3 +129,21 @@ def test_published_timecourses() -> None:
             expected = 0.4416 / (1 + 4 * np.exp(-rate * case.day * 1440))
             np.testing.assert_allclose(case.tumor_mm3, expected, rtol=1e-6)
     assert (np.diff(frame.loc[frame.day == 168, "viable_mm3"]) < 0).all()
+
+
+def test_center_diffusion_against_continuous_cube() -> None:
+    """Compare every nonzero bath with separation of variables on the cube."""
+    path = Path(__file__).parents[1] / "docs/studies/hcc-lenvatinib/timecourses.csv"
+    frame = pd.read_csv(path)
+    samples = frame[(frame.bath_nM > 0) & (frame.day > 0)]
+    seconds = samples.day.to_numpy()[:, None] * DAY
+    # The normalized concentration deficit separates into three equal
+    # one-dimensional factors at (1550, 1550, 1550) µm. For t >= 225 s
+    # the first omitted mode (n = 41) is attenuated by less than 1e-17.
+    n = np.arange(1, 41, 2)
+    k = n * np.pi / 3000
+    decay = np.exp(-100 * seconds * k**2)
+    deficit = decay @ (4 * np.sin(k * 1550) / (n * np.pi))
+    expected = 1 - deficit**3
+    measured = (samples.center_nM / samples.bath_nM).to_numpy()
+    np.testing.assert_allclose(measured, expected, atol=0.015, rtol=0)
