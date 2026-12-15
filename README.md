@@ -12,6 +12,7 @@ Read the [Zensical documentation and individual model reports](https://matthiask
 | `acetaminophen` | Acetaminophen metabolism in a hepatocyte |
 | `fat` | Liver fat and lipid droplets, including coupled IRI and SPT models |
 | `gdeobdtpa` | Gadoxetate transport across plasma, hepatocytes and bile |
+| `hcc` | Sensitive, resistant and dead tumor fractions under lenvatinib |
 | `icg` | Indocyanine green transport in the liver |
 | `iri` | Ischemia-reperfusion injury and perfusion |
 | `spt` | Substrate perfusion and transport, including the liver cell variant |
@@ -26,7 +27,7 @@ these remain outside the active model test suite.
 Install Python 3.14 or newer and [uv](https://docs.astral.sh/uv/), then run:
 
 ```bash
-uv sync --locked
+uv sync --locked --extra spatial
 uv run pytest -q -x
 uv run ruff check .
 uv run ruff format --check .
@@ -61,6 +62,17 @@ The [literature review](docs/research/index.md) provides the modeling precedents
 simulator comparisons and tissue-property evidence. The
 [standard phase and property keys](docs/reference/phase-keys.md) are available
 as a versioned JSON catalog and through `voxstrata_models.phases`.
+
+The [HCC lenvatinib study](docs/studies/hcc-lenvatinib.md) runs a 30 × 30 × 30
+avascular liver grid with constant bath concentrations, native diffusive transport
+and changing tumor fractions. Its transferred thyroid-cancer fit is explicitly
+illustrative, with configurable parameters. Install the `spatial` extra to run
+the study and read its native Voxstrata results:
+
+```bash
+uv sync --locked --extra spatial
+uv run python -m voxstrata_models.studies.hcc_lenvatinib --help
+```
 
 ## Migration
 

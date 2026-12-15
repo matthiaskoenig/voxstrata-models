@@ -20,6 +20,13 @@ flowchart LR
 
 The following baseline refers to Voxstrata at `eb161a3b` and this repository at `3e3827e`. Everything after this section proposes a contract. The descriptor below is illustrative and cannot be loaded as a study today.
 
+The subsequent [HCC lenvatinib study](studies/hcc-lenvatinib.md) implements a
+first subset: native avascular diffusion, spherical initialization of SBML
+fraction states, and changing sensitive, resistant, dead and background tissue
+occupancy within a fixed storage volume. It uses Voxstrata revision `99f8bb7a`.
+It does not implement the general phase descriptor, changing fluid storage or
+material feedback proposed below.
+
 | Available today | What to keep or add |
 | --- | --- |
 | [Voxel geometry](https://github.com/matthiaskoenig/voxstrata/blob/eb161a3b/docs/methods/voxel/geometry.md) separates tissue from resolved lumina. [Perfusion](https://github.com/matthiaskoenig/voxstrata/blob/eb161a3b/docs/methods/voxel/perfusion.md) uses permeability and viscosity. | Subdivide only the tissue share. Add material feedback separately from the existing flow calculation. |

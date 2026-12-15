@@ -10,6 +10,7 @@ Assessing agreement with an experiment requires independent data.
 | How does enzyme abundance affect formation of a reactive metabolite? | [Acetaminophen](acetaminophen.md) | [Report](../reports/acetaminophen/index.md) |
 | How does lipid storage change liver volume? | [Fat and lipid droplets](fat.md) | [Report](../reports/fat/index.md) |
 | How much tracer accumulates in a finite bile volume? | [Gd-EOB-DTPA](gdeobdtpa.md) | [Report](../reports/gdeobdtpa/index.md) |
+| How do sensitive, resistant and dead tumor fractions respond to lenvatinib? | [HCC tissue fractions](hcc.md) | [Report](../reports/hcc/index.md) |
 | How does bilirubin affect tracer uptake? | [Indocyanine green](icg.md) | [Report](../reports/icg/index.md) |
 | What happens to energy metabolism when perfusion stops? | [Ischemia-reperfusion injury](iri.md) | [Report](../reports/iri/index.md) |
 | How does enzyme zonation affect substrate conversion? | [SPT](spt.md) | [Report](../reports/spt/index.md) |

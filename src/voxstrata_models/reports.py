@@ -33,6 +33,10 @@ class Scenario:
     changes: dict[str, float] = field(default_factory=dict)
     end: float = 30
     conserved: tuple[str, ...] = ()
+    states: tuple[str, ...] = ()
+    state_sum: tuple[str, ...] = ()
+    plot_time_factor: float = 1.0
+    plot_time_unit: str | None = None
 
 
 FAMILIES = {
@@ -53,6 +57,23 @@ FAMILIES = {
         ("GEDIM_OATP1B1", "GEDIM_OATP1B3", "GEDEX2PL", "GEDEX"),
         {"[ged_ext]": 0.1},
         conserved=("ged_ext", "ged", "ged_bi"),
+    ),
+    "hcc": Scenario(
+        "HCC tissue fractions under lenvatinib",
+        ("lvn_ext",),
+        (
+            "growth_sensitive",
+            "growth_resistant",
+            "regression_resistant",
+            "kill_sensitive",
+            "clear_dead",
+        ),
+        {"[lvn_ext]": 4e-6},
+        end=168 * 24 * 60,
+        states=("f_sensitive", "f_resistant", "f_dead", "f_liver"),
+        state_sum=("f_sensitive", "f_resistant", "f_dead", "f_liver"),
+        plot_time_factor=1 / (24 * 60),
+        plot_time_unit="day",
     ),
     "icg": Scenario(
         "Indocyanine green transport",
@@ -142,9 +163,11 @@ def _plot(
     panels = [
         ("Concentration", [f"[{s}]" for s in scenario.species]),
         ("Amount", tuple(dict.fromkeys((*scenario.species, *scenario.conserved)))),
-        ("Reaction rate", scenario.rates),
+        ("Process rate", scenario.rates),
     ]
-    states = tuple(key for key in ("necrosis", "ltx", "tumor") if key in units)
+    states = scenario.states or tuple(
+        key for key in ("necrosis", "ltx", "tumor") if key in units
+    )
     if states:
         panels.append(("State", states))
     chart = Chart(590, 250 * len(panels), rows=len(panels))
@@ -153,12 +176,16 @@ def _plot(
         ax = chart.plot(
             row,
             0,
-            x=ChartAxis(label=f"Time [{units['time']}]"),
+            x=ChartAxis(label=f"Time [{scenario.plot_time_unit or units['time']}]"),
             y=ChartAxis(label=f"{title} [{unit}]"),
         )
         for i, col in enumerate(columns):
             ax.curve(
-                df["time"], df[col], label=col.strip("[]"), color=f"C{i}", width=1.6
+                df["time"] * scenario.plot_time_factor,
+                df[col],
+                label=col.strip("[]"),
+                color=f"C{i}",
+                width=1.6,
             )
     chart.save(path)
 
@@ -204,6 +231,10 @@ def _report(path: Path, family: str, scenario: Scenario, dest: Path) -> None:
         "seed": cell.seed,
         "solver": cell.settings,
         "units": units,
+        "figure_time": {
+            "unit": scenario.plot_time_unit or units["time"],
+            "factor_from_native": scenario.plot_time_factor,
+        },
         "versions": {
             "python": platform.python_version(),
             **{
@@ -246,6 +277,34 @@ def _report(path: Path, family: str, scenario: Scenario, dest: Path) -> None:
         "This illustrative run does not assess agreement with experimental data.",
         f"![{scenario.title} over time]({sid}.svg)",
     ]
+    if scenario.plot_time_factor != 1:
+        sections.insert(
+            -1,
+            f"The figure displays time in {scenario.plot_time_unit}; "
+            f"the CSV retains the native {units['time']} time unit.",
+        )
+    if scenario.state_sum:
+        fractions = df[list(scenario.state_sum)]
+        drift = float((fractions.sum(axis=1) - 1).abs().max())
+        lower = float(fractions.min().min())
+        upper = float(fractions.max().max())
+        if drift > 1e-8 or lower < -1e-8 or upper > 1 + 1e-8:
+            raise ValueError(f"Invalid tissue fractions in {sid}")
+        metadata["fraction_balance"] = {
+            "states": scenario.state_sum,
+            "max_abs_drift": drift,
+            "minimum": lower,
+            "maximum": upper,
+        }
+        sections.extend(
+            [
+                "## Tissue fraction balance",
+                f"The dimensionless fractions `{' + '.join(scenario.state_sum)}` sum to one. "
+                f"The largest absolute deviation is {drift:.3g}. "
+                "The transferred thyroid-cancer fit is an illustrative HCC parameterization. "
+                "See the model guide for the tissue-volume closure and configurable parameters.",
+            ]
+        )
     if scenario.conserved:
         total = df[list(scenario.conserved)].sum(axis=1)
         initial = float(total.iloc[0])

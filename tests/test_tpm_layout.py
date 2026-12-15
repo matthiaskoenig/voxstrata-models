@@ -17,6 +17,7 @@ def test_tpm_models_exist() -> None:
         "acetaminophen",
         "fat",
         "gdeobdtpa",
+        "hcc",
         "icg",
         "iri",
         "spt",

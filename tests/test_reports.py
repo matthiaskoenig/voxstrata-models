@@ -83,6 +83,20 @@ def test_invalid_destination_and_selection(tmp_path: Path) -> None:
     assert not list(tmp_path.iterdir())
 
 
+def test_hcc_fraction_report(tmp_path: Path) -> None:
+    reports.generate_reports(tmp_path, ["hcc"])
+    base = tmp_path / "hcc/hcc_lenvatinib"
+    run = json.loads(base.with_suffix(".json").read_text())
+    frame = pd.read_csv(base.with_suffix(".csv"))
+    fractions = frame[run["fraction_balance"]["states"]]
+    np.testing.assert_allclose(fractions.sum(axis=1), 1, atol=1e-10)
+    assert fractions.min().min() >= -1e-10
+    assert fractions.max().max() <= 1 + 1e-10
+    assert frame["f_viable"].iloc[-1] < frame["f_viable"].iloc[0]
+    assert run["figure_time"] == {"unit": "day", "factor_from_native": 1 / 1440}
+    assert frame["time"].iloc[-1] == 168 * 1440
+
+
 def test_failed_build_preserves_previous_reports(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

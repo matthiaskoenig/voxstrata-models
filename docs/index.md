@@ -13,6 +13,9 @@ Markup Language (SBML).
   SBML download to explore the same model in a compatible simulator.
 - **Run a model locally** with the [installation guide](installation.md).
   The package works independently of the spatial simulator.
+- **Study changing tissue fractions** in the
+  [avascular HCC and lenvatinib example](studies/hcc-lenvatinib.md), with native
+  diffusion on a 30 × 30 × 30 grid.
 
 ## From a point to a tissue
 

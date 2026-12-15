@@ -1,6 +1,6 @@
 # Model for hepatic tumor growth.
 
-Model `tumor_growth_liver`, SBML Level 3 Version 2, read from tumor\_growth\_liver.xml, written by sbmlsim-core 0.91.0.
+Model `tumor_growth_liver`, SBML Level 3 Version 2, read from tumor\_growth\_liver.xml, written by sbmlsim-core 0.91.1.
 
 Phenomenological model for TPM primary variable in SBML format.
 

@@ -1,0 +1,77 @@
+# HCC tissue fractions under lenvatinib
+
+This voxel model evolves sensitive tumor, resistant tumor and dead tumor fractions
+under extracellular lenvatinib. Healthy liver occupies the remaining tissue volume.
+The model is an illustrative HCC example using the existing lenvatinib thyroid-cancer
+fit. It has not been calibrated to HCC. All kinetic and initial-composition parameters
+can be replaced for later sensitivity analysis and other treatments.
+
+Use the [individual report](../reports/hcc/index.md) for a well-mixed reference run,
+or the [30 × 30 × 30 spatial study](../studies/hcc-lenvatinib.md) for diffusive
+drug delivery from a constant bath. The
+[model source](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/hcc)
+documents the fitted parameters, provenance and SBML equations.
+
+## Tissue-volume budget
+
+Write the sensitive, resistant and dead fractions as `S`, `R` and `D`, and
+the healthy-liver remainder as `L = 1-S-R-D`. These fractions describe the
+non-extracellular tissue volume, so `S+R+D+L=1`. The extracellular porosity is
+separate. With porosity `phi`, a voxel's physical composition is extracellular
+fluid `phi` plus the four tissue fractions multiplied by `1-phi`.
+
+For free extracellular drug concentration `C`, define
+
+```text
+I = C / (IC50 + C)
+r = kg * (1 - Emax * I)
+r_positive = max(r, 0)
+r_negative = max(-r, 0)
+```
+
+The tissue equations are
+
+```text
+dS/dt = kg * S * L - kd * I * S
+dR/dt = r_positive * R * L - r_negative * R
+dD/dt = kd * I * S - k_clear * D
+```
+
+Growth consumes the healthy-liver remainder. Dead-tissue clearance and resistant
+regression return occupancy to that remainder. This is a fixed-volume competition
+closure added to the source equations, rather than a measured liver-regeneration
+mechanism. The fitted `Emax` exceeds one, so sufficiently high drug exposure
+also causes resistant-tumor regression. Only positive growth is space limited.
+
+The SBML state parameters are `f_sensitive`, `f_resistant` and `f_dead`.
+`f_liver`, `f_viable` and `f_tumor` are derived readouts. Viable tumor is `S+R`;
+total tumor occupancy includes dead tissue, `S+R+D`. Reports distinguish them.
+Fractions change within the seeded voxels. This first study has no cell invasion,
+moving boundary, deformation, angiogenesis or drug metabolism.
+
+The [standard phase keys](../reference/phase-keys.md) describe this composition
+as follows. These are semantic mappings; the study uses native SBML states and
+field links rather than a separate phase-manifest parser.
+
+| Local component | Standard phase key | Distinguishing metadata |
+| --- | --- | --- |
+| Extracellular fluid | `interstitial_fluid` | Free extracellular lenvatinib storage |
+| Sensitive tumor | `cell` | HCC population, drug-sensitive phenotype |
+| Resistant tumor | `cell` | HCC population, drug-resistant phenotype |
+| Dead tumor | `necrotic_material` | Retained tumor debris |
+| Healthy-liver remainder | `cell` | Background liver occupancy in the closure |
+
+## Configuring a point simulation
+
+```python
+from voxstrata_models.hcc import HCCParameters, run_timecourse
+
+parameters = HCCParameters(f_tumor_initial=0.2)
+frame = run_timecourse(4e-6, parameters, days=168, steps=168)
+```
+
+Concentrations are in mM and the model's native time unit is minutes. Here,
+`4e-6` mM equals 4 nM. The plotting layer displays days. The native Voxstrata
+coupling sets the extracellular and tissue volumes and maps the transported
+`lenvatinib` field to the model's `lvn_ext` species. The study guide records its
+geometry, time-step verification, fraction checks and reproducible commands.

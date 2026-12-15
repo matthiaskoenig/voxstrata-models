@@ -1,4 +1,4 @@
-"""Validate the six tissue model factories, licenses and tracked outputs."""
+"""Validate the tissue model factories, licenses and tracked outputs."""
 
 import importlib
 import re
