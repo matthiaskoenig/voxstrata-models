@@ -13,6 +13,7 @@ Read the [Zensical documentation and individual model reports](https://matthiask
 | `fat` | Liver fat and lipid droplets, including coupled IRI and SPT models |
 | `gdeobdtpa` | Gadoxetate transport across plasma, hepatocytes and bile |
 | `hcc_exclusive` | [Exclusive HCC patches and event hazards](docs/reference/exclusive-hcc.md) |
+| `hcc_vascular` | [Exclusive HCC patches with fixed vessel-tree perfusion](docs/reference/vascular-hcc.md) |
 | `hcc` | Sensitive, resistant and dead tumor fractions under lenvatinib |
 | `icg` | Indocyanine green transport in the liver |
 | `iri` | Ischemia-reperfusion injury and perfusion |

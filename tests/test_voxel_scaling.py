@@ -50,6 +50,8 @@ def test_voxel_scaling(name: str) -> None:
         # Give initially empty transport and pharmacology models a nonzero pulse.
         if sid in {"apap_ext", "S_ext", "ged_ext", "lvn_ext", "icg_ext", "tfg_ext"}:
             inputs[f"[{sid}]"] = 0.1
+    if model.getParameter("tissue_fraction"):
+        inputs["tissue_fraction"] = 0.6
     if model.getParameter("f_tpm"):
         inputs["f_tpm"] = 1.0
 
@@ -58,14 +60,21 @@ def test_voxel_scaling(name: str) -> None:
     cell.reset(inputs)
     baseline = cell.simulate(0, 0.01, 2, columns)
     tissue = "Vli_nofat" if "Vli_nofat" in extensive else "Vli"
-    occupied = baseline["Vext"] + baseline[tissue]
+    fluid, fraction = (
+        ("Vblood", "f_voxel_blood")
+        if "Vblood" in extensive
+        else ("Vext", "f_voxel_ext")
+    )
+    occupied = baseline[fluid] + baseline[tissue]
+    if "f_voxel_lumen" in intensive:
+        occupied += baseline["f_voxel_lumen"] * reference
     if "Vbi" in extensive:
         occupied += baseline["Vbi"]
         np.testing.assert_allclose(
             baseline["f_voxel_bile"], baseline["Vbi"] / reference
         )
     np.testing.assert_allclose(occupied, reference)
-    np.testing.assert_allclose(baseline["f_voxel_ext"], baseline["Vext"] / reference)
+    np.testing.assert_allclose(baseline[fraction], baseline[fluid] / reference)
     if name != "hcc_lenvatinib":
         np.testing.assert_allclose(
             baseline["f_voxel_tissue"], baseline["Vli"] / reference

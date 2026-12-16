@@ -11,6 +11,7 @@ Assessing agreement with an experiment requires independent data.
 | How does lipid storage change liver volume? | [Fat and lipid droplets](fat.md) | [Report](../reports/fat/index.md) |
 | How much tracer accumulates in a finite bile volume? | [Gd-EOB-DTPA](gdeobdtpa.md) | [Report](../reports/gdeobdtpa/index.md) |
 | How can a tumor patch change identity and pass it to daughter patches? | [Exclusive HCC states](../reference/exclusive-hcc.md) | [Report](../reports/hcc_exclusive/index.md) |
+| How does vessel-tree delivery affect HCC patch hazards? | [Vascular HCC patches](../reference/vascular-hcc.md) | [Report](../reports/hcc_vascular/index.md) |
 | How do sensitive, resistant and dead tumor fractions respond to lenvatinib? | [HCC tissue fractions](hcc.md) | [Report](../reports/hcc/index.md) |
 | How does bilirubin affect tracer uptake? | [Indocyanine green](icg.md) | [Report](../reports/icg/index.md) |
 | What happens to energy metabolism when perfusion stops? | [Ischemia-reperfusion injury](iri.md) | [Report](../reports/iri/index.md) |

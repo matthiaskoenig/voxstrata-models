@@ -20,6 +20,7 @@ from voxstrata_models.hcc_exclusive import (
     VOXEL_PHASES,
 )
 from voxstrata_models.hcc_exclusive.reference import isolated_patches
+from voxstrata_models.hcc_vascular import MODEL_PATH as VASCULAR_PATH
 from voxstrata_models.identities import CompositionDefinition
 from voxstrata_models.studies.hcc_exclusive import (
     OUTPUTS,
@@ -50,8 +51,9 @@ def test_one_hot_and_physical_volumes(code: int) -> None:
 
 
 @pytest.mark.parametrize("multiple", [0, 1, 10])
-def test_integrated_hazards(multiple: int) -> None:
-    cell = load_model(MODEL_PATH)
+@pytest.mark.parametrize("model", [MODEL_PATH, VASCULAR_PATH])
+def test_integrated_hazards(multiple: int, model: Path) -> None:
+    cell = load_model(model)
     cell.reset({"[lvn_ext]": multiple * P.IC50_lvn, "k_resistance_tumor": 0.001})
     trace = cell.simulate(0, 60, 2, [*HAZARDS, *(f"integral_{k}" for k in HAZARDS)])
     inhibition = multiple / (1 + multiple)
