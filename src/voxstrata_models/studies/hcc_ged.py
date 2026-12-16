@@ -249,6 +249,15 @@ def main() -> None:
         default=defaults.tumor_excretion,
         help="biliary gadoxetate excretion of viable tumor relative to liver",
     )
+    parser.add_argument(
+        "--tumor-fraction",
+        type=float,
+        default=defaults.parameters.f_tumor_initial,
+        help=(
+            "share of the ellipsoid's tissue seeded as tumor; below 1 where the"
+            " vessels cut islands off the seed at a fine grid"
+        ),
+    )
     parser.add_argument("--center-um", type=float, nargs=3, default=defaults.center_um)
     parser.add_argument(
         "--semiaxes-um", type=float, nargs=3, default=defaults.semiaxes_um
@@ -256,6 +265,7 @@ def main() -> None:
     args = vars(parser.parse_args())
     args["center_um"] = tuple(args.pop("center_um"))
     args["semiaxes_um"] = tuple(args.pop("semiaxes_um"))
+    args["parameters"] = HCCParameters(f_tumor_initial=args.pop("tumor_fraction"))
     generate(args.pop("directory"), args.pop("vessels"), GedStudy(**args))
 
 
