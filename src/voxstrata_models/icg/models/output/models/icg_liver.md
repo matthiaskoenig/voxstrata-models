@@ -1,6 +1,6 @@
 # model for icg elimination by the liver
 
-Model `icg_liver`, SBML Level 3 Version 2, read from icg\_liver.xml, written by sbmlsim-core 0.91.1.
+Model `icg_liver`, SBML Level 3 Version 2, read from icg\_liver.xml, written by sbmlsim-core 0.92.1.
 
 Model for icg elimination by the liver
 
