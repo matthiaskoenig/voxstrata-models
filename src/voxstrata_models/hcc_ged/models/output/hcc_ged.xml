@@ -11,11 +11,13 @@
     <notes>
       <body xmlns="http://www.w3.org/1999/xhtml">
 
-    The host supplies free lenvatinib and gadoxetate in porous blood (mM) and
-    drains biliary gadoxetate through a separate bile field. State codes 0 to 4
-    indicate liver, sensitive tumor, resistant tumor, retained debris and
-    vacancy; only the first three transport gadoxetate. Viable tumor scales
-    its sinusoidal uptake by ged_tumor_uptake and its canalicular excretion by
+    The host supplies free lenvatinib and gadoxetate in porous blood (mM).
+    Biliary gadoxetate collects in each voxel&apos;s own bile compartment, which
+    stays closed unless the host drains it through a bile field; the exclusive
+    coupling takes no bile field, so it does not. State codes 0 to 4 indicate
+    liver, sensitive tumor, resistant tumor, retained debris and vacancy; only
+    the first three transport gadoxetate. Viable tumor scales its sinusoidal
+    uptake by ged_tumor_uptake and its canalicular excretion by
     ged_tumor_excretion, both relative to healthy liver. The transferred
     thyroid cancer fit TUMOR_20261212_054625__c7ce7 (run 0) remains
     illustrative for HCC, and the gadoxetate capacities are the adopted
@@ -60,10 +62,10 @@
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-16T11:03:16Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-16T12:17:27Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-16T11:03:16Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-16T12:17:27Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>

@@ -36,20 +36,26 @@ _EXCRETION = ("MRP2",)
 
 _SBO = SBO.QUANTITATIVE_SYSTEMS_DESCRIPTION_PARAMETER
 
+_vascular_notes = model_hcc_vascular.notes
+if _vascular_notes is None:
+    raise ValueError("The vascular HCC model has no notes to carry over.")
+
 _m = deepcopy(model_hcc_vascular)
 _m.sid = "hcc_ged"
 _m.name = "Exclusive HCC patch imaged with gadoxetate under vascular lenvatinib"
 _m.notes = """
-    The host supplies free lenvatinib and gadoxetate in porous blood (mM) and
-    drains biliary gadoxetate through a separate bile field. State codes 0 to 4
-    indicate liver, sensitive tumor, resistant tumor, retained debris and
-    vacancy; only the first three transport gadoxetate. Viable tumor scales
-    its sinusoidal uptake by ged_tumor_uptake and its canalicular excretion by
+    The host supplies free lenvatinib and gadoxetate in porous blood (mM).
+    Biliary gadoxetate collects in each voxel's own bile compartment, which
+    stays closed unless the host drains it through a bile field; the exclusive
+    coupling takes no bile field, so it does not. State codes 0 to 4 indicate
+    liver, sensitive tumor, resistant tumor, retained debris and vacancy; only
+    the first three transport gadoxetate. Viable tumor scales its sinusoidal
+    uptake by ged_tumor_uptake and its canalicular excretion by
     ged_tumor_excretion, both relative to healthy liver. The transferred
     thyroid cancer fit TUMOR_20261212_054625__c7ce7 (run 0) remains
     illustrative for HCC, and the gadoxetate capacities are the adopted
     pkdb_models liver fit; neither is an HCC calibration.
-    """ + _m.notes.split("The transferred", 1)[1].split("\n", 1)[1]
+    """ + _vascular_notes.split("The transferred", 1)[1].split("\n", 1)[1]
 
 _ged_compartments = {c.sid for c in _m.compartments}
 _m.compartments.extend(
