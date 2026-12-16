@@ -20,6 +20,7 @@ from voxstrata_models.studies.hcc_lenvatinib import (
     DEFAULT_BATHS,
     MM_TO_NM,
     Benchmark,
+    add_seed_arguments,
     read_case,
     write_json,
 )
@@ -242,12 +243,17 @@ def _settings(study: dict[str, Any]) -> Channel:
     if set(parameters) != {item.name for item in fields(HCCParameters)}:
         raise ValueError("Expected the HCC parameter set.")
     pressure = study["perfusion"]
+    profile = study["voxel"]["initial_states"][0]
     return Channel(
         days=int(study["time"]["end"] / DAY),
         split_s=int(study["cells"]["split_step"]),
         diffusivity=study["fields"][0]["diffusion"],
         parameters=HCCParameters(**parameters),
-        radius_um=study["voxel"]["initial_states"][0]["radius_um"],
+        radius_um=profile.get("radius_um"),
+        semiaxes_um=tuple(profile["semiaxes_um"]) if "semiaxes_um" in profile else None,
+        rotation_deg=tuple(profile["rotation_deg"])
+        if "rotation_deg" in profile
+        else None,
         pressure_drop_pa=pressure["boundaries"][0]["pressure"],
         permeability_um2=pressure["k_across"],
         viscosity_pa_s=pressure["viscosity"],
@@ -548,6 +554,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
     configure = commands.add_parser("generate")
+    add_seed_arguments(configure)
     configure.add_argument("--days", type=int, default=168)
     configure.add_argument("--split-s", type=int, default=21600)
     configure.add_argument("--baths", nargs="+", type=float, default=DEFAULT_BATHS)
@@ -578,6 +585,9 @@ def main() -> None:
             args.directory,
             Channel(
                 days=args.days,
+                radius_um=args.radius_um,
+                semiaxes_um=tuple(args.semiaxes_um) if args.semiaxes_um else None,
+                rotation_deg=tuple(args.rotation_deg) if args.rotation_deg else None,
                 split_s=args.split_s,
                 diffusivity=args.diffusivity,
                 parameters=HCCParameters(**overrides),

@@ -1,6 +1,6 @@
 # Avascular HCC under lenvatinib
 
-A spherical tumor seed occupies part of the liver tissue in a 3 mm cube.
+By default, a spherical tumor seed occupies part of the liver tissue in a 3 mm cube.
 Free lenvatinib diffuses inward from all six faces. In each voxel the
 sensitive, resistant, dead and background liver fractions evolve over
 168 days. There are no vessels, perfusion, advection, drug sinks or
@@ -220,6 +220,16 @@ occupancy and resistant share are set before seeding, so changing either
 updates the initial states as well as the SBML parameters. Set porosity
 once using either `--porosity 0.3` or `--parameter phi_ext=0.3`. Both
 forms update the fluid share in the transport and SBML models together.
+
+Both the bath and channel generators accept `--radius-um 500` for a sphere
+or `--semiaxes-um 1000 500 250 --rotation-deg 0 0 30` for an ellipsoid.
+The three lengths are radii along local x, y and z. Rotations follow the
+right-hand rule around the fixed x, y and z axes in that order. Omit
+`--rotation-deg` to align the axes with the grid. The example preserves
+the default geometric volume because the product of the radii is 500³ µm³.
+The number of occupied voxels can change with orientation because the
+solver tests voxel centres. Tumor fractions can change within the seed.
+This model has no invasion into neighbouring voxels.
 
 ### Open the native results in Voxstrata
 

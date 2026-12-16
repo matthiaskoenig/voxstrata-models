@@ -197,6 +197,9 @@ output times.
 
 ## Model choices and scaling
 
+See [Exclusive HCC states](exclusive-hcc.md) for a model with
+one tissue state per site, clonal division and stochastic death.
+
 The [spatial HCC study](../studies/hcc-lenvatinib.md) couples local
 fractions through drug transport. It has no tumor invasion term. The
 following alternatives are research options beyond this implementation.

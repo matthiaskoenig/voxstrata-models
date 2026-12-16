@@ -18,6 +18,7 @@ import pandas as pd
 from sbmlsim.plot.chart import Chart, ChartAxis
 
 from voxstrata_models.common.simulation import load_model
+from voxstrata_models.hcc_exclusive import HAZARDS, VOXEL_PHASES
 
 PACKAGE = Path(__file__).parent
 REPOSITORY = "https://github.com/matthiaskoenig/voxstrata-models"
@@ -93,6 +94,23 @@ FAMILIES = {
         state_volume="Vvoxel",
         notes="The transferred thyroid-cancer fit is an illustrative HCC parameterization. "
         "Fractions include extracellular fluid and use the whole voxel volume as denominator.",
+    ),
+    "hcc_exclusive": Scenario(
+        "Exclusive HCC patch hazards under lenvatinib",
+        ("lvn_ext",),
+        HAZARDS,
+        {"[lvn_ext]": 4e-6, "state_code": 1.0},
+        end=28 * 1440,
+        states=tuple(f"integral_{hazard}" for hazard in HAZARDS),
+        state_sum=VOXEL_PHASES,
+        plot_time_factor=1 / 1440,
+        plot_time_unit="day",
+        state_title="Integrated hazard",
+        state_volume="Vvoxel",
+        notes="This point simulation holds a sensitive patch at 4 nM. "
+        "It integrates all potential hazards for the host to select by state and contact. "
+        "Only the spatial event scheduler changes identity. "
+        "The transferred kinetics are illustrative for HCC.",
     ),
     "icg": Scenario(
         "Indocyanine green transport",
@@ -231,7 +249,10 @@ def _report(path: Path, family: str, scenario: Scenario, dest: Path) -> None:
     model = doc.getModel()
     units = _units(model)
     cell = load_model(path)
-    cell.set_values(scenario.changes)
+    if family == "hcc_exclusive":
+        cell.reset(scenario.changes)
+    else:
+        cell.set_values(scenario.changes)
     steps = 120
     df = cell.simulate(0, scenario.end, steps, list(units))
     if not np.isfinite(df.to_numpy()).all():
@@ -303,6 +324,27 @@ def _report(path: Path, family: str, scenario: Scenario, dest: Path) -> None:
             -1,
             f"The figure displays time in {scenario.plot_time_unit}; "
             f"the CSV retains the native {units['time']} time unit.",
+        )
+    if family == "hcc_exclusive":
+        from voxstrata_models.hcc_exclusive.reference import isolated_patches
+
+        count, seed = 100_000, 42
+        ensemble = isolated_patches(df, count=count, seed=seed)
+        ensemble.to_csv(dest / "isolated.csv", index=False)
+        last = ensemble.iloc[-1]
+        metadata["isolated"] = {"count": count, "seed": seed}
+        sections.extend(
+            [
+                "## Isolated patch events",
+                f"An independent continuous-time check starts {count:,} isolated sensitive "
+                f"patches at constant exposure with random seed {seed}. Each draws exponential "
+                "waiting times from the SBML rates. No division target is available. "
+                "These are counts across realizations, each with a single identity.",
+                f"At day {scenario.end / 1440:g}, {int(last.sensitive):,} are sensitive, "
+                f"{int(last.resistant):,} are resistant, {int(last.dead):,} retain dead material "
+                f"and {int(last.vacant):,} are cleared. "
+                "[Download counts over time (CSV)](isolated.csv).",
+            ]
         )
     if scenario.state_sum:
         fractions = df[list(scenario.state_sum)]

@@ -16,6 +16,9 @@ Markup Language (SBML).
 - **Study changing tissue fractions** in the
   [avascular HCC and lenvatinib example](studies/hcc-lenvatinib.md), with native
   diffusion on a 30 × 30 × 30 grid.
+- **Follow individual patch identities** in the
+  [exclusive HCC model](reference/exclusive-hcc.md), with stochastic
+  division, drug response and clearance in the browser.
 
 ## From a point to a tissue
 

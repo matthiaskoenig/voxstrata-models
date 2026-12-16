@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+from numpy.typing import NDArray
 
 from voxstrata_models.hcc import COMPOSITION_PATH, MODEL_PATH, HCCParameters
 from voxstrata_models.studies.hcc_lenvatinib import (
@@ -22,6 +23,7 @@ from voxstrata_models.studies.hcc_lenvatinib import (
     main,
     read_case,
     run,
+    seed_mask,
 )
 
 
@@ -56,6 +58,25 @@ def test_native_study_inputs(tmp_path: Path) -> None:
         assert drug["porosity"] == HCCParameters().phi_ext
 
 
+def test_rotated_seed() -> None:
+    def mask(settings: Benchmark) -> NDArray[np.bool_]:
+        profiles = settings.study(4)["voxel"]["initial_states"]
+        for profile in profiles[1:]:
+            np.testing.assert_array_equal(seed_mask(profile), seed_mask(profiles[0]))
+        return seed_mask(profiles[0])
+
+    sphere = mask(Benchmark())
+    assert sphere.sum() == 552
+    np.testing.assert_array_equal(sphere, mask(Benchmark(semiaxes_um=(500, 500, 500))))
+    axes = (1000, 500, 250)
+    assert np.prod(axes) == 500**3
+    aligned = mask(Benchmark(semiaxes_um=axes))
+    rotated = mask(Benchmark(semiaxes_um=axes, rotation_deg=(0, 0, 90)))
+    assert aligned[15, 15, 22] and not aligned[15, 22, 15]
+    np.testing.assert_array_equal(rotated, aligned.swapaxes(1, 2))
+    assert not any(np.take(rotated, [0, -1], axis=i).any() for i in range(3))
+
+
 def test_seed_and_parameter_override() -> None:
     settings = Benchmark(
         parameters=HCCParameters(f_tumor_initial=0.6, f_res_tumor=0.25, kd_tumor=0)
@@ -88,6 +109,11 @@ def test_reject_inconsistent_composition_before_native_run(tmp_path: Path) -> No
         Benchmark(days=0),
         Benchmark(split_s=999),
         Benchmark(radius_um=0),
+        Benchmark(radius_um=500, semiaxes_um=(400, 500, 600)),
+        Benchmark(rotation_deg=(5, 0, 0)),
+        Benchmark(semiaxes_um=(1, 1, 1)),
+        Benchmark(semiaxes_um=(500, 0, 250)),
+        Benchmark(semiaxes_um=(500, 400, 250), rotation_deg=(0, np.inf, 0)),
         Benchmark(radius_um=1500),
         Benchmark(diffusivity=0),
     ],
@@ -157,6 +183,26 @@ def test_native_untreated(tmp_path: Path) -> None:
     assert frame.tumor_mm3.iloc[-1] > frame.tumor_mm3.iloc[0]
     assert (frame.dead_mm3 == 0).all()
     np.testing.assert_allclose(frame.liver_mm3 + frame.tumor_mm3, 16.2)
+
+
+@pytest.mark.skipif(
+    "VOXSTRATA_BIN" not in os.environ, reason="set VOXSTRATA_BIN for a native run"
+)
+def test_native_rotated_ellipsoid(tmp_path: Path) -> None:
+    pytest.importorskip("zarr")
+    settings = Benchmark(
+        days=1, semiaxes_um=(1000, 500, 250), rotation_deg=(15, -20, 30)
+    )
+    (path,) = generate(tmp_path / "inputs", settings, (4.0,))
+    study = json.loads(path.read_text())
+    study["time"].update(dt=112.5, end=225, outputs=[0, 225])
+    study["cells"]["split_step"] = 225
+    path.write_text(json.dumps(study))
+    store = run(path, os.environ["VOXSTRATA_BIN"], 2)
+    frame, _, _ = read_case(store)
+    assert (
+        frame.seed_voxels == seed_mask(study["voxel"]["initial_states"][0]).sum()
+    ).all()
 
 
 def test_published_inputs_reproduce_benchmark(tmp_path: Path) -> None:

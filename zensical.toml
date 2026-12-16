@@ -34,6 +34,7 @@ nav = [
     ] },
     { "Gd-EOB-DTPA" = "reports/gdeobdtpa/index.md" },
     { "HCC tissue fractions" = "reports/hcc/index.md" },
+    { "Exclusive HCC patch hazards" = "reports/hcc_exclusive/index.md" },
     { "Indocyanine green" = "reports/icg/index.md" },
     { "Ischemia-reperfusion injury" = [
       { "Ischemia-reperfusion injury" = "reports/iri/index.md" },
@@ -63,6 +64,7 @@ nav = [
   { "Reference" = [
     { "Phase and property keys" = "reference/phase-keys.md" },
     { "Identity and neighborhoods" = "reference/identity-neighborhoods.md" },
+    { "Exclusive HCC states" = "reference/exclusive-hcc.md" },
     { "Voxel volume and scaling" = "reference/voxel-volume.md" },
   ] },
   { "Development" = "development.md" },

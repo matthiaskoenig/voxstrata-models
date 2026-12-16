@@ -11,6 +11,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from numpy.typing import NDArray
 from sbmlsim.plot.chart import Chart, ChartAxis
 
 from voxstrata_models.hcc import (
@@ -39,6 +40,50 @@ SCENE = {
 }
 
 
+def seed_mask(profile: dict[str, Any]) -> NDArray[np.bool_]:
+    """Evaluate the physical seed at voxel centres in result/5 storage order (z,y,x)."""
+    z, y, x = np.ogrid[50:3000:100, 50:3000:100, 50:3000:100]
+    cx, cy, cz = profile["center_um"]
+    x, y, z = x - cx, y - cy, z - cz
+    if "radius_um" in profile:
+        if "semiaxes_um" in profile or "rotation_deg" in profile:
+            raise ValueError("A sphere takes only radius_um.")
+        axes = [profile["radius_um"]] * 3
+    else:
+        axes = profile.get("semiaxes_um", [])
+    if len(axes) != 3 or not all(math.isfinite(a) and 0 < a < 1500 for a in axes):
+        raise ValueError("Seed lengths must be finite and between 0 and 1500 µm.")
+    angles = profile.get("rotation_deg", [0, 0, 0])
+    if len(angles) != 3 or not all(map(math.isfinite, angles)):
+        raise ValueError("Expected three finite rotation angles.")
+    a, b, c = axes
+    if a == b == c:
+        mask = np.hypot(np.hypot(x, y), z) <= a
+    else:
+        # Project onto the local axes, the columns of Rz Ry Rx.
+        (sx, cx), (sy, cy), (sz, cz) = [
+            (math.sin(t), math.cos(t))
+            for t in (math.radians(math.fmod(d, 360)) for d in angles)
+        ]
+        u = cz * cy * x + sz * cy * y - sy * z
+        v = (cz * sy * sx - sz * cx) * x + (sz * sy * sx + cz * cx) * y + cy * sx * z
+        w = (cz * sy * cx + sz * sx) * x + (sz * sy * cx - cz * sx) * y + cy * cx * z
+        mask = np.hypot(np.hypot(u / a, v / b), w / c) <= 1
+    if not mask.any():
+        raise ValueError("The seed must contain a voxel centre.")
+    return mask
+
+
+def add_seed_arguments(parser: argparse.ArgumentParser) -> None:
+    """Expose the same initial geometry on bath and channel generators."""
+    shape = parser.add_mutually_exclusive_group()
+    shape.add_argument(
+        "--radius-um", type=float, help="Sphere radius (default 500 µm)."
+    )
+    shape.add_argument("--semiaxes-um", nargs=3, type=float, metavar=("A", "B", "C"))
+    parser.add_argument("--rotation-deg", nargs=3, type=float, metavar=("X", "Y", "Z"))
+
+
 @dataclass(frozen=True)
 class Benchmark:
     """Spatial settings. Kinetic constants retain their SBML units."""
@@ -46,8 +91,11 @@ class Benchmark:
     days: int = 168
     split_s: int = 21600
     diffusivity: float = 100.0
-    radius_um: float = 500.0
+    radius_um: float | None = None
     parameters: HCCParameters = field(default_factory=HCCParameters)
+
+    semiaxes_um: tuple[float, float, float] | None = field(default=None, kw_only=True)
+    rotation_deg: tuple[float, float, float] | None = field(default=None, kw_only=True)
 
     @property
     def porosity(self) -> float:
@@ -55,13 +103,19 @@ class Benchmark:
         return self.parameters.phi_ext
 
     def study(self, bath_nM: float) -> dict[str, Any]:
-        """Build a study/1 document with a spherical seed and no perfusion."""
+        """Build a study/1 document with a spatial seed and no perfusion."""
         if not math.isfinite(bath_nM) or bath_nM < 0:
             raise ValueError("The bath concentration must be finite and nonnegative.")
         if self.days < 1 or self.split_s < 1 or DAY % self.split_s:
             raise ValueError("Use positive days and a split interval dividing a day.")
-        if not 50 * math.sqrt(3) < self.radius_um < 1500:
-            raise ValueError("Invalid seed radius.")
+        profile: dict[str, Any] = {"center_um": [1500, 1500, 1500]}
+        if self.radius_um is not None or self.semiaxes_um is None:
+            profile["radius_um"] = 500.0 if self.radius_um is None else self.radius_um
+        if self.semiaxes_um is not None:
+            profile["semiaxes_um"] = list(self.semiaxes_um)
+        if self.rotation_deg is not None:
+            profile["rotation_deg"] = list(self.rotation_deg)
+        seed_mask(profile)
         if not math.isfinite(self.diffusivity) or self.diffusivity <= 0:
             raise ValueError("Diffusivity must be positive and finite.")
         p = self.parameters
@@ -109,8 +163,7 @@ class Benchmark:
                 "initial_states": [
                     {
                         "id": key,
-                        "center_um": [1500, 1500, 1500],
-                        "radius_um": self.radius_um,
+                        **profile,
                         "inside": value,
                         "outside": 0.0,
                     }
@@ -235,9 +288,9 @@ def read_case(
     slices = {}
     # Check the native initial conditions against the requested occupancy.
     initial = study["voxel"]["initial_states"]
-    axes = np.ogrid[50:3000:100, 50:3000:100, 50:3000:100]
-    distance2 = sum((axis - 1500) ** 2 for axis in axes)
-    seed = np.less_equal(distance2, initial[0]["radius_um"] ** 2)
+    seed = seed_mask(initial[0])
+    if any(not np.array_equal(seed_mask(state), seed) for state in initial[1:]):
+        raise ValueError(f"{store}: inconsistent tumor seed regions.")
     for i, t in enumerate(times):
         drug, s, r, d, *whole = (np.asarray(a[i], dtype=float) for a in arrays)
         drug *= MM_TO_NM
@@ -545,7 +598,7 @@ def main() -> None:
     inputs.add_argument(
         "--porosity", type=float, help="Override the extracellular fraction phi_ext."
     )
-    inputs.add_argument("--radius-um", type=float, default=500.0)
+    add_seed_arguments(inputs)
     inputs.add_argument(
         "--parameter", action="append", default=[], metavar="SBML_ID=VALUE"
     )
@@ -579,6 +632,8 @@ def main() -> None:
             split_s=args.split_s,
             diffusivity=args.diffusivity,
             radius_um=args.radius_um,
+            semiaxes_um=tuple(args.semiaxes_um) if args.semiaxes_um else None,
+            rotation_deg=tuple(args.rotation_deg) if args.rotation_deg else None,
             parameters=HCCParameters(**overrides),
         )
         generate(directory / "inputs", benchmark, tuple(args.baths))
