@@ -75,6 +75,11 @@ class GedStudy:
             if not (0 < a <= x <= length - a):
                 raise ValueError("The tumor ellipsoid must fit inside the domain.")
 
+    def name(self) -> str:
+        """Name the study after what tells its runs apart: the grid and the uptake factor."""
+        grid = f"{self.voxel_um:g}um"
+        return f"ged{self.tumor_uptake:g}x-lvn{self.lvn_nM:g}nM-{grid}"
+
     def scene(self) -> dict[str, Any]:
         """Configure the arterial, portal, venous and biliary trees."""
         return {
@@ -210,7 +215,7 @@ def generate(directory: Path, vessels: Path, settings: GedStudy) -> None:
     for source in (MODEL_PATH, COMPOSITION_PATH):
         shutil.copyfile(source, directory / source.name)
     write_json(directory / "scene.json", settings.scene())
-    write_json(directory / "combined.study.json", settings.study())
+    write_json(directory / f"{settings.name()}.study.json", settings.study())
 
 
 def main() -> None:
