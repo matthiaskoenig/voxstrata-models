@@ -57,7 +57,8 @@ _m.notes = """
     pkdb_models liver fit; neither is an HCC calibration.
     """ + _vascular_notes.split("The transferred", 1)[1].split("\n", 1)[1]
 
-_ged_compartments = {c.sid for c in _m.compartments}
+# Vext is the standalone liver model's plasma, which porous blood replaces below.
+_ged_compartments = {c.sid for c in _m.compartments} | {"Vext"}
 _m.compartments.extend(
     deepcopy(c) for c in model_liver.compartments if c.sid not in _ged_compartments
 )
@@ -91,6 +92,48 @@ _m.parameters.extend(
             U.dimensionless,
             name="biliary gadoxetate excretion of viable tumor relative to liver",
             sboTerm=_SBO,
+        ),
+    ]
+)
+
+
+# The canaliculi are a share of the patch's own tissue, not a fixed volume: the host
+# scales Vli with the voxel and has no bile field here to scale Vbi with, so an
+# inherited whole-liver Vbi would leave the biliary concentration scaling with the
+# voxel. The share is the whole-liver fit's own, Vbi over Vli.
+def _liver_volume(sid: str) -> float:
+    """Get the whole-liver fit's size of a compartment, in litres."""
+    value = next(c.value for c in model_liver.compartments if c.sid == sid)
+    if not isinstance(value, int | float):
+        raise TypeError(f"The compartment {sid} has no numeric size.")
+    return float(value)
+
+
+_BILE_PER_TISSUE = _liver_volume("Vbi") / _liver_volume("Vli")
+for _c in _m.compartments:
+    if _c.sid == "Vbi":
+        _c.constant = False
+        _c.value = None
+_m.parameters.append(
+    Parameter(
+        "f_bile_tissue",
+        _BILE_PER_TISSUE,
+        U.dimensionless,
+        constant=True,
+        name="canalicular share of the patch's tissue",
+        sboTerm=_SBO,
+    )
+)
+_m.rules.extend(
+    [
+        AssignmentRule(
+            "Vbi", "f_bile_tissue * Vli", U.liter, name="canaliculi of the patch"
+        ),
+        AssignmentRule(
+            "f_voxel_bile",
+            "Vbi / Vvoxel",
+            U.dimensionless,
+            name="canalicular share of the voxel",
         ),
     ]
 )

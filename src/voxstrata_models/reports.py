@@ -19,6 +19,7 @@ from sbmlsim.plot.chart import Chart, ChartAxis
 
 from voxstrata_models.common.simulation import load_model
 from voxstrata_models.hcc_exclusive import HAZARDS, VOXEL_PHASES
+from voxstrata_models.hcc_ged import VOXEL_PHASES as GED_PHASES
 from voxstrata_models.hcc_vascular import VOXEL_PHASES as VASCULAR_PHASES
 
 PACKAGE = Path(__file__).parent
@@ -147,6 +148,19 @@ FAMILIES["hcc_vascular"] = replace(
     notes="The local patch sees a constant 4 nM free lenvatinib concentration in porous blood. "
     "The host chooses applicable events. Clearance leaves interstitial fluid and preserves perfused blood volume. "
     "The transferred thyroid cancer kinetics are illustrative for HCC.",
+)
+FAMILIES["hcc_ged"] = replace(
+    FAMILIES["gdeobdtpa"],
+    title="Gadoxetate in an HCC patch under fixed vascular exposure",
+    # the identity of the patch, which scales the transporters, and both agents
+    changes={**FAMILIES["hcc_vascular"].changes, "[ged_ext]": 0.1},
+    state_sum=GED_PHASES,
+    notes="The patch sees lenvatinib and gadoxetate in the same porous blood, and is "
+    "reported here as sensitive tumor, which scales its sinusoidal uptake by "
+    "ged_tumor_uptake and its canalicular excretion by ged_tumor_excretion. The "
+    "lenvatinib hazards are reported under the vascular patch. The transferred thyroid "
+    "cancer kinetics are illustrative for HCC and the gadoxetate capacities are the "
+    "adopted pkdb_models liver fit; neither is an HCC calibration.",
 )
 VARIANTS = {
     "fat_liver": replace(FAMILIES["fat"], title="Hepatic fat accumulation"),

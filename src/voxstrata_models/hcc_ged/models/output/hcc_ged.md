@@ -19,8 +19,7 @@ This work is licensed under a Creative Commons Attribution-ShareAlike 4.0 Intern
 | $\mathrm{Vvoxel}$ | `Vvoxel` | whole liver voxel volume | $10^{-9}$ | l | ✓ |
 | $\mathrm{Vblood}$ | `Vblood` | fixed porous blood volume | $2 \times 10^{-10}$ | l | ✓ |
 | $\mathrm{Vli}$ | `Vli` | replaceable patch volume | $8 \times 10^{-10}$ | l | ✓ |
-| $\mathrm{Vext}$ | `Vext` | plasma | $1.5$ | l | ✓ |
-| $\mathrm{Vbi}$ | `Vbi` | bile | $0.0507142857142857$ | l | ✓ |
+| $\mathrm{Vbi}$ | `Vbi` | bile |  | l |  |
 
 ## Species
 
@@ -63,6 +62,7 @@ This work is licensed under a Creative Commons Attribution-ShareAlike 4.0 Intern
 | $\mathrm{GEDEX}_{\mathrm{Km\_ged}}$ | `GEDEX_Km_ged` | Km for gadoxetate transport via MRP2 | $1$ | mmol/l | ✓ |
 | $\mathrm{ged}_{\mathrm{tumor\_uptake}}$ | `ged_tumor_uptake` | gadoxetate uptake of viable tumor relative to liver | $3$ | \- | ✓ |
 | $\mathrm{ged}_{\mathrm{tumor\_excretion}}$ | `ged_tumor_excretion` | biliary gadoxetate excretion of viable tumor relative to liver | $1$ | \- | ✓ |
+| $f_{\mathrm{bile\_tissue}}$ | `f_bile_tissue` | canalicular share of the patch's tissue | $0.0338095238095238$ | \- | ✓ |
 | $I_{\mathrm{lvn}}$ | `I_lvn` | kinase inhibition |  | \- |  |
 | $\mathrm{net}_{\mathrm{resistant}}$ | `net_resistant` | unrestricted resistant net growth rate constant |  | 1/min |  |
 | $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | replaceable fraction of voxel |  | \- |  |
@@ -85,6 +85,7 @@ This work is licensed under a Creative Commons Attribution-ShareAlike 4.0 Intern
 | $f_{\mathrm{voxel\_blood}}$ | `f_voxel_blood` | porous blood fraction |  | \- |  |
 | $f_{\mathrm{voxel\_lumen}}$ | `f_voxel_lumen` | resolved vessel lumen fraction |  | \- |  |
 | $\mathrm{Vinterstitial}$ | `Vinterstitial` | fluid volume replacing cleared debris |  | l |  |
+| $f_{\mathrm{voxel\_bile}}$ | `f_voxel_bile` | canalicular share of the voxel |  | \- |  |
 | $f_{\mathrm{viable}}$ | `f_viable` | transport-competent share of the patch identity |  | \- |  |
 | $f_{\mathrm{tumor\_identity}}$ | `f_tumor_identity` | viable tumor share of the patch identity |  | \- |  |
 | $f_{\mathrm{OATP1B1}}$ | `f_OATP1B1` | identity-dependent relative activity of OATP1B1 |  | \- |  |
@@ -139,6 +140,8 @@ f_{\mathrm{voxel\_blood}} &= \frac{\mathrm{Vblood}}{\mathrm{Vvoxel}} \\[1ex]
 f_{\mathrm{voxel\_lumen}} &= 1 - \frac{\mathrm{Vblood} + \mathrm{Vli}}{\mathrm{Vvoxel}} \\[1ex]
 \mathrm{Vinterstitial} &= \mathrm{Vli} \cdot \mathrm{is}_{\mathrm{vacant}} \\[1ex]
 \mathrm{GEDIM}_{\mathrm{OATP1B3\_Vmax}} &= f_{\mathrm{OATP1B3\_OATP1B1}} \cdot \mathrm{GEDIM}_{\mathrm{OATP1B1\_Vmax}} \\[1ex]
+\mathrm{Vbi} &= f_{\mathrm{bile\_tissue}} \cdot \mathrm{Vli} \\[1ex]
+f_{\mathrm{voxel\_bile}} &= \frac{\mathrm{Vbi}}{\mathrm{Vvoxel}} \\[1ex]
 f_{\mathrm{viable}} &= \mathrm{is}_{\mathrm{liver}} + \mathrm{is}_{\mathrm{sensitive}} + \mathrm{is}_{\mathrm{resistant}} \\[1ex]
 f_{\mathrm{tumor\_identity}} &= \mathrm{is}_{\mathrm{sensitive}} + \mathrm{is}_{\mathrm{resistant}} \\[1ex]
 f_{\mathrm{OATP1B1}} &= f_{\mathrm{viable}} \cdot \mathopen{}\left(1 + \mathopen{}\left(\mathrm{ged}_{\mathrm{tumor\_uptake}} - 1\right) \cdot f_{\mathrm{tumor\_identity}}\right) \\[1ex]

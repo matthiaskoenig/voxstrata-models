@@ -62,10 +62,10 @@
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-16T12:17:27Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-16T12:38:21Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-16T12:17:27Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-16T12:38:21Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>
@@ -194,22 +194,7 @@
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vext" sboTerm="SBO:0000290" id="Vext" name="plasma" size="1.5" units="litre" constant="true">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vext">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/ncit:C13356"/>
-                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000131"/>
-                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0001969"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </compartment>
-      <compartment metaid="meta_Vbi" sboTerm="SBO:0000290" id="Vbi" name="bile" size="0.0507142857142857" units="litre" constant="true">
+      <compartment metaid="meta_Vbi" sboTerm="SBO:0000290" id="Vbi" name="bile" units="litre" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Reference volume shared with the ICG cell model.</p>
@@ -321,6 +306,7 @@
       <parameter sboTerm="SBO:0000027" id="GEDEX_Km_ged" name="Km for gadoxetate transport via MRP2" value="1" units="mM" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="ged_tumor_uptake" name="gadoxetate uptake of viable tumor relative to liver" value="3" units="dimensionless" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="ged_tumor_excretion" name="biliary gadoxetate excretion of viable tumor relative to liver" value="1" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="f_bile_tissue" name="canalicular share of the patch&apos;s tissue" value="0.0338095238095238" units="dimensionless" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="I_lvn" name="kinase inhibition" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="net_resistant" name="unrestricted resistant net growth rate constant" units="per_min" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="f_voxel_tissue" name="replaceable fraction of voxel" units="dimensionless" constant="false"/>
@@ -343,6 +329,7 @@
       <parameter sboTerm="SBO:0000002" id="f_voxel_blood" name="porous blood fraction" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="f_voxel_lumen" name="resolved vessel lumen fraction" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="Vinterstitial" name="fluid volume replacing cleared debris" units="litre" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_bile" name="canalicular share of the voxel" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="f_viable" name="transport-competent share of the patch identity" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="f_tumor_identity" name="viable tumor share of the patch identity" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="f_OATP1B1" name="identity-dependent relative activity of OATP1B1" units="dimensionless" constant="false"/>
@@ -643,6 +630,24 @@
             <times/>
             <ci> f_OATP1B3_OATP1B1 </ci>
             <ci> GEDIM_OATP1B1_Vmax </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="canaliculi of the patch" variable="Vbi">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> f_bile_tissue </ci>
+            <ci> Vli </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="canalicular share of the voxel" variable="f_voxel_bile">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <divide/>
+            <ci> Vbi </ci>
+            <ci> Vvoxel </ci>
           </apply>
         </math>
       </assignmentRule>
