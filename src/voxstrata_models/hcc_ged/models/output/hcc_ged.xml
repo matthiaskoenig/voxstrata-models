@@ -62,10 +62,10 @@
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-16T12:38:21Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-16T12:42:23Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-16T12:38:21Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-16T12:42:23Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>
@@ -194,7 +194,7 @@
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vbi" sboTerm="SBO:0000290" id="Vbi" name="bile" units="litre" constant="false">
+      <compartment metaid="meta_Vbi" sboTerm="SBO:0000290" id="Vbi" name="bile" size="0.0507142857142857" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Reference volume shared with the ICG cell model.</p>
@@ -357,6 +357,21 @@
           <apply>
             <times/>
             <ci> phi_ext </ci>
+            <ci> tissue_fraction </ci>
+            <ci> Vvoxel </ci>
+          </apply>
+        </math>
+      </initialAssignment>
+      <initialAssignment name="canaliculi of the patch" symbol="Vbi">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <times/>
+            <ci> f_bile_tissue </ci>
+            <apply>
+              <minus/>
+              <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+              <ci> phi_ext </ci>
+            </apply>
             <ci> tissue_fraction </ci>
             <ci> Vvoxel </ci>
           </apply>
@@ -630,15 +645,6 @@
             <times/>
             <ci> f_OATP1B3_OATP1B1 </ci>
             <ci> GEDIM_OATP1B1_Vmax </ci>
-          </apply>
-        </math>
-      </assignmentRule>
-      <assignmentRule name="canaliculi of the patch" variable="Vbi">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <times/>
-            <ci> f_bile_tissue </ci>
-            <ci> Vli </ci>
           </apply>
         </math>
       </assignmentRule>

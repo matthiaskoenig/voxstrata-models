@@ -16,7 +16,7 @@ usually is in the hepatobiliary phase, darker (`ged_tumor_uptake < 1`).
 
 from copy import deepcopy
 
-from sbmlutils.factory import AssignmentRule, Parameter
+from sbmlutils.factory import AssignmentRule, InitialAssignment, Parameter
 from sbmlutils.metadata import SBO
 
 from voxstrata_models.common.templates import U
@@ -100,7 +100,9 @@ _m.parameters.extend(
 # The canaliculi are a share of the patch's own tissue, not a fixed volume: the host
 # scales Vli with the voxel and has no bile field here to scale Vbi with, so an
 # inherited whole-liver Vbi would leave the biliary concentration scaling with the
-# voxel. The share is the whole-liver fit's own, Vbi over Vli.
+# voxel. The share is the whole-liver fit's own, Vbi over Vli. It is an initial
+# assignment of the same shape as Vli's: the engine refuses a species in a compartment
+# a rule changes, and refuses a start that reads another compartment's size.
 def _liver_volume(sid: str) -> float:
     """Get the whole-liver fit's size of a compartment, in litres."""
     value = next(c.value for c in model_liver.compartments if c.sid == sid)
@@ -110,10 +112,14 @@ def _liver_volume(sid: str) -> float:
 
 
 _BILE_PER_TISSUE = _liver_volume("Vbi") / _liver_volume("Vli")
-for _c in _m.compartments:
-    if _c.sid == "Vbi":
-        _c.constant = False
-        _c.value = None
+_m.assignments.append(
+    InitialAssignment(
+        "Vbi",
+        "f_bile_tissue * (1 dimensionless - phi_ext) * tissue_fraction * Vvoxel",
+        U.liter,
+        name="canaliculi of the patch",
+    )
+)
 _m.parameters.append(
     Parameter(
         "f_bile_tissue",
@@ -124,18 +130,13 @@ _m.parameters.append(
         sboTerm=_SBO,
     )
 )
-_m.rules.extend(
-    [
-        AssignmentRule(
-            "Vbi", "f_bile_tissue * Vli", U.liter, name="canaliculi of the patch"
-        ),
-        AssignmentRule(
-            "f_voxel_bile",
-            "Vbi / Vvoxel",
-            U.dimensionless,
-            name="canalicular share of the voxel",
-        ),
-    ]
+_m.rules.append(
+    AssignmentRule(
+        "f_voxel_bile",
+        "Vbi / Vvoxel",
+        U.dimensionless,
+        name="canalicular share of the voxel",
+    )
 )
 
 # The transporter switches become identity rules, so drop their constants.

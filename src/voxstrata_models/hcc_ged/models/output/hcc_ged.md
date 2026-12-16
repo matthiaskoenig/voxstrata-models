@@ -19,7 +19,7 @@ This work is licensed under a Creative Commons Attribution-ShareAlike 4.0 Intern
 | $\mathrm{Vvoxel}$ | `Vvoxel` | whole liver voxel volume | $10^{-9}$ | l | ✓ |
 | $\mathrm{Vblood}$ | `Vblood` | fixed porous blood volume | $2 \times 10^{-10}$ | l | ✓ |
 | $\mathrm{Vli}$ | `Vli` | replaceable patch volume | $8 \times 10^{-10}$ | l | ✓ |
-| $\mathrm{Vbi}$ | `Vbi` | bile |  | l |  |
+| $\mathrm{Vbi}$ | `Vbi` | bile | $0.0507142857142857$ | l | ✓ |
 
 ## Species
 
@@ -101,6 +101,7 @@ $$
 \begin{aligned}
 \mathrm{Vblood} &= \varphi_{\mathrm{ext}} \cdot \mathrm{tissue}_{\mathrm{fraction}} \cdot \mathrm{Vvoxel} \\[1ex]
 \mathrm{Vli} &= \mathopen{}\left(1 - \varphi_{\mathrm{ext}}\right) \cdot \mathrm{tissue}_{\mathrm{fraction}} \cdot \mathrm{Vvoxel} \\[1ex]
+\mathrm{Vbi} &= f_{\mathrm{bile\_tissue}} \cdot \mathopen{}\left(1 - \varphi_{\mathrm{ext}}\right) \cdot \mathrm{tissue}_{\mathrm{fraction}} \cdot \mathrm{Vvoxel} \\[1ex]
 \mathrm{ged}_{\mathrm{ext}} &= 0 \\[1ex]
 \mathrm{ged} &= 0 \\[1ex]
 \mathrm{ged}_{\mathrm{bi}} &= 0 \\[1ex]
@@ -140,7 +141,6 @@ f_{\mathrm{voxel\_blood}} &= \frac{\mathrm{Vblood}}{\mathrm{Vvoxel}} \\[1ex]
 f_{\mathrm{voxel\_lumen}} &= 1 - \frac{\mathrm{Vblood} + \mathrm{Vli}}{\mathrm{Vvoxel}} \\[1ex]
 \mathrm{Vinterstitial} &= \mathrm{Vli} \cdot \mathrm{is}_{\mathrm{vacant}} \\[1ex]
 \mathrm{GEDIM}_{\mathrm{OATP1B3\_Vmax}} &= f_{\mathrm{OATP1B3\_OATP1B1}} \cdot \mathrm{GEDIM}_{\mathrm{OATP1B1\_Vmax}} \\[1ex]
-\mathrm{Vbi} &= f_{\mathrm{bile\_tissue}} \cdot \mathrm{Vli} \\[1ex]
 f_{\mathrm{voxel\_bile}} &= \frac{\mathrm{Vbi}}{\mathrm{Vvoxel}} \\[1ex]
 f_{\mathrm{viable}} &= \mathrm{is}_{\mathrm{liver}} + \mathrm{is}_{\mathrm{sensitive}} + \mathrm{is}_{\mathrm{resistant}} \\[1ex]
 f_{\mathrm{tumor\_identity}} &= \mathrm{is}_{\mathrm{sensitive}} + \mathrm{is}_{\mathrm{resistant}} \\[1ex]
