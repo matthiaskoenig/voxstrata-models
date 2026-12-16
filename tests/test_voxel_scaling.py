@@ -16,6 +16,14 @@ MODELS = {
 }
 
 
+#: Models whose canaliculi are inside the tissue fraction rather than beside it.
+#:
+#: hcc_ged has no bile field to scale Vbi with, so its canaliculi are a share of the
+#: patch's own tissue (Vbi = f_bile_tissue * Vli) and are already counted in
+#: f_voxel_tissue. Blood, tissue and lumen fill the voxel without them.
+BILE_INSIDE_THE_TISSUE = frozenset({"hcc_ged"})
+
+
 @pytest.mark.parametrize("name", sorted(MODELS))
 def test_voxel_scaling(name: str) -> None:
     """Changing size scales amounts and rates but preserves composition over time."""
@@ -73,6 +81,8 @@ def test_voxel_scaling(name: str) -> None:
         np.testing.assert_allclose(
             baseline["f_voxel_bile"], baseline["Vbi"] / reference
         )
+    if name in BILE_INSIDE_THE_TISSUE:
+        occupied -= baseline["Vbi"]
     np.testing.assert_allclose(occupied, reference)
     np.testing.assert_allclose(baseline[fraction], baseline[fluid] / reference)
     if name != "hcc_lenvatinib":

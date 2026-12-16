@@ -19,6 +19,7 @@ def test_tpm_models_exist() -> None:
         "gdeobdtpa",
         "hcc",
         "hcc_exclusive",
+        "hcc_ged",
         "hcc_vascular",
         "icg",
         "iri",
