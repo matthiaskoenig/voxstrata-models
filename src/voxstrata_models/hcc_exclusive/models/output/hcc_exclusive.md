@@ -1,6 +1,6 @@
 # Exclusive HCC patch response to lenvatinib
 
-Model `hcc_exclusive`, SBML Level 3 Version 2, read from hcc\_exclusive.xml, written by sbmlsim-core 0.91.1.
+Model `hcc_exclusive`, SBML Level 3 Version 2, read from hcc\_exclusive.xml, written by sbmlsim-core 0.92.1.
 
 Local rates for one tissue patch. The host sets state\_code to 0 for liver, 1 for sensitive tumor, 2 for resistant tumor, 3 for retained dead material or 4 for a cleared site. It selects competing events from the applicable rates, scales division by accessible contacts and supplies the current free extracellular drug concentration in mM. Integrated hazards are dimensionless exposures for each potential transition. They do not change the patch identity by themselves. The transferred thyroid cancer fit TUMOR\_20261212\_054625\_\_c7ce7 (run 0) is illustrative for HCC. Resistant regression now produces retained debris. Acquired resistance is disabled by default.
 

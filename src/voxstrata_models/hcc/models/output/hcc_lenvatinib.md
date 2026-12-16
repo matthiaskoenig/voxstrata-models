@@ -1,6 +1,6 @@
 # Illustrative HCC and liver tissue fractions under lenvatinib
 
-Model `hcc_lenvatinib`, SBML Level 3 Version 2, read from hcc\_lenvatinib.xml, written by sbmlsim-core 0.91.1.
+Model `hcc_lenvatinib`, SBML Level 3 Version 2, read from hcc\_lenvatinib.xml, written by sbmlsim-core 0.92.1.
 
 The whole voxel volume Vvoxel is partitioned into extracellular fluid Vext and tissue Vli. Tissue fractions refer to Vli. Whole-voxel fractions include extracellular fluid and refer to Vvoxel. Transfer rates in litres per minute scale with Vli. Local competition for a fixed tissue volume. Free extracellular drug drives the response without local uptake or metabolism. The tumor kinetics use the lenvatinib differentiated thyroid cancer fit TUMOR\_20261212\_054625\_\_c7ce7 (run 0), illustrative for HCC. Positive growth consumes background liver occupancy. Clearance and resistant regression restore background occupancy by volume balance.
 

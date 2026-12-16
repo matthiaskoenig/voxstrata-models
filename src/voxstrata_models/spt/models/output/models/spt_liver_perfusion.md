@@ -1,6 +1,6 @@
 # Model for hepatic perfusion
 
-Model `spt_liver_perfusion`, SBML Level 3 Version 2, read from spt\_liver\_perfusion.xml, written by sbmlsim-core 0.91.1.
+Model `spt_liver_perfusion`, SBML Level 3 Version 2, read from spt\_liver\_perfusion.xml, written by sbmlsim-core 0.92.1.
 
 Phenomenological model for perfusion with hepatic metabolism SBML format.
 
