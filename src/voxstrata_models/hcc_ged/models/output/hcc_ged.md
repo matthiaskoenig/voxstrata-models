@@ -1,6 +1,6 @@
 # Exclusive HCC patch imaged with gadoxetate under vascular lenvatinib
 
-Model `hcc_ged`, SBML Level 3 Version 2, read from hcc\_ged.xml, written by sbmlsim-core 0.91.1.
+Model `hcc_ged`, SBML Level 3 Version 2, read from hcc\_ged.xml, written by sbmlsim-core 0.92.1.
 
 The host supplies free lenvatinib and gadoxetate in porous blood (mM). Biliary gadoxetate collects in each voxel's own bile compartment, which stays closed unless the host drains it through a bile field; the exclusive coupling takes no bile field, so it does not. State codes 0 to 4 indicate liver, sensitive tumor, resistant tumor, retained debris and vacancy; only the first three transport gadoxetate. Viable tumor scales its sinusoidal uptake by ged\_tumor\_uptake and its canalicular excretion by ged\_tumor\_excretion, both relative to healthy liver. The transferred thyroid cancer fit TUMOR\_20261212\_054625\_\_c7ce7 (run 0) remains illustrative for HCC, and the gadoxetate capacities are the adopted pkdb\_models liver fit; neither is an HCC calibration. is illustrative for HCC. The content of this model has been carefully created in a manual research effort. ## Terms of use Copyright © 2026 Matthias König.
 
