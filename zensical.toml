@@ -68,6 +68,7 @@ nav = [
     { "Exclusive HCC states" = "reference/exclusive-hcc.md" },
     { "Vascular HCC patches" = "reference/vascular-hcc.md" },
     { "Voxel volume and scaling" = "reference/voxel-volume.md" },
+    { "Model composition" = "reference/model-composition.md" },
   ] },
   { "Development" = "development.md" },
 ]

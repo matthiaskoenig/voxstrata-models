@@ -53,6 +53,21 @@ and the README of each model for its equations, inputs and simulation workflows.
 The tests cover model factories, archive contents, reproducibility of tracked
 outputs, SBML quality, consistency between cell models and their simulations.
 
+## Model composition
+
+Combined models are compositions: JSON files which compose library models
+through SBML comp, join their elements and map their compartments onto the
+phases of a voxel (`*.composition.json`, `voxstrata_models.compose`). Build,
+validate or edit them with:
+
+```bash
+uv run python -m voxstrata_models.compose validate src/voxstrata_models/fat/models/droplets_spt_liver.composition.json
+cd editor && npm ci && npm run build && cd ..
+uv run python -m voxstrata_models.compose serve
+```
+
+See the [model composition reference](docs/reference/model-composition.md).
+
 ## Voxel model concept
 
 The [voxel model design proposal](docs/voxel-model-concept.md) describes extensible

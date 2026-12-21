@@ -22,6 +22,23 @@ with avascular support and run `uv run --extra spatial pytest -q -x`.
 The default test selection skips long simulations. Run
 `uv run pytest -q -x -m slow` to select those separately.
 
+## Composition editor
+
+The [composition editor](reference/model-composition.md#editor) in `editor/`
+needs Node.js 24. Check and build it with:
+
+```bash
+cd editor
+npm ci
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+`npm run dev` serves it with hot reload and proxies `/rpc` to
+`uv run python -m voxstrata_models.compose serve`.
+
 ## Preview the documentation
 
 Generate the reports before building with Zensical. Rerun the report
