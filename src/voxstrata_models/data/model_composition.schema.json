@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://voxstrata.org/schemas/model-composition-1.json",
+  "title": "voxstrata.model-composition/1",
+  "description": "A composition of library models through SBML comp: instances, joins of their elements and the mapping of the compartments of the flat model onto the phases of a voxel.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "instances"],
+  "$defs": {
+    "sid": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
+    "member": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*\\.[A-Za-z_][A-Za-z0-9_]*$"}
+  },
+  "properties": {
+    "schema": {"const": "voxstrata.model-composition/1"},
+    "id": {"$ref": "#/$defs/sid", "description": "Id of the flat model and of its files."},
+    "name": {"type": "string"},
+    "notes": {"type": "string", "description": "Markdown notes of the flat model."},
+    "instances": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Submodels, in precedence order.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "model"],
+        "properties": {
+          "id": {"$ref": "#/$defs/sid"},
+          "model": {"type": "string", "description": "Id of a library model, <package>.<model>."},
+          "args": {"type": "object", "description": "Arguments of a parametrized glue model."}
+        }
+      }
+    },
+    "auto_join": {
+      "enum": ["equal", "first"],
+      "default": "equal",
+      "description": "How ids which two instances share and no join names are joined."
+    },
+    "joins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id"],
+        "properties": {
+          "id": {"$ref": "#/$defs/sid", "description": "Id of the element of the flat model."},
+          "members": {
+            "type": "array",
+            "minItems": 1,
+            "items": {"$ref": "#/$defs/member"},
+            "description": "Joined elements as <instance>.<id>; default every instance holding the id."
+          },
+          "keep": {"$ref": "#/$defs/sid", "description": "Instance whose definition wins."}
+        }
+      }
+    },
+    "phases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "phase_key"],
+        "properties": {
+          "id": {"$ref": "#/$defs/sid"},
+          "phase_key": {"type": "string", "description": "Phase key of the catalog, or a dotted extension."},
+          "fraction": {"$ref": "#/$defs/sid", "description": "Symbol of the voxel fraction of the phase."},
+          "name": {"type": "string"}
+        }
+      }
+    },
+    "phase_source": {
+      "type": ["string", "null"],
+      "description": "A voxstrata.composition/1 file, relative to the composition, whose pools are phases."
+    },
+    "mapping": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/sid"},
+      "additionalProperties": {"type": ["string", "null"]},
+      "description": "Compartment of the flat model onto a phase id, null for no phase volume."
+    },
+    "layout": {"type": "object", "description": "Positions and view of the editor, ignored by Python."}
+  }
+}

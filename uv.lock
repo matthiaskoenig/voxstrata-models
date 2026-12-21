@@ -1657,6 +1657,7 @@ spatial = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "jsonschema" },
     { name = "pint" },
     { name = "pytest" },
     { name = "ruff" },
@@ -1682,6 +1683,7 @@ provides-extras = ["spatial"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "jsonschema", specifier = ">=4.26.0" },
     { name = "pint", specifier = ">=0.25.0" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "ruff", specifier = ">=0.17.6" },
