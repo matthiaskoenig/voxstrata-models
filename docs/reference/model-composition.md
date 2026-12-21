@@ -1,8 +1,8 @@
-# Model composition and phase mapping
+# Model composition, phases and fields
 
 A composition combines library models into one SBML model through the SBML
-`comp` package and maps the compartments of that model onto the phases of a
-voxel. It is a JSON file next to the factory that builds it:
+`comp` package, maps the compartments of that model onto the phases of a
+voxel and declares the fields which set its inputs. It is a JSON file next to the factory that builds it:
 `fat/models/droplets_iri_liver.composition.json`,
 `fat/models/droplets_spt_liver.composition.json` and
 `hcc_ged/models/hcc_ged.composition.json` are the combined models of the
@@ -18,7 +18,7 @@ their biology.
    keeps its id, and a joined element gets the id of its join. Two
    elements which flatten to one id are an error.
 4. Apply the [voxel reference](voxel-volume.md) to the flat model and check
-   the phase mapping.
+   the phase mapping and the fields.
 
 ## Library and ports
 
@@ -81,6 +81,7 @@ species which are the same substance (`BQB_IS`) in joined compartments.
 | `phases` | The phases of the composed model, with a key of the [phase catalog](phase-keys.md) and the symbol of their voxel fraction. |
 | `phase_source` | A `voxstrata.composition/1` file, relative to the composition. Its material and group pools are phases too (`hcc_ged`). |
 | `mapping` | Maps each flat compartment id to a phase, or to `null` if the compartment is no phase volume (a membrane or a derived total such as `Vli` of the fat models). Every litre compartment except `Vvoxel` must be listed. |
+| `fields` | External numerical information of a voxel which sets inputs of the flat model, see [Fields](#fields). |
 | `layout` | Node positions and the active view of the editor. Python ignores it. |
 
 The JSON Schema of the format is
@@ -107,6 +108,64 @@ same rules and reports each problem as a message with a `level` (`error` or
 | `phase-fraction` | The fraction symbol of a phase is not in the flat model (a warning). |
 | `phase-source` | The phase source cannot be read. |
 | `flatten` | libsbml cannot flatten the comp document. |
+| `field`, `field-id`, `duplicate-field` | A field is malformed, its id is no SBML id, or two fields have one id. |
+| `unknown-target` | A field sets an id which is not in the flat model. |
+| `field-target` | A field sets an element which is no constant parameter or species, or which a rule or an initial assignment sets. |
+| `bound-twice` | Two fields set one element. |
+| `field-range` | The min of a field is above its max, or its default is outside them. |
+| `field-unit` | A field and the parameter it sets have different units (a warning). |
+| `field-unbound` | A field sets no element (a warning). |
+
+## Fields
+
+A field is external numerical information of a voxel, which a study supplies
+for every voxel: the position of the voxel in the lobulus, the amount of a
+protein from a staining, an initial concentration from an image. The
+composition declares the field and the inputs of the flat model it sets. A
+field sets its targets once, at the start of a simulation:
+
+- a constant parameter, which no rule and no initial assignment sets, takes the value;
+- a species which no rule sets takes it as its initial concentration, or as its
+  initial amount if the species is in amounts.
+
+```json
+"fields": [
+  {
+    "id": "position",
+    "name": "lobular position",
+    "description": "Position of the voxel in the lobulus, from the periportal (0) to the perivenous (1) end.",
+    "unit": "dimensionless",
+    "default": 0.5,
+    "min": 0.0,
+    "max": 1.0,
+    "targets": ["position"]
+  }
+]
+```
+
+`unit` is an SBML unit id. `default` is the value of a voxel without a value of
+its own. `min` and `max` bound the values. `droplets_spt_liver` has the fields
+`position` and `protein`, which set `position` and `protein_ext` of SPT.
+
+`field_changes` gets the changes a point of the flat model takes for the
+values of a voxel:
+
+```python
+from libsbml import writeSBMLToString
+
+from voxstrata_models.common import simulation
+from voxstrata_models.compose import build, field_changes, load
+
+composition = load(path)
+built = build(composition, path.parent)
+point = simulation.load_sbml(writeSBMLToString(built.flat))
+changes = field_changes(composition, built.flat.getModel(), {"position": 0.2})
+simulation.set_values(point, changes)  # {"position": 0.2, "protein_ext": 0.5}
+```
+
+A field without a value takes its default. A value of an unknown field, a
+value outside the range of its field and a field without a value or default
+raise a `ValueError`.
 
 ## Necrosis
 
@@ -147,24 +206,34 @@ write(built, Path("out"), comp=True)
 
 ## Editor
 
-`editor/` is a Vue 3 and Vue Flow app that edits a composition in two views
-of one document:
+`editor/` is a Vue 3 and Vue Flow app that edits a composition in three
+workspaces of one document. Each workspace has its own panel on the left:
 
-- **Containment** shows the phases as regions of a voxel. The compartments of
+- **Models** shows the instances with their ports. Add a model from the
+  library panel, by a drag onto the canvas or with its button. Drag between
+  two ports to join them. An edge is a join, kept on its arrow's tail. Dashed
+  edges are automatic joins.
+- **Phases** shows the phases as rounded regions of a voxel, tinted in the
+  color of their phase key, apart from the model cards. The compartments of
   the flat model are chips on their phase, on "No phase volume" or on
   "Unmapped". Drag a chip to map it. Edges link the instances to the
   compartments they contribute. A dashed edge marks a member whose definition
-  is replaced.
-- **Wiring** shows the instances with their ports and the phases. Drag between
-  two ports to join them, and from a compartment to a phase to map it. An edge
-  is a join, kept on its arrow's tail, or a mapping. Dashed edges are
-  automatic joins. Select an edge and press Delete to take its member out of
-  the join or to unmap it.
+  is replaced. The panel lists the phases, the unmapped compartments and the
+  phase keys of the catalog to add a phase from.
+- **Fields** shows the fields on the left and, for every instance, the inputs a
+  field can set: its constant parameters and its species which no rule sets.
+  Add a field from a preset in the panel. Drag from a field to an input to let
+  the field set it.
 
-Add instances from the library panel. Inspect and edit the selected instance,
-join, compartment or phase. The inspector also names the comp construct it
-produces. The validation bar lists the messages of the service.
-Ctrl+Z and Ctrl+Shift+Z undo and redo, and Ctrl+S saves.
+Select a model, a join, a phase, a field or an edge and press Delete to
+remove it. Delete takes a member out of its join, unmaps a compartment and
+unsets an input. The inspector edits the selection and names the comp
+construct it produces. The validation bar lists the messages of the service.
+
+Every change is an action of the history: Ctrl+Z and Ctrl+Shift+Z undo and
+redo it, and the history menu next to them lists the actions and goes back or
+forward to any of them. Moving a node is an action too. Switching the
+workspace is none, and undo keeps the workspace. Ctrl+S saves.
 
 Build the editor once, then serve it with the compositions of the package:
 

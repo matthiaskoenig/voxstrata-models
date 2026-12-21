@@ -1,8 +1,9 @@
 """The composition format `voxstrata.model-composition/1`.
 
 A composition names the submodels (instances of library models), the joins of their
-elements, the phases of the voxel and the mapping of the compartments of the flat
-model onto the phases. `docs/reference/model-composition.md` describes the format,
+elements, the phases of the voxel, the mapping of the compartments of the flat
+model onto the phases and the fields, the external values which set inputs of the
+flat model. `docs/reference/model-composition.md` describes the format,
 `data/model_composition.schema.json` is its JSON Schema.
 """
 
@@ -119,6 +120,36 @@ class Phase:
 
 
 @dataclass(frozen=True)
+class Field:
+    """External numerical information of a voxel which sets inputs of the flat model.
+
+    A study supplies the value of a field for every voxel, for example the position
+    in the lobulus or the amount of a protein; the composition declares the field
+    and the inputs it sets once, at the start of a simulation.
+
+    Attributes:
+        id: the id of the field.
+        targets: the flat ids the field sets: constant parameters, or species whose
+            initial concentration (amount, for a species in amounts) it sets.
+        unit: the SBML unit id of the values.
+        default: the value of a voxel without a value of its own.
+        min: the smallest allowed value.
+        max: the largest allowed value.
+        name: a name.
+        description: what the field is and where its values come from.
+    """
+
+    id: str
+    targets: tuple[str, ...] = ()
+    unit: str | None = None
+    default: float | None = None
+    min: float | None = None
+    max: float | None = None
+    name: str | None = None
+    description: str | None = None
+
+
+@dataclass(frozen=True)
 class Composition:
     """A composition of library models, see the module."""
 
@@ -131,6 +162,7 @@ class Composition:
     phases: tuple[Phase, ...] = ()
     phase_source: str | None = None
     mapping: dict[str, str | None] = field(default_factory=dict)
+    fields: tuple[Field, ...] = ()
     layout: dict[str, Any] = field(default_factory=dict)
 
     @staticmethod
@@ -163,6 +195,7 @@ class Composition:
             "phases",
             "phase_source",
             "mapping",
+            "fields",
             "layout",
         }
         messages.extend(
@@ -256,6 +289,11 @@ class Composition:
                 )
             )
             mapping = {}
+        fields = [
+            parsed
+            for k, item in enumerate(_list(data, "fields", messages))
+            if (parsed := _field(k, item, messages)) is not None
+        ]
         try:
             auto_join = AutoJoin(data.get("auto_join", AutoJoin.EQUAL))
         except ValueError:
@@ -278,6 +316,7 @@ class Composition:
             phases=tuple(phases),
             phase_source=data.get("phase_source"),
             mapping=dict(mapping),
+            fields=tuple(fields),
             layout=dict(data.get("layout") or {}),
         )
 
@@ -313,6 +352,8 @@ class Composition:
         if self.phase_source is not None:
             data["phase_source"] = self.phase_source
         data["mapping"] = dict(self.mapping)
+        if self.fields:
+            data["fields"] = [_field_json(f) for f in self.fields]
         if self.layout:
             data["layout"] = self.layout
         return data
@@ -320,6 +361,73 @@ class Composition:
     def instance(self, sid: str) -> Instance | None:
         """Get an instance by its id."""
         return next((i for i in self.instances if i.id == sid), None)
+
+
+#: the optional number fields of a field
+_FIELD_NUMBERS = ("default", "min", "max")
+#: the optional text fields of a field
+_FIELD_TEXTS = ("unit", "name", "description")
+
+
+def _field(k: int, item: object, messages: list[Message]) -> Field | None:
+    """Read a field, None after an error."""
+    if not isinstance(item, dict) or not isinstance(item.get("id"), str):
+        messages.append(error("field", f"Field {k} needs an id."))
+        return None
+    sid = item["id"]
+    unknown = sorted(set(item) - {"id", "targets", *_FIELD_NUMBERS, *_FIELD_TEXTS})
+    if unknown:
+        messages.append(
+            error("field", f"The field '{sid}' has unknown keys {unknown}.", sid)
+        )
+        return None
+    targets = item.get("targets", [])
+    if not isinstance(targets, list) or not all(isinstance(t, str) for t in targets):
+        messages.append(
+            error("field", f"The targets of field '{sid}' are a list of ids.", sid)
+        )
+        return None
+    numbers: dict[str, float | None] = {}
+    for key in _FIELD_NUMBERS:
+        value = item.get(key)
+        if value is not None and (
+            isinstance(value, bool) or not isinstance(value, int | float)
+        ):
+            messages.append(
+                error("field", f"The {key} of field '{sid}' is a number.", sid)
+            )
+            return None
+        numbers[key] = None if value is None else float(value)
+    texts: dict[str, str | None] = {}
+    for key in _FIELD_TEXTS:
+        value = item.get(key)
+        if value is not None and not isinstance(value, str):
+            messages.append(
+                error("field", f"The {key} of field '{sid}' is a string.", sid)
+            )
+            return None
+        texts[key] = value
+    return Field(
+        sid,
+        tuple(targets),
+        unit=texts["unit"],
+        default=numbers["default"],
+        min=numbers["min"],
+        max=numbers["max"],
+        name=texts["name"],
+        description=texts["description"],
+    )
+
+
+def _field_json(f: Field) -> dict[str, Any]:
+    """Get the JSON of a field."""
+    data: dict[str, Any] = {"id": f.id}
+    for key in ("name", "description", "unit", *_FIELD_NUMBERS):
+        value = getattr(f, key)
+        if value is not None:
+            data[key] = value
+    data["targets"] = list(f.targets)
+    return data
 
 
 def _list(data: dict[str, Any], key: str, messages: list[Message]) -> list[Any]:

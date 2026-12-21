@@ -56,8 +56,9 @@ outputs, SBML quality, consistency between cell models and their simulations.
 ## Model composition
 
 Combined models are compositions: JSON files which compose library models
-through SBML comp, join their elements and map their compartments onto the
-phases of a voxel (`*.composition.json`, `voxstrata_models.compose`). Build,
+through SBML comp, join their elements, map their compartments onto the
+phases of a voxel and declare the fields, external values of a voxel which set
+their inputs (`*.composition.json`, `voxstrata_models.compose`). Build,
 validate or edit them with:
 
 ```bash

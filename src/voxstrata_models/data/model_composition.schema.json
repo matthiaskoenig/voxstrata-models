@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://voxstrata.org/schemas/model-composition-1.json",
   "title": "voxstrata.model-composition/1",
-  "description": "A composition of library models through SBML comp: instances, joins of their elements and the mapping of the compartments of the flat model onto the phases of a voxel.",
+  "description": "A composition of library models through SBML comp: instances, joins of their elements and the mapping of the compartments of the flat model onto the phases of a voxel and the fields which set its inputs.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "id", "instances"],
@@ -76,6 +76,29 @@
       "propertyNames": {"$ref": "#/$defs/sid"},
       "additionalProperties": {"type": ["string", "null"]},
       "description": "Compartment of the flat model onto a phase id, null for no phase volume."
+    },
+    "fields": {
+      "type": "array",
+      "description": "External numerical information of a voxel which sets inputs of the flat model at the start.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id"],
+        "properties": {
+          "id": {"$ref": "#/$defs/sid"},
+          "name": {"type": "string"},
+          "description": {"type": "string"},
+          "unit": {"type": "string", "description": "SBML unit id of the values."},
+          "default": {"type": "number", "description": "Value of a voxel without a value of its own."},
+          "min": {"type": "number"},
+          "max": {"type": "number"},
+          "targets": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/sid"},
+            "description": "Flat ids the field sets: constant parameters or species initial values."
+          }
+        }
+      }
     },
     "layout": {"type": "object", "description": "Positions and view of the editor, ignored by Python."}
   }

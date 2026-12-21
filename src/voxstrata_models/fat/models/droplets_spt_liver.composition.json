@@ -65,5 +65,31 @@
     "Vli_nofat": "hepatocyte",
     "Vli_fat": "lipid",
     "Vli": null
-  }
+  },
+  "fields": [
+    {
+      "id": "position",
+      "name": "lobular position",
+      "description": "Position of the voxel in the lobulus, from the periportal (0) to the perivenous (1) end.",
+      "unit": "dimensionless",
+      "default": 0.5,
+      "min": 0.0,
+      "max": 1.0,
+      "targets": [
+        "position"
+      ]
+    },
+    {
+      "id": "protein",
+      "name": "protein amount",
+      "description": "Relative amount of the protein of SPT in the voxel, for example from an immunostaining; SPT takes it with its zonation pattern 7.",
+      "unit": "dimensionless",
+      "default": 0.5,
+      "min": 0.0,
+      "max": 1.0,
+      "targets": [
+        "protein_ext"
+      ]
+    }
+  ]
 }

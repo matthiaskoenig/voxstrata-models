@@ -14,6 +14,7 @@ from sbmlutils.notes import Notes
 from voxstrata_models.common.factory import write_document
 from voxstrata_models.common.voxel import add_voxel_reference
 from voxstrata_models.compose.comp import Plan, comp_document, flatten, plan
+from voxstrata_models.compose.fields import check_fields
 from voxstrata_models.compose.format import (
     Composition,
     CompositionError,
@@ -38,7 +39,8 @@ class Built:
         plan: the resolved instances and joins.
         comp: the comp document.
         flat: the flat SBML document, scaled to the voxel.
-        messages: the warnings and errors of the phase mapping.
+        messages: the warnings and errors of the joins, the phase mapping and the
+            fields.
     """
 
     composition: Composition
@@ -79,7 +81,11 @@ def build(
     for described in (comp.getModel(), model):
         describe(described, composition, first)
     add_voxel_reference(model)
-    messages = [*resolved.messages, *check_phases(composition, model, base)]
+    messages = [
+        *resolved.messages,
+        *check_phases(composition, model, base),
+        *check_fields(composition, model),
+    ]
     return Built(composition, resolved, comp, flat, messages)
 
 
