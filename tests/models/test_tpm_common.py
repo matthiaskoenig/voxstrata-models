@@ -191,14 +191,6 @@ def test_no_necrosis_leak_in_a_year(
     assert r.value("necrosis") == 0
 
 
-def test_tsim_ids() -> None:
-    """The simulation time is a parameter which counts the minutes."""
-    assert cell.tsim_parameter(templates.U).sid == "tsim"
-    rule = cell.tsim_rate_rule(templates.U)
-    assert rule.variable == "tsim"
-    assert rule.value == "1.0 dimensionless"
-
-
 def test_compartments_defaults() -> None:
     """The compartments of a cell model have their ids, kwargs override the defaults."""
     assert cell.vext(templates.U, 0.1).sid == "Vext"
@@ -230,7 +222,7 @@ IRI_LIVER = Path(iri.__file__).parent / "models" / "output" / "iri_liver.xml"
 def test_load_model_selects_everything() -> None:
     """Without selections all concentrations, rates and parameters are selected."""
     r = simulation.load_model(IRI_LIVER)
-    assert {"time", "[glc]", "GLCIM", "tsim"} <= set(r.selections)
+    assert {"time", "[glc]", "GLCIM", "necrosis"} <= set(r.selections)
 
 
 def test_load_model_tolerances() -> None:
@@ -248,7 +240,7 @@ def test_load_model_tolerances() -> None:
     assert r.selections == ["time"]
     assert r.settings["relative_tolerance"] == 1e-9
     # the tolerance of every state as sbmlsim computes it: the given one of a state
-    # which is no species (`tsim`), scaled by the volume for a concentration
+    # which is no species (`necrosis`), scaled by the volume for a concentration
     per_state = r.settings["absolute_tolerance"]["per_state"]
     assert 1e-14 in per_state
     assert max(per_state) < 1e-13
@@ -256,11 +248,12 @@ def test_load_model_tolerances() -> None:
 
 def test_simulate_continues_from_the_state() -> None:
     """A simulation starts in the state in which the one before ended."""
-    r = simulation.load_model(IRI_LIVER, selections=["time", "tsim", "[glc]", "glc'"])
+    r = simulation.load_model(IRI_LIVER, selections=["time", "[glc]", "glc'"])
     first = r.simulate(0, 10, 10)
-    second = r.simulate(0, 10, 10)
-    assert second["time"].iloc[0] == 0
-    assert second["tsim"].iloc[0] == pytest.approx(10.0, rel=1e-12)
+    assert r.time == 10
+    second = r.simulate(10, 20, 10)
+    assert second["time"].iloc[0] == 10
+    assert second["time"].iloc[-1] == 20
     assert second["[glc]"].iloc[0] == first["[glc]"].iloc[-1]
     assert second["glc'"].iloc[0] == first["glc'"].iloc[-1]
     # one continuous simulation over both
@@ -352,10 +345,13 @@ def test_a_copy_has_its_own_settings() -> None:
 def test_set_values() -> None:
     """The model is reset to its origin before the values are set."""
     r = simulation.load_model(IRI_LIVER, selections=["time", "[glc]"])
+    loaded = r.value("[glc]")
     r.simulate(0, 10, 2)
+    assert r.value("[glc]") != loaded
     simulation.set_values(r, {"[glc_ext]": 7.0})
     assert r.value("[glc_ext]") == pytest.approx(7.0)
-    assert r.value("tsim") == 0
+    assert r.time == 0
+    assert r.value("[glc]") == loaded
 
 
 def test_load_instances_same_state() -> None:
@@ -377,11 +373,11 @@ def test_point_volumes() -> None:
 
 def test_simulate_steps_equals_simulate() -> None:
     """Integrating step by step ends where one simulation ends."""
-    selections = ["time", "[glc]", "tsim"]
+    selections = ["time", "[glc]"]
     r = simulation.load_model(IRI_LIVER, selections=selections)
     df = simulation.simulate_steps(r, tend=10.0, steps=100, selections=selections)
     assert len(df) == 101
-    assert df["tsim"].iloc[-1] == pytest.approx(10.0)
+    assert df["time"].iloc[-1] == pytest.approx(10.0)
 
     r.reset()
     s = r.simulate(0, 10.0, 2)

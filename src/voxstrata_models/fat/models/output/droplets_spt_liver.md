@@ -74,7 +74,6 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{LTX}_{\mathrm{Km}}$ | `LTX_Km` | Km of DG and FFA of the lipotoxicity | $10$ | mmol/l | ✓ |
 | $\mathrm{LTX}_{\mathrm{kr}}$ | `LTX_kr` | rate of the repair of the lipotoxicity | $5 \times 10^{-5}$ | 1/min | ✓ |
 | $\mathrm{cf}_{\mathrm{dimensionless}}$ | `cf_dimensionless` | conversion factor for dimensionless species | $1$ | 1/mmol | ✓ |
-| $\mathrm{tsim}$ | `tsim` | simulation time | $0$ | min |  |
 | $\mathrm{TGSYN}_{\mathrm{Ka\_ins}}$ | `TGSYN_Ka_ins` | TGSYN\_Ka\_ins | $6.5 \times 10^{-7}$ | mmol/l | ✓ |
 | $n_{\mathrm{ins}}$ | `n_ins` | n\_ins | $1$ | \- | ✓ |
 | $f_{\mathrm{insulin}}$ | `f_insulin` | f\_insulin |  | \- |  |
@@ -197,7 +196,6 @@ S &= 0 \\[1ex]
 P &= 0 \\[1ex]
 T &= 0 \\[1ex]
 \mathrm{ltx} &= 0 \\[1ex]
-\mathrm{tsim} &= 0 \\[1ex]
 \mathrm{necrosis} &= 0 \\[1ex]
 \mathrm{protein}_{\mathrm{random}} &= \operatorname{uniform}\mathopen{}\left(0, 1\right) \cdot 1 \\[1ex]
 \mathrm{BODY2LIVER}_{\mathrm{S\_flux}} &= \mathrm{BODY2LIVER}_{\mathrm{S\_flux\_ref}} \cdot \frac{\mathrm{Vvoxel}}{1.6} \\[1ex]
@@ -345,7 +343,6 @@ $$
 \frac{\mathrm{d} P}{\mathrm{d} t} &= \frac{-v_{\mathrm{PEX}} + v_{\mathrm{S2PT}}}{\mathrm{Vli}_{\mathrm{nofat}}} \\[1ex]
 \frac{\mathrm{d} T}{\mathrm{d} t} &= \frac{v_{\mathrm{S2PT}} - v_{\mathrm{TDETOX}}}{\mathrm{Vli}_{\mathrm{nofat}}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{ltx}}{\mathrm{d} t} &= f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathopen{}\left(\frac{\mathrm{LTX}_{\mathrm{k}} \cdot \mathrm{dg}}{\mathrm{dg} + \mathrm{LTX}_{\mathrm{Km}}} + \frac{\mathrm{LTX}_{\mathrm{k}} \cdot \mathrm{ffa}}{\mathrm{ffa} + \mathrm{LTX}_{\mathrm{Km}}} - \mathrm{LTX}_{\mathrm{kr}} \cdot \mathrm{ltx}\right) \qquad \text{(rate rule)} \\[1ex]
-\frac{\mathrm{d} \,\mathrm{tsim}}{\mathrm{d} t} &= 1 \qquad \text{(rate rule)} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{necrosis}}{\mathrm{d} t} &= \mathrm{necrosis}_{\mathrm{k}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{necrosis}_{\mathrm{trigger}} \qquad \text{(rate rule)}
 \end{aligned}
 $$

@@ -39,7 +39,6 @@ def load_liver(
     selections = [
         # time
         "time",  # [min] model time
-        "tsim",  # [min] simulation time (tracked via rate rule)
         # concentrations
         "[S_ext]",  # [mmole/l] substrate concentration in Vext (fluid phase)
         "[S]",  # [mmole/l] substrate concentration in Vli (solid phase)

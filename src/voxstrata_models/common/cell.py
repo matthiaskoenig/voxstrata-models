@@ -1,4 +1,4 @@
-"""The scaffold of the tpm cell models: compartments, simulation time and necrosis.
+"""The scaffold of the tpm cell models: compartments and necrosis.
 
 An element has the same id and definition in every cell model; the keyword arguments
 override what a model states differently (e.g. the name or the notes).
@@ -54,28 +54,6 @@ def vmem(U: type[templates.U], value: float = 1.0, **kwargs: object) -> Compartm
         "spatialDimensions": 2,
     }
     return Compartment("Vmem", value=value, **_merged(defaults, kwargs))
-
-
-def tsim_parameter(U: type[templates.U], **kwargs: object) -> Parameter:
-    """Get the parameter `tsim`, which tracks the time in the model coupling [min]."""
-    defaults: dict[str, Any] = {
-        "value": 0.0,
-        "unit": U.min,
-        "name": "simulation time",
-        "constant": False,
-        "sboTerm": SBO.QUANTITATIVE_SYSTEMS_DESCRIPTION_PARAMETER,
-        "notes": "debug parameter to track time in model coupling",
-    }
-    return Parameter("tsim", **_merged(defaults, kwargs))
-
-
-def tsim_rate_rule(U: type[templates.U], **kwargs: object) -> RateRule:
-    """Get the rate rule of the simulation time."""
-    defaults: dict[str, Any] = {
-        "name": "tsim rate rule",
-        "notes": "debug rule to track time in model coupling",
-    }
-    return RateRule("tsim", "1.0 dimensionless", U.per_min, **_merged(defaults, kwargs))
 
 
 def _ramp(s: str, zero: str, one: str) -> str:

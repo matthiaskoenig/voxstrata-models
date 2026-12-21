@@ -16,6 +16,8 @@ version 0.10.1
 
 the models are licensed under MIT and their documentation under CC BY 4.0 (before CC BY-SA 4.0)
 
+the parameter of the simulation time and its rate rule are removed, the time of a simulation is time
+
 version 0.10.0
 
 pattern 7 is the protein set from outside, protein = protein\_ext, so that a simulator can feed in the protein per cell (e.g. the CYP2E1 amount measured on a slide)
@@ -114,7 +116,6 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{protein}_{\mathrm{ext}}$ | `protein_ext` | protein set from outside, in \[0, 1\] | $0.5$ | \- | ✓ |
 | $\mathrm{cf}_{\mathrm{protein}}$ | `cf_protein` | conversion factor for dimensionless species | $1$ | 1/mmol | ✓ |
 | $T_{\mathrm{threshold}}$ | `T_threshold` | T threshold for necrosis \[mM\] | $5$ | mmol/l | ✓ |
-| $\mathrm{tsim}$ | `tsim` | simulation time | $0$ | min |  |
 | $\mathrm{necrosis}_{\mathrm{k}}$ | `necrosis_k` | rate of the necrosis | $1$ | 1/min | ✓ |
 | $\mathrm{necrosis}_{\mathrm{w}}$ | `necrosis_w` | relative width of the ramp of the necrosis trigger | $0.05$ | \- | ✓ |
 | $\mathrm{necrosis}$ | `necrosis` | necrosis, dead fraction of the cells \[0, 1\] | $0$ | \- |  |
@@ -154,7 +155,6 @@ S &= 0 \\[1ex]
 P &= 0 \\[1ex]
 T &= 0 \\[1ex]
 \mathrm{protein}_{\mathrm{random}} &= \operatorname{uniform}\mathopen{}\left(0, 1\right) \cdot 1 \\[1ex]
-\mathrm{tsim} &= 0 \\[1ex]
 \mathrm{necrosis} &= 0 \\[1ex]
 \mathrm{BODY2LIVER}_{\mathrm{S\_flux}} &= \mathrm{BODY2LIVER}_{\mathrm{S\_flux\_ref}} \cdot \frac{\mathrm{Vvoxel}}{3} \\[1ex]
 \mathrm{LIVER2BODY}_{\mathrm{S\_flux}} &= \mathrm{LIVER2BODY}_{\mathrm{S\_flux\_ref}} \cdot \frac{\mathrm{Vvoxel}}{3} \\[1ex]
@@ -216,7 +216,6 @@ $$
 \frac{\mathrm{d} S}{\mathrm{d} t} &= \frac{v_{\mathrm{SIM}} - v_{\mathrm{S2PT}}}{\mathrm{Vli}} \\[1ex]
 \frac{\mathrm{d} P}{\mathrm{d} t} &= \frac{-v_{\mathrm{PEX}} + v_{\mathrm{S2PT}}}{\mathrm{Vli}} \\[1ex]
 \frac{\mathrm{d} T}{\mathrm{d} t} &= \frac{v_{\mathrm{S2PT}} - v_{\mathrm{TDETOX}}}{\mathrm{Vli}} \\[1ex]
-\frac{\mathrm{d} \,\mathrm{tsim}}{\mathrm{d} t} &= 1 \qquad \text{(rate rule)} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{necrosis}}{\mathrm{d} t} &= \mathrm{necrosis}_{\mathrm{k}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{necrosis}_{\mathrm{trigger}} \qquad \text{(rate rule)}
 \end{aligned}
 $$

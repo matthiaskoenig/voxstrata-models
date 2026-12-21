@@ -201,7 +201,7 @@ def test_tumor_growth_same_course() -> None:
 def test_conventions_are_recorded() -> None:
     """The README of the package records the conventions for new cell models."""
     text = (TPM / "README.md").read_text(encoding="utf-8")
-    for token in ("Vli_nofat", "tsim", "necrosis", "_Vmax", "mmole"):
+    for token in ("Vli_nofat", "necrosis", "_Vmax", "mmole"):
         assert re.search(re.escape(token), text), token
 
 

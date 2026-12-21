@@ -53,6 +53,8 @@ _m = Model(
       trigger leaves a stable value between 0 and 1)
     - the activation of the glycolysis by falling ATP is bounded at ATP 0
     - the production of ROS has a continuous ramp at its oxygen threshold
+    - the parameter of the simulation time and its rate rule are removed, the time
+      of a simulation is `time`
 
     **version 5**
 
@@ -63,7 +65,7 @@ _m = Model(
     **version 4**
 
     - fixed dimensions of membrane compartments
-    - added tsim for following models
+    - added a parameter of the simulation time for following models
 
     **version 3**
 
@@ -271,7 +273,6 @@ _m.parameters.extend(
             constant=True,
             sboTerm=SBO.QUANTITATIVE_SYSTEMS_DESCRIPTION_PARAMETER,
         ),
-        cell.tsim_parameter(U),
     ]
 )
 
@@ -283,7 +284,7 @@ necrosis_parameters, necrosis_rules, necrosis_rate_rules = cell.necrosis_element
 )
 _m.parameters.extend(necrosis_parameters)
 _m.rules.extend(necrosis_rules)
-_m.rate_rules = [cell.tsim_rate_rule(U), *necrosis_rate_rules]
+_m.rate_rules = [*necrosis_rate_rules]
 
 # -------------------------------
 # temperature scaling (Ahrenius)

@@ -52,6 +52,8 @@ _m = Model(
 
     - renaming model
     - necrosis is smooth and irreversible, the dead fraction of the cells in [0, 1]
+    - the parameter of the simulation time and its rate rule are removed, the time
+      of a simulation is `time`
 
     **version 10**
 
@@ -60,7 +62,7 @@ _m = Model(
       is solid and fat phase of the live, i.e. Vli_nofat + Vli_fat.
     - liver metabolites are located in the Vli_nofat phase
     - fat fraction added `f_fat` as readout
-    - tsim rate rule for time tracking added
+    - a parameter of the simulation time with a rate rule added for time tracking
     """
     + terms_of_use,
     creators=templates.creators,
@@ -154,7 +156,6 @@ _m.parameters = [
         constant=True,
         sboTerm=SBO.QUANTITATIVE_SYSTEMS_DESCRIPTION_PARAMETER,
     ),
-    cell.tsim_parameter(U),
 ]
 necrosis_parameters, necrosis_rules, necrosis_rate_rules = cell.necrosis_elements(
     U,
@@ -191,7 +192,7 @@ _m.rules = [
     ),
 ]
 
-_m.rate_rules = [cell.tsim_rate_rule(U), *necrosis_rate_rules]
+_m.rate_rules = [*necrosis_rate_rules]
 
 molecular_weights = {
     "apap": 151.16,  # [g/mole] C8H9NO2 (CHEBI:46195)

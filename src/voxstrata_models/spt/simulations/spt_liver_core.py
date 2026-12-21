@@ -28,7 +28,6 @@ def load_liver(model_path: Path) -> simulation.CellModel:
     selections = [
         # time
         "time",  # [min] model time
-        "tsim",  # [min] simulation time (tracked via rate rule)
         # concentrations
         "[S_ext]",  # [mmole/l] substrate concentration in Vext (fluid phase)
         "[S]",  # [mmole/l] substrate concentration in Vli (solid phase)
@@ -111,8 +110,8 @@ def simulate_timestep(r: simulation.CellModel) -> None:
 def plot_timecourses(r: simulation.CellModel, fig_path: Path) -> None:
     """Simulate two timecourses one after the other and plot them.
 
-    The second timecourse continues from the state at the end of the first: the
-    model time `time` starts again at 0, the simulation time `tsim` continues.
+    The second timecourse continues from the state at the end of the first and
+    starts at its end time, so `time` runs on over both.
 
     Args:
         r: the cell model with the changes applied
@@ -120,24 +119,24 @@ def plot_timecourses(r: simulation.CellModel, fig_path: Path) -> None:
     """
     tend = 10  # [min]
     s1 = r.simulate(start=0.0, end=tend, steps=10 * 60)
-    s2 = r.simulate(start=0.0, end=tend, steps=10 * 60)
+    s2 = r.simulate(start=tend, end=2 * tend, steps=10 * 60)
 
-    chart = Chart(10 * 72, 5 * 72, columns=3, wspace=0.3)
+    chart = Chart(10 * 72, 5 * 72, columns=2, wspace=0.3)
     concentration = ChartAxis(label="concentration [mmole/l]")
-    ax1 = chart.plot(0, 0, x=ChartAxis(label="tsim [min]"), y=concentration)
+    ax1 = chart.plot(0, 0, x=ChartAxis(label="time [min]"), y=concentration)
     ax2 = chart.plot(
-        0, 1, x=ChartAxis(label="time [min]"), y=ChartAxis(label="tsim [min]")
+        0, 1, x=ChartAxis(label="time in the simulation [min]"), y=concentration
     )
-    ax3 = chart.plot(0, 2, x=ChartAxis(label="time [min]"), y=concentration)
 
     # the colours of matplotlib's cycle, which runs on over both timecourses
     colors = iter(f"C{k}" for k in range(10))
-    for k, s in enumerate([s1, s2]):
+    for k, (s, start) in enumerate([(s1, 0.0), (s2, tend)], start=1):
         for key in ["[S_ext]", "[S]", "[P_ext]", "[P]", "[T]"]:
             color = next(colors)
-            ax1.curve(s["tsim"], s[key], label=key, color=color, width=1.5)
-            ax3.curve(s["time"], s[key], label=key, color=color, width=1.5)
-        ax2.curve(s["time"], s["tsim"], label="tsim", color=f"C{k}", width=1.5)
+            ax1.curve(s["time"], s[key], label=f"{key} ({k})", color=color, width=1.5)
+            ax2.curve(
+                s["time"] - start, s[key], label=f"{key} ({k})", color=color, width=1.5
+            )
 
     chart.save(fig_path)
 
@@ -159,8 +158,7 @@ if __name__ == "__main__":
     simulation.set_values(r, changes)
     simulate_timestep(r)
 
-    # full timecourse as reference output; using tsim to track simulation time
-    # this example shows the difference between the `time` variable and actual
-    # simulation time
+    # full timecourse as reference output: two simulations one after the other,
+    # the second continues from the state and the time at the end of the first
     simulation.set_values(r, changes)
     plot_timecourses(r, fig_path=RESULTS_PATH / "spt_liver_core.svg")

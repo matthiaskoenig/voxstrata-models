@@ -25,6 +25,8 @@ the cells in [0, 1], which a trigger on the ATP threshold drives (a transient
 trigger leaves a stable value between 0 and 1)</li>
             <li>the activation of the glycolysis by falling ATP is bounded at ATP 0</li>
             <li>the production of ROS has a continuous ramp at its oxygen threshold</li>
+            <li>the parameter of the simulation time and its rate rule are removed, the time
+of a simulation is <code>time</code></li>
           </ul>
           <p>
             <strong>version 5</strong>
@@ -39,7 +41,7 @@ improved numerical stability</li>
           </p>
           <ul>
             <li>fixed dimensions of membrane compartments</li>
-            <li>added tsim for following models</li>
+            <li>added a parameter of the simulation time for following models</li>
           </ul>
           <p>
             <strong>version 3</strong>
@@ -96,10 +98,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T20:13:15Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T21:48:04Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T20:13:15Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T21:48:04Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>
@@ -517,13 +519,6 @@ scale with the model but do not contribute to the tissue budget.</p>
     </listOfSpecies>
     <listOfParameters>
       <parameter sboTerm="SBO:0000002" id="necrosis_atp_threshold" name="E50 ATP threshold for necrosis to occur [mM]" value="0.1" units="mM" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="tsim" name="simulation time" value="0" units="min" constant="false">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>debug parameter to track time in model coupling</p>
-          </body>
-        </notes>
-      </parameter>
       <parameter sboTerm="SBO:0000002" id="necrosis_k" name="rate of the necrosis" value="1" units="per_min" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="necrosis_w" name="relative width of the ramp of the necrosis trigger" value="0.05" units="dimensionless" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="necrosis" name="necrosis, dead fraction of the cells [0, 1]" value="0" units="dimensionless" constant="false">
@@ -772,16 +767,6 @@ other species changes.</p>
           </apply>
         </math>
       </assignmentRule>
-      <rateRule name="tsim rate rule" variable="tsim">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>debug rule to track time in model coupling</p>
-          </body>
-        </notes>
-        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
-          <cn sbml:units="dimensionless"> 1 </cn>
-        </math>
-      </rateRule>
       <rateRule name="rate of the necrosis" variable="necrosis">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>

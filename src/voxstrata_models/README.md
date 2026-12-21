@@ -47,8 +47,7 @@ two models means the same thing, and a composition joins it once.
   in `common.annotations`.
 - Parameters: `{REACTION}_Vmax`, `{REACTION}_Km_<x>`, `{REACTION}_Ki_<x>`,
   `{REACTION}_Ka_<x>`.
-- `tsim` tracks the time in the coupling, `f_temperature` is the factor of the
-  temperature.
+- `f_temperature` is the factor of the temperature.
 - `necrosis` is a read-only state with a rate rule, the dead fraction of the cells at
   a point, in [0, 1]: smooth and irreversible, it rises with the trigger within
   minutes and stays when the trigger is gone. A trigger which lasts reaches 1, a

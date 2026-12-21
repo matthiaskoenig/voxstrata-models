@@ -112,7 +112,6 @@ _m.parameters = [
         name="TFG threshold for tumor [mM]",
         sboTerm=SBO.QUANTITATIVE_SYSTEMS_DESCRIPTION_PARAMETER,
     ),
-    cell.tsim_parameter(U),
 ]
 
 _m.rules = [
@@ -123,8 +122,6 @@ _m.rules = [
         name="condition for tumor",
     ),
 ]
-
-_m.rate_rules = [cell.tsim_rate_rule(U)]
 
 # -------------------------------------------------------------------------------------
 # Reactions

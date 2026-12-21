@@ -16,7 +16,6 @@ from voxstrata_models.common import simulation
 SELECTIONS: list[str] = [
     # time
     "time",  # [min] model time
-    "tsim",  # [min] simulation time (tracked via rate rule)
     # concentrations
     "[apap_ext]",  # [mmole/l] apap concentration in Vext (fluid phase)
     "[apap]",  # [mmole/l] apap concentration in Vli_nofat (solid phase)
@@ -83,8 +82,8 @@ def plot_timecourse(r: simulation.CellModel, changes: dict[str, float]) -> Chart
     """Simulate and plot a full timecourse as reference output.
 
     The timecourse is simulated twice without reset, the second simulation
-    continues from the state at the end of the first, which shows the difference
-    between the `time` of a simulation and the simulation time `tsim`.
+    continues from the state and the time at the end of the first, so `time` runs
+    on over both.
 
     Args:
         r: the cell model.
@@ -96,25 +95,24 @@ def plot_timecourse(r: simulation.CellModel, changes: dict[str, float]) -> Chart
     simulation.set_values(r, changes)
     tend = 10  # [min]
     s1 = r.simulate(start=0.0, end=tend, steps=10 * 60)
-    s2 = r.simulate(start=0.0, end=tend, steps=10 * 60)
+    s2 = r.simulate(start=tend, end=2 * tend, steps=10 * 60)
 
-    chart = Chart(10 * 72, 5 * 72, columns=3, wspace=0.3)
+    chart = Chart(10 * 72, 5 * 72, columns=2, wspace=0.3)
     concentration = ChartAxis(label="concentration [mmole/l]")
-    ax1 = chart.plot(0, 0, x=ChartAxis(label="tsim [min]"), y=concentration)
+    ax1 = chart.plot(0, 0, x=ChartAxis(label="time [min]"), y=concentration)
     ax2 = chart.plot(
-        0, 1, x=ChartAxis(label="time [min]"), y=ChartAxis(label="tsim [min]")
+        0, 1, x=ChartAxis(label="time in the simulation [min]"), y=concentration
     )
-    ax3 = chart.plot(0, 2, x=ChartAxis(label="time [min]"), y=concentration)
 
     # the colours of matplotlib's cycle, which runs on over both simulations
     colors = iter(f"C{k}" for k in range(10))
-    color2 = iter(f"C{k}" for k in range(10))
-    for s in [s1, s2]:
+    for k, (s, start) in enumerate([(s1, 0.0), (s2, tend)], start=1):
         for sid in ["[apap_ext]", "[apap]", "[napqi]"]:
             color = next(colors)
-            ax1.curve(s["tsim"], s[sid], label=sid, color=color, width=1.5)
-            ax3.curve(s["time"], s[sid], label=sid, color=color, width=1.5)
-        ax2.curve(s["time"], s["tsim"], label="tsim", color=next(color2), width=1.5)
+            ax1.curve(s["time"], s[sid], label=f"{sid} ({k})", color=color, width=1.5)
+            ax2.curve(
+                s["time"] - start, s[sid], label=f"{sid} ({k})", color=color, width=1.5
+            )
 
     return chart
 

@@ -283,7 +283,6 @@ def _parameters(f_tg_store: float) -> list[Parameter]:
             name="conversion factor for dimensionless species",
             sboTerm=SBO.QUANTITATIVE_SYSTEMS_DESCRIPTION_PARAMETER,
         ),
-        cell.tsim_parameter(U),
         Parameter(
             "TGSYN_Ka_ins",
             name="TGSYN_Ka_ins",
@@ -1126,7 +1125,6 @@ def create_fat_model(sid: str, droplet_classes: int) -> Model:
     ]
     model.reactions = _reactions()
     model.rate_rules = [
-        cell.tsim_rate_rule(U),
         _lipotoxicity_rate_rule(),
         *necrosis_rate_rules,
     ]

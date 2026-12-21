@@ -2,9 +2,7 @@
 
 The model is integrated step by step with the stepper of the engine core, as the
 coupling with the finite element model (FEBio) does, and the readouts are
-collected after every step. The simulation time `tsim` is tracked by a rate rule
-in the model, which shows the difference between the `time` of the steps and the
-simulation time. The readouts are written as TSV and plotted.
+collected after every step. The readouts are written as TSV and plotted.
 
 Every step starts the integrator again from the state the step before ended in,
 as a step of a tissue simulation which changes the state between the steps, at
@@ -23,7 +21,6 @@ from voxstrata_models.fat import MODEL_PATH_DROPLETS_IRI_LIVER, RESULTS_PATH
 selections: list[str] = [
     # time
     "time",  # [min] model time
-    "tsim",  # [min] simulation time (tracked via rate rule)
     # concentrations
     "[glc_ext]",  # [mmole/l] glc concentration in Vext (fluid phase)
     "[o2_ext]",  # [mmole/l]

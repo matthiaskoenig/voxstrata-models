@@ -48,7 +48,6 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{tumor}_{\mathrm{init}}$ | `tumor_init` | initial tumor state | $0$ | \- | ✓ |
 | $\mathrm{tumor}$ | `tumor` | tumor state |  | \- |  |
 | $\mathrm{tumor}_{\mathrm{threshold}}$ | `tumor_threshold` | TFG threshold for tumor \[mM\] | $0.5$ | mmol/l | ✓ |
-| $\mathrm{tsim}$ | `tsim` | simulation time | $0$ | min |  |
 | $\mathrm{Ki}_{\mathrm{sor}}$ | `Ki_sor` | sorafenib inhibition of tumor growth \[mM\] | $0.001$ | mmol/l | ✓ |
 | $\mathrm{TFGSEC}_{\mathrm{k}}$ | `TFGSEC_k` | rate for TFG secretion | $1$ | mmol/min/l | ✓ |
 | $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vext relative to reference voxel volume |  | \- |  |
@@ -62,8 +61,7 @@ $$
 \begin{aligned}
 \mathrm{Vext} &= 1.5 \cdot \frac{\mathrm{Vvoxel}}{3} \\[1ex]
 \mathrm{Vli} &= 1.5 \cdot \frac{\mathrm{Vvoxel}}{3} \\[1ex]
-\mathrm{tfg}_{\mathrm{ext}} &= 0 \\[1ex]
-\mathrm{tsim} &= 0
+\mathrm{tfg}_{\mathrm{ext}} &= 0
 \end{aligned}
 $$
 
@@ -93,11 +91,10 @@ $$
 
 ## ODE system
 
-The states change in time with the rates of the reactions and the rate rules:
+The states change in time with the rates of the reactions:
 
 $$
 \begin{aligned}
-\frac{\mathrm{d} \,\mathrm{tfg}_{\mathrm{ext}}}{\mathrm{d} t} &= \frac{v_{\mathrm{TFGSEC}}}{\mathrm{Vext}} \\[1ex]
-\frac{\mathrm{d} \,\mathrm{tsim}}{\mathrm{d} t} &= 1 \qquad \text{(rate rule)}
+\frac{\mathrm{d} \,\mathrm{tfg}_{\mathrm{ext}}}{\mathrm{d} t} &= \frac{v_{\mathrm{TFGSEC}}}{\mathrm{Vext}}
 \end{aligned}
 $$

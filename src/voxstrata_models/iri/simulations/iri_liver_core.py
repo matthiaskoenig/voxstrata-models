@@ -19,7 +19,6 @@ from voxstrata_models.iri import MODEL_LIVER_PATH
 selections: list[str] = [
     # time
     "time",  # [min] model time
-    "tsim",  # [min] simulation time (tracked via rate rule)
     # concentrations
     "[glc_ext]",  # [mmole/l] glc concentration in Vext (fluid phase)
     "[o2_ext]",  # [mmole/l]
@@ -116,8 +115,6 @@ def simulate_point(changes: dict[str, float], tend: float = 300) -> pd.DataFrame
         The time course of the selections.
     """
     r = simulation.load_model(MODEL_LIVER_PATH, selections)
-    # The `time` of a simulation starts at 0 with every call of `simulate`, the
-    # simulation time `tsim` continues.
     simulation.set_values(r, changes)
 
     return r.simulate(start=0.0, end=tend, steps=500)

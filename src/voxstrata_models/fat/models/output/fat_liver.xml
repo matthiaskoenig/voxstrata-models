@@ -61,10 +61,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T20:13:08Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T22:10:14Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T20:13:08Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T22:10:14Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>
@@ -468,13 +468,6 @@ follows them almost linearly.</p>
         </notes>
       </parameter>
       <parameter sboTerm="SBO:0000002" id="cf_dimensionless" name="conversion factor for dimensionless species" value="1" units="per_mmole" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="tsim" name="simulation time" value="0" units="min" constant="false">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>debug parameter to track time in model coupling</p>
-          </body>
-        </notes>
-      </parameter>
       <parameter sboTerm="SBO:0000363" id="TGSYN_Ka_ins" name="TGSYN_Ka_ins" value="6.5e-07" units="mM" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
@@ -966,16 +959,6 @@ half-life of ln(2)/0.61 = 1.1 h (Bellou 2013, PMID 23533676).</p>
           <ci> necrosis_cause_fat </ci>
         </math>
       </assignmentRule>
-      <rateRule name="tsim rate rule" variable="tsim">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>debug rule to track time in model coupling</p>
-          </body>
-        </notes>
-        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
-          <cn sbml:units="dimensionless"> 1 </cn>
-        </math>
-      </rateRule>
       <rateRule name="rate of the lipotoxicity" variable="ltx">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">

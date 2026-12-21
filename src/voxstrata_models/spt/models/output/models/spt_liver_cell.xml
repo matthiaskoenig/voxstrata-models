@@ -27,6 +27,8 @@ initiated. The necrosis is smooth and irreversible and stops the rates of the ce
           <ul>
             <li>the models are licensed under MIT and their documentation under CC BY 4.0
 (before CC BY-SA 4.0)</li>
+            <li>the parameter of the simulation time and its rate rule are removed, the time
+of a simulation is <code>time</code></li>
           </ul>
           <p>
             <strong>version 0.10.0</strong>
@@ -142,10 +144,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p>
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T20:13:16Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T21:48:05Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T20:13:16Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T21:48:05Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>
@@ -430,13 +432,6 @@ measured on a slide per cell.</p>
       </parameter>
       <parameter sboTerm="SBO:0000002" id="cf_protein" name="conversion factor for dimensionless species" value="1" units="per_mmole" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="T_threshold" name="T threshold for necrosis [mM]" value="5" units="mM" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="tsim" name="simulation time" value="0" units="min" constant="false">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>debug parameter to track time in model coupling</p>
-          </body>
-        </notes>
-      </parameter>
       <parameter sboTerm="SBO:0000002" id="necrosis_k" name="rate of the necrosis" value="1" units="per_min" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="necrosis_w" name="relative width of the ramp of the necrosis trigger" value="0.05" units="dimensionless" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="necrosis" name="necrosis, dead fraction of the cells [0, 1]" value="0" units="dimensionless" constant="false">
@@ -893,16 +888,6 @@ of the model and <code>src/voxstrata_models/spt/data/README.md</code>).</p>
           </piecewise>
         </math>
       </assignmentRule>
-      <rateRule name="tsim rate rule" variable="tsim">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>debug rule to track time in model coupling</p>
-          </body>
-        </notes>
-        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
-          <cn sbml:units="dimensionless"> 1 </cn>
-        </math>
-      </rateRule>
       <rateRule name="rate of the necrosis" variable="necrosis">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>

@@ -77,7 +77,6 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | Symbol | Id | Name | Value | Unit | Constant |
 | --- | --- | --- | --- | --- | :---: |
 | $\mathrm{necrosis}_{\mathrm{atp\_threshold}}$ | `necrosis_atp_threshold` | E50 ATP threshold for necrosis to occur \[mM\] | $0.1$ | mmol/l | ✓ |
-| $\mathrm{tsim}$ | `tsim` | simulation time | $0$ | min |  |
 | $\mathrm{necrosis}_{\mathrm{k}}$ | `necrosis_k` | rate of the necrosis | $1$ | 1/min | ✓ |
 | $\mathrm{necrosis}_{\mathrm{w}}$ | `necrosis_w` | relative width of the ramp of the necrosis trigger | $0.05$ | \- | ✓ |
 | $\mathrm{necrosis}$ | `necrosis` | necrosis, dead fraction of the cells \[0, 1\] | $0$ | \- |  |
@@ -149,7 +148,6 @@ o_{2} &= 1.2 \\[1ex]
 \mathrm{ros} &= 0 \\[1ex]
 \mathrm{alt} &= 1 \\[1ex]
 \mathrm{ast} &= 0.7 \\[1ex]
-\mathrm{tsim} &= 0 \\[1ex]
 \mathrm{necrosis} &= 0
 \end{aligned}
 $$
@@ -237,7 +235,6 @@ $$
 \frac{\mathrm{d} \,\mathrm{ros}}{\mathrm{d} t} &= \frac{v_{\mathrm{ROSP}} - v_{\mathrm{ROSD}}}{\mathrm{Vli}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{alt}}{\mathrm{d} t} &= \frac{-v_{\mathrm{ALTR}}}{\mathrm{Vli}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{ast}}{\mathrm{d} t} &= \frac{-v_{\mathrm{ASTR}}}{\mathrm{Vli}} \\[1ex]
-\frac{\mathrm{d} \,\mathrm{tsim}}{\mathrm{d} t} &= 1 \qquad \text{(rate rule)} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{necrosis}}{\mathrm{d} t} &= \mathrm{necrosis}_{\mathrm{k}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{necrosis}_{\mathrm{trigger}} \qquad \text{(rate rule)}
 \end{aligned}
 $$

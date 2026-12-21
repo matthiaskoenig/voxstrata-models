@@ -60,7 +60,6 @@ KEPT_IDS = {
     "protein_dgat2",
     "necrosis",
     "ltx",
-    "tsim",
     "f_temperature",
     "cf_dimensionless",
     "f_insulin",

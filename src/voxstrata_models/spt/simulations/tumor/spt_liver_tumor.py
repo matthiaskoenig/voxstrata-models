@@ -20,7 +20,6 @@ def load_tumor_model() -> simulation.CellModel:
     selections = [
         # time
         "time",  # [min] model time
-        "tsim",  # [min] simulation time (tracked via rate rule)
         # concentrations
         "[sor_ext]",  # [mmole/l] sorafenib in Vext (fluid phase)
         "[tfg_ext]",  # [mmole/l] tumor growth factor in Vext (fluid phase)

@@ -69,6 +69,8 @@ def build_model(cell_variant: bool = False, terms: str = terms_of_use) -> Model:
 
     - the models are licensed under MIT and their documentation under CC BY 4.0
       (before CC BY-SA 4.0)
+    - the parameter of the simulation time and its rate rule are removed, the time
+      of a simulation is `time`
 
     **version 0.10.0**
 
@@ -295,7 +297,6 @@ def build_model(cell_variant: bool = False, terms: str = terms_of_use) -> Model:
             name="T threshold for necrosis [mM]",
             sboTerm=SBO.QUANTITATIVE_SYSTEMS_DESCRIPTION_PARAMETER,
         ),
-        cell.tsim_parameter(U),
     ]
     necrosis_parameters, necrosis_rules, necrosis_rate_rules = cell.necrosis_elements(
         U, cell.above("T", "T_threshold"), name="condition for necrosis", cause="spt"
@@ -340,7 +341,7 @@ def build_model(cell_variant: bool = False, terms: str = terms_of_use) -> Model:
         ),
     ]
 
-    _m.rate_rules = [cell.tsim_rate_rule(U), *necrosis_rate_rules]
+    _m.rate_rules = [*necrosis_rate_rules]
 
     # -------------------------------------------------------------------------------------
     # Reactions

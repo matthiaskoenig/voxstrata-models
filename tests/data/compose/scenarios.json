@@ -1,7 +1,7 @@
 {
   "droplets_iri_liver": {
     "sbml": "src/voxstrata_models/fat/models/output/droplets_iri_liver.xml",
-    "selections": ["tsim", "ltx", "necrosis", "ffa", "tg", "tgd", "glc", "o2", "lac", "atp", "adp", "ros", "Vli", "Vli_fat", "f_o2", "f_adp", "necrosis_trigger"],
+    "selections": ["ltx", "necrosis", "ffa", "tg", "tgd", "glc", "o2", "lac", "atp", "adp", "ros", "Vli", "Vli_fat", "f_o2", "f_adp", "necrosis_trigger"],
     "scenarios": {
       "default": {"end": 600, "steps": 60},
       "hypoxia": {"end": 600, "steps": 60, "reset": {"o2_ext": 0.0, "ffa_ext": 2.0}}
@@ -9,7 +9,7 @@
   },
   "droplets_spt_liver": {
     "sbml": "src/voxstrata_models/fat/models/output/droplets_spt_liver.xml",
-    "selections": ["tsim", "ltx", "necrosis", "ffa", "tg", "tgd", "S_ext", "S", "P", "T", "Vli", "Vli_fat", "necrosis_trigger"],
+    "selections": ["ltx", "necrosis", "ffa", "tg", "tgd", "S_ext", "S", "P", "T", "Vli", "Vli_fat", "necrosis_trigger"],
     "scenarios": {
       "default": {"end": 600, "steps": 60},
       "substrate": {"end": 600, "steps": 60, "reset": {"S_ext": 10.0, "ffa_ext": 2.0}}
