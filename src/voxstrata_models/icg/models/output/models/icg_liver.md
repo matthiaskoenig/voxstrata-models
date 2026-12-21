@@ -61,12 +61,6 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | --- | --- | --- | --- | --- | :---: |
 | $f_{\mathrm{tpm}}$ | `f_tpm` | global flag for porous media modifications | $0$ | \- | ✓ |
 | $\mathrm{LIVER2BILE}_{\mathrm{icg\_flux}}$ | `LIVER2BILE_icg_flux` | value for out solute flux from pm simulation | $0$ | mmol/min | ✓ |
-| $\mathrm{LIVER2BILE}_{\mathrm{icg\_flux\_ref}}$ | `LIVER2BILE_icg_flux_ref` | value for out solute flux from pm simulation at reference voxel size | $0$ | mmol/min | ✓ |
-| $\mathrm{BODY2LIVER}_{\mathrm{icg\_flux\_ref}}$ | `BODY2LIVER_icg_flux_ref` | BODY2LIVER\_icg\_flux at reference voxel size | $0$ | mmol/min | ✓ |
-| $\mathrm{LIVER2BODY}_{\mathrm{icg\_flux\_ref}}$ | `LIVER2BODY_icg_flux_ref` | LIVER2BODY\_icg\_flux at reference voxel size | $0$ | mmol/min | ✓ |
-| $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vext relative to reference voxel volume |  | \- |  |
-| $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | Vli relative to reference voxel volume |  | \- |  |
-| $f_{\mathrm{voxel\_bile}}$ | `f_voxel_bile` | Vbi relative to reference voxel volume |  | \- |  |
 | $\mathrm{ICGIM}_{\mathrm{Vmax}}$ | `ICGIM_Vmax` | Vmax for icg import | $0.0369598840327503$ | mmol/min/l | ✓ |
 | $\mathrm{ICGIM}_{\mathrm{Km}}$ | `ICGIM_Km` | Km icg of icg import | $0.021659178617926$ | mmol/l | ✓ |
 | $\mathrm{ICGIM}_{\mathrm{ki\_bil}}$ | `ICGIM_ki_bil` | Ki bilirubin of icg import | $0.02$ | mmol/l | ✓ |
@@ -76,6 +70,12 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{ICGLI2BI}_{\mathrm{Vmax}}$ | `ICGLI2BI_Vmax` | Vmax bile transport icg | $0.000114596604507925$ | 1/min | ✓ |
 | $\mathrm{BODY2LIVER}_{\mathrm{icg\_flux}}$ | `BODY2LIVER_icg_flux` | BODY2LIVER\_icg\_flux | $0$ | mmol/min | ✓ |
 | $\mathrm{LIVER2BODY}_{\mathrm{icg\_flux}}$ | `LIVER2BODY_icg_flux` | LIVER2BODY\_icg\_flux | $0$ | mmol/min | ✓ |
+| $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vext relative to reference voxel volume |  | \- |  |
+| $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | Vli relative to reference voxel volume |  | \- |  |
+| $f_{\mathrm{voxel\_bile}}$ | `f_voxel_bile` | Vbi relative to reference voxel volume |  | \- |  |
+| $\mathrm{LIVER2BILE}_{\mathrm{icg\_flux\_ref}}$ | `LIVER2BILE_icg_flux_ref` | value for out solute flux from pm simulation at reference voxel size | $0$ | mmol/min | ✓ |
+| $\mathrm{BODY2LIVER}_{\mathrm{icg\_flux\_ref}}$ | `BODY2LIVER_icg_flux_ref` | BODY2LIVER\_icg\_flux at reference voxel size | $0$ | mmol/min | ✓ |
+| $\mathrm{LIVER2BODY}_{\mathrm{icg\_flux\_ref}}$ | `LIVER2BODY_icg_flux_ref` | LIVER2BODY\_icg\_flux at reference voxel size | $0$ | mmol/min | ✓ |
 
 ## Initial values and assignment rules
 

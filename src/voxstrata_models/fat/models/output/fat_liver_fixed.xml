@@ -61,10 +61,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-15T10:15:43Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T20:10:07Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-15T10:15:43Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T20:10:07Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>
@@ -607,8 +607,6 @@ necrosis.</p>
       <parameter sboTerm="SBO:0000002" id="f_temperature" name="temperature dependence of reaction rates" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="f_fat" name="fat fraction of volume" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="necrosis_trigger" name="condition for necrosis by lipotoxicity" units="dimensionless" constant="false"/>
-      <parameter sboTerm="SBO:0000002" id="f_voxel_ext" name="Vext relative to reference voxel volume" units="dimensionless" constant="false"/>
-      <parameter sboTerm="SBO:0000002" id="f_voxel_tissue" name="Vli relative to reference voxel volume" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000153" id="INSCL_k" name="rate insulin clearance" value="0.0059" units="per_min" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
@@ -707,6 +705,8 @@ half-life of ln(2)/0.61 = 1.1 h (Bellou 2013, PMID 23533676).</p>
         </notes>
       </parameter>
       <parameter sboTerm="SBO:0000186" id="TGDEG_Vmax" name="rate of the TG degradation" value="8e-05" units="per_min" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_ext" name="Vext relative to reference voxel volume" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_tissue" name="Vli relative to reference voxel volume" units="dimensionless" constant="false"/>
     </listOfParameters>
     <listOfInitialAssignments>
       <initialAssignment symbol="Vext">
@@ -960,24 +960,6 @@ half-life of ln(2)/0.61 = 1.1 h (Bellou 2013, PMID 23533676).</p>
           </piecewise>
         </math>
       </assignmentRule>
-      <assignmentRule name="Vext relative to reference voxel volume" variable="f_voxel_ext">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <divide/>
-            <ci> Vext </ci>
-            <ci> Vvoxel </ci>
-          </apply>
-        </math>
-      </assignmentRule>
-      <assignmentRule name="Vli relative to reference voxel volume" variable="f_voxel_tissue">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <divide/>
-            <ci> Vli </ci>
-            <ci> Vvoxel </ci>
-          </apply>
-        </math>
-      </assignmentRule>
       <rateRule name="tsim rate rule" variable="tsim">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
@@ -1058,6 +1040,24 @@ after the necrosis, so that the cell stays dead.</p>
           </apply>
         </math>
       </rateRule>
+      <assignmentRule name="Vext relative to reference voxel volume" variable="f_voxel_ext">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <divide/>
+            <ci> Vext </ci>
+            <ci> Vvoxel </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="Vli relative to reference voxel volume" variable="f_voxel_tissue">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <divide/>
+            <ci> Vli </ci>
+            <ci> Vvoxel </ci>
+          </apply>
+        </math>
+      </assignmentRule>
     </listOfRules>
     <listOfReactions>
       <reaction sboTerm="SBO:0000655" id="INSCL" name="INSCL" reversible="false" compartment="Vmem">

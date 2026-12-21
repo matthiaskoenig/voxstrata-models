@@ -96,10 +96,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-15T10:15:44Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T20:10:14Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-15T10:15:44Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T20:10:14Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>
@@ -551,8 +551,6 @@ the Arrhenius equation</p>
       <parameter sboTerm="SBO:0000186" id="PROTEINR_k" name="Vmax protein release" value="0.2" units="per_min" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="necrosis_trigger" name="condition for necrosis depending on ATP" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="f_temperature" name="temperature dependence of reaction rates" units="dimensionless" constant="false"/>
-      <parameter sboTerm="SBO:0000002" id="f_voxel_ext" name="Vext relative to reference voxel volume" units="dimensionless" constant="false"/>
-      <parameter sboTerm="SBO:0000002" id="f_voxel_tissue" name="Vli relative to reference voxel volume" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000186" id="GLCIM_Vmax" name="Vmax S import" value="100" units="mmole_per_min_l" constant="true"/>
       <parameter sboTerm="SBO:0000027" id="GLCIM_Km_glc" name="Km S import" value="0.1" units="mM" constant="true"/>
       <parameter sboTerm="SBO:0000186" id="O2IM_Vmax" name="Vmax O2 import" value="100" units="mmole_per_min_l" constant="true"/>
@@ -612,6 +610,8 @@ other species changes.</p>
           </body>
         </notes>
       </parameter>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_ext" name="Vext relative to reference voxel volume" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_tissue" name="Vli relative to reference voxel volume" units="dimensionless" constant="false"/>
     </listOfParameters>
     <listOfInitialAssignments>
       <initialAssignment symbol="Vext">
@@ -766,24 +766,6 @@ other species changes.</p>
           </apply>
         </math>
       </assignmentRule>
-      <assignmentRule name="Vext relative to reference voxel volume" variable="f_voxel_ext">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <divide/>
-            <ci> Vext </ci>
-            <ci> Vvoxel </ci>
-          </apply>
-        </math>
-      </assignmentRule>
-      <assignmentRule name="Vli relative to reference voxel volume" variable="f_voxel_tissue">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <divide/>
-            <ci> Vli </ci>
-            <ci> Vvoxel </ci>
-          </apply>
-        </math>
-      </assignmentRule>
       <rateRule name="tsim rate rule" variable="tsim">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
@@ -808,6 +790,24 @@ other species changes.</p>
           </apply>
         </math>
       </rateRule>
+      <assignmentRule name="Vext relative to reference voxel volume" variable="f_voxel_ext">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <divide/>
+            <ci> Vext </ci>
+            <ci> Vvoxel </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="Vli relative to reference voxel volume" variable="f_voxel_tissue">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <divide/>
+            <ci> Vli </ci>
+            <ci> Vvoxel </ci>
+          </apply>
+        </math>
+      </assignmentRule>
     </listOfRules>
     <listOfReactions>
       <reaction sboTerm="SBO:0000655" id="GLCIM" name="glucose import (GLCIM)" reversible="true" compartment="Vmem">

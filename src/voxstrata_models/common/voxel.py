@@ -1,44 +1,62 @@
-"""Express the legacy liver models at a specified reference voxel volume."""
+"""Express the liver models at a specified reference voxel volume.
 
-from collections.abc import Sequence
+The reference is applied once to a written model, after its compartment definitions
+are chosen: to the SBML of a single model, of merged models and of the flat model
+of a composition (`voxstrata_models.compose`) alike.
+"""
 
+import libsbml
 from sbmlutils.factory import (
     AssignmentRule,
     Compartment,
     InitialAssignment,
-    Model,
     Parameter,
 )
 from sbmlutils.metadata import BQB, SBO
 
 from voxstrata_models.common.templates import U
 
+#: the units of the extensive rates which scale with the voxel
+EXTENSIVE_RATE_UNITS = frozenset({U.mmole_per_min.sid, U.l_per_min.sid})
 
-def add_voxel_reference(parts: Sequence[Model]) -> None:
-    """Scale a composed model once, after choosing its compartment definitions.
 
-    Voxel size is an initialization input. Existing volume and rate IDs remain
-    absolute quantities that the host can override after initialization.
-    Growing lipid is added to the reference geometry, without renormalizing it.
+def _volume(model: libsbml.Model, sid: str) -> float:
+    """Get the size of a compartment, which must be set."""
+    compartment = model.getCompartment(sid)
+    if not compartment.isSetSize():
+        raise ValueError(f"Missing reference volume for {sid}")
+    return compartment.getSize()
+
+
+def add_voxel_reference(model: libsbml.Model) -> None:
+    """Scale a model to the reference voxel volume `Vvoxel`, in place.
+
+    Voxel size is an initialization input. Existing volume and rate ids remain
+    absolute quantities that the host can override after initialization. Growing
+    lipid is added to the reference geometry, without renormalizing it. A model which
+    has `Vvoxel` already defines its own voxel and is not changed.
+
+    Args:
+        model: the SBML model, changed in place.
+
+    Raises:
+        ValueError: if a leaf volume of the reference has no size.
     """
-    volumes = {c.sid: c for part in parts for c in part.compartments}
-    if "Vvoxel" in volumes:
+    if model.getCompartment("Vvoxel") is not None:
         return
+    volumes = {c.getId(): c for c in model.getListOfCompartments()}
 
     # Count the cell once. Fat models calculate Vli from the cytosol and
     # growing lipid, whereas APAP has a separately specified lipid volume.
     leaves = ["Vext", "Vli_nofat" if "Vli_nofat" in volumes else "Vli"]
-    if "Vli_fat" in volumes and volumes["Vli_fat"].constant:
+    if "Vli_fat" in volumes and volumes["Vli_fat"].getConstant():
         leaves.append("Vli_fat")
     if "Vbi" in volumes:
         leaves.append("Vbi")
-    reference = 0.0
-    for sid in leaves:
-        value = volumes[sid].value
-        if value is None:
-            raise ValueError(f"Missing reference volume for {sid}")
-        reference += float(value)
-    parts[0].compartments.append(
+    reference = sum(_volume(model, sid) for sid in leaves)
+    scale = f"(Vvoxel / ({reference} litre))"
+
+    elements: list[Compartment | Parameter | AssignmentRule | InitialAssignment] = [
         Compartment(
             "Vvoxel",
             reference,
@@ -51,49 +69,53 @@ def add_voxel_reference(parts: Sequence[Model]) -> None:
             adds volume beyond this reference. Inflow and collection compartments
             scale with the model but do not contribute to the tissue budget.""",
         )
-    )
+    ]
     for sid, label in (("Vext", "ext"), ("Vli", "tissue"), ("Vbi", "bile")):
         if sid in volumes:
-            parts[0].rules.append(
-                AssignmentRule(
-                    f"f_voxel_{label}",
-                    f"{sid} / Vvoxel",
-                    U.dimensionless,
-                    name=f"{sid} relative to reference voxel volume",
-                )
-            )
-
-    scale = f"(Vvoxel / ({reference} litre))"
-    for volume in volumes.values():
-        # Includes auxiliary reservoirs but excludes membrane area and
-        # compartments such as Vli_fat whose assignment rules already scale.
-        if volume.constant and getattr(volume.unit, "sid", volume.unit) == U.liter.sid:
-            parts[0].assignments.append(
-                InitialAssignment(
-                    volume.sid, f"{volume.value} litre * {scale}", U.liter
-                )
-            )
-
-    for part in parts:
-        inputs = list(part.parameters)
-        for reaction in part.reactions:
-            inputs.extend(reaction.pars or [])
-        for rate in inputs:
-            if not rate.constant or getattr(rate.unit, "sid", rate.unit) not in (
-                U.mmole_per_min.sid,
-                U.l_per_min.sid,
-            ):
-                continue
-            reference_id = f"{rate.sid}_ref"
-            part.parameters.append(
+            name = f"{sid} relative to reference voxel volume"
+            elements.append(
                 Parameter(
-                    reference_id,
-                    rate.value,
-                    rate.unit,
-                    name=f"{rate.name} at reference voxel size",
-                    sboTerm=rate.sboTerm,
+                    f"f_voxel_{label}",
+                    value=None,
+                    unit=U.dimensionless,
+                    constant=False,
+                    name=name,
+                    sboTerm=SBO.QUANTITATIVE_SYSTEMS_DESCRIPTION_PARAMETER,
                 )
             )
-            part.assignments.append(
-                InitialAssignment(rate.sid, f"{reference_id} * {scale}", rate.unit)
+            elements.append(
+                AssignmentRule(
+                    f"f_voxel_{label}", f"{sid} / Vvoxel", U.dimensionless, name=name
+                )
             )
+
+    # Includes auxiliary reservoirs but excludes membrane area and compartments
+    # such as Vli_fat whose assignment rules already scale.
+    elements.extend(
+        InitialAssignment(
+            volume.getId(), f"{volume.getSize()} litre * {scale}", U.liter
+        )
+        for volume in volumes.values()
+        if volume.getConstant() and volume.getUnits() == U.liter.sid
+    )
+
+    for rate in list(model.getListOfParameters()):
+        if not rate.getConstant() or rate.getUnits() not in EXTENSIVE_RATE_UNITS:
+            continue
+        reference_id = f"{rate.getId()}_ref"
+        unit = getattr(U, rate.getUnits())
+        elements.append(
+            Parameter(
+                reference_id,
+                rate.getValue(),
+                unit,
+                name=f"{rate.getName() or None} at reference voxel size",
+                sboTerm=rate.getSBOTermID() or None,
+            )
+        )
+        elements.append(
+            InitialAssignment(rate.getId(), f"{reference_id} * {scale}", unit)
+        )
+
+    for element in elements:
+        element.create_sbml(model)

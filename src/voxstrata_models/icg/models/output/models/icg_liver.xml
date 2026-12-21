@@ -70,10 +70,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-15T10:15:44Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T20:10:31Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-15T10:15:44Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T20:10:31Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:occursIn>
             <rdf:Bag>
@@ -364,12 +364,6 @@ scale with the model but do not contribute to the tissue budget.</p>
     <listOfParameters>
       <parameter sboTerm="SBO:0000002" id="f_tpm" name="global flag for porous media modifications" value="0" units="dimensionless" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="LIVER2BILE_icg_flux" name="value for out solute flux from pm simulation" value="0" units="mmole_per_min" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="LIVER2BILE_icg_flux_ref" name="value for out solute flux from pm simulation at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
-      <parameter sboTerm="SBO:0000186" id="BODY2LIVER_icg_flux_ref" name="BODY2LIVER_icg_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
-      <parameter sboTerm="SBO:0000186" id="LIVER2BODY_icg_flux_ref" name="LIVER2BODY_icg_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="f_voxel_ext" name="Vext relative to reference voxel volume" units="dimensionless" constant="false"/>
-      <parameter sboTerm="SBO:0000002" id="f_voxel_tissue" name="Vli relative to reference voxel volume" units="dimensionless" constant="false"/>
-      <parameter sboTerm="SBO:0000002" id="f_voxel_bile" name="Vbi relative to reference voxel volume" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000186" id="ICGIM_Vmax" name="Vmax for icg import" value="0.0369598840327503" units="mmole_per_min_l" constant="true"/>
       <parameter sboTerm="SBO:0000322" id="ICGIM_Km" name="Km icg of icg import" value="0.021659178617926" units="mM" constant="true"/>
       <parameter sboTerm="SBO:0000261" id="ICGIM_ki_bil" name="Ki bilirubin of icg import" value="0.02" units="mM" constant="true">
@@ -397,13 +391,19 @@ scale with the model but do not contribute to the tissue budget.</p>
       <parameter sboTerm="SBO:0000186" id="ICGLI2BI_Vmax" name="Vmax bile transport icg" value="0.000114596604507925" units="per_min" constant="true"/>
       <parameter sboTerm="SBO:0000186" id="BODY2LIVER_icg_flux" name="BODY2LIVER_icg_flux" value="0" units="mmole_per_min" constant="true"/>
       <parameter sboTerm="SBO:0000186" id="LIVER2BODY_icg_flux" name="LIVER2BODY_icg_flux" value="0" units="mmole_per_min" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_ext" name="Vext relative to reference voxel volume" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_tissue" name="Vli relative to reference voxel volume" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_bile" name="Vbi relative to reference voxel volume" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="LIVER2BILE_icg_flux_ref" name="value for out solute flux from pm simulation at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
+      <parameter sboTerm="SBO:0000186" id="BODY2LIVER_icg_flux_ref" name="BODY2LIVER_icg_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
+      <parameter sboTerm="SBO:0000186" id="LIVER2BODY_icg_flux_ref" name="LIVER2BODY_icg_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
     </listOfParameters>
     <listOfInitialAssignments>
       <initialAssignment symbol="Vext">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <times/>
-            <cn sbml:units="litre" type="integer"> 4 </cn>
+            <cn sbml:units="litre"> 4 </cn>
             <apply>
               <divide/>
               <ci> Vvoxel </ci>

@@ -119,13 +119,7 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{necrosis}_{\mathrm{w}}$ | `necrosis_w` | relative width of the ramp of the necrosis trigger | $0.05$ | \- | ✓ |
 | $\mathrm{necrosis}$ | `necrosis` | necrosis, dead fraction of the cells \[0, 1\] | $0$ | \- |  |
 | $f_{\mathrm{tpm}}$ | `f_tpm` | global flag for porous media modifications | $0$ | \- | ✓ |
-| $\mathrm{BODY2LIVER}_{\mathrm{S\_flux\_ref}}$ | `BODY2LIVER_S_flux_ref` | BODY2LIVER\_S\_flux at reference voxel size | $0$ | mmol/min | ✓ |
-| $\mathrm{LIVER2BODY}_{\mathrm{S\_flux\_ref}}$ | `LIVER2BODY_S_flux_ref` | LIVER2BODY\_S\_flux at reference voxel size | $0$ | mmol/min | ✓ |
-| $\mathrm{BODY2LIVER}_{\mathrm{P\_flux\_ref}}$ | `BODY2LIVER_P_flux_ref` | BODY2LIVER\_P\_flux at reference voxel size | $0$ | mmol/min | ✓ |
-| $\mathrm{LIVER2BODY}_{\mathrm{P\_flux\_ref}}$ | `LIVER2BODY_P_flux_ref` | LIVER2BODY\_P\_flux at reference voxel size | $0$ | mmol/min | ✓ |
 | $\mathrm{necrosis}_{\mathrm{trigger}}$ | `necrosis_trigger` | condition for necrosis |  | \- |  |
-| $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vext relative to reference voxel volume |  | \- |  |
-| $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | Vli relative to reference voxel volume |  | \- |  |
 | $\mathrm{SIM}_{\mathrm{Vmax}}$ | `SIM_Vmax` | Vmax for S import |  | mmol/min/l |  |
 | $\mathrm{SIM}_{\mathrm{Km\_S}}$ | `SIM_Km_S` | Km for S import | $0.5$ | mmol/l | ✓ |
 | $\mathrm{PEX}_{\mathrm{Vmax}}$ | `PEX_Vmax` | Vmax for P export |  | mmol/min/l |  |
@@ -138,6 +132,12 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{LIVER2BODY}_{\mathrm{S\_flux}}$ | `LIVER2BODY_S_flux` | LIVER2BODY\_S\_flux | $0$ | mmol/min | ✓ |
 | $\mathrm{BODY2LIVER}_{\mathrm{P\_flux}}$ | `BODY2LIVER_P_flux` | BODY2LIVER\_P\_flux | $0$ | mmol/min | ✓ |
 | $\mathrm{LIVER2BODY}_{\mathrm{P\_flux}}$ | `LIVER2BODY_P_flux` | LIVER2BODY\_P\_flux | $0$ | mmol/min | ✓ |
+| $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vext relative to reference voxel volume |  | \- |  |
+| $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | Vli relative to reference voxel volume |  | \- |  |
+| $\mathrm{BODY2LIVER}_{\mathrm{S\_flux\_ref}}$ | `BODY2LIVER_S_flux_ref` | BODY2LIVER\_S\_flux at reference voxel size | $0$ | mmol/min | ✓ |
+| $\mathrm{LIVER2BODY}_{\mathrm{S\_flux\_ref}}$ | `LIVER2BODY_S_flux_ref` | LIVER2BODY\_S\_flux at reference voxel size | $0$ | mmol/min | ✓ |
+| $\mathrm{BODY2LIVER}_{\mathrm{P\_flux\_ref}}$ | `BODY2LIVER_P_flux_ref` | BODY2LIVER\_P\_flux at reference voxel size | $0$ | mmol/min | ✓ |
+| $\mathrm{LIVER2BODY}_{\mathrm{P\_flux\_ref}}$ | `LIVER2BODY_P_flux_ref` | LIVER2BODY\_P\_flux at reference voxel size | $0$ | mmol/min | ✓ |
 
 ## Initial values and assignment rules
 

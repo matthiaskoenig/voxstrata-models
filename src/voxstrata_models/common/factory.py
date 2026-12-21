@@ -7,10 +7,12 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
+import libsbml
 from pymetadata.omex import EntryFormat, ManifestEntry, Omex
 from sbmlsim.licenses import License, write_license
 from sbmlsim_core import OdeSystem
-from sbmlutils.factory import Model, create_model
+from sbmlutils.factory import Document, Model
+from sbmlutils.io.sbml import validate_sbml, write_sbml
 
 from voxstrata_models.common.cell import declare_calculated_parameters
 from voxstrata_models.common.voxel import add_voxel_reference
@@ -56,7 +58,8 @@ def create_sbml(model: Model | list[Model], output_dir: Path) -> Path:
     """Create the SBML file of a model, of merged models named after the last one.
 
     The definitions stay as they are: other models merge them, and their files must not
-    depend on the factories which ran before.
+    depend on the factories which ran before. The voxel reference is applied to the
+    written model (`common.voxel`).
 
     Args:
         model: the model or the models to merge.
@@ -66,15 +69,31 @@ def create_sbml(model: Model | list[Model], output_dir: Path) -> Path:
         The path of the SBML file.
     """
     parts = deepcopy(model if isinstance(model, list) else [model])
-    add_voxel_reference(parts)
     for part in parts:
         declare_calculated_parameters(part)
-    return create_model(
-        model=parts if isinstance(model, list) else parts[0],
-        filepath=output_dir / f"{parts[-1].sid}.xml",
+    doc = Document(
+        model=Model.merge_models(parts) if len(parts) > 1 else parts[0],
         sbml_level=3,
         sbml_version=2,
-    ).sbml_path
+    ).create_sbml()
+    add_voxel_reference(doc.getModel())
+    return write_document(doc, output_dir / f"{parts[-1].sid}.xml")
+
+
+def write_document(doc: libsbml.SBMLDocument, path: Path) -> Path:
+    """Write an SBML document and validate the written file.
+
+    Raises:
+        ValueError: if the written file has validation errors.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    write_sbml(doc=doc, filepath=path)
+    validation = validate_sbml(path)
+    if not validation.is_valid():
+        raise ValueError(
+            f"The SBML written to '{path}' has {validation.error_count} error(s)."
+        )
+    return path
 
 
 def add_sbml(results: Results, key: str, path: Path, master: bool = False) -> None:

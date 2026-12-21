@@ -186,8 +186,6 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $n_{3}$ | `n3` | number of droplets of class 3 |  | \- |  |
 | $n_{4}$ | `n4` | number of droplets of class 4 |  | \- |  |
 | $\mathrm{necrosis}_{\mathrm{trigger}}$ | `necrosis_trigger` | trigger of the necrosis of the cell |  | \- |  |
-| $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vext relative to reference voxel volume |  | \- |  |
-| $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | Vli relative to reference voxel volume |  | \- |  |
 | $\mathrm{INSCL}_{\mathrm{k}}$ | `INSCL_k` | rate insulin clearance | $0.0059$ | 1/min | ✓ |
 | $\mathrm{FFAIM}_{\mathrm{Vmax}}$ | `FFAIM_Vmax` | Vmax FFA import | $0.46$ | mmol/min/l | ✓ |
 | $\mathrm{FFAIM}_{\mathrm{Km\_ffa}}$ | `FFAIM_Km_ffa` | Km FFA import | $0.3$ | mmol/l | ✓ |
@@ -232,6 +230,8 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{ROSP}_{\mathrm{Vmax}}$ | `ROSP_Vmax` | Vmax factor oxidative phosphorylation | $0.005$ | mmol/min/l | ✓ |
 | $\mathrm{ros}_{\mathrm{o2\_threshold}}$ | `ros_o2_threshold` | O2 threshold for ROS production \[mM\] | $0.1$ | mmol/l | ✓ |
 | $\mathrm{ros}_{\mathrm{o2\_w}}$ | `ros_o2_w` | relative width of the ramp of the O2 threshold for ROS | $0.001$ | \- | ✓ |
+| $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vext relative to reference voxel volume |  | \- |  |
+| $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | Vli relative to reference voxel volume |  | \- |  |
 
 ## Initial values and assignment rules
 

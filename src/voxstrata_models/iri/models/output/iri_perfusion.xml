@@ -61,10 +61,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-15T10:15:44Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T20:10:14Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-15T10:15:44Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T20:10:14Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>
@@ -216,26 +216,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vvoxel" sboTerm="SBO:0000290" id="Vvoxel" name="reference liver voxel volume" size="1.6" units="litre" constant="true">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Reference plasma, cell and optional bile volume. Growing lipid
-adds volume beyond this reference. Inflow and collection compartments
-scale with the model but do not contribute to the tissue budget.</p>
-          </body>
-        </notes>
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vvoxel">
-              <bqbiol:isPartOf>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
-                </rdf:Bag>
-              </bqbiol:isPartOf>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </compartment>
       <compartment metaid="meta_Vinflow" sboTerm="SBO:0000290" id="Vinflow" name="periportal" size="0.1" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
@@ -252,6 +232,26 @@ scale with the model but do not contribute to the tissue budget.</p>
                   <rdf:li rdf:resource="https://identifiers.org/UBERON:0001969"/>
                 </rdf:Bag>
               </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+      <compartment metaid="meta_Vvoxel" sboTerm="SBO:0000290" id="Vvoxel" name="reference liver voxel volume" size="1.6" units="litre" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Reference plasma, cell and optional bile volume. Growing lipid
+adds volume beyond this reference. Inflow and collection compartments
+scale with the model but do not contribute to the tissue budget.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vvoxel">
+              <bqbiol:isPartOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPartOf>
             </rdf:Description>
           </rdf:RDF>
         </annotation>
@@ -586,8 +586,6 @@ the Arrhenius equation</p>
       <parameter sboTerm="SBO:0000186" id="PROTEINR_k" name="Vmax protein release" value="0.2" units="per_min" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="necrosis_trigger" name="condition for necrosis depending on ATP" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="f_temperature" name="temperature dependence of reaction rates" units="dimensionless" constant="false"/>
-      <parameter sboTerm="SBO:0000002" id="f_voxel_ext" name="Vext relative to reference voxel volume" units="dimensionless" constant="false"/>
-      <parameter sboTerm="SBO:0000002" id="f_voxel_tissue" name="Vli relative to reference voxel volume" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="perfusion" name="perfusion in ml/min per ml tissue" value="1" units="per_min" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="Qli" name="liver blood flow [l/min]" units="l_per_min" constant="false"/>
       <parameter sboTerm="SBO:0000186" id="GLCIM_Vmax" name="Vmax S import" value="100" units="mmole_per_min_l" constant="true"/>
@@ -649,6 +647,8 @@ other species changes.</p>
           </body>
         </notes>
       </parameter>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_ext" name="Vext relative to reference voxel volume" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_tissue" name="Vli relative to reference voxel volume" units="dimensionless" constant="false"/>
     </listOfParameters>
     <listOfInitialAssignments>
       <initialAssignment symbol="Vext">
@@ -816,24 +816,6 @@ other species changes.</p>
           </apply>
         </math>
       </assignmentRule>
-      <assignmentRule name="Vext relative to reference voxel volume" variable="f_voxel_ext">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <divide/>
-            <ci> Vext </ci>
-            <ci> Vvoxel </ci>
-          </apply>
-        </math>
-      </assignmentRule>
-      <assignmentRule name="Vli relative to reference voxel volume" variable="f_voxel_tissue">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <divide/>
-            <ci> Vli </ci>
-            <ci> Vvoxel </ci>
-          </apply>
-        </math>
-      </assignmentRule>
       <assignmentRule name="liver blood flow [l/min]" variable="Qli">
         <math xmlns="http://www.w3.org/1998/Math/MathML">
           <apply>
@@ -867,6 +849,24 @@ other species changes.</p>
           </apply>
         </math>
       </rateRule>
+      <assignmentRule name="Vext relative to reference voxel volume" variable="f_voxel_ext">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <divide/>
+            <ci> Vext </ci>
+            <ci> Vvoxel </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="Vli relative to reference voxel volume" variable="f_voxel_tissue">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <divide/>
+            <ci> Vli </ci>
+            <ci> Vvoxel </ci>
+          </apply>
+        </math>
+      </assignmentRule>
     </listOfRules>
     <listOfReactions>
       <reaction sboTerm="SBO:0000655" id="GLCIM" name="glucose import (GLCIM)" reversible="true" compartment="Vmem">

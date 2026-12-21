@@ -55,10 +55,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-15T10:15:44Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T20:10:16Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-15T10:15:44Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T20:10:16Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>
@@ -256,10 +256,10 @@ scale with the model but do not contribute to the tissue budget.</p>
       </species>
     </listOfSpecies>
     <listOfParameters>
-      <parameter sboTerm="SBO:0000002" id="f_voxel_ext" name="Vext relative to reference voxel volume" units="dimensionless" constant="false"/>
-      <parameter sboTerm="SBO:0000002" id="f_voxel_tissue" name="Vli relative to reference voxel volume" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="cft_max" name="CFT maximum value" value="9.8e-07" units="mM" constant="true"/>
       <parameter sboTerm="SBO:0000186" id="cft_Vmax" name="growth rate of CFT" value="60" units="per_min" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_ext" name="Vext relative to reference voxel volume" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_tissue" name="Vli relative to reference voxel volume" units="dimensionless" constant="false"/>
     </listOfParameters>
     <listOfInitialAssignments>
       <initialAssignment symbol="Vext">

@@ -117,8 +117,6 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{PROTEINR}_{\mathrm{k}}$ | `PROTEINR_k` | Vmax protein release | $0.2$ | 1/min | ✓ |
 | $\mathrm{necrosis}_{\mathrm{trigger}}$ | `necrosis_trigger` | condition for necrosis depending on ATP |  | \- |  |
 | $f_{\mathrm{temperature}}$ | `f_temperature` | temperature dependence of reaction rates |  | \- |  |
-| $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vext relative to reference voxel volume |  | \- |  |
-| $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | Vli relative to reference voxel volume |  | \- |  |
 | $\mathrm{GLCIM}_{\mathrm{Vmax}}$ | `GLCIM_Vmax` | Vmax S import | $100$ | mmol/min/l | ✓ |
 | $\mathrm{GLCIM}_{\mathrm{Km\_glc}}$ | `GLCIM_Km_glc` | Km S import | $0.1$ | mmol/l | ✓ |
 | $\mathrm{O2IM}_{\mathrm{Vmax}}$ | `O2IM_Vmax` | Vmax O2 import | $100$ | mmol/min/l | ✓ |
@@ -148,6 +146,8 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{ROSP}_{\mathrm{Vmax}}$ | `ROSP_Vmax` | Vmax factor oxidative phosphorylation | $0.005$ | mmol/min/l | ✓ |
 | $\mathrm{ros}_{\mathrm{o2\_threshold}}$ | `ros_o2_threshold` | O2 threshold for ROS production \[mM\] | $0.1$ | mmol/l | ✓ |
 | $\mathrm{ros}_{\mathrm{o2\_w}}$ | `ros_o2_w` | relative width of the ramp of the O2 threshold for ROS | $0.001$ | \- | ✓ |
+| $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vext relative to reference voxel volume |  | \- |  |
+| $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | Vli relative to reference voxel volume |  | \- |  |
 
 ## Initial values and assignment rules
 

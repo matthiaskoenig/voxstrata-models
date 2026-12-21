@@ -45,8 +45,8 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{Vext}$ | `Vext` | plasma | $0.1$ | l | ✓ |
 | $\mathrm{Vli}$ | `Vli` | liver | $1.5$ | l | ✓ |
 | $\mathrm{Vmem}$ | `Vmem` | plasma membrane | $1$ | m<sup>2</sup> | ✓ |
-| $\mathrm{Vvoxel}$ | `Vvoxel` | reference liver voxel volume | $1.6$ | l | ✓ |
 | $\mathrm{Vinflow}$ | `Vinflow` | periportal | $0.1$ | l | ✓ |
+| $\mathrm{Vvoxel}$ | `Vvoxel` | reference liver voxel volume | $1.6$ | l | ✓ |
 
 ## Species
 
@@ -89,8 +89,6 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{PROTEINR}_{\mathrm{k}}$ | `PROTEINR_k` | Vmax protein release | $0.2$ | 1/min | ✓ |
 | $\mathrm{necrosis}_{\mathrm{trigger}}$ | `necrosis_trigger` | condition for necrosis depending on ATP |  | \- |  |
 | $f_{\mathrm{temperature}}$ | `f_temperature` | temperature dependence of reaction rates |  | \- |  |
-| $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vext relative to reference voxel volume |  | \- |  |
-| $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | Vli relative to reference voxel volume |  | \- |  |
 | $\mathrm{perfusion}$ | `perfusion` | perfusion in ml/min per ml tissue | $1$ | 1/min | ✓ |
 | $\mathrm{Qli}$ | `Qli` | liver blood flow \[l/min\] |  | l/min |  |
 | $\mathrm{GLCIM}_{\mathrm{Vmax}}$ | `GLCIM_Vmax` | Vmax S import | $100$ | mmol/min/l | ✓ |
@@ -122,6 +120,8 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{ROSP}_{\mathrm{Vmax}}$ | `ROSP_Vmax` | Vmax factor oxidative phosphorylation | $0.005$ | mmol/min/l | ✓ |
 | $\mathrm{ros}_{\mathrm{o2\_threshold}}$ | `ros_o2_threshold` | O2 threshold for ROS production \[mM\] | $0.1$ | mmol/l | ✓ |
 | $\mathrm{ros}_{\mathrm{o2\_w}}$ | `ros_o2_w` | relative width of the ramp of the O2 threshold for ROS | $0.001$ | \- | ✓ |
+| $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vext relative to reference voxel volume |  | \- |  |
+| $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | Vli relative to reference voxel volume |  | \- |  |
 
 ## Initial values and assignment rules
 
@@ -159,9 +159,9 @@ $$
 \begin{aligned}
 \mathrm{necrosis}_{\mathrm{trigger}} &= \begin{cases} 0 & \text{if } \mathrm{atp} \geq \mathrm{necrosis}_{\mathrm{atp\_threshold}} \\ 1 & \text{if } \mathrm{atp} \leq \mathrm{necrosis}_{\mathrm{atp\_threshold}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}_{\mathrm{w}}\right) \\ \mathopen{}\left(\frac{\mathrm{necrosis}_{\mathrm{atp\_threshold}} - \mathrm{atp}}{\mathrm{necrosis}_{\mathrm{w}} \cdot \mathrm{necrosis}_{\mathrm{atp\_threshold}}}\right)^{2} \cdot \mathopen{}\left(3 - 2 \cdot \frac{\mathrm{necrosis}_{\mathrm{atp\_threshold}} - \mathrm{atp}}{\mathrm{necrosis}_{\mathrm{w}} \cdot \mathrm{necrosis}_{\mathrm{atp\_threshold}}}\right) & \text{otherwise} \end{cases} \\[1ex]
 f_{\mathrm{temperature}} &= \frac{f_{\mathrm{scale}} \cdot \exp\mathopen{}\left(\frac{-f_{\mathrm{Ea}} \cdot R \cdot \mathrm{temperature}_{\mathrm{ref}}}{R \cdot \mathrm{temperature}}\right)}{\exp\mathopen{}\left(\frac{-f_{\mathrm{Ea}} \cdot R \cdot \mathrm{temperature}_{\mathrm{ref}}}{R \cdot \mathrm{temperature}_{\mathrm{ref}}}\right)} \\[1ex]
+\mathrm{Qli} &= \mathrm{Vli} \cdot \mathrm{perfusion} \\[1ex]
 f_{\mathrm{voxel\_ext}} &= \frac{\mathrm{Vext}}{\mathrm{Vvoxel}} \\[1ex]
-f_{\mathrm{voxel\_tissue}} &= \frac{\mathrm{Vli}}{\mathrm{Vvoxel}} \\[1ex]
-\mathrm{Qli} &= \mathrm{Vli} \cdot \mathrm{perfusion}
+f_{\mathrm{voxel\_tissue}} &= \frac{\mathrm{Vli}}{\mathrm{Vvoxel}}
 \end{aligned}
 $$
 

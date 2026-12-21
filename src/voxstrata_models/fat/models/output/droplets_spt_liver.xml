@@ -152,10 +152,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-15T10:15:44Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T20:10:07Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-15T10:15:44Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T20:10:07Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>
@@ -950,10 +950,6 @@ measured on a slide per cell.</p>
       <parameter sboTerm="SBO:0000002" id="cf_protein" name="conversion factor for dimensionless species" value="1" units="per_mmole" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="T_threshold" name="T threshold for necrosis [mM]" value="5" units="mM" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="f_tpm" name="global flag for porous media modifications" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000186" id="BODY2LIVER_S_flux_ref" name="BODY2LIVER_S_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
-      <parameter sboTerm="SBO:0000186" id="LIVER2BODY_S_flux_ref" name="LIVER2BODY_S_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
-      <parameter sboTerm="SBO:0000186" id="BODY2LIVER_P_flux_ref" name="BODY2LIVER_P_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
-      <parameter sboTerm="SBO:0000186" id="LIVER2BODY_P_flux_ref" name="LIVER2BODY_P_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="f_temperature" name="temperature dependence of reaction rates" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="f_fat" name="fat fraction of volume" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="tg1_max" name="free capacity of droplet class 1" units="mM" constant="false"/>
@@ -970,8 +966,6 @@ measured on a slide per cell.</p>
       <parameter sboTerm="SBO:0000002" id="n3" name="number of droplets of class 3" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="n4" name="number of droplets of class 4" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="necrosis_trigger" name="trigger of the necrosis of the cell" units="dimensionless" constant="false"/>
-      <parameter sboTerm="SBO:0000002" id="f_voxel_ext" name="Vext relative to reference voxel volume" units="dimensionless" constant="false"/>
-      <parameter sboTerm="SBO:0000002" id="f_voxel_tissue" name="Vli relative to reference voxel volume" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000153" id="INSCL_k" name="rate insulin clearance" value="0.0059" units="per_min" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
@@ -1082,6 +1076,12 @@ half-life of ln(2)/0.61 = 1.1 h (Bellou 2013, PMID 23533676).</p>
       <parameter sboTerm="SBO:0000186" id="LIVER2BODY_S_flux" name="LIVER2BODY_S_flux" value="0" units="mmole_per_min" constant="true"/>
       <parameter sboTerm="SBO:0000186" id="BODY2LIVER_P_flux" name="BODY2LIVER_P_flux" value="0" units="mmole_per_min" constant="true"/>
       <parameter sboTerm="SBO:0000186" id="LIVER2BODY_P_flux" name="LIVER2BODY_P_flux" value="0" units="mmole_per_min" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_ext" name="Vext relative to reference voxel volume" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_tissue" name="Vli relative to reference voxel volume" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000186" id="BODY2LIVER_S_flux_ref" name="BODY2LIVER_S_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
+      <parameter sboTerm="SBO:0000186" id="LIVER2BODY_S_flux_ref" name="LIVER2BODY_S_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
+      <parameter sboTerm="SBO:0000186" id="BODY2LIVER_P_flux_ref" name="BODY2LIVER_P_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
+      <parameter sboTerm="SBO:0000186" id="LIVER2BODY_P_flux_ref" name="LIVER2BODY_P_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
     </listOfParameters>
     <listOfInitialAssignments>
       <initialAssignment name="random initial protein value" symbol="protein_random">
@@ -1987,24 +1987,6 @@ of the model and <code>src/voxstrata_models/spt/data/README.md</code>).</p>
           </piecewise>
         </math>
       </assignmentRule>
-      <assignmentRule name="Vext relative to reference voxel volume" variable="f_voxel_ext">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <divide/>
-            <ci> Vext </ci>
-            <ci> Vvoxel </ci>
-          </apply>
-        </math>
-      </assignmentRule>
-      <assignmentRule name="Vli relative to reference voxel volume" variable="f_voxel_tissue">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <divide/>
-            <ci> Vli </ci>
-            <ci> Vvoxel </ci>
-          </apply>
-        </math>
-      </assignmentRule>
       <rateRule name="tsim rate rule" variable="tsim">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
@@ -2085,6 +2067,24 @@ after the necrosis, so that the cell stays dead.</p>
           </apply>
         </math>
       </rateRule>
+      <assignmentRule name="Vext relative to reference voxel volume" variable="f_voxel_ext">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <divide/>
+            <ci> Vext </ci>
+            <ci> Vvoxel </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="Vli relative to reference voxel volume" variable="f_voxel_tissue">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <divide/>
+            <ci> Vli </ci>
+            <ci> Vvoxel </ci>
+          </apply>
+        </math>
+      </assignmentRule>
     </listOfRules>
     <listOfReactions>
       <reaction sboTerm="SBO:0000655" id="INSCL" name="INSCL" reversible="false" compartment="Vmem">

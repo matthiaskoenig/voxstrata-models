@@ -53,10 +53,10 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 
 | Symbol | Id | Name | Value | Unit | Constant |
 | --- | --- | --- | --- | --- | :---: |
-| $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vext relative to reference voxel volume |  | \- |  |
-| $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | Vli relative to reference voxel volume |  | \- |  |
 | $\mathrm{cft}_{\mathrm{max}}$ | `cft_max` | CFT maximum value | $9.8 \times 10^{-7}$ | mmol/l | ✓ |
 | $\mathrm{cft}_{\mathrm{Vmax}}$ | `cft_Vmax` | growth rate of CFT | $60$ | 1/min | ✓ |
+| $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vext relative to reference voxel volume |  | \- |  |
+| $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | Vli relative to reference voxel volume |  | \- |  |
 
 ## Initial values and assignment rules
 

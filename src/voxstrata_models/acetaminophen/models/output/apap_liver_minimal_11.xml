@@ -76,10 +76,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-15T10:15:43Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T20:10:30Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-15T10:15:43Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T20:10:30Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>
@@ -361,14 +361,14 @@ necrosis.</p>
       <parameter sboTerm="SBO:0000647" id="Mr_napqi" name="molecular weight napqi [g/mole]" value="149.15" units="g_per_mole" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="necrosis_trigger" name="condition for necrosis" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="f_fat" name="fat fraction of volume" units="dimensionless" constant="false"/>
-      <parameter sboTerm="SBO:0000002" id="f_voxel_ext" name="Vext relative to reference voxel volume" units="dimensionless" constant="false"/>
-      <parameter sboTerm="SBO:0000002" id="f_voxel_tissue" name="Vli relative to reference voxel volume" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000186" id="APAPIM_Vmax" name="Vmax apap import" value="1" units="mmole_per_min_l" constant="true"/>
       <parameter sboTerm="SBO:0000027" id="APAPIM_Km_apap" name="Km apap import" value="0.5" units="mM" constant="true"/>
       <parameter sboTerm="SBO:0000186" id="APAPD_Vmax" name="Vmax apap clearance" value="0.05" units="mmole_per_min_l" constant="true"/>
       <parameter sboTerm="SBO:0000027" id="APAPD_Km_apap" name="Km apap clearance" value="0.5" units="mM" constant="true"/>
       <parameter sboTerm="SBO:0000186" id="NAPQIDETOX_Vmax" name="Vmax napqi detoxification" value="0.005" units="mmole_per_min_l" constant="true"/>
       <parameter sboTerm="SBO:0000027" id="NAPQIDETOX_Km_napqi" name="Km napqi detoxification" value="0.5" units="mM" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_ext" name="Vext relative to reference voxel volume" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_tissue" name="Vli relative to reference voxel volume" units="dimensionless" constant="false"/>
     </listOfParameters>
     <listOfInitialAssignments>
       <initialAssignment symbol="Vext">
@@ -562,24 +562,6 @@ necrosis.</p>
           </apply>
         </math>
       </assignmentRule>
-      <assignmentRule name="Vext relative to reference voxel volume" variable="f_voxel_ext">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <divide/>
-            <ci> Vext </ci>
-            <ci> Vvoxel </ci>
-          </apply>
-        </math>
-      </assignmentRule>
-      <assignmentRule name="Vli relative to reference voxel volume" variable="f_voxel_tissue">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <divide/>
-            <ci> Vli </ci>
-            <ci> Vvoxel </ci>
-          </apply>
-        </math>
-      </assignmentRule>
       <rateRule name="tsim rate rule" variable="tsim">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
@@ -604,6 +586,24 @@ necrosis.</p>
           </apply>
         </math>
       </rateRule>
+      <assignmentRule name="Vext relative to reference voxel volume" variable="f_voxel_ext">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <divide/>
+            <ci> Vext </ci>
+            <ci> Vvoxel </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="Vli relative to reference voxel volume" variable="f_voxel_tissue">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <divide/>
+            <ci> Vli </ci>
+            <ci> Vvoxel </ci>
+          </apply>
+        </math>
+      </assignmentRule>
     </listOfRules>
     <listOfReactions>
       <reaction sboTerm="SBO:0000655" id="APAPIM" name="Paracetamol import (APAPIM)" reversible="true" compartment="Vmem">

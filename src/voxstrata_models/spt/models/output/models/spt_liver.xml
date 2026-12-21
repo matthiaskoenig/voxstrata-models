@@ -142,10 +142,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p>
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-15T10:15:44Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T20:10:15Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-15T10:15:44Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T20:10:15Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>
@@ -450,13 +450,7 @@ necrosis.</p>
         </notes>
       </parameter>
       <parameter sboTerm="SBO:0000002" id="f_tpm" name="global flag for porous media modifications" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000186" id="BODY2LIVER_S_flux_ref" name="BODY2LIVER_S_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
-      <parameter sboTerm="SBO:0000186" id="LIVER2BODY_S_flux_ref" name="LIVER2BODY_S_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
-      <parameter sboTerm="SBO:0000186" id="BODY2LIVER_P_flux_ref" name="BODY2LIVER_P_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
-      <parameter sboTerm="SBO:0000186" id="LIVER2BODY_P_flux_ref" name="LIVER2BODY_P_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="necrosis_trigger" name="condition for necrosis" units="dimensionless" constant="false"/>
-      <parameter sboTerm="SBO:0000002" id="f_voxel_ext" name="Vext relative to reference voxel volume" units="dimensionless" constant="false"/>
-      <parameter sboTerm="SBO:0000002" id="f_voxel_tissue" name="Vli relative to reference voxel volume" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000186" id="SIM_Vmax" name="Vmax for S import" value="NaN" units="mmole_per_min_l" constant="false"/>
       <parameter sboTerm="SBO:0000027" id="SIM_Km_S" name="Km for S import" value="0.5" units="mM" constant="true"/>
       <parameter sboTerm="SBO:0000186" id="PEX_Vmax" name="Vmax for P export" value="NaN" units="mmole_per_min_l" constant="false"/>
@@ -469,6 +463,12 @@ necrosis.</p>
       <parameter sboTerm="SBO:0000186" id="LIVER2BODY_S_flux" name="LIVER2BODY_S_flux" value="0" units="mmole_per_min" constant="true"/>
       <parameter sboTerm="SBO:0000186" id="BODY2LIVER_P_flux" name="BODY2LIVER_P_flux" value="0" units="mmole_per_min" constant="true"/>
       <parameter sboTerm="SBO:0000186" id="LIVER2BODY_P_flux" name="LIVER2BODY_P_flux" value="0" units="mmole_per_min" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_ext" name="Vext relative to reference voxel volume" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="f_voxel_tissue" name="Vli relative to reference voxel volume" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000186" id="BODY2LIVER_S_flux_ref" name="BODY2LIVER_S_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
+      <parameter sboTerm="SBO:0000186" id="LIVER2BODY_S_flux_ref" name="LIVER2BODY_S_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
+      <parameter sboTerm="SBO:0000186" id="BODY2LIVER_P_flux_ref" name="BODY2LIVER_P_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
+      <parameter sboTerm="SBO:0000186" id="LIVER2BODY_P_flux_ref" name="LIVER2BODY_P_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
     </listOfParameters>
     <listOfInitialAssignments>
       <initialAssignment name="random initial protein value" symbol="protein_random">
@@ -900,24 +900,6 @@ of the model and <code>src/voxstrata_models/spt/data/README.md</code>).</p>
           </piecewise>
         </math>
       </assignmentRule>
-      <assignmentRule name="Vext relative to reference voxel volume" variable="f_voxel_ext">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <divide/>
-            <ci> Vext </ci>
-            <ci> Vvoxel </ci>
-          </apply>
-        </math>
-      </assignmentRule>
-      <assignmentRule name="Vli relative to reference voxel volume" variable="f_voxel_tissue">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <divide/>
-            <ci> Vli </ci>
-            <ci> Vvoxel </ci>
-          </apply>
-        </math>
-      </assignmentRule>
       <rateRule name="tsim rate rule" variable="tsim">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
@@ -942,6 +924,24 @@ of the model and <code>src/voxstrata_models/spt/data/README.md</code>).</p>
           </apply>
         </math>
       </rateRule>
+      <assignmentRule name="Vext relative to reference voxel volume" variable="f_voxel_ext">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <divide/>
+            <ci> Vext </ci>
+            <ci> Vvoxel </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="Vli relative to reference voxel volume" variable="f_voxel_tissue">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <divide/>
+            <ci> Vli </ci>
+            <ci> Vvoxel </ci>
+          </apply>
+        </math>
+      </assignmentRule>
     </listOfRules>
     <listOfReactions>
       <reaction sboTerm="SBO:0000655" id="SIM" name="substrate import (SIM)" reversible="true" compartment="Vli">
