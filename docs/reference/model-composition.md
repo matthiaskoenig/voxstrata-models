@@ -13,7 +13,8 @@ their biology.
 
 1. Build each instance's model from the library, before voxel scaling.
 2. Assemble a comp document: one `ModelDefinition` and one `Submodel` per
-   instance, and one element of the composed model per join.
+   instance, and one element of the top model per join. The submodels are
+   equal members of the top model: no submodel is joined to another one.
 3. Flatten it with libsbml and restore the ids. An element of an instance
    keeps its id, and a joined element gets the id of its join. Two
    elements which flatten to one id are an error.
@@ -23,18 +24,40 @@ their biology.
 ## Library and ports
 
 `voxstrata_models.compose.LIBRARY` lists the composable models. Each has an
-id `<package>.<model>` and a kind:
+id `<package>.<model>`, a short name, a description and a class (`Kind`):
 
-| Kind | Models |
-| --- | --- |
-| `cell` | `acetaminophen.apap_liver_minimal_11`, `fat.fat_liver`, `fat.droplets_liver`, `gdeobdtpa.gdeobdtpa_liver`, `icg.icg_liver`, `iri.iri_liver`, `spt.spt_liver`, `spt.spt_liver_tumor`, `tumor_growth.tumor_growth_liver` |
-| `tissue` | `hcc.hcc_lenvatinib`, `hcc_exclusive.hcc_exclusive`, `hcc_vascular.hcc_vascular` |
-| `glue` | `compose.necrosis_combine`, `fat.beta_oxidation_atp`, `hcc_ged.identity_transport` |
+| Class | Meaning | Models |
+| --- | --- | --- |
+| `metabolism` | Biochemistry and transport of substances in a cell. | `acetaminophen.apap_liver_minimal_11`, `fat.fat_liver`, `fat.droplets_liver`, `gdeobdtpa.gdeobdtpa_liver`, `icg.icg_liver`, `iri.iri_liver`, `spt.spt_liver`, `spt.spt_liver_tumor` |
+| `tissue` | Populations, growth and volume fractions of the voxel. | `tumor_growth.tumor_growth_liver`, `hcc.hcc_lenvatinib`, `hcc_exclusive.hcc_exclusive`, `hcc_vascular.hcc_vascular` |
+| `adaptor` | Coupling of two specific models which a join cannot express. | `fat.beta_oxidation_atp`, `hcc_ged.identity_transport` |
+| `block` | A generic, reusable building block parametrized by the ids it joins. | `blocks.necrosis_combine`, `blocks.transport`, `blocks.conversion`, `blocks.decay` |
 
-Some couplings cannot be expressed by a join. A glue model holds the rules for
-such a coupling, for example the combination of necrosis causes. Its copies of
-elements which other models define are placeholders, so its definitions never
-win an automatic join and are not compared.
+Adaptors and blocks couple other models. Their copies of elements which other
+models define are placeholders, so their definitions never win an automatic
+join and are not compared. An adaptor holds the rules of one coupling, for
+example the ATP and the oxygen of the beta-oxidation of the droplets in the
+energy metabolism of iri (`fat.beta_oxidation_atp`).
+
+### Blocks
+
+A block (`voxstrata_models.compose.blocks`) is built from the `args` of its
+instance. The args name the species and compartments it joins, which are
+placeholders of the same id, and the id of its reaction. The parameters of a
+block carry the reaction id as prefix, so two instances with different
+reaction ids do not collide. The units are those of the cell models: mmole,
+litre and min. Every arg but `causes` has a default.
+
+| Block | Args (defaults) | Equation | Parameters |
+| --- | --- | --- | --- |
+| `blocks.necrosis_combine` | `causes`, at least two | `necrosis_trigger = 1 - (1 - necrosis_cause_<c1>) * (1 - necrosis_cause_<c2>) * ...` | none |
+| `blocks.transport` | `outer` (`S_ext`), `inner` (`S`), `outer_compartment` (`Vext`), `inner_compartment` (`Vli`), `reaction` (`TRANSPORT`) | `J = <reaction>_k * (outer - inner)` | `<reaction>_k`, a volume flow in l/min |
+| `blocks.conversion` | `substrate` (`S`), `product` (`P`), `compartment` (`Vli`), `reaction` (`CONVERSION`) | `v = <reaction>_Vmax * compartment * substrate / (<reaction>_Km + substrate)` | `<reaction>_Vmax` in mmole/min/l, `<reaction>_Km` in mM |
+| `blocks.decay` | `species` (`T`), `compartment` (`Vli`), `reaction` (`DECAY`) | `v = <reaction>_k * compartment * species` | `<reaction>_k` in 1/min |
+
+The rates are in mmole/min, the species are concentrations. The instance
+`{"id": "decay", "model": "blocks.decay", "args": {"species": "T"}}` next to
+`spt.spt_liver` adds the reaction `DECAY` to the ODE of `T`.
 
 Ports are not declared. They come from the inventory of a model:
 
@@ -56,7 +79,7 @@ species which are the same substance (`BQB_IS`) in joined compartments.
   "instances": [
     {"id": "droplets", "model": "fat.droplets_liver"},
     {"id": "spt", "model": "spt.spt_liver"},
-    {"id": "necrosis", "model": "compose.necrosis_combine", "args": {"causes": ["fat", "spt"]}}
+    {"id": "necrosis", "model": "blocks.necrosis_combine", "args": {"causes": ["fat", "spt"]}}
   ],
   "auto_join": "equal",
   "joins": [
@@ -75,8 +98,8 @@ species which are the same substance (`BQB_IS`) in joined compartments.
 
 | Field | Meaning |
 | --- | --- |
-| `instances` | Submodels in precedence order. `args` are passed to a parametrized glue model. |
-| `joins` | Each join is one element of the flat model, and it replaces the elements of its `members` (`<instance>.<id>`). By default, the members are every instance with an element of that id. The definition of the `keep` instance wins (comp `replacedBy`). The definitions of the other members are replaced (`replacedElement`), and their rules and initial assignments of the element are deleted. A join with one member renames an element. A joined species brings its kept compartment into the join. |
+| `instances` | Submodels in precedence order. `args` are passed to a parametrized model, such as a block. |
+| `joins` | Each join is one element of the flat model, and it replaces the elements of its `members` (`<instance>.<id>`). By default, the members are every instance with an element of that id. The element of the top model is a copy of the element of the `keep` instance and replaces the element of every member alike (comp `replacedElement`). The rules and initial assignments of the element are deleted in every member but the `keep` instance, whose rules define the element. A reaction or a function definition cannot be copied into the top model, there the element of the `keep` instance replaces a placeholder (`replacedBy`). A join with one member renames an element. A joined species brings its kept compartment into the join. |
 | `auto_join` | Ids which several instances share, and which no join names, are joined automatically. `equal` requires equal definitions; notes, annotations, metaids and SBO terms do not count. `first` keeps the definition of the first instance. |
 | `phases` | The phases of the composed model, with a key of the [phase catalog](phase-keys.md) and the symbol of their voxel fraction. |
 | `phase_source` | A `voxstrata.composition/1` file, relative to the composition. Its material and group pools are phases too (`hcc_ged`). |
@@ -171,7 +194,7 @@ raise a `ValueError`.
 
 Every cell model has its own cause, `necrosis_cause_<package>`, and the
 trigger `necrosis_trigger := necrosis_cause_<package>`. A composition joins
-`necrosis_trigger` onto the glue `compose.necrosis_combine`. The glue
+`necrosis_trigger` onto the block `blocks.necrosis_combine`. The block
 combines the causes, `1 - (1 - c1) * (1 - c2) * ...`, so the cell dies from
 any of them.
 
@@ -184,12 +207,14 @@ composition:
 ```bash
 uv run python -m voxstrata_models.compose library
 uv run python -m voxstrata_models.compose inventory iri.iri_liver
+uv run python -m voxstrata_models.compose equations spt.spt_liver
 uv run python -m voxstrata_models.compose validate src/voxstrata_models/fat/models/droplets_spt_liver.composition.json
 uv run python -m voxstrata_models.compose build src/voxstrata_models/fat/models/droplets_spt_liver.composition.json -o out --comp
 ```
 
 `--comp` also writes the comp document `<id>_comp.xml`, the hierarchical
-model before flattening.
+model before flattening. `equations` prints the ODE system of a library model
+(`--args` as JSON) or of the flat model of a composition as markdown.
 
 From Python:
 
@@ -209,10 +234,13 @@ write(built, Path("out"), comp=True)
 `editor/` is a Vue 3 and Vue Flow app that edits a composition in three
 workspaces of one document. Each workspace has its own panel on the left:
 
-- **Models** shows the instances with their ports. Add a model from the
-  library panel, by a drag onto the canvas or with its button. Drag between
-  two ports to join them. An edge is a join, kept on its arrow's tail. Dashed
-  edges are automatic joins.
+- **Models** shows the top model and the instances with their ports. The top
+  model lists its elements, one per join, and every edge links a port of an
+  instance to the element of the top model it is a member of: the instances
+  are equal members, none is joined to another. Drag between two ports, or
+  from a port to an element of the top model, to join. The top model hides its
+  automatic joins until asked, their edges are dashed. Add a model from the
+  library panel, by a drag onto the canvas or with its button.
 - **Phases** shows the phases as rounded regions of a voxel, tinted in the
   color of their phase key, apart from the model cards. The compartments of
   the flat model are chips on their phase, on "No phase volume" or on
@@ -224,6 +252,18 @@ workspaces of one document. Each workspace has its own panel on the left:
   field can set: its constant parameters and its species which no rule sets.
   Add a field from a preset in the panel. Drag from a field to an input to let
   the field set it.
+
+The library panel lists the models by class: metabolism, tissue, adaptors
+and building blocks. A click on a model shows its preview in the inspector:
+the name and description, the SBML id, level, creators and units, the counts
+of its elements, its arguments and its notes.
+
+**Equations** opens the equation overview, typeset from the ODE system of
+sbmlsim: the ODE system, the rates, the assignment rules and the initial
+values, and a table of the symbols. It shows one piece at a time: the composed
+model, an instance or a library model. Hover a symbol for its id, name, value
+and unit, click it to go to the equation which defines it. The filter narrows
+the equations to those which name an id.
 
 Select a model, a join, a phase, a field or an edge and press Delete to
 remove it. Delete takes a member out of its join, unmaps a compartment and
@@ -256,14 +296,27 @@ page such as the webview of voxstrata Studio. The methods:
 
 | Method | Result |
 | --- | --- |
-| `library.list` | The library models. |
+| `library.list` | The library models: `id`, `package`, `kind`, `name`, `description` and `parameters`, the args of a block with a description each. |
+| `library.info {model, args?}` | The entry of a model with `kind_description`, the metadata of its SBML (`sbml`: id, name, level, version, SBO term, XHTML notes, creators, created and modified dates), the `counts` of its elements and its model `units`. |
 | `library.inventory {model, args}` | The inventory of a model: compartments, species, parameters, reactions, rules and ports. |
+| `library.equations {model, args?}` | The equations of a model, see below. |
 | `phases.catalog` | The phase keys of the catalog with their colors. |
 | `composition.list` | The composition files under the root. |
 | `composition.open {path}` | A composition file. |
 | `composition.validate {composition, path?}` | The messages and the phases. |
 | `composition.build {composition, path?}` | The messages, the phases and the inventory of the flat model. |
+| `composition.equations {composition, path?}` | The equations of the flat model. |
 | `composition.save {path, composition}` | Writes the file. The result is the composition as Python writes it. |
 
 A composition which cannot be read is error `1`, and its `data` holds the
 messages.
+
+The equations are those of the reports of sbml4humans, typeset in LaTeX by
+`OdeSystem.typeset` of sbmlsim-core (`voxstrata_models.compose.equations`).
+`sections` holds the `initial` values, the `assignments`, the rates of the
+`reactions`, the `odes`, the `algebraic` rules, the `events` and the
+`functions`. Each equation has its `lhs`, its `lines`, its `origin` and the id
+of its `variable`. A symbol of a compartment, species, parameter or reaction is
+wrapped in `\htmlData{pk=<id>}{...}`, and `symbols` holds the element of each
+id: its `id`, `name`, `kind`, `units`, `value` and `constant`. `unsupported`
+lists the elements the ODEs leave out, `warnings` the warnings of the export.

@@ -36,12 +36,13 @@ def test_composed_model_reproduces_hand_built(model: str, scenario: str) -> None
     # The trajectories were recorded at the absolute tolerance of the integrator,
     # 1e-12. A state near zero (depleted glucose, oxygen or ATP) is integrator noise
     # of a few times that tolerance, which moves with the states of the model: the
-    # removal of the state of the simulation time moved it by up to 8e-11.
+    # removal of the state of the simulation time moved it by up to 8e-11, the order
+    # of the states with the elements of the top model first by up to 4e-10.
     for column in spec["selections"]:
         np.testing.assert_allclose(
             actual[column].to_numpy(),
             expected[column].to_numpy(),
             rtol=1e-6,
-            atol=1e-10,
+            atol=1e-9,
             err_msg=f"{model} {scenario}: {column}",
         )

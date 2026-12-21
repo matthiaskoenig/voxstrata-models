@@ -1,6 +1,6 @@
-"""Glue of the droplet model and the ischemia-reperfusion model: beta-oxidation ATP.
+"""Adaptor of the droplet model and the ischemia-reperfusion model: beta-oxidation ATP.
 
-The glue couples the beta-oxidation of `droplets_liver` to the energy metabolism of
+The adaptor couples the beta-oxidation of `droplets_liver` to the energy metabolism of
 `iri_liver`: `f_o2` and `f_adp` are calculated from the oxygen and the ADP of iri,
 and `BOXATP` makes the ATP of a palmitate and consumes its oxygen (106 ATP, 23 O2).
 Its rate is `BOX` scaled by `BOXATP_f`, the phenomenological ATP scale of iri. Without

@@ -42,8 +42,22 @@ class FakeService implements Transport {
       switch (method) {
         case "library.list":
           return [
-            { id: "m.a", package: "m", kind: "cell", description: "", parameters: {} },
-            { id: "m.b", package: "m", kind: "cell", description: "", parameters: {} },
+            {
+              id: "m.a",
+              package: "m",
+              kind: "metabolism",
+              name: "",
+              description: "",
+              parameters: {},
+            },
+            {
+              id: "m.b",
+              package: "m",
+              kind: "metabolism",
+              name: "",
+              description: "",
+              parameters: {},
+            },
           ];
         case "phases.catalog":
           return [{ key: "plasma", description: "", color: "#E88375" }];

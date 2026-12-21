@@ -2,7 +2,7 @@
   "schema": "voxstrata.model-composition/1",
   "id": "droplets_iri_liver",
   "name": "Lipid droplets of the liver coupled with ischemia-reperfusion injury",
-  "notes": "# Lipid droplets of the liver with ischemia-reperfusion injury\n\nThe droplet model of the liver (`fat.droplets_liver`) composed with the ischemia-reperfusion model (`iri.iri_liver`). The species of iri live on the volume of the cell without its fat (`Vli_nofat`), the cell dies from either necrosis cause, and the glue `fat.beta_oxidation_atp` couples the beta-oxidation to oxygen and ATP.",
+  "notes": "# Lipid droplets of the liver with ischemia-reperfusion injury\n\nThe droplet model of the liver (`fat.droplets_liver`) composed with the ischemia-reperfusion model (`iri.iri_liver`). The species of iri live on the volume of the cell without its fat (`Vli_nofat`), the cell dies from either necrosis cause, and the adaptor `fat.beta_oxidation_atp` couples the beta-oxidation to oxygen and ATP.",
   "instances": [
     {
       "id": "droplets",
@@ -14,7 +14,7 @@
     },
     {
       "id": "necrosis",
-      "model": "compose.necrosis_combine",
+      "model": "blocks.necrosis_combine",
       "args": {
         "causes": [
           "fat",

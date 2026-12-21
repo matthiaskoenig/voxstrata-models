@@ -12,7 +12,7 @@ from voxstrata_models.common.factory import (
 from voxstrata_models.compose import create_composition
 from voxstrata_models.hcc_ged import MODEL_BASE_PATH
 
-#: the composition of the patch, the gadoxetate transport and their glue
+#: the composition of the patch, the gadoxetate transport and their adaptor
 COMPOSITION = Path(__file__).parent / "hcc_ged.composition.json"
 
 

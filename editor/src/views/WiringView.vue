@@ -6,7 +6,6 @@ import {
   ConnectionMode,
   type Edge,
   type EdgeMouseEvent,
-  MarkerType,
   type Node,
   type NodeDragEvent,
   type NodeMouseEvent,
@@ -18,8 +17,9 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 
 import type { Position } from "../api/types";
 import InstanceNode from "../components/nodes/InstanceNode.vue";
-import { addInstance, connect, disconnect, placed } from "../model/composition";
-import { MODEL_MIME, joinable, parseHandle, portHandle } from "../model/ui";
+import TopNode from "../components/nodes/TopNode.vue";
+import { type Member, addInstance, connect, disconnect, placed } from "../model/composition";
+import { MODEL_MIME, couples, joinable, parseHandle, portHandle, topHandle } from "../model/ui";
 import { useEditor } from "../store/editor";
 
 const editor = useEditor();
@@ -27,6 +27,8 @@ const flow = useVueFlow("wiring");
 const expanded = ref<Set<string>>(new Set());
 const notice = ref<string | null>(null);
 const selectedEdge = ref<string | null>(null);
+/** whether the top model shows its automatic joins and their edges */
+const automatic = ref(false);
 let noticeTimer: ReturnType<typeof setTimeout> | undefined;
 
 const COLUMN = 340;
@@ -50,45 +52,75 @@ function estimatedHeight(instance: string): number {
   const shown = ports.filter(
     (p) =>
       p.kind === "compartment" ||
-      editor.joins.some((j) =>
-        j.members.some((m) => m.instance === instance && m.element === p.id),
+      editor.joins.some(
+        (j) =>
+          (automatic.value || !j.automatic) &&
+          j.members.some((m) => m.instance === instance && m.element === p.id),
       ),
   );
   const groups = new Set(shown.map((p) => p.kind)).size;
   return 28 + shown.length * 20 + groups * 18 + 34;
 }
 
-/** the positions of the nodes: from the layout, else in columns */
+/**
+ * The positions of the nodes: from the layout, else the top model in the middle
+ * and the submodels in a column on each side of it, the models first, then the
+ * adaptors and blocks.
+ */
 const positions = computed<Record<string, Position>>(() => {
   const saved = editor.doc?.layout?.wiring ?? {};
   const result: Record<string, Position> = {};
   const instances = editor.doc?.instances ?? [];
-  const models = instances.filter((i) => editor.kinds[i.id] !== "glue");
-  const glue = instances.filter((i) => editor.kinds[i.id] === "glue");
-  models.forEach((i, k) => (result[`i:${i.id}`] = saved[`i:${i.id}`] ?? { x: k * COLUMN, y: 0 }));
-  // glue in a column right of the models, as tall as its joined ports
-  const glueX = Math.max(models.length, 1) * COLUMN;
-  let glueY = 0;
-  for (const i of glue) {
-    result[`i:${i.id}`] = saved[`i:${i.id}`] ?? { x: glueX, y: glueY };
-    glueY += estimatedHeight(i.id) + 40;
+  const ordered = [
+    ...instances.filter((i) => !couples(editor.kinds[i.id])),
+    ...instances.filter((i) => couples(editor.kinds[i.id])),
+  ];
+  const heights = [0, 0];
+  for (const i of ordered) {
+    const side = heights[0]! <= heights[1]! ? 0 : 1;
+    result[`i:${i.id}`] = saved[`i:${i.id}`] ?? { x: side * 2 * COLUMN, y: heights[side]! };
+    heights[side]! += estimatedHeight(i.id) + 40;
   }
+  // the top model between the saved submodels, or right of them if one is in the middle
+  const saved_ = instances.map((i) => saved[`i:${i.id}`]).filter((p) => p !== undefined);
+  if (saved.top) result.top = saved.top;
+  else if (saved_.length === instances.length && saved_.length > 0) {
+    const xs = saved_.map((p) => p.x);
+    const mid = (Math.min(...xs) + Math.max(...xs)) / 2;
+    const free = !xs.some((x) => Math.abs(x - mid) < COLUMN - 40);
+    result.top = {
+      x: free ? mid : Math.max(...xs) + COLUMN,
+      y: Math.min(...saved_.map((p) => p.y)),
+    };
+  } else result.top = { x: COLUMN, y: 0 };
   return result;
 });
 
-const nodes = computed<Node[]>(() =>
-  (editor.doc?.instances ?? []).map((i) => ({
+const nodes = computed<Node[]>(() => [
+  {
+    id: "top",
+    type: "top",
+    position: positions.value.top ?? { x: COLUMN, y: 0 },
+    data: { automatic: automatic.value, toggle: () => (automatic.value = !automatic.value) },
+  },
+  ...(editor.doc?.instances ?? []).map((i) => ({
     id: `i:${i.id}`,
     type: "instance",
     position: positions.value[`i:${i.id}`] ?? { x: 0, y: 0 },
-    data: { instance: i.id, expanded: expanded.value.has(i.id), toggle: () => toggle(i.id) },
+    data: {
+      instance: i.id,
+      expanded: expanded.value.has(i.id),
+      toggle: () => toggle(i.id),
+      automatic: automatic.value,
+    },
   })),
-);
+]);
 
-function sides(a: string, b: string): ["l" | "r", "l" | "r"] {
-  const pa = positions.value[`i:${a}`]?.x ?? 0;
-  const pb = positions.value[`i:${b}`]?.x ?? 0;
-  return pa <= pb ? ["r", "l"] : ["l", "r"];
+/** the sides of a port of a submodel and of the top model which face each other */
+function sides(instance: string): ["l" | "r", "l" | "r"] {
+  const x = positions.value[`i:${instance}`]?.x ?? 0;
+  const top = positions.value.top?.x ?? COLUMN;
+  return x <= top ? ["r", "l"] : ["l", "r"];
 }
 
 // Vue Flow measures the handles of a node once: measure them again after the
@@ -101,51 +133,56 @@ watch(
   },
   { flush: "post" },
 );
-// fit the view to the composition once, not to every instance added later
-let fitted = false;
-flow.onNodesInitialized(async () => {
-  if (!fitted) {
-    fitted = true;
-    await flow.fitView({ padding: 0.12, maxZoom: 1.1 });
-  }
+// fit the view to the composition once it is loaded and built, when its nodes have
+// their ports and the top model its joins, not to every instance added later
+let fitted: string | null = null;
+const ready = computed(
+  () =>
+    editor.doc !== null &&
+    !editor.building &&
+    editor.doc.instances.every((i) => editor.inventories[i.id] !== undefined),
+);
+async function fit(): Promise<void> {
+  const key = editor.path ?? editor.doc?.id ?? "";
+  if (!ready.value || fitted === key) return;
+  fitted = key;
+  await nextTick();
+  flow.updateNodeInternals();
+  setTimeout(() => void flow.fitView({ padding: 0.12, maxZoom: 1.1 }), 60);
+}
+watch(ready, fit, { flush: "post" });
+flow.onNodesInitialized(() => {
+  void fit();
   flow.updateNodeInternals();
 });
 
 const edges = computed<Edge[]>(() => {
   const result: Edge[] = [];
   const selectedJoin = editor.selection?.type === "join" ? editor.selection.id : null;
+  // every member is joined to the element of the top model, none to another member
   for (const join of editor.joins) {
-    const kept = join.members.find((m) => m.instance === join.keep) ?? join.members[0];
-    if (!kept) continue;
+    if (join.automatic && !automatic.value) continue;
+    const source = join.keep ?? join.members[0]?.instance;
     for (const m of join.members) {
-      if (m === kept) continue;
-      const [sa, sb] = sides(kept.instance, m.instance);
-      const renamed = kept.element !== join.id || m.element !== join.id;
+      const [sm, st] = sides(m.instance);
       const id = `j|${join.id}|${m.instance}|${m.element}`;
       const active = selectedJoin === join.id || selectedEdge.value === id;
+      const definition = m.instance === source;
       result.push({
         id,
-        source: `i:${kept.instance}`,
-        target: `i:${m.instance}`,
-        sourceHandle: portHandle(kept.instance, kept.element, sa),
-        targetHandle: portHandle(m.instance, m.element, sb),
+        source: `i:${m.instance}`,
+        target: "top",
+        sourceHandle: portHandle(m.instance, m.element, sm),
+        targetHandle: topHandle(join.id, st),
         data: { join: join.id, member: m },
-        label: renamed ? join.id : undefined,
         selectable: true,
-        animated: false,
-        markerEnd: {
-          type: MarkerType.ArrowClosed,
-          width: 14,
-          height: 14,
-          color: active ? "#d2462a" : join.automatic ? "#5d636c" : "#c9ced6",
-        },
         style: {
           stroke: active
             ? "var(--accent)"
             : join.automatic
               ? "var(--faint)"
               : "var(--port-compartment)",
-          strokeWidth: active ? 2.2 : 1.4,
+          strokeWidth: active ? 2.2 : definition ? 1.8 : 1.2,
           strokeDasharray: join.automatic ? "4 4" : undefined,
         },
       });
@@ -158,10 +195,32 @@ function portKind(instance: string, element: string) {
   return editor.inventories[instance]?.ports.find((p) => p.id === element)?.kind;
 }
 
-function isValidConnection(connection: Connection): boolean {
+/**
+ * The two ports a connection joins: two ports of submodels, or a port and an
+ * element of the top model, which stands for one of its members.
+ */
+function ends(connection: Connection): [Member, Member] | null {
   const a = parseHandle(connection.sourceHandle);
   const b = parseHandle(connection.targetHandle);
-  if (!a || !b || a.type !== "port" || b.type !== "port") return false;
+  if (!a || !b || (a.type === "top" && b.type === "top")) return null;
+  const port = a.type === "port" ? a : b.type === "port" ? b : null;
+  const member = (h: typeof a): Member | null => {
+    if (h.type === "port") return { instance: h.instance, element: h.element };
+    if (h.type === "top") {
+      const join = editor.joins.find((j) => j.id === h.join);
+      return join?.members.find((m) => m.instance !== port?.instance) ?? null;
+    }
+    return null;
+  };
+  const x = member(a);
+  const y = member(b);
+  return x && y ? [x, y] : null;
+}
+
+function isValidConnection(connection: Connection): boolean {
+  const found = ends(connection);
+  if (!found) return false;
+  const [a, b] = found;
   if (a.instance === b.instance) return false;
   const ka = portKind(a.instance, a.element);
   const kb = portKind(b.instance, b.element);
@@ -169,10 +228,9 @@ function isValidConnection(connection: Connection): boolean {
 }
 
 function onConnect(connection: Connection): void {
-  const a = parseHandle(connection.sourceHandle);
-  const b = parseHandle(connection.targetHandle);
-  if (!a || !b || !isValidConnection(connection)) return;
-  if (a.type !== "port" || b.type !== "port") return;
+  const found = ends(connection);
+  if (!found || !isValidConnection(connection)) return;
+  const [a, b] = found;
   const result = connect(editor.doc!, editor.inventories, editor.kinds, a, b);
   if (!result.ok) {
     say(result.reason);
@@ -184,6 +242,7 @@ function onConnect(connection: Connection): void {
 
 function onNodeClick(event: NodeMouseEvent): void {
   selectedEdge.value = null;
+  if (event.node.type !== "instance") return;
   editor.select({ type: "instance", id: (event.node.data as { instance: string }).instance });
 }
 
@@ -201,7 +260,7 @@ function onNodeDragStop(event: NodeDragEvent): void {
       return next;
     },
     event.nodes.length === 1
-      ? `Move ${event.node.id.slice(2)}`
+      ? `Move ${event.node.id === "top" ? "the top model" : event.node.id.slice(2)}`
       : `Move ${event.nodes.length} models`,
   );
 }
@@ -280,6 +339,9 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
       @node-drag-stop="onNodeDragStop"
       @pane-click="onPaneClick"
     >
+      <template #node-top="props">
+        <TopNode v-bind="props" />
+      </template>
       <template #node-instance="props">
         <InstanceNode v-bind="props" />
       </template>
@@ -295,10 +357,11 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
       />
     </VueFlow>
     <div class="legend">
-      <span><i class="line solid" /> join</span>
-      <span><i class="line dashed" /> automatic join</span>
+      <span><i class="line solid" /> member of an element of the top model</span>
+      <span><i class="line dashed" /> automatic</span>
       <span class="muted"
-        >Drag between ports to join them. Select an edge or a model and press Delete.</span
+        >Drag between ports, or from a port to the top model, to join. Select an edge or a model and
+        press Delete.</span
       >
     </div>
     <Transition name="fade">

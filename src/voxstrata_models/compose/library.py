@@ -2,8 +2,10 @@
 
 An entry is a factory model of the package before voxel scaling, the scaling is
 applied to the flat model of a composition (`common.voxel`). The models are abstract
-examples of cell, tissue and glue models; a glue model holds what a join cannot
-express, e.g. the combination of the necrosis causes of several models.
+examples of four classes (`Kind`): metabolism, tissue, adaptor and block models. An
+adaptor couples two specific models in a way a join cannot express, a block is a
+generic model which a composition reuses (`compose.blocks`), e.g. the combination of
+the necrosis causes of several models.
 """
 
 import importlib
@@ -21,11 +23,35 @@ from voxstrata_models.common.cell import declare_calculated_parameters
 
 
 class Kind(StrEnum):
-    """The kind of a library model."""
+    """The class of a library model."""
 
-    CELL = "cell"
+    METABOLISM = "metabolism"
     TISSUE = "tissue"
-    GLUE = "glue"
+    ADAPTOR = "adaptor"
+    BLOCK = "block"
+
+    @property
+    def description(self) -> str:
+        """Get the description of the class, one line."""
+        return KIND_DESCRIPTIONS[self]
+
+    @property
+    def couples(self) -> bool:
+        """Whether a model of the class couples other models.
+
+        The copies of elements of other models in a coupling model are placeholders:
+        they never win an automatic join and are not compared for equality.
+        """
+        return self in (Kind.ADAPTOR, Kind.BLOCK)
+
+
+#: the descriptions of the classes of the library models
+KIND_DESCRIPTIONS: dict[Kind, str] = {
+    Kind.METABOLISM: "Biochemistry and transport of substances in a cell.",
+    Kind.TISSUE: "Populations, growth and volume fractions of the voxel.",
+    Kind.ADAPTOR: "Coupling of two specific models which a join cannot express.",
+    Kind.BLOCK: "A generic, reusable building block parametrized by the ids it joins.",
+}
 
 
 @dataclass(frozen=True)
@@ -34,7 +60,8 @@ class LibraryModel:
 
     Attributes:
         id: `<package>.<model>`.
-        kind: cell, tissue or glue.
+        kind: the class of the model.
+        name: a short title of the model.
         description: one line on what the model is.
         target: `module:attribute` of the factory model, or of a function which
             builds it from the arguments of an instance; or the model itself, for a
@@ -44,6 +71,7 @@ class LibraryModel:
 
     id: str
     kind: Kind
+    name: str
     description: str
     target: str | Model
     parameters: dict[str, str] = field(default_factory=dict)
@@ -76,6 +104,7 @@ class LibraryModel:
             "id": self.id,
             "package": self.package,
             "kind": str(self.kind),
+            "name": self.name,
             "description": self.description,
             "parameters": self.parameters,
         }
@@ -84,94 +113,154 @@ class LibraryModel:
 _ENTRIES = [
     LibraryModel(
         "acetaminophen.apap_liver_minimal_11",
-        Kind.CELL,
+        Kind.METABOLISM,
+        "Acetaminophen hepatocyte",
         "Acetaminophen metabolism in a hepatocyte.",
         "voxstrata_models.acetaminophen.models.apap_liver_minimal:model_apap_liver_minimal",
     ),
     LibraryModel(
         "fat.fat_liver",
-        Kind.CELL,
+        Kind.METABOLISM,
+        "Liver fat",
         "Triglyceride pool of the liver.",
         "voxstrata_models.fat.models.model_fat:model_fat_liver",
     ),
     LibraryModel(
         "fat.droplets_liver",
-        Kind.CELL,
+        Kind.METABOLISM,
+        "Lipid droplets of the liver",
         "Triglyceride pool of the liver with four classes of lipid droplets.",
         "voxstrata_models.fat.models.model_fat:model_droplets_liver",
     ),
     LibraryModel(
         "gdeobdtpa.gdeobdtpa_liver",
-        Kind.CELL,
+        Kind.METABOLISM,
+        "Gadoxetate liver",
         "Gadoxetate transport across plasma, hepatocytes and bile.",
         "voxstrata_models.gdeobdtpa.models.model_liver:model_liver",
     ),
     LibraryModel(
         "icg.icg_liver",
-        Kind.CELL,
+        Kind.METABOLISM,
+        "Indocyanine green liver",
         "Indocyanine green transport in the liver.",
         "voxstrata_models.icg.models.model_liver:model_liver",
     ),
     LibraryModel(
         "iri.iri_liver",
-        Kind.CELL,
+        Kind.METABOLISM,
+        "Ischemia-reperfusion hepatocyte",
         "Ischemia-reperfusion injury of the energy metabolism of a hepatocyte.",
         "voxstrata_models.iri.models.iri_liver:model_iri_liver",
     ),
     LibraryModel(
         "spt.spt_liver",
-        Kind.CELL,
+        Kind.METABOLISM,
+        "SPT hepatocyte",
         "Substrate, product and toxic byproduct in a hepatocyte.",
         "voxstrata_models.spt.models.spt_liver:model_spt_liver",
     ),
     LibraryModel(
         "spt.spt_liver_tumor",
-        Kind.CELL,
+        Kind.METABOLISM,
+        "SPT hepatocyte with tumor",
         "SPT hepatocyte with a tumor cell population.",
         "voxstrata_models.spt.models.spt_liver_tumor:model_spt_liver_tumor",
     ),
     LibraryModel(
         "tumor_growth.tumor_growth_liver",
-        Kind.CELL,
+        Kind.TISSUE,
+        "Tumor growth",
         "Logistic tumor growth in liver tissue.",
         "voxstrata_models.tumor_growth.models.tumor_growth_liver:model_tumor_growth",
     ),
     LibraryModel(
         "hcc.hcc_lenvatinib",
         Kind.TISSUE,
+        "HCC under lenvatinib",
         "Sensitive, resistant and dead tumor fractions of a voxel under lenvatinib.",
         "voxstrata_models.hcc.models.hcc_lenvatinib:model_hcc_lenvatinib",
     ),
     LibraryModel(
         "hcc_exclusive.hcc_exclusive",
         Kind.TISSUE,
+        "Exclusive HCC patch",
         "Exclusive HCC patch of a voxel with event hazards.",
         "voxstrata_models.hcc_exclusive.models.hcc_exclusive:model_hcc_exclusive",
     ),
     LibraryModel(
         "hcc_vascular.hcc_vascular",
         Kind.TISSUE,
+        "Vascular HCC patch",
         "Exclusive HCC patch with fixed vessel-tree perfusion.",
         "voxstrata_models.hcc_vascular.models.hcc_vascular:model_hcc_vascular",
     ),
     LibraryModel(
-        "compose.necrosis_combine",
-        Kind.GLUE,
-        "The cell dies from any of the necrosis causes of the composed models.",
-        "voxstrata_models.compose.glue:necrosis_combine",
-        {"causes": "the causes, `necrosis_cause_<cause>` of the composed models"},
-    ),
-    LibraryModel(
         "fat.beta_oxidation_atp",
-        Kind.GLUE,
+        Kind.ADAPTOR,
+        "Beta-oxidation ATP",
         "Couples the beta-oxidation of the droplets to oxygen and ATP of IRI.",
-        "voxstrata_models.fat.models.glue_beta_oxidation:model_beta_oxidation_atp",
+        "voxstrata_models.fat.models.adaptor_beta_oxidation:model_beta_oxidation_atp",
     ),
     LibraryModel(
         "hcc_ged.identity_transport",
-        Kind.GLUE,
+        Kind.ADAPTOR,
+        "Identity transport",
         "Gadoxetate transport which follows the identity of an HCC patch.",
-        "voxstrata_models.hcc_ged.models.glue_identity_transport:model_identity_transport",
+        "voxstrata_models.hcc_ged.models.adaptor_identity_transport:model_identity_transport",
+    ),
+    LibraryModel(
+        "blocks.necrosis_combine",
+        Kind.BLOCK,
+        "Necrosis of several causes",
+        "The cell dies from any of the necrosis causes of the composed models.",
+        "voxstrata_models.compose.blocks:necrosis_combine",
+        {"causes": "the causes, `necrosis_cause_<cause>` of the composed models"},
+    ),
+    LibraryModel(
+        "blocks.transport",
+        Kind.BLOCK,
+        "Passive transport",
+        "Passive exchange of a substance between two compartments, "
+        "`J = k * (outer - inner)`.",
+        "voxstrata_models.compose.blocks:transport",
+        {
+            "outer": "the species of the outer compartment, `S_ext` by default",
+            "inner": "the species of the inner compartment, `S` by default",
+            "outer_compartment": "the compartment of the outer species, `Vext` by default",
+            "inner_compartment": "the compartment of the inner species, `Vli` by default",
+            "reaction": "the id of the reaction and the prefix of its volume flow "
+            "`<reaction>_k`, `TRANSPORT` by default",
+        },
+    ),
+    LibraryModel(
+        "blocks.conversion",
+        Kind.BLOCK,
+        "Michaelis-Menten conversion",
+        "Conversion of a substrate into a product, `v = Vmax * V * S / (Km + S)`.",
+        "voxstrata_models.compose.blocks:conversion",
+        {
+            "substrate": "the species which is converted, `S` by default",
+            "product": "the species which is formed, `P` by default",
+            "compartment": "the compartment of the species and the reaction, `Vli` by "
+            "default",
+            "reaction": "the id of the reaction and the prefix of its parameters "
+            "`<reaction>_Vmax` and `<reaction>_Km`, `CONVERSION` by default",
+        },
+    ),
+    LibraryModel(
+        "blocks.decay",
+        Kind.BLOCK,
+        "First-order decay",
+        "First-order loss of a species in its compartment, `v = k * V * S`.",
+        "voxstrata_models.compose.blocks:decay",
+        {
+            "species": "the species which decays, `T` by default",
+            "compartment": "the compartment of the species and the reaction, `Vli` by "
+            "default",
+            "reaction": "the id of the reaction and the prefix of its rate constant "
+            "`<reaction>_k`, `DECAY` by default",
+        },
     ),
 ]
 

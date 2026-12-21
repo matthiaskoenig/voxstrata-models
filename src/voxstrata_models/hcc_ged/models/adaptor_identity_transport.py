@@ -1,4 +1,4 @@
-"""Glue of the vascular HCC patch and the gadoxetate transport: identity transport.
+"""Adaptor of the vascular HCC patch and the gadoxetate transport: identity transport.
 
 Transporter activity follows the patch identity. Only viable patches (healthy
 liver, sensitive tumor, resistant tumor) transport gadoxetate; retained dead

@@ -33,8 +33,8 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | Symbol | Id | Name | Size | Unit | Constant |
 | --- | --- | --- | --- | --- | :---: |
 | $\mathrm{Vext}$ | `Vext` | plasma | $0.1$ | l | ✓ |
-| $\mathrm{Vli}$ | `Vli` | liver |  | l |  |
 | $\mathrm{Vli}_{\mathrm{nofat}}$ | `Vli_nofat` | liver volume no fat | $1.5$ | l | ✓ |
+| $\mathrm{Vli}$ | `Vli` | liver |  | l |  |
 | $\mathrm{Vli}_{\mathrm{fat}}$ | `Vli_fat` | liver fat volume |  | l |  |
 | $\mathrm{Vmem}$ | `Vmem` | plasma membrane | $1$ | m<sup>2</sup> | ✓ |
 | $\mathrm{Vvoxel}$ | `Vvoxel` | reference liver voxel volume | $1.6$ | l | ✓ |
@@ -68,6 +68,12 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 
 | Symbol | Id | Name | Value | Unit | Constant |
 | --- | --- | --- | --- | --- | :---: |
+| $\mathrm{necrosis}_{\mathrm{trigger}}$ | `necrosis_trigger` | trigger of the necrosis of the cell |  | \- |  |
+| $\mathrm{necrosis}_{\mathrm{k}}$ | `necrosis_k` | rate of the necrosis | $1$ | 1/min | ✓ |
+| $\mathrm{necrosis}_{\mathrm{w}}$ | `necrosis_w` | relative width of the ramp of the necrosis trigger | $0.05$ | \- | ✓ |
+| $\mathrm{necrosis}$ | `necrosis` | necrosis, dead fraction of the cells \[0, 1\] | $0$ | \- |  |
+| $\mathrm{necrosis}_{\mathrm{cause\_fat}}$ | `necrosis_cause_fat` | condition for necrosis by lipotoxicity |  | \- |  |
+| $\mathrm{necrosis}_{\mathrm{cause\_spt}}$ | `necrosis_cause_spt` | condition for necrosis |  | \- |  |
 | $\mathrm{ltx}$ | `ltx` | lipotoxicity | $0$ | \- |  |
 | $\mathrm{ltx}_{\mathrm{threshold}}$ | `ltx_threshold` | lipotoxicity threshold of the necrosis | $1$ | \- | ✓ |
 | $\mathrm{LTX}_{\mathrm{k}}$ | `LTX_k` | rate of the lipotoxicity by DG and by FFA | $0.0004$ | 1/min | ✓ |
@@ -91,9 +97,6 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $R$ | `R` | gas constant \[J/mol/K\] | $8.314$ | kg·m<sup>2</sup>/s<sup>2</sup>/mol/K | ✓ |
 | $f_{\mathrm{Ea}}$ | `f_Ea` | factor activation energy Ea | $12$ | \- | ✓ |
 | $f_{\mathrm{scale}}$ | `f_scale` | factor for speedup/slowdown of system | $2$ | \- | ✓ |
-| $\mathrm{necrosis}_{\mathrm{k}}$ | `necrosis_k` | rate of the necrosis | $1$ | 1/min | ✓ |
-| $\mathrm{necrosis}_{\mathrm{w}}$ | `necrosis_w` | relative width of the ramp of the necrosis trigger | $0.05$ | \- | ✓ |
-| $\mathrm{necrosis}$ | `necrosis` | necrosis, dead fraction of the cells \[0, 1\] | $0$ | \- |  |
 | $\mathrm{TGDSYN}_{\mathrm{Vmax}}$ | `TGDSYN_Vmax` | rate of the TG transfer into droplets | $0.00075$ | 1/min | ✓ |
 | $\mathrm{TGDDEG}_{\mathrm{Vmax}}$ | `TGDDEG_Vmax` | Vmax of the TG release from droplets | $0.0103$ | mmol/min/l | ✓ |
 | $\mathrm{TGDDEG}_{\mathrm{Km}}$ | `TGDDEG_Km` | Km of the TG release from droplets | $95$ | mmol/l | ✓ |
@@ -114,7 +117,6 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $f_{4}$ | `f4` | factor of the TG transfer into droplet class 4 | $1$ | \- | ✓ |
 | $f_{\mathrm{temperature}}$ | `f_temperature` | temperature dependence of reaction rates |  | \- |  |
 | $f_{\mathrm{fat}}$ | `f_fat` | fat fraction of volume |  | \- |  |
-| $\mathrm{necrosis}_{\mathrm{cause\_fat}}$ | `necrosis_cause_fat` | condition for necrosis by lipotoxicity |  | \- |  |
 | $\mathrm{tg1}_{\mathrm{max}}$ | `tg1_max` | free capacity of droplet class 1 |  | mmol/l |  |
 | $\mathrm{tg2}_{\mathrm{max}}$ | `tg2_max` | free capacity of droplet class 2 |  | mmol/l |  |
 | $\mathrm{tg3}_{\mathrm{max}}$ | `tg3_max` | free capacity of droplet class 3 |  | mmol/l |  |
@@ -151,7 +153,6 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{cf}_{\mathrm{protein}}$ | `cf_protein` | conversion factor for dimensionless species | $1$ | 1/mmol | ✓ |
 | $T_{\mathrm{threshold}}$ | `T_threshold` | T threshold for necrosis \[mM\] | $5$ | mmol/l | ✓ |
 | $f_{\mathrm{tpm}}$ | `f_tpm` | global flag for porous media modifications | $0$ | \- | ✓ |
-| $\mathrm{necrosis}_{\mathrm{cause\_spt}}$ | `necrosis_cause_spt` | condition for necrosis |  | \- |  |
 | $\mathrm{SIM}_{\mathrm{Vmax}}$ | `SIM_Vmax` | Vmax for S import |  | mmol/min/l |  |
 | $\mathrm{SIM}_{\mathrm{Km\_S}}$ | `SIM_Km_S` | Km for S import | $0.5$ | mmol/l | ✓ |
 | $\mathrm{PEX}_{\mathrm{Vmax}}$ | `PEX_Vmax` | Vmax for P export |  | mmol/min/l |  |
@@ -164,7 +165,6 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{LIVER2BODY}_{\mathrm{S\_flux}}$ | `LIVER2BODY_S_flux` | LIVER2BODY\_S\_flux | $0$ | mmol/min | ✓ |
 | $\mathrm{BODY2LIVER}_{\mathrm{P\_flux}}$ | `BODY2LIVER_P_flux` | BODY2LIVER\_P\_flux | $0$ | mmol/min | ✓ |
 | $\mathrm{LIVER2BODY}_{\mathrm{P\_flux}}$ | `LIVER2BODY_P_flux` | LIVER2BODY\_P\_flux | $0$ | mmol/min | ✓ |
-| $\mathrm{necrosis}_{\mathrm{trigger}}$ | `necrosis_trigger` | trigger of the necrosis of the cell |  | \- |  |
 | $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vext relative to reference voxel volume |  | \- |  |
 | $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | Vli relative to reference voxel volume |  | \- |  |
 | $\mathrm{BODY2LIVER}_{\mathrm{S\_flux\_ref}}$ | `BODY2LIVER_S_flux_ref` | BODY2LIVER\_S\_flux at reference voxel size | $0$ | mmol/min | ✓ |
@@ -195,8 +195,8 @@ P_{\mathrm{ext}} &= 0 \\[1ex]
 S &= 0 \\[1ex]
 P &= 0 \\[1ex]
 T &= 0 \\[1ex]
-\mathrm{ltx} &= 0 \\[1ex]
 \mathrm{necrosis} &= 0 \\[1ex]
+\mathrm{ltx} &= 0 \\[1ex]
 \mathrm{protein}_{\mathrm{random}} &= \operatorname{uniform}\mathopen{}\left(0, 1\right) \cdot 1 \\[1ex]
 \mathrm{BODY2LIVER}_{\mathrm{S\_flux}} &= \mathrm{BODY2LIVER}_{\mathrm{S\_flux\_ref}} \cdot \frac{\mathrm{Vvoxel}}{1.6} \\[1ex]
 \mathrm{LIVER2BODY}_{\mathrm{S\_flux}} &= \mathrm{LIVER2BODY}_{\mathrm{S\_flux\_ref}} \cdot \frac{\mathrm{Vvoxel}}{1.6} \\[1ex]
@@ -342,8 +342,8 @@ $$
 \frac{\mathrm{d} S}{\mathrm{d} t} &= \frac{v_{\mathrm{SIM}} - v_{\mathrm{S2PT}}}{\mathrm{Vli}_{\mathrm{nofat}}} \\[1ex]
 \frac{\mathrm{d} P}{\mathrm{d} t} &= \frac{-v_{\mathrm{PEX}} + v_{\mathrm{S2PT}}}{\mathrm{Vli}_{\mathrm{nofat}}} \\[1ex]
 \frac{\mathrm{d} T}{\mathrm{d} t} &= \frac{v_{\mathrm{S2PT}} - v_{\mathrm{TDETOX}}}{\mathrm{Vli}_{\mathrm{nofat}}} \\[1ex]
-\frac{\mathrm{d} \,\mathrm{ltx}}{\mathrm{d} t} &= f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathopen{}\left(\frac{\mathrm{LTX}_{\mathrm{k}} \cdot \mathrm{dg}}{\mathrm{dg} + \mathrm{LTX}_{\mathrm{Km}}} + \frac{\mathrm{LTX}_{\mathrm{k}} \cdot \mathrm{ffa}}{\mathrm{ffa} + \mathrm{LTX}_{\mathrm{Km}}} - \mathrm{LTX}_{\mathrm{kr}} \cdot \mathrm{ltx}\right) \qquad \text{(rate rule)} \\[1ex]
-\frac{\mathrm{d} \,\mathrm{necrosis}}{\mathrm{d} t} &= \mathrm{necrosis}_{\mathrm{k}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{necrosis}_{\mathrm{trigger}} \qquad \text{(rate rule)}
+\frac{\mathrm{d} \,\mathrm{necrosis}}{\mathrm{d} t} &= \mathrm{necrosis}_{\mathrm{k}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{necrosis}_{\mathrm{trigger}} \qquad \text{(rate rule)} \\[1ex]
+\frac{\mathrm{d} \,\mathrm{ltx}}{\mathrm{d} t} &= f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathopen{}\left(\frac{\mathrm{LTX}_{\mathrm{k}} \cdot \mathrm{dg}}{\mathrm{dg} + \mathrm{LTX}_{\mathrm{Km}}} + \frac{\mathrm{LTX}_{\mathrm{k}} \cdot \mathrm{ffa}}{\mathrm{ffa} + \mathrm{LTX}_{\mathrm{Km}}} - \mathrm{LTX}_{\mathrm{kr}} \cdot \mathrm{ltx}\right) \qquad \text{(rate rule)}
 \end{aligned}
 $$
 

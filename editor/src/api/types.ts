@@ -12,14 +12,83 @@ export interface Message {
   target?: string | null;
 }
 
-export type Kind = "cell" | "tissue" | "glue";
+/**
+ * The classes of library models: metabolism of a cell, tissue of the voxel, an
+ * adaptor of two specific models, a generic building block.
+ */
+export type Kind = "metabolism" | "tissue" | "adaptor" | "block";
 
 export interface LibraryModel {
   id: string;
   package: string;
   kind: Kind;
+  name: string;
   description: string;
   parameters: Record<string, string>;
+}
+
+export interface Creator {
+  given: string | null;
+  family: string | null;
+  organization: string | null;
+}
+
+/** the metadata of a library model, `library.info` */
+export interface LibraryInfo extends LibraryModel {
+  kind_description: string;
+  sbml: {
+    id: string;
+    name: string | null;
+    level: number;
+    version: number;
+    sbo: string | null;
+    /** the XHTML of the notes */
+    notes: string | null;
+    creators: Creator[];
+    created: string | null;
+    modified: string[];
+  };
+  counts: Record<
+    | "compartments"
+    | "species"
+    | "parameters"
+    | "reactions"
+    | "rules"
+    | "initial_assignments"
+    | "events"
+    | "functions",
+    number
+  >;
+  units: Record<"time" | "substance" | "extent" | "volume", string | null>;
+}
+
+/** an equation of the ODE overview, typeset in LaTeX with linked symbols */
+export interface Equation {
+  lhs: string;
+  lines: string[];
+  origin: string;
+  /** the id of the element the equation defines, if any */
+  variable: string | null;
+}
+
+export interface SymbolInfo {
+  id: string;
+  name: string | null;
+  kind: "compartment" | "species" | "parameter" | "reaction";
+  units: string | null;
+  value: number | null;
+  constant: boolean;
+}
+
+export type EquationSection =
+  "odes" | "reactions" | "assignments" | "initial" | "algebraic" | "events" | "functions";
+
+/** `library.equations` and `composition.equations` */
+export interface Equations {
+  sections: Partial<Record<EquationSection, Equation[]>>;
+  unsupported: { element?: string | null; kind: string }[];
+  warnings: unknown[];
+  symbols: Record<string, SymbolInfo>;
 }
 
 export type PortKind = "compartment" | "species" | "input" | "output";

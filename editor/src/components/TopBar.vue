@@ -7,6 +7,7 @@ import {
   PhCube,
   PhDrop,
   PhFloppyDisk,
+  PhFunction,
   PhWaveform,
 } from "@phosphor-icons/vue";
 import { type Component, computed, onBeforeUnmount, onMounted, ref } from "vue";
@@ -76,6 +77,14 @@ onBeforeUnmount(() => document.removeEventListener("mousedown", onDocumentClick)
     </div>
     <span class="spacer" />
     <PhCircleNotch v-if="editor.building" class="spin" :size="14" aria-label="Building" />
+    <button
+      class="btn ghost"
+      title="The equations of the composed model and its pieces"
+      :disabled="!editor.doc"
+      @click="editor.inspect({ type: 'flat' })"
+    >
+      <PhFunction :size="14" weight="bold" /> Equations
+    </button>
     <button
       class="btn icon ghost"
       :title="editor.undoLabel ? `Undo ${editor.undoLabel} (Ctrl+Z)` : 'Nothing to undo'"
@@ -210,7 +219,7 @@ onBeforeUnmount(() => document.removeEventListener("mousedown", onDocumentClick)
 }
 
 .workspaces button.wiring.on {
-  border-bottom-color: var(--kind-cell);
+  border-bottom-color: var(--kind-metabolism);
 }
 
 .workspaces button.containment.on {

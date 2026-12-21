@@ -59,12 +59,14 @@ two models means the same thing, and a composition joins it once.
   the cause in a single model. The rates carry `(1 - necrosis)`, with one exception:
   the `ATPU` of IRI has no factor, so that its ATP drains to 0 after the necrosis.
   A composition joins `necrosis_trigger` onto the combination of the causes of its
-  models (`compose.glue.necrosis_combine`), the cell dies from any of them.
+  models (`compose.blocks.necrosis_combine`), the cell dies from any of them.
 - Coupling with the fat model: compose the model with `fat.droplets_liver` and join
   its `Vli` onto `Vli_nofat` of the droplets, so that its species move onto
   `Vli_nofat` and their concentrations do not depend on the liver fat, see
   `fat/README.md` (`droplets_iri_liver.composition.json`,
   `droplets_spt_liver.composition.json`).
-- Glue: a flux or rule between composed models is a glue model of the package, whose
-  placeholders the composition joins with the elements of the other models
-  (`fat.models.glue_beta_oxidation`, `hcc_ged.models.glue_identity_transport`).
+- Adaptors and blocks: a flux or rule between two specific composed models is an
+  adaptor of the package, whose placeholders the composition joins with the elements
+  of the other models (`fat.models.adaptor_beta_oxidation`,
+  `hcc_ged.models.adaptor_identity_transport`); a generic coupling is a block of
+  `compose.blocks`, parametrized by the ids it joins.

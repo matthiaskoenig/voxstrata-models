@@ -3,6 +3,7 @@
 // The resolution of joins mirrors voxstrata_models.compose.comp.plan: the service
 // is the authority, these functions give the editor its picture between builds.
 
+import { couples } from "./ui";
 import type {
   Field,
   Composition,
@@ -99,7 +100,7 @@ export function resolveJoins(
   }
   for (const [id, instances] of holders) {
     if (instances.length < 2) continue;
-    const keep = instances.find((i) => kinds[i] !== "glue") ?? instances[0] ?? null;
+    const keep = instances.find((i) => !couples(kinds[i])) ?? instances[0] ?? null;
     resolved.push({
       id,
       members: instances.map((instance) => ({ instance, element: id })),
@@ -203,7 +204,7 @@ export function connect(
 
 /**
  * Get the port whose definition a new join of two ports keeps, and whose id it
- * takes: not a glue placeholder, and an id which no element outside the join has.
+ * takes: not a placeholder of an adaptor or a block, and an id which no element outside the join has.
  */
 function keptPort(
   composition: Composition,
@@ -235,7 +236,7 @@ function keptPort(
     });
   const ranked = [a, b].sort(
     (x, y) =>
-      Number(kinds[x.instance] === "glue") - Number(kinds[y.instance] === "glue") ||
+      Number(couples(kinds[x.instance])) - Number(couples(kinds[y.instance])) ||
       Number(!free(x)) - Number(!free(y)),
   );
   return ranked[0] ?? a;

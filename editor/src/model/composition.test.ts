@@ -57,7 +57,7 @@ const inventories = {
   b: inventory("b", [litre("Vext"), litre("Vli_nofat"), species("glucose", "Vli_nofat")]),
   glue: inventory("glue", [litre("Vext"), { id: "f", kind: "output", units: null }]),
 };
-const kinds = { a: "cell", b: "cell", glue: "glue" } as const;
+const kinds = { a: "metabolism", b: "metabolism", glue: "adaptor" } as const;
 
 function composition(extra: Partial<Composition> = {}): Composition {
   return {
@@ -77,7 +77,7 @@ function composition(extra: Partial<Composition> = {}): Composition {
 }
 
 describe("joins", () => {
-  it("joins shared ids automatically and keeps a non-glue instance", () => {
+  it("joins shared ids automatically and keeps an instance which is no adaptor", () => {
     const joins = resolveJoins(composition(), inventories, kinds);
     expect(joins).toEqual([
       {
@@ -267,7 +267,7 @@ describe("moving a port out of an automatic join", () => {
     ],
     mapping: {},
   };
-  const cells = { a: "cell", b: "cell" } as const;
+  const cells = { a: "metabolism", b: "metabolism" } as const;
 
   it("joins it with the other port under the id no other element has", () => {
     const result = connect(
@@ -289,7 +289,7 @@ describe("moving a port out of an automatic join", () => {
     ]);
   });
 
-  it("prefers a model over a glue placeholder", () => {
+  it("prefers a model over a placeholder of an adaptor", () => {
     const result = connect(
       composition(),
       inventories,

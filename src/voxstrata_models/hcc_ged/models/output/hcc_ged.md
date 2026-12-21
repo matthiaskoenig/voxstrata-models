@@ -4,7 +4,7 @@ Model `hcc_ged`, SBML Level 3 Version 2, read from hcc\_ged.xml, written by sbml
 
 Exclusive HCC patch imaged with gadoxetate
 
-The vascular HCC patch (hcc\_vascular.hcc\_vascular) composed with the gadoxetate transport of the liver (gdeobdtpa.gdeobdtpa\_liver). The host supplies free lenvatinib and gadoxetate in porous blood (mM); the plasma of the transport model is the porous blood of the patch. The glue hcc\_ged.identity\_transport makes the transport follow the patch identity: only viable patches transport, viable tumor scales its uptake by ged\_tumor\_uptake and its biliary excretion by ged\_tumor\_excretion. The transferred thyroid cancer fit remains illustrative for HCC and the gadoxetate capacities are the adopted pkdb\_models liver fit; neither is an HCC calibration.
+The vascular HCC patch (hcc\_vascular.hcc\_vascular) composed with the gadoxetate transport of the liver (gdeobdtpa.gdeobdtpa\_liver). The host supplies free lenvatinib and gadoxetate in porous blood (mM); the plasma of the transport model is the porous blood of the patch. The adaptor hcc\_ged.identity\_transport makes the transport follow the patch identity: only viable patches transport, viable tumor scales its uptake by ged\_tumor\_uptake and its biliary excretion by ged\_tumor\_excretion. The transferred thyroid cancer fit remains illustrative for HCC and the gadoxetate capacities are the adopted pkdb\_models liver fit; neither is an HCC calibration.
 
 The content of this model has been carefully created in a manual research effort.
 
@@ -32,10 +32,10 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 
 | Symbol | Id | Name | Size | Unit | Constant |
 | --- | --- | --- | --- | --- | :---: |
-| $\mathrm{Vvoxel}$ | `Vvoxel` | whole liver voxel volume | $10^{-9}$ | l | ✓ |
 | $\mathrm{Vblood}$ | `Vblood` | fixed porous blood volume | $2 \times 10^{-10}$ | l | ✓ |
-| $\mathrm{Vli}$ | `Vli` | replaceable patch volume | $8 \times 10^{-10}$ | l | ✓ |
 | $\mathrm{Vbi}$ | `Vbi` | bile | $0.0507142857142857$ | l | ✓ |
+| $\mathrm{Vvoxel}$ | `Vvoxel` | whole liver voxel volume | $10^{-9}$ | l | ✓ |
+| $\mathrm{Vli}$ | `Vli` | replaceable patch volume | $8 \times 10^{-10}$ | l | ✓ |
 
 ## Species
 
@@ -50,7 +50,15 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 
 | Symbol | Id | Name | Value | Unit | Constant |
 | --- | --- | --- | --- | --- | :---: |
+| $f_{\mathrm{OATP1B1}}$ | `f_OATP1B1` | identity-dependent relative activity of OATP1B1 |  | \- |  |
+| $f_{\mathrm{OATP1B3}}$ | `f_OATP1B3` | identity-dependent relative activity of OATP1B3 |  | \- |  |
+| $f_{\mathrm{MRP3}}$ | `f_MRP3` | identity-dependent relative activity of MRP3 |  | \- |  |
+| $f_{\mathrm{MRP2}}$ | `f_MRP2` | identity-dependent relative activity of MRP2 |  | \- |  |
 | $\varphi_{\mathrm{ext}}$ | `phi_ext` | blood porosity outside resolved vessel lumen | $0.2$ | \- | ✓ |
+| $\mathrm{tissue}_{\mathrm{fraction}}$ | `tissue_fraction` | initial fraction outside resolved vessel lumen | $1$ | \- | ✓ |
+| $\mathrm{is}_{\mathrm{liver}}$ | `is_liver` | indicator for liver |  | \- |  |
+| $\mathrm{is}_{\mathrm{sensitive}}$ | `is_sensitive` | indicator for sensitive |  | \- |  |
+| $\mathrm{is}_{\mathrm{resistant}}$ | `is_resistant` | indicator for resistant |  | \- |  |
 | $\mathrm{kg}_{\mathrm{tumor}}$ | `kg_tumor` | tumor growth rate constant | $1.9958180572443 \times 10^{-6}$ | 1/min | ✓ |
 | $\mathrm{kd}_{\mathrm{tumor}}$ | `kd_tumor` | maximum sensitive kill rate constant | $0.000286510906473574$ | 1/min | ✓ |
 | $k_{\mathrm{clear\_tumor}}$ | `k_clear_tumor` | dead tumor clearance rate constant | $2.26434506495311 \times 10^{-5}$ | 1/min | ✓ |
@@ -64,15 +72,11 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{integral}_{\mathrm{hazard\_resistant\_divide}}$ | `integral_hazard_resistant_divide` | integrated hazard resistant divide | $0$ | \- |  |
 | $\mathrm{integral}_{\mathrm{hazard\_resistant\_death}}$ | `integral_hazard_resistant_death` | integrated hazard resistant death | $0$ | \- |  |
 | $\mathrm{integral}_{\mathrm{hazard\_clear\_dead}}$ | `integral_hazard_clear_dead` | integrated hazard clear dead | $0$ | \- |  |
-| $\mathrm{tissue}_{\mathrm{fraction}}$ | `tissue_fraction` | initial fraction outside resolved vessel lumen | $1$ | \- | ✓ |
 | $I_{\mathrm{lvn}}$ | `I_lvn` | kinase inhibition |  | \- |  |
 | $\mathrm{net}_{\mathrm{resistant}}$ | `net_resistant` | unrestricted resistant net growth rate constant |  | 1/min |  |
 | $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | replaceable fraction of voxel |  | \- |  |
-| $\mathrm{is}_{\mathrm{liver}}$ | `is_liver` | indicator for liver |  | \- |  |
 | $f_{\mathrm{voxel\_liver}}$ | `f_voxel_liver` | whole voxel fraction for liver |  | \- |  |
-| $\mathrm{is}_{\mathrm{sensitive}}$ | `is_sensitive` | indicator for sensitive |  | \- |  |
 | $f_{\mathrm{voxel\_sensitive}}$ | `f_voxel_sensitive` | whole voxel fraction for sensitive |  | \- |  |
-| $\mathrm{is}_{\mathrm{resistant}}$ | `is_resistant` | indicator for resistant |  | \- |  |
 | $f_{\mathrm{voxel\_resistant}}$ | `f_voxel_resistant` | whole voxel fraction for resistant |  | \- |  |
 | $\mathrm{is}_{\mathrm{dead}}$ | `is_dead` | indicator for dead |  | \- |  |
 | $f_{\mathrm{voxel\_dead}}$ | `f_voxel_dead` | whole voxel fraction for dead |  | \- |  |
@@ -98,10 +102,6 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{GEDEX2PL}_{\mathrm{Km\_ged}}$ | `GEDEX2PL_Km_ged` | Km for gadoxetate transport via MRP3 | $1.8$ | mmol/l | ✓ |
 | $\mathrm{GEDEX}_{\mathrm{k}}$ | `GEDEX_k` | Vmax for gadoxetate transport via MRP2 | $0.0174707387272233$ | mmol/min/l | ✓ |
 | $\mathrm{GEDEX}_{\mathrm{Km\_ged}}$ | `GEDEX_Km_ged` | Km for gadoxetate transport via MRP2 | $1$ | mmol/l | ✓ |
-| $f_{\mathrm{OATP1B1}}$ | `f_OATP1B1` | identity-dependent relative activity of OATP1B1 |  | \- |  |
-| $f_{\mathrm{OATP1B3}}$ | `f_OATP1B3` | identity-dependent relative activity of OATP1B3 |  | \- |  |
-| $f_{\mathrm{MRP3}}$ | `f_MRP3` | identity-dependent relative activity of MRP3 |  | \- |  |
-| $f_{\mathrm{MRP2}}$ | `f_MRP2` | identity-dependent relative activity of MRP2 |  | \- |  |
 | $\mathrm{ged}_{\mathrm{tumor\_uptake}}$ | `ged_tumor_uptake` | gadoxetate uptake of viable tumor relative to liver | $3$ | \- | ✓ |
 | $\mathrm{ged}_{\mathrm{tumor\_excretion}}$ | `ged_tumor_excretion` | biliary gadoxetate excretion of viable tumor relative to liver | $1$ | \- | ✓ |
 | $f_{\mathrm{bile\_tissue}}$ | `f_bile_tissue` | canalicular share of the patch's tissue | $0.0338095238095238$ | \- | ✓ |
@@ -116,8 +116,8 @@ The model starts with these values at $t = 0$.
 $$
 \begin{aligned}
 \mathrm{Vblood} &= \varphi_{\mathrm{ext}} \cdot \mathrm{tissue}_{\mathrm{fraction}} \cdot \mathrm{Vvoxel} \\[1ex]
-\mathrm{Vli} &= \mathopen{}\left(1 - \varphi_{\mathrm{ext}}\right) \cdot \mathrm{tissue}_{\mathrm{fraction}} \cdot \mathrm{Vvoxel} \\[1ex]
 \mathrm{Vbi} &= f_{\mathrm{bile\_tissue}} \cdot \mathopen{}\left(1 - \varphi_{\mathrm{ext}}\right) \cdot \mathrm{tissue}_{\mathrm{fraction}} \cdot \mathrm{Vvoxel} \\[1ex]
+\mathrm{Vli} &= \mathopen{}\left(1 - \varphi_{\mathrm{ext}}\right) \cdot \mathrm{tissue}_{\mathrm{fraction}} \cdot \mathrm{Vvoxel} \\[1ex]
 \mathrm{ged}_{\mathrm{ext}} &= 0 \\[1ex]
 \mathrm{ged} &= 0 \\[1ex]
 \mathrm{ged}_{\mathrm{bi}} &= 0 \\[1ex]

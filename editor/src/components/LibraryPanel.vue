@@ -4,21 +4,23 @@ import { computed, ref } from "vue";
 
 import type { Kind, LibraryModel } from "../api/types";
 import { addInstance } from "../model/composition";
-import { MODEL_MIME } from "../model/ui";
+import { KINDS, KIND_COLOR, MODEL_MIME } from "../model/ui";
 import { useEditor } from "../store/editor";
 
 const editor = useEditor();
 const query = ref("");
 const kind = ref<Kind | "all">("all");
-const kinds: (Kind | "all")[] = ["all", "cell", "tissue", "glue"];
 
-const shown = computed(() => {
+const groups = computed(() => {
   const q = query.value.trim().toLowerCase();
-  return editor.library.filter(
-    (m) =>
-      (kind.value === "all" || m.kind === kind.value) &&
-      (!q || m.id.toLowerCase().includes(q) || m.description.toLowerCase().includes(q)),
-  );
+  const matches = (m: LibraryModel) =>
+    !q ||
+    m.id.toLowerCase().includes(q) ||
+    m.name.toLowerCase().includes(q) ||
+    m.description.toLowerCase().includes(q);
+  return KINDS.filter((k) => kind.value === "all" || kind.value === k.id)
+    .map((k) => ({ ...k, models: editor.library.filter((m) => m.kind === k.id && matches(m)) }))
+    .filter((g) => g.models.length > 0);
 });
 
 const used = computed(() => {
@@ -26,6 +28,11 @@ const used = computed(() => {
   for (const i of editor.doc?.instances ?? []) counts[i.model] = (counts[i.model] ?? 0) + 1;
   return counts;
 });
+
+function select(model: LibraryModel): void {
+  editor.select({ type: "library", id: model.id });
+  void editor.loadInfo(model.id);
+}
 
 function add(model: LibraryModel): void {
   let added = "";
@@ -50,47 +57,76 @@ function drag(event: DragEvent, model: LibraryModel): void {
       <PhMagnifyingGlass :size="13" class="muted" />
       <input v-model="query" placeholder="Search models" aria-label="Search models" />
     </label>
-    <div class="kinds" role="radiogroup" aria-label="Kind">
+    <div class="kinds" role="radiogroup" aria-label="Class">
       <button
-        v-for="k in kinds"
-        :key="k"
         role="radio"
-        :aria-checked="kind === k"
-        :class="{ on: kind === k }"
-        @click="kind = k"
+        :aria-checked="kind === 'all'"
+        :class="{ on: kind === 'all' }"
+        @click="kind = 'all'"
       >
-        {{ k }}
+        all
+      </button>
+      <button
+        v-for="k in KINDS"
+        :key="k.id"
+        role="radio"
+        :aria-checked="kind === k.id"
+        :class="{ on: kind === k.id }"
+        :style="{ '--kind': KIND_COLOR[k.id] }"
+        :title="k.description"
+        @click="kind = k.id"
+      >
+        {{ k.id }}
       </button>
     </div>
-    <ul class="items">
-      <li
-        v-for="model in shown"
-        :key="model.id"
-        class="item"
-        draggable="true"
-        :title="model.description"
-        @dragstart="drag($event, model)"
-        @dblclick="add(model)"
+    <div class="items">
+      <section
+        v-for="g in groups"
+        :key="g.id"
+        class="group"
+        :style="{ '--kind': KIND_COLOR[g.id] }"
       >
-        <span class="dot" :class="model.kind" />
-        <span class="name">
-          <span class="mono">{{ model.id }}</span>
-          <span class="desc muted">{{ model.description }}</span>
-        </span>
-        <span v-if="used[model.id]" class="count mono muted">{{ used[model.id] }}</span>
-        <button
-          class="btn icon ghost add"
-          :title="`Add ${model.id}`"
-          :disabled="!editor.doc"
-          @click="add(model)"
-        >
-          <PhPlus :size="12" />
-        </button>
-      </li>
-      <li v-if="shown.length === 0" class="none muted">No model matches.</li>
-    </ul>
+        <h6 class="group-title" :title="g.description">
+          <i class="bar" />{{ g.label }}
+          <span class="muted mono">{{ g.models.length }}</span>
+        </h6>
+        <p class="group-desc muted">{{ g.description }}</p>
+        <ul>
+          <li
+            v-for="model in g.models"
+            :key="model.id"
+            class="item"
+            :class="{
+              on: editor.selection?.type === 'library' && editor.selection.id === model.id,
+            }"
+            draggable="true"
+            :title="model.description"
+            @click="select(model)"
+            @dragstart="drag($event, model)"
+            @dblclick="add(model)"
+          >
+            <span class="name">
+              <span class="title">{{ model.name }}</span>
+              <span class="mono muted sub">{{ model.id }}</span>
+            </span>
+            <span v-if="used[model.id]" class="count mono" title="Instances in the composition">{{
+              used[model.id]
+            }}</span>
+            <button
+              class="btn icon ghost add"
+              :title="`Add ${model.id}`"
+              :disabled="!editor.doc"
+              @click.stop="add(model)"
+            >
+              <PhPlus :size="12" />
+            </button>
+          </li>
+        </ul>
+      </section>
+      <p v-if="groups.length === 0" class="none muted">No model matches.</p>
+    </div>
     <p class="hint muted">
-      Drag a model onto the canvas, or add it. Select a model there and press Delete to remove it.
+      Click a model for its information and equations. Drag it onto the canvas, or add it.
     </p>
   </aside>
 </template>
@@ -99,7 +135,7 @@ function drag(event: DragEvent, model: LibraryModel): void {
 .lib {
   display: flex;
   flex-direction: column;
-  width: 240px;
+  width: 260px;
   min-height: 0;
   padding: 0 8px 8px;
   background: var(--panel);
@@ -131,14 +167,16 @@ function drag(event: DragEvent, model: LibraryModel): void {
 
 .kinds {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
-  margin: 8px 0 6px;
+  margin: 8px 0 4px;
 }
 
 .kinds button {
-  flex: 1;
   height: 20px;
+  padding: 0 7px;
   border: 1px solid var(--line);
+  border-bottom: 2px solid var(--kind, var(--line));
   border-radius: 3px;
   background: transparent;
   color: var(--muted);
@@ -156,23 +194,66 @@ function drag(event: DragEvent, model: LibraryModel): void {
 
 .items {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.group {
+  margin-top: 8px;
+}
+
+.group-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 4px 2px 0;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.group-title .mono {
+  margin-left: auto;
+  font-weight: 400;
+}
+
+.bar {
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--kind);
+}
+
+.group-desc {
+  margin: 1px 2px 4px 12px;
+  font-size: 10px;
+}
+
+ul {
   margin: 0;
   padding: 0;
-  overflow-y: auto;
   list-style: none;
 }
 
 .item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 4px 5px 7px;
+  gap: 6px;
+  padding: 4px 4px 4px 9px;
+  border-left: 2px solid transparent;
   border-radius: var(--radius);
-  cursor: grab;
+  cursor: pointer;
 }
 
 .item:hover {
   background: var(--raised);
+}
+
+.item.on {
+  border-left-color: var(--kind);
+  background: var(--control);
 }
 
 .name {
@@ -188,34 +269,30 @@ function drag(event: DragEvent, model: LibraryModel): void {
   text-overflow: ellipsis;
 }
 
-.desc {
-  font-size: 11px;
+.title {
+  color: var(--text);
 }
 
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex: none;
+.sub {
+  font-size: 10px;
 }
 
-.dot.cell {
-  background: var(--kind-cell);
-}
-
-.dot.tissue {
-  background: var(--kind-tissue);
-}
-
-.dot.glue {
-  background: var(--kind-glue);
+.count {
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--kind) 35%, transparent);
+  font-size: 10px;
+  line-height: 14px;
+  text-align: center;
 }
 
 .add {
   visibility: hidden;
 }
 
-.item:hover .add {
+.item:hover .add,
+.item.on .add {
   visibility: visible;
 }
 

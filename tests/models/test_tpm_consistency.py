@@ -38,7 +38,7 @@ ALLOWED = {
         "`droplets_liver` (`tg + tgd`) calculate it differently, they are two variants of "
         "one model and are not merged with each other"
     ),
-    "necrosis_trigger": "every model has its trigger, the glue `compose.necrosis_combine` combines them",
+    "necrosis_trigger": "every model has its trigger, the block `blocks.necrosis_combine` combines them",
     "f_tg_store": (
         "1 in the droplet models, below 1 in `fat_liver`, whose only TG pool holds the "
         "store which the droplets are in the other models"

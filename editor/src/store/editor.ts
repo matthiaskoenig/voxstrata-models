@@ -10,7 +10,9 @@ import type {
   CatalogPhase,
   Composition,
   CompositionFile,
+  Equations,
   Inventory,
+  LibraryInfo,
   LibraryModel,
   Message,
   ResolvedPhase,
@@ -40,7 +42,15 @@ export type Selection =
   | { type: "compartment"; id: string }
   | { type: "phase"; id: string }
   | { type: "field"; id: string }
+  | { type: "library"; id: string }
   | null;
+
+/**
+ * A piece whose equations the overview shows: the flat model of the
+ * composition, an instance, or a model of the library.
+ */
+export type Piece =
+  { type: "flat" } | { type: "instance"; id: string } | { type: "library"; id: string };
 
 /** a step of the history: the action and the document on its other side */
 interface Step {
@@ -99,6 +109,12 @@ export const useEditor = defineStore("editor", () => {
   const building = ref(false);
   const problem = ref<Message | null>(null);
   const selection = ref<Selection>(null);
+  const infos = ref<Record<string, LibraryInfo | Message>>({});
+  const equationCache = ref<Record<string, Equations | Message>>({});
+  /** the equations of the flat model, of the document of the last build */
+  const flatEquations = ref<Equations | Message | null>(null);
+  /** the piece the equation overview shows, null while it is closed */
+  const inspected = ref<Piece | null>(null);
   let generation = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -229,6 +245,8 @@ export const useEditor = defineStore("editor", () => {
     messages.value = [];
     resolvedPhases.value = [];
     flat.value = null;
+    flatEquations.value = null;
+    inspected.value = null;
   }
 
   async function open(at: string): Promise<void> {
@@ -311,6 +329,69 @@ export const useEditor = defineStore("editor", () => {
     return true;
   }
 
+  // --- library and equations -----------------------------------------------------
+
+  async function loadInfo(model: string): Promise<void> {
+    if (model in infos.value) return;
+    try {
+      const info = await rpc().call<LibraryInfo>("library.info", { model });
+      infos.value = { ...infos.value, [model]: info };
+    } catch (error) {
+      infos.value = { ...infos.value, [model]: messageOf(error) };
+    }
+  }
+
+  /** the key of the equations of a piece in the cache, null for the flat model */
+  function pieceKey(piece: Piece): string | null {
+    if (piece.type === "flat") return null;
+    if (piece.type === "library") return inventoryKey(piece.id);
+    const instance = doc.value?.instances.find((i) => i.id === piece.id);
+    return instance ? inventoryKey(instance.model, instance.args) : null;
+  }
+
+  /** the equations of a piece, undefined while they load */
+  function equationsOf(piece: Piece): Equations | Message | undefined {
+    if (piece.type === "flat") return flatEquations.value ?? undefined;
+    const key = pieceKey(piece);
+    return key === null ? undefined : equationCache.value[key];
+  }
+
+  async function loadEquations(piece: Piece): Promise<void> {
+    if (piece.type === "flat") {
+      if (!doc.value) return;
+      const mine = generation;
+      try {
+        const result = await rpc().call<Equations>("composition.equations", {
+          composition: doc.value,
+          ...(path.value ? { path: path.value } : {}),
+        });
+        if (mine === generation) flatEquations.value = result;
+      } catch (error) {
+        if (mine === generation) flatEquations.value = messageOf(error);
+      }
+      return;
+    }
+    const key = pieceKey(piece);
+    if (key === null || key in equationCache.value) return;
+    const [model, args] = key.split("|", 2) as [string, string];
+    const parsed = JSON.parse(args) as Record<string, unknown>;
+    try {
+      const result = await rpc().call<Equations>("library.equations", {
+        model,
+        ...(Object.keys(parsed).length > 0 ? { args: parsed } : {}),
+      });
+      equationCache.value = { ...equationCache.value, [key]: result };
+    } catch (error) {
+      equationCache.value = { ...equationCache.value, [key]: messageOf(error) };
+    }
+  }
+
+  /** Open the equation overview of a piece, or close it with null. */
+  function inspect(piece: Piece | null): void {
+    inspected.value = piece;
+    if (piece) void loadEquations(piece);
+  }
+
   /**
    * Remove what is selected: an instance, a join, a phase of the composition or a
    * field; unmap a compartment. Returns whether something was removed.
@@ -364,6 +445,8 @@ export const useEditor = defineStore("editor", () => {
       });
       if (mine !== generation) return;
       messages.value = result.messages;
+      flatEquations.value = null;
+      if (inspected.value?.type === "flat") void loadEquations({ type: "flat" });
       resolvedPhases.value = result.phases;
       flat.value = result.flat ?? null;
     } catch (error) {
@@ -407,6 +490,8 @@ export const useEditor = defineStore("editor", () => {
     building,
     problem,
     selection,
+    infos,
+    inspected,
     // derived
     kinds,
     inventories,
@@ -438,6 +523,10 @@ export const useEditor = defineStore("editor", () => {
     removeSelection,
     setView,
     select,
+    loadInfo,
+    equationsOf,
+    loadEquations,
+    inspect,
     build,
     save,
   };

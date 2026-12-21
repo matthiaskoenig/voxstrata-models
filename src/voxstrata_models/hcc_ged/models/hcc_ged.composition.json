@@ -2,7 +2,7 @@
   "schema": "voxstrata.model-composition/1",
   "id": "hcc_ged",
   "name": "Exclusive HCC patch imaged with gadoxetate under vascular lenvatinib",
-  "notes": "# Exclusive HCC patch imaged with gadoxetate\n\nThe vascular HCC patch (`hcc_vascular.hcc_vascular`) composed with the gadoxetate transport of the liver (`gdeobdtpa.gdeobdtpa_liver`). The host supplies free lenvatinib and gadoxetate in porous blood (mM); the plasma of the transport model is the porous blood of the patch. The glue `hcc_ged.identity_transport` makes the transport follow the patch identity: only viable patches transport, viable tumor scales its uptake by `ged_tumor_uptake` and its biliary excretion by `ged_tumor_excretion`. The transferred thyroid cancer fit remains illustrative for HCC and the gadoxetate capacities are the adopted pkdb_models liver fit; neither is an HCC calibration.",
+  "notes": "# Exclusive HCC patch imaged with gadoxetate\n\nThe vascular HCC patch (`hcc_vascular.hcc_vascular`) composed with the gadoxetate transport of the liver (`gdeobdtpa.gdeobdtpa_liver`). The host supplies free lenvatinib and gadoxetate in porous blood (mM); the plasma of the transport model is the porous blood of the patch. The adaptor `hcc_ged.identity_transport` makes the transport follow the patch identity: only viable patches transport, viable tumor scales its uptake by `ged_tumor_uptake` and its biliary excretion by `ged_tumor_excretion`. The transferred thyroid cancer fit remains illustrative for HCC and the gadoxetate capacities are the adopted pkdb_models liver fit; neither is an HCC calibration.",
   "instances": [
     {
       "id": "patch",

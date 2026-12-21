@@ -18,9 +18,10 @@
   --warn: #e0a43a;
   --error: #e5534b;
 
-  --kind-cell: #3766ac;
+  --kind-metabolism: #3766ac;
   --kind-tissue: #2f8f83;
-  --kind-glue: #9b7bd4;
+  --kind-adaptor: #9b7bd4;
+  --kind-block: #d16ba5;
   --port-compartment: #c9ced6;
   --port-species: #75b9e6;
   --port-input: #e0a43a;

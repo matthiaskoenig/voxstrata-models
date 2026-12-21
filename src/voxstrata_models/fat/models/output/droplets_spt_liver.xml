@@ -39,10 +39,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T22:10:15Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T22:42:38Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T22:10:15Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T22:42:38Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>
@@ -193,10 +193,16 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vli" sboTerm="SBO:0000290" id="Vli" name="liver" size="1.5" units="litre" constant="false">
+      <compartment metaid="join__Vli_nofat" sboTerm="SBO:0000290" id="Vli_nofat" name="liver volume no fat" size="1.5" units="litre" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The cell without its fat, the settable volume of the model. All
+species of the cell are in this volume, the fat does not dilute them.</p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vli">
+            <rdf:Description rdf:about="#join__Vli_nofat">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
@@ -209,16 +215,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="join__Vli_nofat" sboTerm="SBO:0000290" id="Vli_nofat" name="liver volume no fat" size="1.5" units="litre" constant="true">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>The cell without its fat, the settable volume of the model. All
-species of the cell are in this volume, the fat does not dilute them.</p>
-          </body>
-        </notes>
+      <compartment metaid="meta_Vli" sboTerm="SBO:0000290" id="Vli" name="liver" size="1.5" units="litre" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#join__Vli_nofat">
+            <rdf:Description rdf:about="#meta_Vli">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
@@ -597,6 +597,21 @@ scale with the model but do not contribute to the tissue budget.</p>
       </species>
     </listOfSpecies>
     <listOfParameters>
+      <parameter metaid="join__necrosis_trigger" sboTerm="SBO:0000002" id="necrosis_trigger" name="trigger of the necrosis of the cell" units="dimensionless" constant="false"/>
+      <parameter metaid="join__necrosis_k" sboTerm="SBO:0000002" id="necrosis_k" name="rate of the necrosis" value="1" units="per_min" constant="true"/>
+      <parameter metaid="join__necrosis_w" sboTerm="SBO:0000002" id="necrosis_w" name="relative width of the ramp of the necrosis trigger" value="0.05" units="dimensionless" constant="true"/>
+      <parameter metaid="join__necrosis" sboTerm="SBO:0000002" id="necrosis" name="necrosis, dead fraction of the cells [0, 1]" value="0" units="dimensionless" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Dead fraction of the cells at a point, irreversible: 1 for a trigger
+which lasts, a stable value between 0 and 1 after a transient one. The
+trigger is 0 below its threshold, so that a living cell accumulates no
+necrosis.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter metaid="join__necrosis_cause_fat" sboTerm="SBO:0000002" id="necrosis_cause_fat" name="condition for necrosis by lipotoxicity" units="dimensionless" constant="false"/>
+      <parameter metaid="join__necrosis_cause_spt" sboTerm="SBO:0000002" id="necrosis_cause_spt" name="condition for necrosis" units="dimensionless" constant="false"/>
       <parameter metaid="meta_ltx" sboTerm="SBO:0000002" id="ltx" name="lipotoxicity" value="0" units="dimensionless" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
@@ -749,18 +764,6 @@ the Arrhenius equation</p>
       <parameter metaid="meta_R" sboTerm="SBO:0000002" id="R" name="gas constant [J/mol/K]" value="8.314" units="joule_per_mole_kelvin" constant="true"/>
       <parameter metaid="meta_f_Ea" sboTerm="SBO:0000002" id="f_Ea" name="factor activation energy Ea" value="12" units="dimensionless" constant="true"/>
       <parameter metaid="meta_f_scale" sboTerm="SBO:0000002" id="f_scale" name="factor for speedup/slowdown of system" value="2" units="dimensionless" constant="true"/>
-      <parameter metaid="join__necrosis_k" sboTerm="SBO:0000002" id="necrosis_k" name="rate of the necrosis" value="1" units="per_min" constant="true"/>
-      <parameter metaid="join__necrosis_w" sboTerm="SBO:0000002" id="necrosis_w" name="relative width of the ramp of the necrosis trigger" value="0.05" units="dimensionless" constant="true"/>
-      <parameter metaid="join__necrosis" sboTerm="SBO:0000002" id="necrosis" name="necrosis, dead fraction of the cells [0, 1]" value="0" units="dimensionless" constant="false">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Dead fraction of the cells at a point, irreversible: 1 for a trigger
-which lasts, a stable value between 0 and 1 after a transient one. The
-trigger is 0 below its threshold, so that a living cell accumulates no
-necrosis.</p>
-          </body>
-        </notes>
-      </parameter>
       <parameter metaid="meta_TGDSYN_Vmax" sboTerm="SBO:0000186" id="TGDSYN_Vmax" name="rate of the TG transfer into droplets" value="0.00075" units="per_min" constant="true"/>
       <parameter metaid="meta_TGDDEG_Vmax" sboTerm="SBO:0000186" id="TGDDEG_Vmax" name="Vmax of the TG release from droplets" value="0.0103" units="mmole_per_min_l" constant="true"/>
       <parameter metaid="meta_TGDDEG_Km" sboTerm="SBO:0000027" id="TGDDEG_Km" name="Km of the TG release from droplets" value="95" units="mM" constant="true">
@@ -795,7 +798,6 @@ TG of the class.</p>
       <parameter metaid="meta_f4" sboTerm="SBO:0000002" id="f4" name="factor of the TG transfer into droplet class 4" value="1" units="dimensionless" constant="true"/>
       <parameter metaid="meta_f_temperature" sboTerm="SBO:0000002" id="f_temperature" name="temperature dependence of reaction rates" units="dimensionless" constant="false"/>
       <parameter metaid="meta_f_fat" sboTerm="SBO:0000002" id="f_fat" name="fat fraction of volume" units="dimensionless" constant="false"/>
-      <parameter metaid="join__necrosis_cause_fat" sboTerm="SBO:0000002" id="necrosis_cause_fat" name="condition for necrosis by lipotoxicity" units="dimensionless" constant="false"/>
       <parameter metaid="meta_tg1_max" sboTerm="SBO:0000002" id="tg1_max" name="free capacity of droplet class 1" units="mM" constant="false"/>
       <parameter metaid="meta_tg2_max" sboTerm="SBO:0000002" id="tg2_max" name="free capacity of droplet class 2" units="mM" constant="false"/>
       <parameter metaid="meta_tg3_max" sboTerm="SBO:0000002" id="tg3_max" name="free capacity of droplet class 3" units="mM" constant="false"/>
@@ -944,7 +946,6 @@ measured on a slide per cell.</p>
       <parameter metaid="meta_cf_protein" sboTerm="SBO:0000002" id="cf_protein" name="conversion factor for dimensionless species" value="1" units="per_mmole" constant="true"/>
       <parameter metaid="meta_T_threshold" sboTerm="SBO:0000002" id="T_threshold" name="T threshold for necrosis [mM]" value="5" units="mM" constant="true"/>
       <parameter metaid="meta_f_tpm" sboTerm="SBO:0000002" id="f_tpm" name="global flag for porous media modifications" value="0" units="dimensionless" constant="true"/>
-      <parameter metaid="join__necrosis_cause_spt" sboTerm="SBO:0000002" id="necrosis_cause_spt" name="condition for necrosis" units="dimensionless" constant="false"/>
       <parameter metaid="meta_SIM_Vmax" sboTerm="SBO:0000186" id="SIM_Vmax" name="Vmax for S import" value="NaN" units="mmole_per_min_l" constant="false"/>
       <parameter metaid="meta_SIM_Km_S" sboTerm="SBO:0000027" id="SIM_Km_S" name="Km for S import" value="0.5" units="mM" constant="true"/>
       <parameter metaid="meta_PEX_Vmax" sboTerm="SBO:0000186" id="PEX_Vmax" name="Vmax for P export" value="NaN" units="mmole_per_min_l" constant="false"/>
@@ -957,7 +958,6 @@ measured on a slide per cell.</p>
       <parameter metaid="meta_LIVER2BODY_S_flux" sboTerm="SBO:0000186" id="LIVER2BODY_S_flux" name="LIVER2BODY_S_flux" value="0" units="mmole_per_min" constant="true"/>
       <parameter metaid="meta_BODY2LIVER_P_flux" sboTerm="SBO:0000186" id="BODY2LIVER_P_flux" name="BODY2LIVER_P_flux" value="0" units="mmole_per_min" constant="true"/>
       <parameter metaid="meta_LIVER2BODY_P_flux" sboTerm="SBO:0000186" id="LIVER2BODY_P_flux" name="LIVER2BODY_P_flux" value="0" units="mmole_per_min" constant="true"/>
-      <parameter metaid="join__necrosis_trigger" sboTerm="SBO:0000002" id="necrosis_trigger" name="trigger of the necrosis of the cell" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="f_voxel_ext" name="Vext relative to reference voxel volume" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="f_voxel_tissue" name="Vli relative to reference voxel volume" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000186" id="BODY2LIVER_S_flux_ref" name="BODY2LIVER_S_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>

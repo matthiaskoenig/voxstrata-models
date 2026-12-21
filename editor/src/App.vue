@@ -5,6 +5,7 @@ import { defaultTransport } from "./api/transport";
 import InspectorPanel from "./components/InspectorPanel.vue";
 import LibraryPanel from "./components/LibraryPanel.vue";
 import TopBar from "./components/TopBar.vue";
+import EquationsOverlay from "./components/EquationsOverlay.vue";
 import ValidationBar from "./components/ValidationBar.vue";
 import { useEditor } from "./store/editor";
 import FieldsPanel from "./components/FieldsPanel.vue";
@@ -19,6 +20,8 @@ function onKey(event: KeyboardEvent): void {
   const target = event.target as HTMLElement | null;
   if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
   const mod = event.ctrlKey || event.metaKey;
+  // the equation overview handles its own keys
+  if (editor.inspected) return;
   if (mod && event.key.toLowerCase() === "z") {
     event.preventDefault();
     if (event.shiftKey) editor.redo();
@@ -78,6 +81,7 @@ onBeforeUnmount(() => {
         </div>
       </main>
       <InspectorPanel />
+      <EquationsOverlay v-if="editor.inspected" />
     </div>
     <ValidationBar />
   </div>
@@ -91,6 +95,7 @@ onBeforeUnmount(() => {
 }
 
 .body {
+  position: relative;
   display: flex;
   min-height: 0;
 }

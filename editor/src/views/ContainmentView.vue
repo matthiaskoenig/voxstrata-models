@@ -210,7 +210,7 @@ const edges = computed<Edge[]>(() => {
     const join = editor.joins.find((j) => j.id === volume.id);
     for (const member of volume.members) {
       const kept = !join || join.keep === member.instance || join.members.length < 2;
-      const kind = editor.kinds[member.instance] ?? "cell";
+      const kind = editor.kinds[member.instance] ?? "metabolism";
       const active = selected === member.instance;
       result.push({
         id: `e:${member.instance}:${volume.id}`,

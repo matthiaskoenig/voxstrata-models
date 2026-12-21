@@ -4,7 +4,7 @@ Model `droplets_iri_liver`, SBML Level 3 Version 2, read from droplets\_iri\_liv
 
 Lipid droplets of the liver with ischemia-reperfusion injury
 
-The droplet model of the liver (fat.droplets\_liver) composed with the ischemia-reperfusion model (iri.iri\_liver). The species of iri live on the volume of the cell without its fat (Vli\_nofat), the cell dies from either necrosis cause, and the glue fat.beta\_oxidation\_atp couples the beta-oxidation to oxygen and ATP.
+The droplet model of the liver (fat.droplets\_liver) composed with the ischemia-reperfusion model (iri.iri\_liver). The species of iri live on the volume of the cell without its fat (Vli\_nofat), the cell dies from either necrosis cause, and the adaptor fat.beta\_oxidation\_atp couples the beta-oxidation to oxygen and ATP.
 
 The content of this model has been carefully created in a manual research effort.
 
@@ -33,10 +33,10 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | Symbol | Id | Name | Size | Unit | Constant |
 | --- | --- | --- | --- | --- | :---: |
 | $\mathrm{Vext}$ | `Vext` | plasma | $0.1$ | l | ✓ |
-| $\mathrm{Vli}$ | `Vli` | liver |  | l |  |
 | $\mathrm{Vli}_{\mathrm{nofat}}$ | `Vli_nofat` | liver volume no fat | $1.5$ | l | ✓ |
-| $\mathrm{Vli}_{\mathrm{fat}}$ | `Vli_fat` | liver fat volume |  | l |  |
 | $\mathrm{Vmem}$ | `Vmem` | plasma membrane | $1$ | m<sup>2</sup> | ✓ |
+| $\mathrm{Vli}$ | `Vli` | liver |  | l |  |
+| $\mathrm{Vli}_{\mathrm{fat}}$ | `Vli_fat` | liver fat volume |  | l |  |
 | $\mathrm{Vvoxel}$ | `Vvoxel` | reference liver voxel volume | $1.6$ | l | ✓ |
 
 ## Species
@@ -44,8 +44,11 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | Symbol | Id | Name | Compartment | Value | Unit | Properties |
 | --- | --- | --- | --- | --- | --- | --- |
 | $\mathrm{ins}_{\mathrm{ext}}$ | `ins_ext` | insulin | $\mathrm{Vext}$ | $5 \times 10^{-7}$ | mmol/l | concentration |
-| $\mathrm{ffa}_{\mathrm{ext}}$ | `ffa_ext` | FFA (plasma) | $\mathrm{Vext}$ | $1$ | mmol/l | concentration |
 | $\mathrm{ffa}$ | `ffa` | FFA | $\mathrm{Vli}_{\mathrm{nofat}}$ | $1$ | mmol/l | concentration |
+| $o_{2}$ | `o2` | dioxygen (liver) | $\mathrm{Vli}_{\mathrm{nofat}}$ | $1.2$ | mmol/l | concentration |
+| $\mathrm{atp}$ | `atp` | ATP (liver) | $\mathrm{Vli}_{\mathrm{nofat}}$ | $3$ | mmol/l | concentration |
+| $\mathrm{adp}$ | `adp` | ADP | $\mathrm{Vli}_{\mathrm{nofat}}$ | $1$ | mmol/l | concentration |
+| $\mathrm{ffa}_{\mathrm{ext}}$ | `ffa_ext` | FFA (plasma) | $\mathrm{Vext}$ | $1$ | mmol/l | concentration |
 | $\mathrm{acoa}$ | `acoa` | acetyl-CoA | $\mathrm{Vli}_{\mathrm{nofat}}$ | $0.1$ | mmol/l | concentration, boundary |
 | $\mathrm{vldl}_{\mathrm{ext}}$ | `vldl_ext` | VLDL (plasma) | $\mathrm{Vext}$ | $0$ | mmol/l | concentration |
 | $\mathrm{dg}$ | `dg` | DG | $\mathrm{Vli}_{\mathrm{nofat}}$ | $0.8$ | mmol/l | concentration |
@@ -60,14 +63,11 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{glc}_{\mathrm{ext}}$ | `glc_ext` | D-glucose (plasma) | $\mathrm{Vext}$ | $5$ | mmol/l | concentration |
 | $\mathrm{glc}$ | `glc` | D-glucose (liver) | $\mathrm{Vli}_{\mathrm{nofat}}$ | $5$ | mmol/l | concentration |
 | $\mathrm{o2}_{\mathrm{ext}}$ | `o2_ext` | dioxygen (plasma) | $\mathrm{Vext}$ | $1.2$ | mmol/l | concentration |
-| $o_{2}$ | `o2` | dioxygen (liver) | $\mathrm{Vli}_{\mathrm{nofat}}$ | $1.2$ | mmol/l | concentration |
 | $\mathrm{lac}_{\mathrm{ext}}$ | `lac_ext` | D-lactate (plasma) | $\mathrm{Vext}$ | $1$ | mmol/l | concentration |
 | $\mathrm{lac}$ | `lac` | D-lactate (liver) | $\mathrm{Vli}_{\mathrm{nofat}}$ | $1$ | mmol/l | concentration |
 | $\mathrm{alt}_{\mathrm{ext}}$ | `alt_ext` | ALT | $\mathrm{Vext}$ | $0$ | mmol/l | concentration |
 | $\mathrm{ast}_{\mathrm{ext}}$ | `ast_ext` | AST | $\mathrm{Vext}$ | $0$ | mmol/l | concentration |
 | $\mathrm{pyr}$ | `pyr` | D-pyruvate (liver) | $\mathrm{Vli}_{\mathrm{nofat}}$ | $0.8$ | mmol/l | concentration |
-| $\mathrm{atp}$ | `atp` | ATP (liver) | $\mathrm{Vli}_{\mathrm{nofat}}$ | $3$ | mmol/l | concentration |
-| $\mathrm{adp}$ | `adp` | ADP | $\mathrm{Vli}_{\mathrm{nofat}}$ | $1$ | mmol/l | concentration |
 | $\mathrm{nadh}$ | `nadh` | NADH | $\mathrm{Vli}_{\mathrm{nofat}}$ | $3.9$ | mmol/l | concentration |
 | $\mathrm{nad}$ | `nad` | NAD | $\mathrm{Vli}_{\mathrm{nofat}}$ | $0.1$ | mmol/l | concentration |
 | $\mathrm{ros}$ | `ros` | reactive oxygen species (ROS) | $\mathrm{Vli}_{\mathrm{nofat}}$ | $0$ | mmol/l | concentration |
@@ -78,6 +78,20 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 
 | Symbol | Id | Name | Value | Unit | Constant |
 | --- | --- | --- | --- | --- | :---: |
+| $\mathrm{necrosis}_{\mathrm{trigger}}$ | `necrosis_trigger` | trigger of the necrosis of the cell |  | \- |  |
+| $f_{\mathrm{o2}}$ | `f_o2` | oxygen factor of the beta-oxidation |  | \- |  |
+| $f_{\mathrm{adp}}$ | `f_adp` | ADP factor of the beta-oxidation |  | \- |  |
+| $\mathrm{temperature}$ | `temperature` | temperature \[K\] | $310.15$ | K | ✓ |
+| $\mathrm{temperature}_{\mathrm{ref}}$ | `temperature_ref` | reference temperature (37°C) \[K\] | $310.15$ | K | ✓ |
+| $R$ | `R` | gas constant \[J/mol/K\] | $8.314$ | kg·m<sup>2</sup>/s<sup>2</sup>/mol/K | ✓ |
+| $f_{\mathrm{Ea}}$ | `f_Ea` | factor activation energy Ea | $12$ | \- | ✓ |
+| $f_{\mathrm{scale}}$ | `f_scale` | factor for speedup/slowdown of system | $2$ | \- | ✓ |
+| $\mathrm{necrosis}_{\mathrm{k}}$ | `necrosis_k` | rate of the necrosis | $1$ | 1/min | ✓ |
+| $\mathrm{necrosis}_{\mathrm{w}}$ | `necrosis_w` | relative width of the ramp of the necrosis trigger | $0.05$ | \- | ✓ |
+| $\mathrm{necrosis}$ | `necrosis` | necrosis, dead fraction of the cells \[0, 1\] | $0$ | \- |  |
+| $f_{\mathrm{temperature}}$ | `f_temperature` | temperature dependence of reaction rates |  | \- |  |
+| $\mathrm{necrosis}_{\mathrm{cause\_fat}}$ | `necrosis_cause_fat` | condition for necrosis by lipotoxicity |  | \- |  |
+| $\mathrm{necrosis}_{\mathrm{cause\_iri}}$ | `necrosis_cause_iri` | condition for necrosis depending on ATP |  | \- |  |
 | $\mathrm{ltx}$ | `ltx` | lipotoxicity | $0$ | \- |  |
 | $\mathrm{ltx}_{\mathrm{threshold}}$ | `ltx_threshold` | lipotoxicity threshold of the necrosis | $1$ | \- | ✓ |
 | $\mathrm{LTX}_{\mathrm{k}}$ | `LTX_k` | rate of the lipotoxicity by DG and by FFA | $0.0004$ | 1/min | ✓ |
@@ -94,14 +108,6 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $f_{\mathrm{ir}}$ | `f_ir` | insulin resistance \[0 (sensitive), 1 (resistant)\] | $0$ | \- | ✓ |
 | $f_{\mathrm{ins\_inhibition}}$ | `f_ins_inhibition` | f\_ins\_inhibition |  | \- |  |
 | $\mathrm{tg}_{\mathrm{vbar}}$ | `tg_vbar` | molar volume of TG | $0.000973$ | l/mmol | ✓ |
-| $\mathrm{temperature}$ | `temperature` | temperature \[K\] | $310.15$ | K | ✓ |
-| $\mathrm{temperature}_{\mathrm{ref}}$ | `temperature_ref` | reference temperature (37°C) \[K\] | $310.15$ | K | ✓ |
-| $R$ | `R` | gas constant \[J/mol/K\] | $8.314$ | kg·m<sup>2</sup>/s<sup>2</sup>/mol/K | ✓ |
-| $f_{\mathrm{Ea}}$ | `f_Ea` | factor activation energy Ea | $12$ | \- | ✓ |
-| $f_{\mathrm{scale}}$ | `f_scale` | factor for speedup/slowdown of system | $2$ | \- | ✓ |
-| $\mathrm{necrosis}_{\mathrm{k}}$ | `necrosis_k` | rate of the necrosis | $1$ | 1/min | ✓ |
-| $\mathrm{necrosis}_{\mathrm{w}}$ | `necrosis_w` | relative width of the ramp of the necrosis trigger | $0.05$ | \- | ✓ |
-| $\mathrm{necrosis}$ | `necrosis` | necrosis, dead fraction of the cells \[0, 1\] | $0$ | \- |  |
 | $\mathrm{TGDSYN}_{\mathrm{Vmax}}$ | `TGDSYN_Vmax` | rate of the TG transfer into droplets | $0.00075$ | 1/min | ✓ |
 | $\mathrm{TGDDEG}_{\mathrm{Vmax}}$ | `TGDDEG_Vmax` | Vmax of the TG release from droplets | $0.0103$ | mmol/min/l | ✓ |
 | $\mathrm{TGDDEG}_{\mathrm{Km}}$ | `TGDDEG_Km` | Km of the TG release from droplets | $95$ | mmol/l | ✓ |
@@ -120,9 +126,7 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $f_{3}$ | `f3` | factor of the TG transfer into droplet class 3 | $1$ | \- | ✓ |
 | $f_{34}$ | `f34` | factor of the droplet fusion 3 to 4 | $0.5$ | \- | ✓ |
 | $f_{4}$ | `f4` | factor of the TG transfer into droplet class 4 | $1$ | \- | ✓ |
-| $f_{\mathrm{temperature}}$ | `f_temperature` | temperature dependence of reaction rates |  | \- |  |
 | $f_{\mathrm{fat}}$ | `f_fat` | fat fraction of volume |  | \- |  |
-| $\mathrm{necrosis}_{\mathrm{cause\_fat}}$ | `necrosis_cause_fat` | condition for necrosis by lipotoxicity |  | \- |  |
 | $\mathrm{tg1}_{\mathrm{max}}$ | `tg1_max` | free capacity of droplet class 1 |  | mmol/l |  |
 | $\mathrm{tg2}_{\mathrm{max}}$ | `tg2_max` | free capacity of droplet class 2 |  | mmol/l |  |
 | $\mathrm{tg3}_{\mathrm{max}}$ | `tg3_max` | free capacity of droplet class 3 |  | mmol/l |  |
@@ -153,7 +157,6 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{TGDEG}_{\mathrm{Vmax}}$ | `TGDEG_Vmax` | rate of the TG degradation | $8 \times 10^{-5}$ | 1/min | ✓ |
 | $\mathrm{necrosis}_{\mathrm{atp\_threshold}}$ | `necrosis_atp_threshold` | E50 ATP threshold for necrosis to occur \[mM\] | $0.1$ | mmol/l | ✓ |
 | $\mathrm{PROTEINR}_{\mathrm{k}}$ | `PROTEINR_k` | Vmax protein release | $0.2$ | 1/min | ✓ |
-| $\mathrm{necrosis}_{\mathrm{cause\_iri}}$ | `necrosis_cause_iri` | condition for necrosis depending on ATP |  | \- |  |
 | $\mathrm{GLCIM}_{\mathrm{Vmax}}$ | `GLCIM_Vmax` | Vmax S import | $100$ | mmol/min/l | ✓ |
 | $\mathrm{GLCIM}_{\mathrm{Km\_glc}}$ | `GLCIM_Km_glc` | Km S import | $0.1$ | mmol/l | ✓ |
 | $\mathrm{O2IM}_{\mathrm{Vmax}}$ | `O2IM_Vmax` | Vmax O2 import | $100$ | mmol/min/l | ✓ |
@@ -183,11 +186,8 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{ROSP}_{\mathrm{Vmax}}$ | `ROSP_Vmax` | Vmax factor oxidative phosphorylation | $0.005$ | mmol/min/l | ✓ |
 | $\mathrm{ros}_{\mathrm{o2\_threshold}}$ | `ros_o2_threshold` | O2 threshold for ROS production \[mM\] | $0.1$ | mmol/l | ✓ |
 | $\mathrm{ros}_{\mathrm{o2\_w}}$ | `ros_o2_w` | relative width of the ramp of the O2 threshold for ROS | $0.001$ | \- | ✓ |
-| $\mathrm{necrosis}_{\mathrm{trigger}}$ | `necrosis_trigger` | trigger of the necrosis of the cell |  | \- |  |
 | $\mathrm{BOX}_{\mathrm{Km\_o2}}$ | `BOX_Km_o2` | Km oxygen of BOX | $0.05$ | mmol/l | ✓ |
-| $f_{\mathrm{o2}}$ | `f_o2` | oxygen factor of the beta-oxidation |  | \- |  |
 | $\mathrm{BOX}_{\mathrm{Km\_adp}}$ | `BOX_Km_adp` | Km ADP of BOX | $0.05$ | mmol/l | ✓ |
-| $f_{\mathrm{adp}}$ | `f_adp` | ADP factor of the beta-oxidation |  | \- |  |
 | $\mathrm{BOXATP}_{\mathrm{f}}$ | `BOXATP_f` | factor of the ATP of the beta-oxidation | $0.001$ | \- | ✓ |
 | $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vext relative to reference voxel volume |  | \- |  |
 | $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | Vli relative to reference voxel volume |  | \- |  |
@@ -201,8 +201,11 @@ $$
 \mathrm{Vext} &= 0.1 \cdot \frac{\mathrm{Vvoxel}}{1.6} \\[1ex]
 \mathrm{Vli}_{\mathrm{nofat}} &= 1.5 \cdot \frac{\mathrm{Vvoxel}}{1.6} \\[1ex]
 \mathrm{ins}_{\mathrm{ext}} &= 5 \times 10^{-7} \\[1ex]
-\mathrm{ffa}_{\mathrm{ext}} &= 1 \\[1ex]
 \mathrm{ffa} &= 1 \\[1ex]
+o_{2} &= 1.2 \\[1ex]
+\mathrm{atp} &= 3 \\[1ex]
+\mathrm{adp} &= 1 \\[1ex]
+\mathrm{ffa}_{\mathrm{ext}} &= 1 \\[1ex]
 \mathrm{vldl}_{\mathrm{ext}} &= 0 \\[1ex]
 \mathrm{dg} &= 0.8 \\[1ex]
 \mathrm{tg} &= 0.8 \\[1ex]
@@ -213,21 +216,18 @@ $$
 \mathrm{glc}_{\mathrm{ext}} &= 5 \\[1ex]
 \mathrm{glc} &= 5 \\[1ex]
 \mathrm{o2}_{\mathrm{ext}} &= 1.2 \\[1ex]
-o_{2} &= 1.2 \\[1ex]
 \mathrm{lac}_{\mathrm{ext}} &= 1 \\[1ex]
 \mathrm{lac} &= 1 \\[1ex]
 \mathrm{alt}_{\mathrm{ext}} &= 0 \\[1ex]
 \mathrm{ast}_{\mathrm{ext}} &= 0 \\[1ex]
 \mathrm{pyr} &= 0.8 \\[1ex]
-\mathrm{atp} &= 3 \\[1ex]
-\mathrm{adp} &= 1 \\[1ex]
 \mathrm{nadh} &= 3.9 \\[1ex]
 \mathrm{nad} &= 0.1 \\[1ex]
 \mathrm{ros} &= 0 \\[1ex]
 \mathrm{alt} &= 1 \\[1ex]
 \mathrm{ast} &= 0.7 \\[1ex]
-\mathrm{ltx} &= 0 \\[1ex]
-\mathrm{necrosis} &= 0
+\mathrm{necrosis} &= 0 \\[1ex]
+\mathrm{ltx} &= 0
 \end{aligned}
 $$
 
@@ -357,10 +357,13 @@ The states change in time with the rates of the reactions and the rate rules:
 $$
 \begin{aligned}
 \frac{\mathrm{d} \,\mathrm{ins}_{\mathrm{ext}}}{\mathrm{d} t} &= \frac{-v_{\mathrm{INSCL}}}{\mathrm{Vext}} \\[1ex]
-\frac{\mathrm{d} \,\mathrm{ffa}_{\mathrm{ext}}}{\mathrm{d} t} &= \frac{-v_{\mathrm{FFAIM}}}{\mathrm{Vext}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{ffa}}{\mathrm{d} t} &= \frac{1}{\mathrm{Vli}_{\mathrm{nofat}}} \Bigl( v_{\mathrm{FFAIM}} + v_{\mathrm{DNL}} - v_{\mathrm{BOX}} - 2 \cdot v_{\mathrm{DGSYN}} \\
 &\quad {} - v_{\mathrm{TGSYN}} + 3 \cdot v_{\mathrm{TGDEG}} + 3 \cdot v_{\mathrm{TGLIP1}} + 3 \cdot v_{\mathrm{TGLIP2}} \\
 &\quad {} + 3 \cdot v_{\mathrm{TGLIP3}} + 3 \cdot v_{\mathrm{LIPOPH3}} + 3 \cdot v_{\mathrm{TGLIP4}} + 3 \cdot v_{\mathrm{LIPOPH4}} \Bigr) \\[1ex]
+\frac{\mathrm{d} o_{2}}{\mathrm{d} t} &= \frac{v_{\mathrm{O2IM}} - 0.5 \cdot v_{\mathrm{OXPHOS}} - 23 \cdot v_{\mathrm{BOXATP}}}{\mathrm{Vli}_{\mathrm{nofat}}} \\[1ex]
+\frac{\mathrm{d} \,\mathrm{atp}}{\mathrm{d} t} &= \frac{2 \cdot v_{\mathrm{GLC2PYR}} - v_{\mathrm{ATPU}} + 3 \cdot v_{\mathrm{OXPHOS}} + 106 \cdot v_{\mathrm{BOXATP}}}{\mathrm{Vli}_{\mathrm{nofat}}} \\[1ex]
+\frac{\mathrm{d} \,\mathrm{adp}}{\mathrm{d} t} &= \frac{-2 \cdot v_{\mathrm{GLC2PYR}} + v_{\mathrm{ATPU}} - 3 \cdot v_{\mathrm{OXPHOS}} - 106 \cdot v_{\mathrm{BOXATP}}}{\mathrm{Vli}_{\mathrm{nofat}}} \\[1ex]
+\frac{\mathrm{d} \,\mathrm{ffa}_{\mathrm{ext}}}{\mathrm{d} t} &= \frac{-v_{\mathrm{FFAIM}}}{\mathrm{Vext}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{vldl}_{\mathrm{ext}}}{\mathrm{d} t} &= \frac{v_{\mathrm{VLDLS}} - v_{\mathrm{VLDLCL}}}{\mathrm{Vext}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{dg}}{\mathrm{d} t} &= \frac{v_{\mathrm{DGSYN}} - v_{\mathrm{TGSYN}}}{\mathrm{Vli}_{\mathrm{nofat}}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{tg}}{\mathrm{d} t} &= \frac{1}{\mathrm{Vli}_{\mathrm{nofat}}} \Bigl( v_{\mathrm{TGSYN}} - v_{\mathrm{VLDLS}} - v_{\mathrm{TGDEG}} - v_{\mathrm{TGDSYN\_v1}} \\
@@ -375,20 +378,17 @@ $$
 \frac{\mathrm{d} \,\mathrm{glc}_{\mathrm{ext}}}{\mathrm{d} t} &= \frac{-v_{\mathrm{GLCIM}}}{\mathrm{Vext}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{glc}}{\mathrm{d} t} &= \frac{v_{\mathrm{GLCIM}} - v_{\mathrm{GLC2PYR}}}{\mathrm{Vli}_{\mathrm{nofat}}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{o2}_{\mathrm{ext}}}{\mathrm{d} t} &= \frac{-v_{\mathrm{O2IM}}}{\mathrm{Vext}} \\[1ex]
-\frac{\mathrm{d} o_{2}}{\mathrm{d} t} &= \frac{v_{\mathrm{O2IM}} - 0.5 \cdot v_{\mathrm{OXPHOS}} - 23 \cdot v_{\mathrm{BOXATP}}}{\mathrm{Vli}_{\mathrm{nofat}}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{lac}_{\mathrm{ext}}}{\mathrm{d} t} &= \frac{v_{\mathrm{LACEX}}}{\mathrm{Vext}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{lac}}{\mathrm{d} t} &= \frac{-v_{\mathrm{LACEX}} + v_{\mathrm{LDH}}}{\mathrm{Vli}_{\mathrm{nofat}}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{alt}_{\mathrm{ext}}}{\mathrm{d} t} &= \frac{v_{\mathrm{ALTR}}}{\mathrm{Vext}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{ast}_{\mathrm{ext}}}{\mathrm{d} t} &= \frac{v_{\mathrm{ASTR}}}{\mathrm{Vext}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{pyr}}{\mathrm{d} t} &= \frac{v_{\mathrm{GLC2PYR}} - v_{\mathrm{LDH}} - v_{\mathrm{TCA}}}{\mathrm{Vli}_{\mathrm{nofat}}} \\[1ex]
-\frac{\mathrm{d} \,\mathrm{atp}}{\mathrm{d} t} &= \frac{2 \cdot v_{\mathrm{GLC2PYR}} - v_{\mathrm{ATPU}} + 3 \cdot v_{\mathrm{OXPHOS}} + 106 \cdot v_{\mathrm{BOXATP}}}{\mathrm{Vli}_{\mathrm{nofat}}} \\[1ex]
-\frac{\mathrm{d} \,\mathrm{adp}}{\mathrm{d} t} &= \frac{-2 \cdot v_{\mathrm{GLC2PYR}} + v_{\mathrm{ATPU}} - 3 \cdot v_{\mathrm{OXPHOS}} - 106 \cdot v_{\mathrm{BOXATP}}}{\mathrm{Vli}_{\mathrm{nofat}}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{nadh}}{\mathrm{d} t} &= \frac{6 \cdot v_{\mathrm{TCA}} - v_{\mathrm{OXPHOS}}}{\mathrm{Vli}_{\mathrm{nofat}}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{nad}}{\mathrm{d} t} &= \frac{-6 \cdot v_{\mathrm{TCA}} + v_{\mathrm{OXPHOS}}}{\mathrm{Vli}_{\mathrm{nofat}}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{ros}}{\mathrm{d} t} &= \frac{v_{\mathrm{ROSP}} - v_{\mathrm{ROSD}}}{\mathrm{Vli}_{\mathrm{nofat}}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{alt}}{\mathrm{d} t} &= \frac{-v_{\mathrm{ALTR}}}{\mathrm{Vli}_{\mathrm{nofat}}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{ast}}{\mathrm{d} t} &= \frac{-v_{\mathrm{ASTR}}}{\mathrm{Vli}_{\mathrm{nofat}}} \\[1ex]
-\frac{\mathrm{d} \,\mathrm{ltx}}{\mathrm{d} t} &= f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathopen{}\left(\frac{\mathrm{LTX}_{\mathrm{k}} \cdot \mathrm{dg}}{\mathrm{dg} + \mathrm{LTX}_{\mathrm{Km}}} + \frac{\mathrm{LTX}_{\mathrm{k}} \cdot \mathrm{ffa}}{\mathrm{ffa} + \mathrm{LTX}_{\mathrm{Km}}} - \mathrm{LTX}_{\mathrm{kr}} \cdot \mathrm{ltx}\right) \qquad \text{(rate rule)} \\[1ex]
-\frac{\mathrm{d} \,\mathrm{necrosis}}{\mathrm{d} t} &= \mathrm{necrosis}_{\mathrm{k}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{necrosis}_{\mathrm{trigger}} \qquad \text{(rate rule)}
+\frac{\mathrm{d} \,\mathrm{necrosis}}{\mathrm{d} t} &= \mathrm{necrosis}_{\mathrm{k}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{necrosis}_{\mathrm{trigger}} \qquad \text{(rate rule)} \\[1ex]
+\frac{\mathrm{d} \,\mathrm{ltx}}{\mathrm{d} t} &= f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathopen{}\left(\frac{\mathrm{LTX}_{\mathrm{k}} \cdot \mathrm{dg}}{\mathrm{dg} + \mathrm{LTX}_{\mathrm{Km}}} + \frac{\mathrm{LTX}_{\mathrm{k}} \cdot \mathrm{ffa}}{\mathrm{ffa} + \mathrm{LTX}_{\mathrm{Km}}} - \mathrm{LTX}_{\mathrm{kr}} \cdot \mathrm{ltx}\right) \qquad \text{(rate rule)}
 \end{aligned}
 $$

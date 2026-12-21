@@ -1,11 +1,15 @@
 """The comp document of a composition and its flat model.
 
-The document has a model definition per instance, a submodel per instance and a
-top-level placeholder per join: the placeholder is replaced by the kept member
-(`comp:replacedBy`) and replaces the other members (`comp:replacedElement`), whose
-rules and initial assignments of the element are deleted (`comp:deletion`). libsbml
-flattens the document; the flat model gets the ids of the submodels back, without the
-prefixes `<instance>__` of the flattening.
+The document has a model definition per instance, a submodel per instance and an
+element of the top model per join. The submodels are equal members of the top model:
+the element of the top model is the definition, a copy of the element of the member
+the join takes it from, and replaces the element of every member alike
+(`comp:replacedElement`). The rules and initial assignments of the element are
+deleted (`comp:deletion`) in every member but the one with the definition. A reaction
+or a function definition cannot be copied into the top model, the element of the
+member replaces its placeholder (`comp:replacedBy`). libsbml flattens the document;
+the flat model gets the ids of the submodels back, without the prefixes
+`<instance>__` of the flattening.
 """
 
 import re
@@ -23,7 +27,6 @@ from voxstrata_models.compose.format import (
 )
 from voxstrata_models.compose.library import (
     LIBRARY,
-    Kind,
     LibraryModel,
     instance_document,
 )
@@ -168,7 +171,7 @@ def plan(
         raise CompositionError(messages)
 
     order = [i.id for i in composition.instances]
-    glue = {i.id for i in composition.instances if library[i.model].kind == Kind.GLUE}
+    coupling = {i.id for i in composition.instances if library[i.model].kind.couples}
     index = {sid: elements(doc) for sid, doc in documents.items()}
     claimed: dict[tuple[str, str], str] = {}
     joins: list[ResolvedJoin] = []
@@ -252,13 +255,13 @@ def plan(
             continue
         if len(holders) < 2:
             continue
-        keep = next((h for h in holders if h not in glue), holders[0])
+        keep = next((h for h in holders if h not in coupling), holders[0])
         if composition.auto_join == AutoJoin.EQUAL:
             reference = definition(index[keep][sid], documents[keep].getModel())
             others = [
                 h
                 for h in holders
-                if h not in glue
+                if h not in coupling
                 and h != keep
                 and definition(index[h][sid], documents[h].getModel()) != reference
             ]
@@ -334,46 +337,55 @@ def _reference(
         sbase_ref.setIdRef(sid)
 
 
-def _placeholder(
+def _top_element(
     top: libsbml.Model, element: libsbml.SBase, sid: str, compartment: str | None
-) -> libsbml.SBase:
-    """Add the top-level placeholder of a join, of the class of the kept element.
+) -> tuple[libsbml.SBase, bool]:
+    """Add the element of the top model of a join and say whether it is the definition.
 
-    The kept element replaces the placeholder (`comp:replacedBy`), so the placeholder
-    holds only the attributes which make it valid.
+    A compartment, a species or a parameter of the top model is the definition: a
+    copy of the element of the member the join takes the definition from, which
+    replaces the element of every member alike (`comp:replacedElement`), so that the
+    submodels are equal members of the top model. A reaction or a function
+    definition refers to elements of its own submodel, it cannot be copied into the
+    top model: its element of the top model is a placeholder, which the element of
+    the member replaces (`comp:replacedBy`).
     """
-    placeholder: libsbml.SBase
-    if isinstance(element, libsbml.Compartment):
-        placeholder = top.createCompartment()
-        placeholder.setConstant(element.getConstant())
-        if element.isSetSpatialDimensions():
-            placeholder.setSpatialDimensions(element.getSpatialDimensions())
-        if element.isSetUnits():
-            placeholder.setUnits(element.getUnits())
-    elif isinstance(element, libsbml.Species):
-        placeholder = top.createSpecies()
-        placeholder.setCompartment(compartment)
-        placeholder.setHasOnlySubstanceUnits(element.getHasOnlySubstanceUnits())
-        placeholder.setBoundaryCondition(element.getBoundaryCondition())
-        placeholder.setConstant(element.getConstant())
-        if element.isSetSubstanceUnits():
-            placeholder.setSubstanceUnits(element.getSubstanceUnits())
-    elif isinstance(element, libsbml.Parameter):
-        placeholder = top.createParameter()
-        placeholder.setConstant(element.getConstant())
-        if element.isSetUnits():
-            placeholder.setUnits(element.getUnits())
+    metaid = f"join__{sid}"
+    copied = isinstance(
+        element, (libsbml.Compartment, libsbml.Species, libsbml.Parameter)
+    )
+    result: libsbml.SBase
+    if copied:
+        # the copy gets its id before it is added: the id of the member may be taken
+        copy = element.clone()
+        copy.setId(sid)
+        copy.setMetaId(metaid)
+        if isinstance(copy, libsbml.Compartment):
+            top.addCompartment(copy)
+            result = top.getCompartment(sid)
+        elif isinstance(copy, libsbml.Species):
+            copy.setCompartment(compartment)
+            top.addSpecies(copy)
+            result = top.getSpecies(sid)
+        else:
+            top.addParameter(copy)
+            result = top.getParameter(sid)
+        if result.getPlugin("comp") is None:
+            # the copy of an element of a document without comp
+            result.enablePackageInternal(
+                libsbml.CompExtension.getXmlnsL3V1V1(), "comp", True
+            )
     elif isinstance(element, libsbml.Reaction):
-        placeholder = top.createReaction()
-        placeholder.setReversible(False)
+        result = top.createReaction()
+        result.setReversible(False)
     elif isinstance(element, libsbml.FunctionDefinition):
-        placeholder = top.createFunctionDefinition()
-        placeholder.setMath(element.getMath())
+        result = top.createFunctionDefinition()
+        result.setMath(element.getMath())
     else:
         raise TypeError(f"An element of {type(element).__name__} cannot be joined.")
-    placeholder.setId(sid)
-    placeholder.setMetaId(f"join__{sid}")
-    return placeholder
+    result.setId(sid)
+    result.setMetaId(metaid)
+    return result, copied
 
 
 def comp_document(plan: Plan) -> libsbml.SBMLDocument:
@@ -443,17 +455,21 @@ def comp_document(plan: Plan) -> libsbml.SBMLDocument:
         compartment = None
         if isinstance(kept, libsbml.Species):
             compartment = kept_compartment[join.keep, kept.getCompartment()]
-        placeholder = _placeholder(top, kept, join.id, compartment)
-        plugin = placeholder.getPlugin("comp")
-        replaced_by = plugin.createReplacedBy()
-        replaced_by.setSubmodelRef(plan.submodels[join.keep])
-        _reference(replaced_by, definitions[join.keep], join.members[join.keep])
+        element, is_definition = _top_element(top, kept, join.id, compartment)
+        plugin = element.getPlugin("comp")
+        if not is_definition:
+            replaced_by = plugin.createReplacedBy()
+            replaced_by.setSubmodelRef(plan.submodels[join.keep])
+            _reference(replaced_by, definitions[join.keep], join.members[join.keep])
         for instance, sid in join.members.items():
-            if instance == join.keep:
+            if instance == join.keep and not is_definition:
                 continue
             replaced = plugin.createReplacedElement()
             replaced.setSubmodelRef(plan.submodels[instance])
             _reference(replaced, definitions[instance], sid)
+            if instance == join.keep:
+                # the rules of the member with the definition define the element
+                continue
             definition = definitions[instance]
             doomed = [r for r in definition.getListOfRules() if r.getVariable() == sid]
             doomed.extend(

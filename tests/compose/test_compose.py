@@ -62,10 +62,12 @@ def mmole_species(sid: str, compartment: str, **kwargs: object) -> Species:
     )
 
 
-def library(*models: Model, glue: tuple[Model, ...] = ()) -> dict[str, LibraryModel]:
+def library(
+    *models: Model, adaptors: tuple[Model, ...] = ()
+) -> dict[str, LibraryModel]:
     """Get a library of the models, by their ids."""
-    entries = [LibraryModel(m.sid, Kind.CELL, m.sid, m) for m in models]
-    entries.extend(LibraryModel(m.sid, Kind.GLUE, m.sid, m) for m in glue)
+    entries = [LibraryModel(m.sid, Kind.METABOLISM, m.sid, m.sid, m) for m in models]
+    entries.extend(LibraryModel(m.sid, Kind.ADAPTOR, m.sid, m.sid, m) for m in adaptors)
     return {entry.id: entry for entry in entries}
 
 
@@ -235,7 +237,7 @@ def test_conflicting_initial_assignments_are_errors() -> None:
 
 
 @pytest.mark.parametrize(
-    "model", sorted(k for k, e in LIBRARY.items() if e.kind == Kind.CELL)
+    "model", sorted(k for k, e in LIBRARY.items() if not e.kind.couples)
 )
 def test_model_with_its_copy_has_each_element_once(model: str) -> None:
     """A model composed with its copy has each reaction and species once."""
@@ -385,7 +387,7 @@ def test_necrosis_combines_three_causes(tmp_path: Path) -> None:
                 *({"id": f"m{k}", "model": f"m{k}"} for k in (1, 2, 3)),
                 {
                     "id": "necrosis",
-                    "model": "compose.necrosis_combine",
+                    "model": "blocks.necrosis_combine",
                     "args": {"causes": ["m1", "m2", "m3"]},
                 },
             ],
@@ -395,7 +397,7 @@ def test_necrosis_combines_three_causes(tmp_path: Path) -> None:
     )
     models = {
         **library(*(necrosis_part(f"m{k}", f"thr{k}") for k in (1, 2, 3))),
-        "compose.necrosis_combine": LIBRARY["compose.necrosis_combine"],
+        "blocks.necrosis_combine": LIBRARY["blocks.necrosis_combine"],
     }
     path = write_document(build(c, library=models).flat, tmp_path / "composed.xml")
     r = simulation.load_model(path)
@@ -421,7 +423,7 @@ def test_all_cell_models_compose(tmp_path: Path) -> None:
     instances.append(
         {
             "id": "necrosis",
-            "model": "compose.necrosis_combine",
+            "model": "blocks.necrosis_combine",
             "args": {"causes": ["fat", "apap", "iri", "spt"]},
         }
     )
@@ -514,5 +516,5 @@ def test_library_models_build() -> None:
     from voxstrata_models.compose.library import instance_document
 
     for entry in LIBRARY.values():
-        args = {"causes": ["a", "b"]} if entry.parameters else None
+        args = {"causes": ["a", "b"]} if entry.id == "blocks.necrosis_combine" else None
         assert instance_document(entry, args).getModel() is not None, entry.id

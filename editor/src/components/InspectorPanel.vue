@@ -1,10 +1,19 @@
 <script setup lang="ts">
-import { PhLinkBreak, PhPlus, PhTrash, PhWaveform } from "@phosphor-icons/vue";
+import {
+  PhCaretDown,
+  PhCaretRight,
+  PhFunction,
+  PhLinkBreak,
+  PhPlus,
+  PhTrash,
+  PhWaveform,
+} from "@phosphor-icons/vue";
 import { computed, ref, watch } from "vue";
 
-import type { Composition, Field } from "../api/types";
+import type { Composition, Field, LibraryInfo } from "../api/types";
 import {
   type Target,
+  addInstance,
   bindField,
   connect,
   disconnect,
@@ -19,7 +28,8 @@ import {
   updateField,
   updatePhase,
 } from "../model/composition";
-import { KIND_COLOR } from "../model/ui";
+import { KINDS, KIND_COLOR } from "../model/ui";
+import { sanitize } from "../model/notes";
 import PortShape from "./nodes/PortShape.vue";
 import { useEditor } from "../store/editor";
 
@@ -37,6 +47,55 @@ function setDocField(key: "id" | "name" | "notes", value: string): void {
     else delete next[key];
     return next;
   }, `Set the ${key} of the composition`);
+}
+
+// --- library model ---------------------------------------------------------------
+
+const libraryModel = computed(() =>
+  selection.value?.type === "library"
+    ? editor.library.find((m) => m.id === selection.value?.id)
+    : undefined,
+);
+const libraryInfo = computed<LibraryInfo | undefined>(() => {
+  const info = libraryModel.value ? editor.infos[libraryModel.value.id] : undefined;
+  return info && "sbml" in info ? info : undefined;
+});
+const libraryError = computed(() => {
+  const info = libraryModel.value ? editor.infos[libraryModel.value.id] : undefined;
+  return info && !("sbml" in info) ? info.message : null;
+});
+const notesOpen = ref(false);
+const notesHtml = computed(() => sanitize(libraryInfo.value?.sbml.notes ?? ""));
+const creators = computed(() =>
+  (libraryInfo.value?.sbml.creators ?? [])
+    .map((c) => [c.given, c.family].filter(Boolean).join(" ") || c.organization || "")
+    .filter(Boolean),
+);
+const COUNT_LABELS: [keyof LibraryInfo["counts"], string][] = [
+  ["compartments", "Compartments"],
+  ["species", "Species"],
+  ["parameters", "Parameters"],
+  ["reactions", "Reactions"],
+  ["rules", "Rules"],
+  ["initial_assignments", "Initial assignments"],
+  ["events", "Events"],
+  ["functions", "Functions"],
+];
+
+function date(iso: string | null | undefined): string {
+  return iso ? iso.slice(0, 10) : "-";
+}
+
+function addLibraryModel(): void {
+  const model = libraryModel.value;
+  if (!model) return;
+  let added = "";
+  editor.apply((c) => {
+    const result = addInstance(c, editor.inventories, model.id);
+    added = result.id;
+    return result.composition;
+  }, `Add ${model.id}`);
+  if (added) editor.select({ type: "instance", id: added });
 }
 
 // --- instance --------------------------------------------------------------------
@@ -299,8 +358,80 @@ const counts = computed(() => ({
 
 <template>
   <aside class="insp">
+    <!-- library model -->
+    <template v-if="libraryModel">
+      <h5 class="section-title">Library model</h5>
+      <div class="head">
+        <span class="dot" :style="{ background: KIND_COLOR[libraryModel.kind] }" />
+        <b>{{ libraryModel.name }}</b>
+        <span class="badge" :style="{ color: KIND_COLOR[libraryModel.kind] }">{{
+          libraryModel.kind
+        }}</span>
+      </div>
+      <p class="desc mono muted">{{ libraryModel.id }}</p>
+      <p class="desc">{{ libraryModel.description }}</p>
+      <p class="desc muted">
+        {{ KINDS.find((k) => k.id === libraryModel?.kind)?.description }}
+      </p>
+      <div class="actions">
+        <button class="btn primary" :disabled="!editor.doc" @click="addLibraryModel">
+          <PhPlus :size="13" /> Add
+        </button>
+        <button class="btn" @click="editor.inspect({ type: 'library', id: libraryModel.id })">
+          <PhFunction :size="13" weight="bold" /> Equations
+        </button>
+      </div>
+      <p v-if="libraryError" class="warn-text desc">{{ libraryError }}</p>
+      <p v-else-if="!libraryInfo" class="desc muted">Loading the model information</p>
+      <template v-else>
+        <h5 class="section-title">SBML</h5>
+        <div class="kv">
+          <span>Id</span><span class="mono">{{ libraryInfo.sbml.id }}</span>
+        </div>
+        <div v-if="libraryInfo.sbml.name" class="kv">
+          <span>Name</span><span class="value">{{ libraryInfo.sbml.name }}</span>
+        </div>
+        <div class="kv">
+          <span>Level</span
+          ><span class="mono">L{{ libraryInfo.sbml.level }}V{{ libraryInfo.sbml.version }}</span>
+        </div>
+        <div v-if="creators.length" class="kv">
+          <span>Creators</span><span class="value">{{ creators.join(", ") }}</span>
+        </div>
+        <div class="kv">
+          <span>Created</span><span class="mono">{{ date(libraryInfo.sbml.created) }}</span>
+        </div>
+        <div class="kv">
+          <span>Units</span
+          ><span class="mono"
+            >{{ libraryInfo.units.time ?? "-" }} · {{ libraryInfo.units.substance ?? "-" }} ·
+            {{ libraryInfo.units.volume ?? "-" }}</span
+          >
+        </div>
+        <h5 class="section-title">Content</h5>
+        <div class="counts">
+          <div v-for="[key, label] in COUNT_LABELS" :key="key" class="cell">
+            <b class="mono">{{ libraryInfo.counts[key] }}</b>
+            <span class="muted">{{ label }}</span>
+          </div>
+        </div>
+        <template v-if="Object.keys(libraryModel.parameters).length > 0">
+          <h5 class="section-title">Arguments</h5>
+          <p v-for="(text, name) in libraryModel.parameters" :key="name" class="desc muted">
+            <span class="mono">{{ name }}</span>: {{ text }}
+          </p>
+        </template>
+        <template v-if="notesHtml">
+          <button class="section-title toggle" @click="notesOpen = !notesOpen">
+            <component :is="notesOpen ? PhCaretDown : PhCaretRight" :size="11" /> Notes
+          </button>
+          <div v-if="notesOpen" class="notes-html" v-html="notesHtml" />
+        </template>
+      </template>
+    </template>
+
     <!-- instance -->
-    <template v-if="instance">
+    <template v-else-if="instance">
       <h5 class="section-title">Instance</h5>
       <div class="head">
         <span class="dot" :style="{ background: KIND_COLOR[entry?.kind ?? ''] }" />
@@ -355,6 +486,9 @@ const counts = computed(() => ({
         <span class="mono">Submodel {{ instance.id }}</span
         >; the elements it does not join keep their ids in the flat model.
       </p>
+      <button class="btn wide" @click="editor.inspect({ type: 'instance', id: instance.id })">
+        <PhFunction :size="13" weight="bold" /> Equations
+      </button>
       <button class="btn danger wide" @click="removeSelectedInstance">
         <PhTrash :size="13" /> Remove the instance <kbd>Del</kbd>
       </button>
@@ -374,7 +508,7 @@ const counts = computed(() => ({
         />
       </label>
       <label class="row">
-        <span class="muted">Kept definition</span>
+        <span class="muted">Definition from</span>
         <select
           class="field mono"
           :value="join.keep ?? ''"
@@ -390,7 +524,9 @@ const counts = computed(() => ({
       <div v-for="(m, k) in join.members" :key="formatMember(m)" class="member">
         <span class="dot" :style="{ background: KIND_COLOR[editor.kinds[m.instance] ?? ''] }" />
         <span class="mono">{{ formatMember(m) }}</span>
-        <span v-if="m.instance === join.keep" class="badge">kept</span>
+        <span v-if="m.instance === (join.keep ?? join.members[0]?.instance)" class="badge"
+          >definition</span
+        >
         <span class="fill" />
         <button class="btn icon ghost" title="Take out of the join" @click="removeMember(k)">
           <PhLinkBreak :size="12" />
@@ -777,6 +913,83 @@ const counts = computed(() => ({
 
 .warn-text {
   color: var(--warn);
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+  margin: 8px 2px;
+}
+
+.kv .value {
+  max-width: 180px;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+}
+
+.counts .cell {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: var(--radius);
+  background: var(--raised);
+  font-size: 11px;
+}
+
+.counts .cell b {
+  font-size: 13px;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.notes-html {
+  max-height: 420px;
+  padding: 6px 8px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.notes-html :deep(h1),
+.notes-html :deep(h2),
+.notes-html :deep(h3) {
+  margin: 8px 0 4px;
+  font-size: 12px;
+}
+
+.notes-html :deep(p) {
+  margin: 4px 0;
+}
+
+.notes-html :deep(ul) {
+  padding-left: 16px;
+}
+
+.notes-html :deep(code) {
+  font-family: var(--font-mono);
+}
+
+.notes-html :deep(a) {
+  color: var(--port-species);
 }
 
 .numbers {

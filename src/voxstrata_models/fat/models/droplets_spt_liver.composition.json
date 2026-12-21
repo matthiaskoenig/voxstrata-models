@@ -14,7 +14,7 @@
     },
     {
       "id": "necrosis",
-      "model": "compose.necrosis_combine",
+      "model": "blocks.necrosis_combine",
       "args": {
         "causes": [
           "fat",

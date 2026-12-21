@@ -11,7 +11,7 @@ import PortShape from "./PortShape.vue";
 
 const props = defineProps<{
   id: string;
-  data: { instance: string; expanded: boolean; toggle: () => void };
+  data: { instance: string; expanded: boolean; toggle: () => void; automatic?: boolean };
 }>();
 
 const editor = useEditor();
@@ -35,6 +35,12 @@ function joinedAs(port: Port): string | null {
   return joinOf(editor.joins, { instance: props.data.instance, element: port.id })?.id ?? null;
 }
 
+/** whether a port is in a join the view shows: an automatic one only if it shows them */
+function shownJoin(port: Port): boolean {
+  const join = joinOf(editor.joins, { instance: props.data.instance, element: port.id });
+  return join !== undefined && (props.data.automatic !== false || !join.automatic);
+}
+
 const groups = computed(() => {
   const kinds: PortKind[] = ["compartment", "species", "input", "output"];
   const ports = inventory.value?.ports ?? [];
@@ -43,9 +49,7 @@ const groups = computed(() => {
       const all = ports.filter((p) => p.kind === k);
       const shown = props.data.expanded
         ? all
-        : all.filter(
-            (p) => k === "compartment" || joinedAs(p) !== null || suggestedPorts.value.has(p.id),
-          );
+        : all.filter((p) => k === "compartment" || shownJoin(p) || suggestedPorts.value.has(p.id));
       return { kind: k, label: PORT_LABEL[k], all, shown };
     })
     .filter((g) => g.all.length > 0);

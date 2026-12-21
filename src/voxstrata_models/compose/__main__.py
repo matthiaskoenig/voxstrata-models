@@ -2,6 +2,8 @@
 
 python -m voxstrata_models.compose library
 python -m voxstrata_models.compose inventory iri.iri_liver
+python -m voxstrata_models.compose equations spt.spt_liver
+python -m voxstrata_models.compose equations path/to/x.composition.json
 python -m voxstrata_models.compose validate path/to/x.composition.json
 python -m voxstrata_models.compose build path/to/x.composition.json -o out --comp
 python -m voxstrata_models.compose serve --port 8765
@@ -14,9 +16,10 @@ from pathlib import Path
 
 import voxstrata_models
 from voxstrata_models.compose.build import build, write
+from voxstrata_models.compose.equations import markdown
 from voxstrata_models.compose.format import CompositionError, Level, Message, load
 from voxstrata_models.compose.inventory import inventory
-from voxstrata_models.compose.library import LIBRARY
+from voxstrata_models.compose.library import LIBRARY, instance_document
 
 #: the root of the composition files the server serves by default
 PACKAGE_ROOT = Path(voxstrata_models.__file__).parent
@@ -35,6 +38,24 @@ def _report(messages: list[Message]) -> int:
     return 1 if any(m.level == Level.ERROR for m in messages) else 0
 
 
+def _equations(model: str, args: dict[str, object]) -> int:
+    """Print the ODE system of a library model or of the flat model of a composition.
+
+    Returns:
+        The exit code, 1 for a composition with an error.
+    """
+    if model in LIBRARY:
+        document = instance_document(LIBRARY[model], args)
+    else:
+        path = Path(model)
+        built = build(load(path), path.parent)
+        if _report(built.messages):
+            return 1
+        document = built.flat
+    sys.stdout.write(markdown(document))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run the command line."""
     parser = argparse.ArgumentParser(
@@ -45,6 +66,11 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("library", help="list the library models")
     p = commands.add_parser("inventory", help="the inventory of a library model")
     p.add_argument("model", choices=sorted(LIBRARY), metavar="MODEL")
+    p.add_argument("--args", default="{}", help="arguments of the model, as JSON")
+    p = commands.add_parser(
+        "equations", help="the ODE system of a library model or a composition"
+    )
+    p.add_argument("model", metavar="MODEL", help="a library model or a composition")
     p.add_argument("--args", default="{}", help="arguments of the model, as JSON")
     p = commands.add_parser("validate", help="check a composition")
     p.add_argument("path", type=Path)
@@ -63,6 +89,8 @@ def main(argv: list[str] | None = None) -> int:
             _print([entry.to_json() for entry in LIBRARY.values()])
         elif args.command == "inventory":
             _print(inventory(args.model, json.loads(args.args)))
+        elif args.command == "equations":
+            return _equations(args.model, json.loads(args.args))
         elif args.command == "validate":
             return _report(build(load(args.path), args.path.parent).messages)
         elif args.command == "build":

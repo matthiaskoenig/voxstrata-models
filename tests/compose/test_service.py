@@ -70,9 +70,111 @@ def test_library_and_catalog(root: Path) -> None:
     """The library lists the models, the catalog the phase keys."""
     service = Service(root)
     models = call(service, "library.list")["result"]
-    assert {"iri.iri_liver", "compose.necrosis_combine"} <= {m["id"] for m in models}
+    assert {"iri.iri_liver", "blocks.necrosis_combine"} <= {m["id"] for m in models}
+    spt = next(m for m in models if m["id"] == "spt.spt_liver")
+    assert spt == {
+        "id": "spt.spt_liver",
+        "package": "spt",
+        "kind": "metabolism",
+        "name": "SPT hepatocyte",
+        "description": "Substrate, product and toxic byproduct in a hepatocyte.",
+        "parameters": {},
+    }
+    kinds = {m["kind"] for m in models}
+    assert kinds == {"metabolism", "tissue", "adaptor", "block"}
     keys = {p["key"] for p in call(service, "phases.catalog")["result"]}
     assert {"plasma", "cell", "bile"} <= keys
+
+
+def test_library_info(root: Path) -> None:
+    """The information of a model has its class, its metadata and its counts."""
+    service = Service(root)
+    result = call(service, "library.info", model="spt.spt_liver")["result"]
+    assert result["kind"] == "metabolism"
+    assert result["kind_description"]
+    assert result["name"] == "SPT hepatocyte"
+    assert result["counts"]["reactions"] == 8
+    assert result["counts"]["species"] > 0
+    sbml = result["sbml"]
+    assert (sbml["id"], sbml["level"], sbml["version"]) == ("spt_liver", 3, 2)
+    assert sbml["notes"].startswith("<body")
+    assert sbml["creators"][0]["family"] == "König"
+    assert "email" not in sbml["creators"][0]
+    assert sbml["created"] is not None
+    assert result["units"] == {
+        "time": "min",
+        "substance": "mmole",
+        "extent": "mmole",
+        "volume": "litre",
+    }
+    block = call(
+        service,
+        "library.info",
+        model="blocks.decay",
+        args={"species": "P", "reaction": "PDEC"},
+    )["result"]
+    assert block["kind"] == "block"
+    assert set(block["parameters"]) == {"species", "compartment", "reaction"}
+    assert block["counts"]["reactions"] == 1
+    assert call(service, "library.info", model="x")["error"]["code"] == INVALID_PARAMS
+    bad = call(service, "library.info", model="blocks.decay", args={"species": "1"})
+    assert bad["error"]["code"] == INVALID_PARAMS
+
+
+def test_library_equations(root: Path) -> None:
+    """The equations of a model have its ODEs, its reactions and its symbols."""
+    service = Service(root)
+    response = service.handle_json(
+        json.dumps(
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "library.equations",
+                "params": {"model": "spt.spt_liver"},
+            }
+        ).encode()
+    )
+    assert response is not None
+    result = json.loads(
+        response, parse_constant=lambda name: pytest.fail(f"no JSON: {name}")
+    )["result"]
+    sections = result["sections"]
+    assert set(sections) == {
+        "initial",
+        "assignments",
+        "reactions",
+        "odes",
+        "algebraic",
+        "events",
+        "functions",
+    }
+    ode = next(e for e in sections["odes"] if e["variable"] == "T")
+    assert set(ode) == {"lhs", "lines", "origin", "variable"}
+    assert "\\htmlData{pk=S2PT}" in "".join(ode["lines"])
+    assert "S2PT" in {e["variable"] for e in sections["reactions"]}
+    assert result["symbols"]["S"]["kind"] == "species"
+    assert result["symbols"]["S2PT"]["kind"] == "reaction"
+    assert result["symbols"]["Vli"]["kind"] == "compartment"
+    assert isinstance(result["warnings"], list)
+    assert isinstance(result["unsupported"], list)
+    missing = call(service, "library.equations", model="nowhere")
+    assert missing["error"]["code"] == INVALID_PARAMS
+
+
+def test_composition_equations(root: Path) -> None:
+    """The equations of a composition are those of its flat model."""
+    service = Service(root)
+    data = call(service, "composition.open", path=SPT)["result"]["composition"]
+    result = call(service, "composition.equations", composition=data, path=SPT)
+    sections = result["result"]["sections"]
+    assert "S" in {e["variable"] for e in sections["odes"]}
+    reactions = {e["variable"] for e in sections["reactions"]}
+    assert {"S2PT", "SIM", "BOX"} <= reactions
+    assert "Vvoxel" in result["result"]["symbols"]
+    broken = data | {"instances": [{"id": "a", "model": "nowhere"}]}
+    error = call(service, "composition.equations", composition=broken)["error"]
+    assert error["code"] == COMPOSITION_ERROR
+    assert error["data"][0]["code"] == "unknown-model"
 
 
 def test_inventory_has_ports(root: Path) -> None:
@@ -83,13 +185,13 @@ def test_inventory_has_ports(root: Path) -> None:
     assert kinds == {"compartment", "species", "input", "output"}
     glc = next(p for p in result["ports"] if p["id"] == "glc_ext")
     assert any("CHEBI" in a["resource"] for a in glc["annotations"])
-    glue = call(
+    block = call(
         service,
         "library.inventory",
-        model="compose.necrosis_combine",
+        model="blocks.necrosis_combine",
         args={"causes": ["a", "b"]},
     )["result"]
-    assert "necrosis_trigger" in {p["id"] for p in glue["ports"]}
+    assert "necrosis_trigger" in {p["id"] for p in block["ports"]}
 
 
 def test_responses_are_strict_json(root: Path) -> None:
@@ -228,6 +330,12 @@ def test_cli_validates_and_builds(
     assert (tmp_path / "droplets_spt_liver_comp.xml").is_file()
     assert main(["inventory", "spt.spt_liver"]) == 0
     assert '"ports"' in capsys.readouterr().out
+    assert main(["equations", "spt.spt_liver"]) == 0
+    assert "## Reactions" in capsys.readouterr().out
+    assert main(["equations", "blocks.decay", "--args", '{"species": "P"}']) == 0
+    assert "P" in capsys.readouterr().out
+    assert main(["equations", str(path)]) == 0
+    assert "Vli_nofat" in capsys.readouterr().out
 
     broken = tmp_path / "broken.composition.json"
     data = json.loads(path.read_text(encoding="utf-8")) | {"mapping": {}}

@@ -7,13 +7,17 @@ service, the package directory by default, and never leave it.
 
 Methods:
 - `library.list`: the library models.
+- `library.info {model, args?}`: the class, the metadata of the SBML, the counts of
+  its elements and the units of a library model.
 - `library.inventory {model, args}`: the inventory of a library model.
+- `library.equations {model, args?}`: the equations of a library model.
 - `phases.catalog`: the phase keys of the catalog with their colors.
 - `composition.list`: the composition files under the root.
 - `composition.open {path}`: a composition file.
 - `composition.validate {composition, path?}`: the messages of a composition.
 - `composition.build {composition, path?}`: the inventory of the flat model and the
   messages.
+- `composition.equations {composition, path?}`: the equations of the flat model.
 - `composition.save {path, composition}`: write a composition file; the result has
   the composition as it is written.
 """
@@ -27,9 +31,10 @@ from pathlib import Path
 from typing import Any
 
 from voxstrata_models.compose.build import build, phases
+from voxstrata_models.compose.equations import equations
 from voxstrata_models.compose.format import Composition, CompositionError, save
-from voxstrata_models.compose.inventory import inventory, model_inventory
-from voxstrata_models.compose.library import LIBRARY
+from voxstrata_models.compose.inventory import info, inventory, model_inventory
+from voxstrata_models.compose.library import LIBRARY, LibraryModel, instance_document
 from voxstrata_models.phases import PHASES
 
 #: the suffix of a composition file
@@ -103,15 +108,37 @@ class Service:
         """List the library models."""
         return [entry.to_json() for entry in LIBRARY.values()]
 
-    def library_inventory(self, params: dict[str, Any]) -> dict[str, Any]:
-        """Get the inventory of a library model."""
+    def _library(
+        self,
+        params: dict[str, Any],
+        get: Callable[[LibraryModel, Any], dict[str, Any]],
+    ) -> dict[str, Any]:
+        """Get a result of the library model of the parameters and its arguments.
+
+        Raises:
+            RpcError: for an unknown model, or arguments it cannot be built from.
+        """
         model = params.get("model")
-        if model not in LIBRARY:
+        if not isinstance(model, str) or model not in LIBRARY:
             raise RpcError(INVALID_PARAMS, f"There is no library model '{model}'.")
         try:
-            return inventory(str(model), params.get("args"))
+            return get(LIBRARY[model], params.get("args"))
         except (TypeError, ValueError) as err:
             raise RpcError(INVALID_PARAMS, str(err)) from err
+
+    def library_info(self, params: dict[str, Any]) -> dict[str, Any]:
+        """Get the information of a library model: its class, metadata and counts."""
+        return self._library(params, info)
+
+    def library_inventory(self, params: dict[str, Any]) -> dict[str, Any]:
+        """Get the inventory of a library model."""
+        return self._library(params, inventory)
+
+    def library_equations(self, params: dict[str, Any]) -> dict[str, Any]:
+        """Get the equations of a library model, before voxel scaling."""
+        return self._library(
+            params, lambda entry, args: equations(instance_document(entry, args))
+        )
 
     def phases_catalog(self, _params: dict[str, Any]) -> list[dict[str, Any]]:
         """List the phase keys of the catalog."""
@@ -168,6 +195,24 @@ class Service:
             result["flat"] = model_inventory(built.flat.getModel())
         return result
 
+    def composition_equations(self, params: dict[str, Any]) -> dict[str, Any]:
+        """Get the equations of the flat model of a composition.
+
+        Raises:
+            RpcError: for a composition which cannot be built, its messages are the
+                data.
+        """
+        composition, base = self._composition(params)
+        try:
+            built = build(composition, base)
+        except CompositionError as err:
+            raise RpcError(
+                COMPOSITION_ERROR,
+                str(err),
+                [m.to_json() for m in err.messages],
+            ) from err
+        return equations(built.flat)
+
     def composition_save(self, params: dict[str, Any]) -> dict[str, Any]:
         """Write a composition file, which must be a composition."""
         path = self._path(params.get("path"))
@@ -183,12 +228,15 @@ class Service:
         """Get the methods by their JSON-RPC names."""
         return {
             "library.list": self.library_list,
+            "library.info": self.library_info,
             "library.inventory": self.library_inventory,
+            "library.equations": self.library_equations,
             "phases.catalog": self.phases_catalog,
             "composition.list": self.composition_list,
             "composition.open": self.composition_open,
             "composition.validate": self.composition_validate,
             "composition.build": self.composition_build,
+            "composition.equations": self.composition_equations,
             "composition.save": self.composition_save,
         }
 

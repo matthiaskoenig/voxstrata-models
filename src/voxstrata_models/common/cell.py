@@ -128,7 +128,7 @@ def necrosis_elements(
         and of `necrosis_trigger`, and the rate rule of `necrosis`. The model's own
         cause is the trigger of its necrosis; a composition of models joins
         `necrosis_trigger` onto the combination of their causes
-        (`voxstrata_models.compose.glue.necrosis_combine`).
+        (`voxstrata_models.compose.blocks.necrosis_combine`).
     """
     parameters = [
         Parameter(

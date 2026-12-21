@@ -16,7 +16,7 @@ from typing import Any
 
 from voxstrata_models.hcc import HCCParameters
 from voxstrata_models.hcc_ged import COMPOSITION_PATH, MODEL_PATH
-from voxstrata_models.hcc_ged.models.glue_identity_transport import (
+from voxstrata_models.hcc_ged.models.adaptor_identity_transport import (
     GED_TUMOR_EXCRETION,
     GED_TUMOR_UPTAKE,
 )

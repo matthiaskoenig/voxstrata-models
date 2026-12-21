@@ -1,6 +1,6 @@
 // Ids of the nodes and handles of the views, and the drag data of the library.
 
-import type { PortKind } from "../api/types";
+import type { Kind, PortKind } from "../api/types";
 
 /** the drag data of a library model */
 export const MODEL_MIME = "application/x-voxstrata-model";
@@ -29,10 +29,21 @@ export interface TargetHandle {
   target: string;
 }
 
-export type AnyHandle = PortHandle | FieldHandle | TargetHandle;
+/** the handle of an element of the top model, which joins elements of the submodels */
+export interface TopHandle {
+  type: "top";
+  join: string;
+  side: Side;
+}
+
+export type AnyHandle = PortHandle | FieldHandle | TargetHandle | TopHandle;
 
 export function portHandle(instance: string, element: string, side: Side): string {
   return `port|${instance}|${element}|${side}`;
+}
+
+export function topHandle(join: string, side: Side): string {
+  return `top|${join}|${side}`;
 }
 
 export function fieldHandle(field: string): string {
@@ -53,6 +64,8 @@ export function parseHandle(handle: string | null | undefined): AnyHandle | null
       side: parts[3] === "l" ? "l" : "r",
     };
   }
+  if (parts[0] === "top" && parts.length === 3)
+    return { type: "top", join: parts[1] ?? "", side: parts[2] === "l" ? "l" : "r" };
   if (parts[0] === "field" && parts.length === 2) return { type: "field", field: parts[1] ?? "" };
   if (parts[0] === "target" && parts.length === 2)
     return { type: "target", target: parts[1] ?? "" };
@@ -66,10 +79,43 @@ export function joinable(a: PortKind, b: PortKind): boolean {
 }
 
 export const KIND_COLOR: Record<string, string> = {
-  cell: "var(--kind-cell)",
+  metabolism: "var(--kind-metabolism)",
   tissue: "var(--kind-tissue)",
-  glue: "var(--kind-glue)",
+  adaptor: "var(--kind-adaptor)",
+  block: "var(--kind-block)",
 };
+
+/** the classes of library models, in the order of the library */
+export const KINDS: { id: Kind; label: string; description: string }[] = [
+  {
+    id: "metabolism",
+    label: "Metabolism",
+    description: "Biochemistry and transport of substances in a cell.",
+  },
+  {
+    id: "tissue",
+    label: "Tissue",
+    description: "Populations, growth and volume fractions of the voxel.",
+  },
+  {
+    id: "adaptor",
+    label: "Adaptors",
+    description: "Couple two specific models where a join cannot.",
+  },
+  {
+    id: "block",
+    label: "Building blocks",
+    description: "Generic, reusable pieces, set up by the ids they join.",
+  },
+];
+
+/**
+ * Whether a model of the class couples other models: its copies of their
+ * elements are placeholders, which never win an automatic join.
+ */
+export function couples(kind: Kind | undefined): boolean {
+  return kind === "adaptor" || kind === "block";
+}
 
 export const PORT_LABEL: Record<PortKind, string> = {
   compartment: "Compartments",

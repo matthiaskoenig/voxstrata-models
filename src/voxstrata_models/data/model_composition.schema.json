@@ -26,7 +26,7 @@
         "properties": {
           "id": {"$ref": "#/$defs/sid"},
           "model": {"type": "string", "description": "Id of a library model, <package>.<model>."},
-          "args": {"type": "object", "description": "Arguments of a parametrized glue model."}
+          "args": {"type": "object", "description": "Arguments of a parametrized model, a block such as `blocks.transport`."}
         }
       }
     },

@@ -16,7 +16,7 @@ import libsbml
 from voxstrata_models.compose.library import LIBRARY, LibraryModel, instance_document
 
 
-def _number(value: float) -> float | None:
+def number(value: float) -> float | None:
     """Get a number, None for NaN or infinity, which an unset SBML value is."""
     return value if math.isfinite(value) else None
 
@@ -82,7 +82,7 @@ def model_inventory(model: libsbml.Model) -> dict[str, Any]:
     for c in model.getListOfCompartments():
         data = _common(c)
         data.update(
-            size=_number(c.getSize()) if c.isSetSize() else None,
+            size=number(c.getSize()) if c.isSetSize() else None,
             units=c.getUnits() or None,
             constant=c.getConstant(),
             spatial_dimensions=(
@@ -103,9 +103,9 @@ def model_inventory(model: libsbml.Model) -> dict[str, Any]:
             boundary=s.getBoundaryCondition(),
         )
         if s.isSetInitialConcentration():
-            data["initial_concentration"] = _number(s.getInitialConcentration())
+            data["initial_concentration"] = number(s.getInitialConcentration())
         elif s.isSetInitialAmount():
-            data["initial_amount"] = _number(s.getInitialAmount())
+            data["initial_amount"] = number(s.getInitialAmount())
         if s.getId() in changed:
             data["calculated"] = changed[s.getId()]
         species.append(data)
@@ -114,7 +114,7 @@ def model_inventory(model: libsbml.Model) -> dict[str, Any]:
     for p in model.getListOfParameters():
         data = _common(p)
         data.update(
-            value=_number(p.getValue()) if p.isSetValue() else None,
+            value=number(p.getValue()) if p.isSetValue() else None,
             units=p.getUnits() or None,
             constant=p.getConstant(),
             role="output" if p.getId() in changed or not p.getConstant() else "input",
@@ -204,3 +204,97 @@ def inventory(
     data["model"] = entry.id
     data["kind"] = str(entry.kind)
     return data
+
+
+def _notes(element: libsbml.SBase) -> str | None:
+    """Get the XHTML body of the notes of an element."""
+    if not element.isSetNotes():
+        return None
+    notes = element.getNotes()
+    body = next(
+        (
+            notes.getChild(k)
+            for k in range(notes.getNumChildren())
+            if notes.getChild(k).getName() in ("body", "html")
+        ),
+        None,
+    )
+    return body.toXMLString() if body is not None else notes.toXMLString()
+
+
+def _history(model: libsbml.Model) -> dict[str, Any]:
+    """Get the creators, the creation and the modification dates of a model."""
+    history = model.getModelHistory() if model.isSetModelHistory() else None
+    if history is None:
+        return {"creators": [], "created": None, "modified": []}
+    return {
+        "creators": [
+            {
+                "given": c.getGivenName() or None,
+                "family": c.getFamilyName() or None,
+                "organization": c.getOrganization() or None,
+            }
+            for c in (history.getCreator(k) for k in range(history.getNumCreators()))
+        ],
+        "created": history.getCreatedDate().getDateAsString()
+        if history.isSetCreatedDate()
+        else None,
+        "modified": [
+            history.getModifiedDate(k).getDateAsString()
+            for k in range(history.getNumModifiedDates())
+        ],
+    }
+
+
+def info(
+    model: str | LibraryModel, args: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """Get the information of a library model: its entry, metadata, counts and units.
+
+    The metadata, counts and units are those of the SBML of the model before voxel
+    scaling.
+
+    Args:
+        model: the id of a library model, or its entry.
+        args: the arguments of a parametrized model.
+
+    Raises:
+        KeyError: for a model id which is not in the library.
+    """
+    entry = LIBRARY[model] if isinstance(model, str) else model
+    document = instance_document(entry, args)
+    sbml = document.getModel()
+    return {
+        "id": entry.id,
+        "package": entry.package,
+        "kind": str(entry.kind),
+        "kind_description": entry.kind.description,
+        "name": entry.name,
+        "description": entry.description,
+        "parameters": entry.parameters,
+        "sbml": {
+            "id": sbml.getId(),
+            "name": sbml.getName() or None,
+            "level": document.getLevel(),
+            "version": document.getVersion(),
+            "sbo": sbml.getSBOTermID() if sbml.isSetSBOTerm() else None,
+            "notes": _notes(sbml),
+        }
+        | _history(sbml),
+        "counts": {
+            "compartments": sbml.getNumCompartments(),
+            "species": sbml.getNumSpecies(),
+            "parameters": sbml.getNumParameters(),
+            "reactions": sbml.getNumReactions(),
+            "rules": sbml.getNumRules(),
+            "initial_assignments": sbml.getNumInitialAssignments(),
+            "events": sbml.getNumEvents(),
+            "functions": sbml.getNumFunctionDefinitions(),
+        },
+        "units": {
+            "time": sbml.getTimeUnits() or None,
+            "substance": sbml.getSubstanceUnits() or None,
+            "extent": sbml.getExtentUnits() or None,
+            "volume": sbml.getVolumeUnits() or None,
+        },
+    }
