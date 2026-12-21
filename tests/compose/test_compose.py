@@ -1,0 +1,518 @@
+"""Composition of models through SBML comp: joins, flattening and phase mapping."""
+
+import json
+from pathlib import Path
+from typing import Any
+
+import libsbml
+import pytest
+from sbmlutils.factory import (
+    AssignmentRule,
+    Compartment,
+    InitialAssignment,
+    Model,
+    Parameter,
+    Species,
+    UnitDefinition,
+)
+
+from voxstrata_models.common import cell, simulation, templates
+from voxstrata_models.common.factory import write_document
+from voxstrata_models.compose import (
+    LIBRARY,
+    Composition,
+    CompositionError,
+    Kind,
+    LibraryModel,
+    build,
+    load,
+)
+from voxstrata_models.compose.comp import comp_document, plan
+from voxstrata_models.compose.format import SCHEMA
+
+TPM = Path(__file__).parents[2] / "src" / "voxstrata_models"
+COMPOSITIONS = sorted(TPM.glob("*/models/*.composition.json"))
+U = templates.U
+#: every volume of the library models, on no phase
+MAPPED = dict.fromkeys(
+    ("Vext", "Vli", "Vli_nofat", "Vli_fat", "Vmem", "Vbi", "Vbil", "Vfeces")
+)
+
+
+def part(sid: str, *species: Species) -> Model:
+    """Get a model with the plasma, the liver, another volume and species."""
+    model = Model(sid, units=U, model_units=templates.model_units)
+    model.compartments = [
+        cell.vext(U, 0.1),
+        cell.vli(U, 1.5),
+        Compartment("Vother", value=1.0, unit=U.liter),
+    ]
+    model.species = list(species)
+    return model
+
+
+def mmole_species(sid: str, compartment: str, **kwargs: object) -> Species:
+    """Get a species in mmole."""
+    kwargs.setdefault("initialConcentration", 0)
+    return Species(
+        sid,
+        compartment=compartment,
+        substanceUnit="mmole",
+        **kwargs,  # ty: ignore[invalid-argument-type]
+    )
+
+
+def library(*models: Model, glue: tuple[Model, ...] = ()) -> dict[str, LibraryModel]:
+    """Get a library of the models, by their ids."""
+    entries = [LibraryModel(m.sid, Kind.CELL, m.sid, m) for m in models]
+    entries.extend(LibraryModel(m.sid, Kind.GLUE, m.sid, m) for m in glue)
+    return {entry.id: entry for entry in entries}
+
+
+def composition(*instances: str, **fields: object) -> Composition:
+    """Get a composition of instances `id:model`, or of models by their ids."""
+    data: dict[str, object] = {
+        "schema": SCHEMA,
+        "id": "composed",
+        "instances": [
+            {"id": i.split(":")[0], "model": i.split(":")[-1]} for i in instances
+        ],
+        **fields,
+    }
+    return Composition.from_json(data)
+
+
+def codes(err: pytest.ExceptionInfo[CompositionError]) -> list[str]:
+    """Get the codes of the messages of an error."""
+    return [m.code for m in err.value.messages]
+
+
+def flat_model(c: Composition, models: dict[str, LibraryModel]) -> libsbml.Model:
+    """Get the flat model of a composition."""
+    return build(c, library=models).flat.getModel()
+
+
+# --- format ------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("path", COMPOSITIONS, ids=lambda p: p.stem)
+def test_composition_round_trip(path: Path) -> None:
+    """A composition file reads and writes back to the same JSON."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert load(path).to_json() == data
+
+
+@pytest.mark.parametrize(
+    ("data", "code"),
+    [
+        (
+            {"schema": "other", "id": "a", "instances": [{"id": "a", "model": "m"}]},
+            "schema",
+        ),
+        ({"schema": SCHEMA, "id": "a", "instances": []}, "instances"),
+        ({"schema": SCHEMA, "id": "a", "instances": [{"id": "a"}]}, "instance"),
+        (
+            {
+                "schema": SCHEMA,
+                "id": "a",
+                "instances": [{"id": "a", "model": "m"}],
+                "extra": 1,
+            },
+            "unknown-field",
+        ),
+        (
+            {
+                "schema": SCHEMA,
+                "id": "a",
+                "instances": [{"id": "a", "model": "m"}],
+                "auto_join": "x",
+            },
+            "auto_join",
+        ),
+        (
+            {
+                "schema": SCHEMA,
+                "id": "a",
+                "instances": [{"id": "a", "model": "m"}],
+                "mapping": {"V": 1},
+            },
+            "mapping",
+        ),
+    ],
+)
+def test_malformed_composition(data: dict[str, Any], code: str) -> None:
+    """A malformed composition is one error naming what is wrong."""
+    with pytest.raises(CompositionError) as err:
+        Composition.from_json(data)
+    assert code in codes(err)
+
+
+def test_unknown_model_instance_member_and_keep() -> None:
+    """Unknown names are errors which name them, no traceback of libsbml."""
+    models = library(part("a", mmole_species("x", "Vli")))
+    with pytest.raises(CompositionError) as err:
+        plan(composition("a", "b:nowhere"), models)
+    assert codes(err) == ["unknown-model"]
+    assert "nowhere" in str(err.value)
+
+    for join, code in [
+        ({"id": "x", "members": ["c.x"]}, "unknown-instance"),
+        ({"id": "x", "members": ["a.y"]}, "unknown-element"),
+        ({"id": "x", "members": ["a.x"], "keep": "c"}, "unknown-keep"),
+    ]:
+        with pytest.raises(CompositionError) as err:
+            plan(composition("a", joins=[join]), models)
+        assert code in codes(err), join
+
+
+# --- joins -------------------------------------------------------------------
+
+
+def test_equal_elements_are_joined_once() -> None:
+    """Instances which share equal elements have each of them once."""
+    models = library(
+        part("a", mmole_species("x", "Vli")), part("b", mmole_species("y", "Vli"))
+    )
+    flat = flat_model(
+        composition("a", "b", mapping={"Vext": None, "Vli": None, "Vother": None}),
+        models,
+    )
+    assert sorted(c.getId() for c in flat.getListOfCompartments()) == sorted(
+        ["Vext", "Vli", "Vother", "Vvoxel"]
+    )
+    assert sorted(s.getId() for s in flat.getListOfSpecies()) == ["x", "y"]
+    assert not [e.getId() for e in flat.getListOfAllElements() if "__" in e.getId()]
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "differing"),
+    [
+        (mmole_species("x", "Vext"), mmole_species("x", "Vli"), "x"),
+        (
+            mmole_species("x", "Vli", name="glucose"),
+            mmole_species("x", "Vli", name="lactate"),
+            "x",
+        ),
+    ],
+    ids=["compartment", "substance"],
+)
+def test_differing_definitions_are_errors(
+    first: Species, second: Species, differing: str
+) -> None:
+    """Shared ids of differing definitions are not joined silently."""
+    models = library(part("a", first), part("b", second))
+    with pytest.raises(CompositionError) as err:
+        plan(composition("a", "b"), models)
+    assert codes(err) == ["differs"]
+    assert f"{differing}" in str(err.value)
+
+
+def test_constant_against_rule_and_kind_conflict_are_errors() -> None:
+    """A constant is not replaced by the rule of another model, nor a species by a parameter."""
+    first = part("a", mmole_species("x", "Vli"))
+    first.parameters = [Parameter("p", 5.0, U.dimensionless)]
+    second = part("b", mmole_species("y", "Vli"))
+    second.parameters = [
+        Parameter("p", None, U.dimensionless, constant=False),
+        Parameter("x", 5.0, U.dimensionless),
+    ]
+    second.rules = [AssignmentRule("p", "2 dimensionless", U.dimensionless)]
+    with pytest.raises(CompositionError) as err:
+        plan(composition("a", "b"), library(first, second))
+    assert "'p'" not in str(err.value)
+    assert "p, x" in str(err.value)
+
+
+def test_conflicting_initial_assignments_are_errors() -> None:
+    """Two initial assignments of one symbol have to be equal."""
+    first = part("a", mmole_species("x", "Vli"))
+    first.assignments = [InitialAssignment("x", "1 mM", U.mM)]
+    second = part("b", mmole_species("x", "Vli"))
+    second.assignments = [InitialAssignment("x", "2 mM", U.mM)]
+    with pytest.raises(CompositionError) as err:
+        plan(composition("a", "b"), library(first, second))
+    assert codes(err) == ["differs"]
+
+
+@pytest.mark.parametrize(
+    "model", sorted(k for k, e in LIBRARY.items() if e.kind == Kind.CELL)
+)
+def test_model_with_its_copy_has_each_element_once(model: str) -> None:
+    """A model composed with its copy has each reaction and species once."""
+    alone = flat_model(composition(f"a:{model}", mapping=MAPPED), LIBRARY)
+    twice = flat_model(composition(f"a:{model}", f"b:{model}", mapping=MAPPED), LIBRARY)
+    assert twice.getNumReactions() == alone.getNumReactions()
+    assert twice.getNumSpecies() == alone.getNumSpecies()
+
+
+@pytest.mark.parametrize("fat", ["fat.fat_liver", "fat.droplets_liver"])
+def test_fixed_tissue_rejects_growing_liver(fat: str) -> None:
+    """HCC fixes Vli at initialization while retained lipid increases it."""
+    for first, second in ((fat, "hcc.hcc_lenvatinib"), ("hcc.hcc_lenvatinib", fat)):
+        with pytest.raises(CompositionError, match=r"\bVli\b"):
+            plan(composition(f"a:{first}", f"b:{second}"), LIBRARY)
+
+
+def test_auto_join_first_keeps_the_first_definition() -> None:
+    """With `first`, the definition of the first instance wins."""
+    models = library(
+        part("a", mmole_species("x", "Vli", initialConcentration=1.0)),
+        part("b", mmole_species("x", "Vli", initialConcentration=2.0)),
+    )
+    flat = flat_model(
+        composition(
+            "a",
+            "b",
+            auto_join="first",
+            mapping={"Vext": None, "Vli": None, "Vother": None},
+        ),
+        models,
+    )
+    assert flat.getSpecies("x").getInitialConcentration() == 1.0
+
+
+def test_kept_member_brings_its_rule_and_drops_the_others() -> None:
+    """A join keeps the rule of the kept member and deletes the rules of the others."""
+    first = part("a", mmole_species("x", "Vli"))
+    first.compartments.append(Compartment("Vfat", value=0.0, unit=U.liter))
+    second = part("b", mmole_species("y", "Vli"))
+    second.compartments.append(
+        Compartment("Vfat", value=None, unit=U.liter, constant=False)
+    )
+    second.rules = [AssignmentRule("Vfat", "2 litre", U.liter)]
+    flat = flat_model(
+        composition(
+            "a",
+            "b",
+            joins=[{"id": "Vfat", "keep": "b"}],
+            mapping={"Vext": None, "Vli": None, "Vother": None, "Vfat": None},
+        ),
+        library(first, second),
+    )
+    assert flat.getCompartment("Vfat").getConstant() is False
+    assert flat.getRule("Vfat") is not None
+
+
+def test_join_of_different_ids_moves_the_species() -> None:
+    """A join of `Vli` onto `Vother` moves the species of `Vli` and its formulas."""
+    first = part("a", mmole_species("x", "Vli"))
+    first.parameters = [Parameter("y", "Vli * 1 mM", U.mmole, constant=False)]
+    second = part("b", mmole_species("z", "Vother"))
+    flat = flat_model(
+        composition(
+            "a",
+            "b",
+            joins=[
+                {"id": "Vother", "members": ["a.Vli", "b.Vother"], "keep": "b"},
+                {"id": "Vli", "members": ["b.Vli"]},
+                {"id": "Vfree", "members": ["a.Vother"]},
+            ],
+            mapping={"Vext": None, "Vli": None, "Vother": None, "Vfree": None},
+        ),
+        library(first, second),
+    )
+    assert flat.getSpecies("x").getCompartment() == "Vother"
+    assert libsbml.formulaToL3String(flat.getRule("y").getMath()) == "Vother * 1 mM"
+
+
+def test_one_member_join_renames() -> None:
+    """A join with one member renames the element."""
+    models = library(
+        part("a", mmole_species("x", "Vli")), part("b", mmole_species("x", "Vother"))
+    )
+    flat = flat_model(
+        composition(
+            "a",
+            "b",
+            joins=[{"id": "x_b", "members": ["b.x"]}],
+            mapping={"Vext": None, "Vli": None, "Vother": None},
+        ),
+        models,
+    )
+    assert flat.getSpecies("x").getCompartment() == "Vli"
+    assert flat.getSpecies("x_b").getCompartment() == "Vother"
+
+
+def test_join_id_of_an_unjoined_element_is_an_error() -> None:
+    """A join's id which an element outside the join has collides."""
+    models = library(
+        part("a", mmole_species("x", "Vli")), part("b", mmole_species("y", "Vother"))
+    )
+    with pytest.raises(CompositionError) as err:
+        plan(composition("a", "b", joins=[{"id": "y", "members": ["a.x"]}]), models)
+    assert "id-collision" in codes(err)
+
+
+def test_units_of_one_id_must_agree() -> None:
+    """A unit of one id has one definition."""
+
+    class Other(templates.U):
+        """The units of the models with another definition of `mM`."""
+
+        mM = UnitDefinition("mM", "mole/liter")
+
+    first = part("a", mmole_species("x", "Vli"))
+    second = part("b", mmole_species("y", "Vli"))
+    second.units = Model("other", units=Other).units
+    with pytest.raises(CompositionError, match="'mM'"):
+        build(composition("a", "b"), library=library(first, second))
+
+
+def necrosis_part(sid: str, threshold: str) -> Model:
+    """Get a model with a necrosis which a parameter `x` above `threshold` causes."""
+    model = Model(sid, units=U, model_units=templates.model_units)
+    model.compartments = [cell.vext(U, 0.1), cell.vli(U, 1.5)]
+    parameters, rules, rate_rules = cell.necrosis_elements(
+        U, cell.above("x", threshold), name="cause", cause=sid
+    )
+    model.parameters = [
+        Parameter("x", 0.0, U.mM, constant=False),
+        Parameter(threshold, 1.0, U.mM),
+        *parameters,
+    ]
+    model.rules = rules
+    model.rate_rules = rate_rules
+    return model
+
+
+def test_necrosis_combines_three_causes(tmp_path: Path) -> None:
+    """A cause of any of three models triggers the necrosis of the composition."""
+    c = Composition.from_json(
+        {
+            "schema": SCHEMA,
+            "id": "composed",
+            "instances": [
+                *({"id": f"m{k}", "model": f"m{k}"} for k in (1, 2, 3)),
+                {
+                    "id": "necrosis",
+                    "model": "compose.necrosis_combine",
+                    "args": {"causes": ["m1", "m2", "m3"]},
+                },
+            ],
+            "joins": [{"id": "necrosis_trigger", "keep": "necrosis"}],
+            "mapping": {"Vext": None, "Vli": None},
+        }
+    )
+    models = {
+        **library(*(necrosis_part(f"m{k}", f"thr{k}") for k in (1, 2, 3))),
+        "compose.necrosis_combine": LIBRARY["compose.necrosis_combine"],
+    }
+    path = write_document(build(c, library=models).flat, tmp_path / "composed.xml")
+    r = simulation.load_model(path)
+    assert r.value("necrosis_trigger") == 0
+    for k in (1, 2, 3):
+        r.reset({f"thr{other}": 1e6 for other in (1, 2, 3)})
+        r.set_values({f"thr{k}": 1.0, "x": 2.0})
+        assert r.value("necrosis_trigger") == 1
+
+
+def test_all_cell_models_compose(tmp_path: Path) -> None:
+    """The biochemical models compose with the droplets on the volume of the cell."""
+    cells = [
+        "acetaminophen.apap_liver_minimal_11",
+        "gdeobdtpa.gdeobdtpa_liver",
+        "icg.icg_liver",
+        "iri.iri_liver",
+        "spt.spt_liver",
+        "tumor_growth.tumor_growth_liver",
+    ]
+    instances = [{"id": "droplets", "model": "fat.droplets_liver"}]
+    instances.extend({"id": m.split(".")[1], "model": m} for m in cells)
+    instances.append(
+        {
+            "id": "necrosis",
+            "model": "compose.necrosis_combine",
+            "args": {"causes": ["fat", "apap", "iri", "spt"]},
+        }
+    )
+    members = [
+        "droplets.Vli_nofat",
+        "apap_liver_minimal_11.Vli_nofat",
+        *(f"{m.split('.')[1]}.Vli" for m in cells[1:]),
+    ]
+    c = Composition.from_json(
+        {
+            "schema": SCHEMA,
+            "id": "all_cells",
+            "instances": instances,
+            "auto_join": "first",
+            "joins": [
+                {"id": "Vli_nofat", "members": members, "keep": "droplets"},
+                {"id": "necrosis_trigger", "keep": "necrosis"},
+            ],
+            "phases": [
+                {"id": "plasma", "phase_key": "plasma", "fraction": "f_voxel_ext"},
+                {"id": "cell", "phase_key": "cell"},
+                {"id": "lipid", "phase_key": "lipid"},
+                {"id": "bile", "phase_key": "bile", "fraction": "f_voxel_bile"},
+            ],
+            "mapping": {
+                "Vext": "plasma",
+                "Vli_nofat": "cell",
+                "Vli_fat": "lipid",
+                "Vli": None,
+                "Vbi": "bile",
+                "Vbil": None,
+                "Vfeces": None,
+            },
+        }
+    )
+    built = build(c)
+    assert not built.errors, built.errors
+    path = write_document(built.flat, tmp_path / "all_cells.xml")
+    s = simulation.load_model(path).simulate(0, 10, 10)
+    assert len(s) == 11
+
+
+# --- phases and package compositions -----------------------------------------
+
+
+def test_unmapped_and_unknown_phases_are_errors() -> None:
+    """Every volume is mapped onto a phase or null, and only onto known phases."""
+    models = library(part("a", mmole_species("x", "Vli")))
+    built = build(
+        composition(
+            "a",
+            phases=[
+                {"id": "plasma", "phase_key": "plasma"},
+                {"id": "odd", "phase_key": "Odd"},
+            ],
+            mapping={"Vext": "plasma", "Vli": "nowhere", "Vmissing": None},
+        ),
+        library=models,
+    )
+    assert sorted(m.code for m in built.errors) == [
+        "phase-key",
+        "unknown-compartment",
+        "unknown-phase",
+        "unmapped",
+    ]
+    assert {m.target for m in built.errors if m.code == "unmapped"} == {"Vother"}
+
+
+@pytest.mark.parametrize("path", COMPOSITIONS, ids=lambda p: p.stem)
+def test_package_composition_is_valid_comp(path: Path) -> None:
+    """The comp document of a package composition is valid and its phases are mapped."""
+    c = load(path)
+    built = build(c, path.parent)
+    assert not built.messages, built.messages
+    doc = comp_document(plan(c))
+    doc.setConsistencyChecks(libsbml.LIBSBML_CAT_UNITS_CONSISTENCY, False)
+    doc.setConsistencyChecks(libsbml.LIBSBML_CAT_MODELING_PRACTICE, False)
+    doc.checkConsistency()
+    errors = [
+        doc.getError(k).getMessage()
+        for k in range(doc.getNumErrors())
+        if doc.getError(k).getSeverity() >= libsbml.LIBSBML_SEV_ERROR
+    ]
+    assert not errors
+    assert built.comp.getModel().getPlugin("comp").getNumSubmodels() == len(c.instances)
+
+
+def test_library_models_build() -> None:
+    """Every library model without arguments builds its document."""
+    from voxstrata_models.compose.library import instance_document
+
+    for entry in LIBRARY.values():
+        args = {"causes": ["a", "b"]} if entry.parameters else None
+        assert instance_document(entry, args).getModel() is not None, entry.id

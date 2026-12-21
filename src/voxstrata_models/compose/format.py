@@ -1,0 +1,352 @@
+"""The composition format `voxstrata.model-composition/1`.
+
+A composition names the submodels (instances of library models), the joins of their
+elements, the phases of the voxel and the mapping of the compartments of the flat
+model onto the phases. `docs/reference/model-composition.md` describes the format,
+`data/model_composition.schema.json` is its JSON Schema.
+"""
+
+import json
+from dataclasses import dataclass, field
+from enum import StrEnum
+from pathlib import Path
+from typing import Any
+
+SCHEMA = "voxstrata.model-composition/1"
+#: an id of an instance, a join or a phase: an SBML SId
+ID_PATTERN = r"[A-Za-z_][A-Za-z0-9_]*"
+
+
+class Level(StrEnum):
+    """The level of a message."""
+
+    ERROR = "error"
+    WARNING = "warning"
+
+
+@dataclass(frozen=True)
+class Message:
+    """A finding about a composition, for the console and the editor.
+
+    Attributes:
+        level: error or warning.
+        code: a stable code of the kind of finding, e.g. `unknown-model`.
+        message: what is wrong, naming the elements.
+        target: the instance, element (`instance.element`) or phase concerned.
+    """
+
+    level: Level
+    code: str
+    message: str
+    target: str | None = None
+
+    def to_json(self) -> dict[str, Any]:
+        """Get the message as JSON."""
+        data: dict[str, Any] = {
+            "level": str(self.level),
+            "code": self.code,
+            "message": self.message,
+        }
+        if self.target is not None:
+            data["target"] = self.target
+        return data
+
+
+class CompositionError(ValueError):
+    """A composition which cannot be read or built, with its messages."""
+
+    def __init__(self, messages: list[Message]) -> None:
+        """Create the error of the messages, at least one."""
+        self.messages = messages
+        super().__init__("\n".join(m.message for m in messages))
+
+
+def error(code: str, message: str, target: str | None = None) -> Message:
+    """Get an error message."""
+    return Message(Level.ERROR, code, message, target)
+
+
+def warning(code: str, message: str, target: str | None = None) -> Message:
+    """Get a warning message."""
+    return Message(Level.WARNING, code, message, target)
+
+
+class AutoJoin(StrEnum):
+    """How ids which several instances share are joined without a join of their own.
+
+    `equal` requires equal definitions, `first` keeps the definition of the first
+    instance.
+    """
+
+    EQUAL = "equal"
+    FIRST = "first"
+
+
+@dataclass(frozen=True)
+class Instance:
+    """A submodel: a library model, with the arguments of its builder."""
+
+    id: str
+    model: str
+    args: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class Join:
+    """An element of the flat model which replaces elements of submodels.
+
+    Attributes:
+        id: the id of the element in the flat model.
+        members: the replaced elements as `instance.element`; every instance holding
+            an element `id` if None.
+        keep: the instance whose definition the element takes; the first member's if
+            None.
+    """
+
+    id: str
+    members: tuple[str, ...] | None = None
+    keep: str | None = None
+
+
+@dataclass(frozen=True)
+class Phase:
+    """A phase of the voxel: a material with a phase key and a voxel fraction."""
+
+    id: str
+    phase_key: str
+    fraction: str | None = None
+    name: str | None = None
+
+
+@dataclass(frozen=True)
+class Composition:
+    """A composition of library models, see the module."""
+
+    id: str
+    instances: tuple[Instance, ...]
+    name: str | None = None
+    notes: str | None = None
+    auto_join: AutoJoin = AutoJoin.EQUAL
+    joins: tuple[Join, ...] = ()
+    phases: tuple[Phase, ...] = ()
+    phase_source: str | None = None
+    mapping: dict[str, str | None] = field(default_factory=dict)
+    layout: dict[str, Any] = field(default_factory=dict)
+
+    @staticmethod
+    def from_json(data: object) -> Composition:
+        """Read a composition from its JSON.
+
+        Raises:
+            CompositionError: naming every field which is missing or malformed.
+        """
+        messages: list[Message] = []
+        if not isinstance(data, dict):
+            raise CompositionError(
+                [error("not-an-object", "A composition is a JSON object.")]
+            )
+        if data.get("schema") != SCHEMA:
+            messages.append(
+                error(
+                    "schema",
+                    f"Require the schema '{SCHEMA}', not '{data.get('schema')}'.",
+                )
+            )
+        known = {
+            "schema",
+            "id",
+            "name",
+            "notes",
+            "instances",
+            "auto_join",
+            "joins",
+            "phases",
+            "phase_source",
+            "mapping",
+            "layout",
+        }
+        messages.extend(
+            error("unknown-field", f"Unknown field '{key}' of the composition.")
+            for key in sorted(set(data) - known)
+        )
+        if not isinstance(data.get("id"), str) or not data["id"]:
+            messages.append(error("id", "The composition needs an id."))
+
+        instances = []
+        for k, item in enumerate(_list(data, "instances", messages)):
+            if not isinstance(item, dict) or not isinstance(item.get("id"), str):
+                messages.append(error("instance", f"Instance {k} needs an id."))
+                continue
+            if not isinstance(item.get("model"), str):
+                messages.append(
+                    error(
+                        "instance",
+                        f"Instance '{item['id']}' needs a model.",
+                        item["id"],
+                    )
+                )
+                continue
+            args = item.get("args", {})
+            if not isinstance(args, dict):
+                messages.append(
+                    error(
+                        "instance",
+                        f"The args of '{item['id']}' are an object.",
+                        item["id"],
+                    )
+                )
+                args = {}
+            instances.append(Instance(item["id"], item["model"], dict(args)))
+        if not instances:
+            messages.append(error("instances", "A composition needs an instance."))
+
+        joins = []
+        for k, item in enumerate(_list(data, "joins", messages)):
+            if not isinstance(item, dict) or not isinstance(item.get("id"), str):
+                messages.append(error("join", f"Join {k} needs an id."))
+                continue
+            members = item.get("members")
+            if members is not None and (
+                not isinstance(members, list)
+                or not all(isinstance(m, str) for m in members)
+            ):
+                messages.append(
+                    error(
+                        "join",
+                        f"The members of join '{item['id']}' are a list of strings.",
+                    )
+                )
+                members = None
+            joins.append(
+                Join(
+                    item["id"],
+                    tuple(members) if members is not None else None,
+                    item.get("keep"),
+                )
+            )
+
+        phases = []
+        for k, item in enumerate(_list(data, "phases", messages)):
+            if not isinstance(item, dict) or not isinstance(item.get("id"), str):
+                messages.append(error("phase", f"Phase {k} needs an id."))
+                continue
+            if not isinstance(item.get("phase_key"), str):
+                messages.append(
+                    error(
+                        "phase", f"Phase '{item['id']}' needs a phase key.", item["id"]
+                    )
+                )
+                continue
+            phases.append(
+                Phase(
+                    item["id"],
+                    item["phase_key"],
+                    item.get("fraction"),
+                    item.get("name"),
+                )
+            )
+
+        mapping = data.get("mapping", {})
+        if not isinstance(mapping, dict) or not all(
+            v is None or isinstance(v, str) for v in mapping.values()
+        ):
+            messages.append(
+                error(
+                    "mapping", "The mapping maps compartment ids to a phase id or null."
+                )
+            )
+            mapping = {}
+        try:
+            auto_join = AutoJoin(data.get("auto_join", AutoJoin.EQUAL))
+        except ValueError:
+            messages.append(
+                error(
+                    "auto_join",
+                    f"auto_join is 'equal' or 'first', not '{data['auto_join']}'.",
+                )
+            )
+            auto_join = AutoJoin.EQUAL
+        if messages:
+            raise CompositionError(messages)
+        return Composition(
+            id=data["id"],
+            instances=tuple(instances),
+            name=data.get("name"),
+            notes=data.get("notes"),
+            auto_join=auto_join,
+            joins=tuple(joins),
+            phases=tuple(phases),
+            phase_source=data.get("phase_source"),
+            mapping=dict(mapping),
+            layout=dict(data.get("layout") or {}),
+        )
+
+    def to_json(self) -> dict[str, Any]:
+        """Get the JSON of the composition, which `from_json` reads back."""
+        data: dict[str, Any] = {"schema": SCHEMA, "id": self.id}
+        if self.name is not None:
+            data["name"] = self.name
+        if self.notes is not None:
+            data["notes"] = self.notes
+        data["instances"] = [
+            {"id": i.id, "model": i.model, **({"args": i.args} if i.args else {})}
+            for i in self.instances
+        ]
+        data["auto_join"] = str(self.auto_join)
+        data["joins"] = [
+            {
+                "id": j.id,
+                **({"members": list(j.members)} if j.members is not None else {}),
+                **({"keep": j.keep} if j.keep is not None else {}),
+            }
+            for j in self.joins
+        ]
+        data["phases"] = [
+            {
+                "id": p.id,
+                "phase_key": p.phase_key,
+                **({"fraction": p.fraction} if p.fraction is not None else {}),
+                **({"name": p.name} if p.name is not None else {}),
+            }
+            for p in self.phases
+        ]
+        if self.phase_source is not None:
+            data["phase_source"] = self.phase_source
+        data["mapping"] = dict(self.mapping)
+        if self.layout:
+            data["layout"] = self.layout
+        return data
+
+    def instance(self, sid: str) -> Instance | None:
+        """Get an instance by its id."""
+        return next((i for i in self.instances if i.id == sid), None)
+
+
+def _list(data: dict[str, Any], key: str, messages: list[Message]) -> list[Any]:
+    """Get a list field, an empty list if it is missing."""
+    value = data.get(key, [])
+    if not isinstance(value, list):
+        messages.append(error(key, f"'{key}' is a list."))
+        return []
+    return value
+
+
+def load(path: Path) -> Composition:
+    """Read a composition from a JSON file.
+
+    Raises:
+        CompositionError: for a file which is no composition.
+    """
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except json.JSONDecodeError as err:
+        raise CompositionError([error("json", f"'{path}' is no JSON: {err}")]) from err
+    return Composition.from_json(data)
+
+
+def save(composition: Composition, path: Path) -> None:
+    """Write a composition as JSON, two spaces indented, with a final newline."""
+    Path(path).write_text(
+        json.dumps(composition.to_json(), indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )

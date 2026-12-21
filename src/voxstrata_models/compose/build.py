@@ -1,0 +1,242 @@
+"""Build a composition: its comp document, its flat model and the phase mapping."""
+
+import json
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from pathlib import Path
+from textwrap import dedent
+from typing import Any
+
+import libsbml
+from pkpdsim.templates import terms_of_use
+from sbmlutils.notes import Notes
+
+from voxstrata_models.common.factory import write_document
+from voxstrata_models.common.voxel import add_voxel_reference
+from voxstrata_models.compose.comp import Plan, comp_document, flatten, plan
+from voxstrata_models.compose.format import (
+    Composition,
+    CompositionError,
+    Level,
+    Message,
+    error,
+    warning,
+)
+from voxstrata_models.compose.library import LIBRARY, LibraryModel
+from voxstrata_models.phases import is_valid_phase_key
+
+#: the compartment of the whole voxel, which is no phase
+VOXEL_COMPARTMENT = "Vvoxel"
+
+
+@dataclass
+class Built:
+    """A built composition.
+
+    Attributes:
+        composition: the composition.
+        plan: the resolved instances and joins.
+        comp: the comp document.
+        flat: the flat SBML document, scaled to the voxel.
+        messages: the warnings and errors of the phase mapping.
+    """
+
+    composition: Composition
+    plan: Plan
+    comp: libsbml.SBMLDocument
+    flat: libsbml.SBMLDocument
+    messages: list[Message] = field(default_factory=list)
+
+    @property
+    def errors(self) -> list[Message]:
+        """The errors among the messages."""
+        return [m for m in self.messages if m.level == Level.ERROR]
+
+
+def build(
+    composition: Composition,
+    base: Path | None = None,
+    library: Mapping[str, LibraryModel] = LIBRARY,
+) -> Built:
+    """Build the comp document and the flat model of a composition and check its phases.
+
+    The flat model takes the model history of the first instance and the notes of the
+    composition with the terms of use of the package.
+
+    Args:
+        composition: the composition.
+        base: the directory a `phase_source` is relative to.
+        library: the models the instances name, the package library by default.
+
+    Raises:
+        CompositionError: for a composition which cannot be flattened.
+    """
+    resolved = plan(composition, library)
+    comp = comp_document(resolved)
+    flat = flatten(comp, list(resolved.submodels.values()))
+    model = flat.getModel()
+    first = next(iter(resolved.documents.values())).getModel()
+    for described in (comp.getModel(), model):
+        describe(described, composition, first)
+    add_voxel_reference(model)
+    messages = [*resolved.messages, *check_phases(composition, model, base)]
+    return Built(composition, resolved, comp, flat, messages)
+
+
+def describe(
+    model: libsbml.Model, composition: Composition, first: libsbml.Model
+) -> None:
+    """Give a model the notes of a composition, the terms of use and a model history.
+
+    Args:
+        model: the comp or the flat model, changed in place.
+        composition: the composition.
+        first: the model of the first instance, whose history the model takes.
+    """
+    model.setNotes(Notes(f"{composition.notes or ''}\n\n{dedent(terms_of_use)}").xml)
+    if first.isSetModelHistory():
+        model.setModelHistory(first.getModelHistory())
+
+
+def phases(
+    composition: Composition, base: Path | None = None
+) -> dict[str, dict[str, Any]]:
+    """Get the phases of a composition by their ids: its own or those of its source.
+
+    A `voxstrata.composition/1` source gives its material and group pools.
+
+    Raises:
+        CompositionError: for a source which cannot be read.
+    """
+    result: dict[str, dict[str, Any]] = {
+        p.id: {
+            "id": p.id,
+            "phase_key": p.phase_key,
+            "fraction": p.fraction,
+            "name": p.name,
+        }
+        for p in composition.phases
+    }
+    if composition.phase_source is None:
+        return result
+    path = (base or Path.cwd()) / composition.phase_source
+    try:
+        source = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as err:
+        raise CompositionError(
+            [error("phase-source", f"Cannot read the phase source '{path}': {err}")]
+        ) from err
+    for pool in source.get("pools", []):
+        result.setdefault(
+            pool["id"],
+            {
+                "id": pool["id"],
+                "phase_key": pool.get("phase_key"),
+                "fraction": pool.get("fraction_symbol"),
+                "kind": pool.get("kind"),
+                "parent": pool.get("parent"),
+                "name": pool.get("identity"),
+            },
+        )
+    return result
+
+
+def volumes(model: libsbml.Model) -> list[str]:
+    """Get the compartments of a flat model which hold a volume, but the voxel's."""
+    return [
+        c.getId()
+        for c in model.getListOfCompartments()
+        if c.getId() != VOXEL_COMPARTMENT
+        and c.getUnits() == "litre"
+        and (not c.isSetSpatialDimensions() or c.getSpatialDimensionsAsDouble() == 3)
+    ]
+
+
+def check_phases(
+    composition: Composition, model: libsbml.Model, base: Path | None = None
+) -> list[Message]:
+    """Check the phases and the mapping of the compartments of a flat model."""
+    messages: list[Message] = []
+    known = phases(composition, base)
+    for phase in known.values():
+        key = phase.get("phase_key")
+        if key is not None and not is_valid_phase_key(key):
+            messages.append(
+                error(
+                    "phase-key",
+                    f"The phase '{phase['id']}' has the unknown key '{key}'.",
+                    phase["id"],
+                )
+            )
+        fraction = phase.get("fraction")
+        if fraction and model.getElementBySId(fraction) is None:
+            messages.append(
+                warning(
+                    "phase-fraction",
+                    f"The fraction '{fraction}' of the phase '{phase['id']}' is no element of the model.",
+                    phase["id"],
+                )
+            )
+    for compartment in volumes(model):
+        if compartment not in composition.mapping:
+            messages.append(
+                error(
+                    "unmapped",
+                    f"The compartment '{compartment}' is mapped onto no phase; map it or "
+                    "map it to null if it is no phase volume.",
+                    compartment,
+                )
+            )
+    for compartment, phase in composition.mapping.items():
+        if model.getCompartment(compartment) is None:
+            messages.append(
+                error(
+                    "unknown-compartment",
+                    f"The mapping names the unknown compartment '{compartment}'.",
+                    compartment,
+                )
+            )
+        if phase is not None and phase not in known:
+            messages.append(
+                error(
+                    "unknown-phase",
+                    f"The compartment '{compartment}' is mapped onto the unknown phase '{phase}'.",
+                    compartment,
+                )
+            )
+    return messages
+
+
+def write(built: Built, output_dir: Path, comp: bool = False) -> Path:
+    """Write the flat model `<id>.xml`, and with `comp` the comp document `<id>_comp.xml`.
+
+    The composition is the source of the comp document, so the factories write the
+    flat model only.
+
+    Returns:
+        The path of the flat model.
+
+    Raises:
+        CompositionError: for a composition with errors of its phase mapping.
+    """
+    if built.errors:
+        raise CompositionError(built.errors)
+    sid = built.composition.id
+    flat = write_document(built.flat, output_dir / f"{sid}.xml")
+    if comp:
+        libsbml.writeSBMLToFile(built.comp, str(output_dir / f"{sid}_comp.xml"))
+    return flat
+
+
+def create_composition(path: Path, output_dir: Path) -> Path:
+    """Build the composition of a file and write its flat model.
+
+    Returns:
+        The path of the flat model.
+
+    Raises:
+        CompositionError: for a composition which cannot be built or has errors.
+    """
+    from voxstrata_models.compose.format import load
+
+    return write(build(load(path), Path(path).parent), output_dir)

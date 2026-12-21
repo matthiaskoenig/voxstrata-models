@@ -1,0 +1,82 @@
+{
+  "schema": "voxstrata.model-composition/1",
+  "id": "droplets_iri_liver",
+  "name": "Lipid droplets of the liver coupled with ischemia-reperfusion injury",
+  "notes": "# Lipid droplets of the liver with ischemia-reperfusion injury\n\nThe droplet model of the liver (`fat.droplets_liver`) composed with the ischemia-reperfusion model (`iri.iri_liver`). The species of iri live on the volume of the cell without its fat (`Vli_nofat`), the cell dies from either necrosis cause, and the glue `fat.beta_oxidation_atp` couples the beta-oxidation to oxygen and ATP.",
+  "instances": [
+    {
+      "id": "droplets",
+      "model": "fat.droplets_liver"
+    },
+    {
+      "id": "iri",
+      "model": "iri.iri_liver"
+    },
+    {
+      "id": "necrosis",
+      "model": "compose.necrosis_combine",
+      "args": {
+        "causes": [
+          "fat",
+          "iri"
+        ]
+      }
+    },
+    {
+      "id": "beta_oxidation",
+      "model": "fat.beta_oxidation_atp"
+    }
+  ],
+  "auto_join": "equal",
+  "joins": [
+    {
+      "id": "Vext",
+      "keep": "droplets"
+    },
+    {
+      "id": "Vli_nofat",
+      "members": [
+        "droplets.Vli_nofat",
+        "iri.Vli",
+        "beta_oxidation.Vli_nofat"
+      ],
+      "keep": "droplets"
+    },
+    {
+      "id": "necrosis_trigger",
+      "keep": "necrosis"
+    },
+    {
+      "id": "f_o2",
+      "keep": "beta_oxidation"
+    },
+    {
+      "id": "f_adp",
+      "keep": "beta_oxidation"
+    }
+  ],
+  "phases": [
+    {
+      "id": "plasma",
+      "phase_key": "plasma",
+      "fraction": "f_voxel_ext",
+      "name": "plasma of the sinusoids"
+    },
+    {
+      "id": "hepatocyte",
+      "phase_key": "cell",
+      "name": "hepatocytes without their lipid"
+    },
+    {
+      "id": "lipid",
+      "phase_key": "lipid",
+      "name": "lipid droplets of the hepatocytes"
+    }
+  ],
+  "mapping": {
+    "Vext": "plasma",
+    "Vli_nofat": "hepatocyte",
+    "Vli_fat": "lipid",
+    "Vli": null
+  }
+}

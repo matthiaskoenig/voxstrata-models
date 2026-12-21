@@ -29,9 +29,10 @@ a reset as before (a compartment keeps the amounts of its species).
 
 ## Conventions of a cell model
 
-The cell models are consistent with each other, so that they can be consolidated into
-a single model later (`common.merge.merge_cell_models`). An id which occurs in two
-models means the same thing.
+The cell models are consistent with each other, so that they compose into a single
+model (`voxstrata_models.compose`, see the
+[model composition](../../docs/reference/model-composition.md)). An id which occurs in
+two models means the same thing, and a composition joins it once.
 
 - Units: time in `min`, substance in `mmole`, volume in `litre`
   (`common.templates`).
@@ -60,7 +61,11 @@ models means the same thing.
   the `ATPU` of IRI has no factor, so that its ATP drains to 0 after the necrosis.
   A composition joins `necrosis_trigger` onto the combination of the causes of its
   models (`compose.glue.necrosis_combine`), the cell dies from any of them.
-- Coupling with the fat model: merge the model with `model_droplets_liver`
-  (`common.merge.merge_cell_models`), its species move onto `Vli_nofat` and their
-  concentrations do not depend on the liver fat, see `fat/README.md`
-  (`droplets_iri_liver`, `droplets_spt_liver`).
+- Coupling with the fat model: compose the model with `fat.droplets_liver` and join
+  its `Vli` onto `Vli_nofat` of the droplets, so that its species move onto
+  `Vli_nofat` and their concentrations do not depend on the liver fat, see
+  `fat/README.md` (`droplets_iri_liver.composition.json`,
+  `droplets_spt_liver.composition.json`).
+- Glue: a flux or rule between composed models is a glue model of the package, whose
+  placeholders the composition joins with the elements of the other models
+  (`fat.models.glue_beta_oxidation`, `hcc_ged.models.glue_identity_transport`).

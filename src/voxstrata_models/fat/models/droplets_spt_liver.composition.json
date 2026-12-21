@@ -1,0 +1,69 @@
+{
+  "schema": "voxstrata.model-composition/1",
+  "id": "droplets_spt_liver",
+  "name": "Lipid droplets of the liver coupled with SPT",
+  "notes": "# Lipid droplets of the liver with SPT\n\nThe droplet model of the liver (`fat.droplets_liver`) composed with the SPT model (`spt.spt_liver`). The species of SPT live on the volume of the cell without its fat (`Vli_nofat`), so their concentrations do not depend on the liver fat; the cell dies from either necrosis cause.",
+  "instances": [
+    {
+      "id": "droplets",
+      "model": "fat.droplets_liver"
+    },
+    {
+      "id": "spt",
+      "model": "spt.spt_liver"
+    },
+    {
+      "id": "necrosis",
+      "model": "compose.necrosis_combine",
+      "args": {
+        "causes": [
+          "fat",
+          "spt"
+        ]
+      }
+    }
+  ],
+  "auto_join": "equal",
+  "joins": [
+    {
+      "id": "Vext",
+      "keep": "droplets"
+    },
+    {
+      "id": "Vli_nofat",
+      "members": [
+        "droplets.Vli_nofat",
+        "spt.Vli"
+      ],
+      "keep": "droplets"
+    },
+    {
+      "id": "necrosis_trigger",
+      "keep": "necrosis"
+    }
+  ],
+  "phases": [
+    {
+      "id": "plasma",
+      "phase_key": "plasma",
+      "fraction": "f_voxel_ext",
+      "name": "plasma of the sinusoids"
+    },
+    {
+      "id": "hepatocyte",
+      "phase_key": "cell",
+      "name": "hepatocytes without their lipid"
+    },
+    {
+      "id": "lipid",
+      "phase_key": "lipid",
+      "name": "lipid droplets of the hepatocytes"
+    }
+  ],
+  "mapping": {
+    "Vext": "plasma",
+    "Vli_nofat": "hepatocyte",
+    "Vli_fat": "lipid",
+    "Vli": null
+  }
+}

@@ -4,7 +4,6 @@ An element has the same id and definition in every cell model; the keyword argum
 override what a model states differently (e.g. the name or the notes).
 """
 
-import re
 from typing import Any
 
 from sbmlutils.factory import AssignmentRule, Compartment, Model, Parameter, RateRule
@@ -299,43 +298,3 @@ def declare_calculated_parameters(model: Model) -> None:
                     sboTerm=SBO.QUANTITATIVE_SYSTEMS_DESCRIPTION_PARAMETER,
                 )
             )
-
-
-def on_cytosol(model: Model, volume: str = "Vli_nofat") -> None:
-    """Move a cell model from the compartment `Vli` onto another volume.
-
-    The species of `Vli` move to the volume and the volume replaces the token `Vli`
-    in the formulas; a fat model grows in `Vli`, the cell stays in `Vli_nofat`.
-
-    Args:
-        model: the model, changed in place.
-        volume: id of the volume.
-
-    Raises:
-        ValueError: if the model has events, whose math is not moved.
-    """
-    token = re.compile(r"\bVli\b")
-
-    def move(text: str) -> str:
-        return token.sub(volume, text)
-
-    for species in model.species:
-        if species.compartment == "Vli":
-            species.compartment = volume
-    if model.events:
-        raise ValueError(f"The events of '{model.sid}' cannot be moved.")
-    for rule in [*model.rules, *model.rate_rules, *model.assignments]:
-        rule.value = move(str(rule.value))
-    for parameter in model.parameters:
-        if isinstance(parameter.value, str):
-            parameter.value = move(parameter.value)
-    for reaction in model.reactions:
-        if reaction.compartment == "Vli":
-            reaction.compartment = volume
-        if reaction.formula is not None and reaction.formula.math is not None:
-            reaction.formula.math = move(reaction.formula.math)
-        for rule in reaction.rules or []:
-            rule.value = move(str(rule.value))
-        for parameter in reaction.pars or []:
-            if isinstance(parameter.value, str):
-                parameter.value = move(parameter.value)

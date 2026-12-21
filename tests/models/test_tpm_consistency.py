@@ -1,46 +1,18 @@
 """The tpm cell models are consistent with each other.
 
-Shared ids and units are checked across all profiles. Biochemical models can
-merge when their compartment definitions describe compatible volumes.
+Shared ids and units are checked across all profiles, so that the models compose
+(`voxstrata_models.compose`, tested in `tests/compose`).
 """
 
 import math
 import re
-from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
 
 import libsbml
 import pytest
-from sbmlutils.factory import (
-    AssignmentRule,
-    Compartment,
-    Event,
-    InitialAssignment,
-    Model,
-    Parameter,
-    Species,
-    UnitDefinition,
-    Units,
-    create_model,
-)
-from sbmlutils.io.sbml import validate_sbml
 
-from voxstrata_models.acetaminophen.models.apap_liver_minimal import (
-    model_apap_liver_minimal,
-)
-from voxstrata_models.common import cell, simulation, templates
-from voxstrata_models.common.merge import merge_cell_models
-from voxstrata_models.fat.models.model_fat import model_droplets_liver, model_fat_liver
-from voxstrata_models.gdeobdtpa.models.model_liver import (
-    model_liver as model_gdeobdtpa_liver,
-)
-from voxstrata_models.hcc.models.hcc_lenvatinib import model_hcc_lenvatinib
-from voxstrata_models.icg.models.model_liver import model_liver as model_icg_liver
-from voxstrata_models.iri.models.iri_liver import model_iri_liver
-from voxstrata_models.spt.models.spt_liver import model_spt_liver
-from voxstrata_models.spt.models.spt_liver_tumor import model_spt_liver_tumor
-from voxstrata_models.tumor_growth.models.tumor_growth_liver import model_tumor_growth
+from voxstrata_models.common import simulation
 
 TPM = Path(__file__).parents[2] / "src" / "voxstrata_models"
 INDEPENDENT: dict[str, Path] = {
@@ -55,30 +27,18 @@ INDEPENDENT: dict[str, Path] = {
     "spt_tumor": TPM / "spt/models/output/models/spt_liver_tumor.xml",
     "tumor_growth": TPM / "tumor_growth/models/output/tumor_growth_liver.xml",
 }
-BIOCHEMICAL_MODELS: list[Model] = [
-    model_apap_liver_minimal,
-    model_gdeobdtpa_liver,
-    model_icg_liver,
-    model_iri_liver,
-    model_spt_liver,
-    model_spt_liver_tumor,
-    model_tumor_growth,
-]
-
-FAT_MODELS = [model_droplets_liver, model_fat_liver]
-CELL_MODELS = [*BIOCHEMICAL_MODELS, *FAT_MODELS, model_hcc_lenvatinib]
 
 # ids which differ on purpose, with the reason
 ALLOWED = {
     "Vvoxel": "initialization input preserving the original volumes",
     "Vext": "point input, the coupling sets it",
-    "Vli": "settable or calculated, see merge_cell_models",
+    "Vli": "settable or calculated, a composition joins it onto `Vli_nofat`",
     "Vli_fat": (
         "an input of acetaminophen, calculated in the fat models; `fat_liver` (`tg`) and "
         "`droplets_liver` (`tg + tgd`) calculate it differently, they are two variants of "
         "one model and are not merged with each other"
     ),
-    "necrosis_trigger": "every model has its trigger, merge_cell_models combines them",
+    "necrosis_trigger": "every model has its trigger, the glue `compose.necrosis_combine` combines them",
     "f_tg_store": (
         "1 in the droplet models, below 1 in `fat_liver`, whose only TG pool holds the "
         "store which the droplets are in the other models"
@@ -142,102 +102,6 @@ def test_all_cell_models_use_min_mmole_litre(name: str) -> None:
     assert model.getSubstanceUnits() == "mmole"
     assert model.getExtentUnits() == "mmole"
     assert model.getVolumeUnits() == "litre"
-
-
-@pytest.mark.parametrize("fat", FAT_MODELS, ids=lambda m: m.sid)
-def test_cell_models_merge(tmp_path: Path, fat: Model) -> None:
-    """Each lipid model merges with the biochemical models and simulates."""
-    merged = merge_cell_models([*BIOCHEMICAL_MODELS, fat], "merged_liver")
-    path = tmp_path / "merged_liver.xml"
-    create_model(model=merged, filepath=path, sbml_level=3, sbml_version=2)
-    assert validate_sbml(path).error_count == 0
-    s = simulation.load_model(path).simulate(0, 10, 10)
-    assert len(s) == 11
-
-
-@pytest.mark.parametrize("fat", FAT_MODELS, ids=lambda m: m.sid)
-def test_fixed_voxel_rejects_growing_liver(fat: Model) -> None:
-    """HCC fixes Vli at initialization while retained lipid increases it."""
-    for models in ([model_hcc_lenvatinib, fat], [fat, model_hcc_lenvatinib]):
-        with pytest.raises(
-            ValueError, match=r"'Vli'.*initial assignment.*assignment rule"
-        ):
-            merge_cell_models(models, "incompatible")
-
-
-def part(sid: str, species: Species) -> Model:
-    """Get a model with the plasma, the liver and a species."""
-    model = Model(sid, units=templates.U, model_units=templates.model_units)
-    model.compartments = [
-        cell.vext(templates.U, 0.1),
-        cell.vli(templates.U, 1.5),
-        Compartment("Vother", value=1.0, unit=templates.U.liter),
-    ]
-    model.species = [species]
-    return model
-
-
-def test_merge_raises_on_conflict() -> None:
-    """Two species `x` in different compartments cannot be merged."""
-    first = part(
-        "a",
-        Species("x", compartment="Vext", initialConcentration=0, substanceUnit="mmole"),
-    )
-    second = part(
-        "b",
-        Species("x", compartment="Vli", initialConcentration=0, substanceUnit="mmole"),
-    )
-    with pytest.raises(ValueError, match="'x'"):
-        merge_cell_models([first, second], "merged")
-
-
-def test_merged_necrosis_combines_triggers() -> None:
-    """The trigger of the merged model holds the triggers of iri and spt."""
-    merged = merge_cell_models([model_iri_liver, model_spt_liver], "merged")
-    rules = [rule for rule in merged.rules if rule.variable == "necrosis_trigger"]
-    assert len(rules) == 1
-    assert "necrosis_cause_iri" in str(rules[0].value)
-    assert "necrosis_cause_spt" in str(rules[0].value)
-    assert [rule.variable for rule in merged.rules].count("necrosis") == 0
-    assert [rule.variable for rule in merged.rate_rules].count("necrosis") == 1
-    for sid in ("necrosis", "necrosis_k", "necrosis_w"):
-        assert [parameter.sid for parameter in merged.parameters].count(sid) == 1
-
-
-def necrosis_part(sid: str, threshold: str) -> Model:
-    """Get a model with a necrosis which a parameter `x` above `threshold` triggers."""
-    U = templates.U
-    model = Model(sid, units=U, model_units=templates.model_units)
-    model.compartments = [cell.vli(U, 1.5)]
-    parameters, rules, rate_rules = cell.necrosis_elements(
-        U, cell.above("x", threshold), name="trigger", cause=sid
-    )
-    model.parameters = [
-        Parameter("x", 0.0, U.mM, constant=False),
-        Parameter(threshold, 1.0, U.mM),
-        *parameters,
-    ]
-    model.rules = rules
-    model.rate_rules = rate_rules
-    return model
-
-
-def test_merged_trigger_combines_three_models(tmp_path: Path) -> None:
-    """A trigger of any of three models triggers the necrosis of the merged model."""
-    merged = merge_cell_models(
-        [necrosis_part(f"m{k}", f"thr{k}") for k in (1, 2, 3)], "merged"
-    )
-    rules = [rule for rule in merged.rules if rule.variable == "necrosis_trigger"]
-    assert len(rules) == 1
-    path = tmp_path / "merged.xml"
-    create_model(model=merged, filepath=path, sbml_level=3, sbml_version=2)
-    assert validate_sbml(path).error_count == 0
-    r = simulation.load_model(path)
-    assert r.value("necrosis_trigger") == 0
-    for k in (1, 2, 3):
-        r.reset({f"thr{other}": 1e6 for other in (1, 2, 3)})
-        r.set_values({f"thr{k}": 1.0, "x": 2.0})
-        assert r.value("necrosis_trigger") == 1
 
 
 @dataclass(frozen=True)
@@ -322,18 +186,6 @@ def test_time_of_necrosis_is_at_the_threshold(name: str) -> None:
     assert abs(t_dead - t_passed) <= max(2.0, scenario.fraction * t_dead)
 
 
-def test_on_cytosol_replaces_token() -> None:
-    """The species of `Vli` and the token `Vli` move, `Vli_x` stays."""
-    model = part(
-        "a",
-        Species("x", compartment="Vli", initialConcentration=0, substanceUnit="mmole"),
-    )
-    model.rules = [AssignmentRule("y", "Vli_x + Vli", templates.U.liter)]
-    cell.on_cytosol(model)
-    assert model.species[0].compartment == "Vli_nofat"
-    assert str(model.rules[0].value) == "Vli_x + Vli_nofat"
-
-
 def test_tumor_growth_same_course() -> None:
     """The growth is logistic with the rate and capacity of the model in nM and s."""
     r = simulation.load_model(
@@ -351,107 +203,6 @@ def test_conventions_are_recorded() -> None:
     text = (TPM / "README.md").read_text(encoding="utf-8")
     for token in ("Vli_nofat", "tsim", "necrosis", "_Vmax", "mmole"):
         assert re.search(re.escape(token), text), token
-
-
-def mmole_species(sid: str, compartment: str, **kwargs: object) -> Species:
-    """Get a species in mmole."""
-    return Species(
-        sid,
-        compartment=compartment,
-        initialConcentration=0,
-        substanceUnit="mmole",
-        **kwargs,  # ty: ignore[invalid-argument-type]
-    )
-
-
-def test_merge_raises_on_different_substances() -> None:
-    """Two species `x` with the names of different substances cannot be merged."""
-    first = part("a", mmole_species("x", "Vli", name="glucose"))
-    second = part("b", mmole_species("x", "Vli", name="lactate"))
-    with pytest.raises(ValueError, match="'x'"):
-        merge_cell_models([first, second], "merged")
-
-
-@pytest.mark.parametrize("model", CELL_MODELS, ids=lambda m: m.sid)
-def test_merge_takes_equal_reactions_once(model: Model) -> None:
-    """A model merged with its copy has each reaction once."""
-    merged = merge_cell_models([model, deepcopy(model)], "merged")
-    assert len(merged.reactions) == len(model.reactions)
-
-
-def test_merge_raises_on_constant_against_rule() -> None:
-    """A constant of one model is not replaced by the rule of another model."""
-    first = part("a", mmole_species("x", "Vli"))
-    first.parameters = [Parameter("p", 5.0, templates.U.dimensionless)]
-    second = part("b", mmole_species("y", "Vli"))
-    second.rules = [AssignmentRule("p", "2 dimensionless", templates.U.dimensionless)]
-    with pytest.raises(ValueError, match="'p'"):
-        merge_cell_models([first, second], "merged")
-
-
-def test_merge_takes_compartment_with_rule() -> None:
-    """A compartment calculated in one model is taken from that model."""
-    first = part("a", mmole_species("x", "Vli"))
-    first.compartments.append(Compartment("Vfat", value=0.0, unit=templates.U.liter))
-    second = part("b", mmole_species("y", "Vli"))
-    second.compartments.append(
-        Compartment("Vfat", value=None, unit=templates.U.liter, constant=False)
-    )
-    second.rules = [AssignmentRule("Vfat", "2 dimensionless", templates.U.liter)]
-    merged = merge_cell_models([first, second], "merged")
-    fat = [c for c in merged.compartments if c.sid == "Vfat"]
-    assert len(fat) == 1
-    assert fat[0].constant is False
-
-
-def test_merge_raises_on_kind_conflict() -> None:
-    """A species and a parameter cannot have one id."""
-    first = part("a", mmole_species("x", "Vli"))
-    second = part("b", mmole_species("y", "Vli"))
-    second.parameters = [Parameter("x", 5.0, templates.U.dimensionless)]
-    with pytest.raises(ValueError, match="'x'"):
-        merge_cell_models([first, second], "merged")
-
-
-def test_merge_raises_on_conflicting_assignments() -> None:
-    """Two initial assignments of one symbol have to be equal."""
-    first = part("a", mmole_species("x", "Vli"))
-    first.assignments = [InitialAssignment("x", "1 mM", templates.U.mM)]
-    second = part("b", mmole_species("y", "Vli"))
-    second.assignments = [InitialAssignment("x", "2 mM", templates.U.mM)]
-    with pytest.raises(ValueError, match="'x'"):
-        merge_cell_models([first, second], "merged")
-
-
-def test_merge_raises_on_conflicting_units() -> None:
-    """A unit of one id has to have one definition."""
-
-    class Other(Units):
-        """Units with another definition of `mM`."""
-
-        mM = UnitDefinition("mM", "mole/liter")
-
-    first = part("a", mmole_species("x", "Vli"))
-    second = part("b", mmole_species("y", "Vli"))
-    second.units = Model("other", units=Other).units
-    with pytest.raises(ValueError, match="'mM'"):
-        merge_cell_models([first, second], "merged")
-
-
-def test_on_cytosol_moves_initial_assignments() -> None:
-    """An initial assignment reads the cell volume after the move."""
-    model = part("a", mmole_species("x", "Vli"))
-    model.assignments = [InitialAssignment("x", "Vli * 1 mM", templates.U.mM)]
-    cell.on_cytosol(model)
-    assert "Vli_nofat" in str(model.assignments[0].value)
-
-
-def test_on_cytosol_raises_on_events() -> None:
-    """A model with events cannot be moved silently."""
-    model = part("a", mmole_species("x", "Vli"))
-    model.events = [Event("e", trigger="time > 1 min", assignments={"x": "1 mM"})]
-    with pytest.raises(ValueError, match="events"):
-        cell.on_cytosol(model)
 
 
 def test_acetaminophen_tangent_is_the_derivative_of_the_import() -> None:

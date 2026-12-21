@@ -10,8 +10,9 @@ a package has `models/` with a `models/factory.py` (`create_<model>_models`),
 which creates the models and a COMBINE archive, and `simulations/` with scripts
 which run the models on the engine core of sbmlsim, but no experiments or fits.
 What the cell models share is `src/voxstrata_models/common/` (factory, units and
-annotations, the cell scaffold, the perfusion, the simulations of a point and
-`merge_cell_models`). A point is a `CellModel` of `common/simulation.py`, which
+annotations, the cell scaffold, the perfusion and the simulations of a point); combined models are compositions
+of `src/voxstrata_models/compose/` (`*.composition.json`, SBML comp flattened by
+libsbml). A point is a `CellModel` of `common/simulation.py`, which
 holds a state: a simulation of a point is one continuous integration of the
 core from that state (`simulate`), a step of a point which a tissue simulation
 couples is one advance of the stepper of sbmlsim-core (`step`, the integrator
@@ -20,8 +21,8 @@ the elasticities `uec(R, S)` are read at the state of a row; a draw of `distrib`
 (the random zonation pattern of spt) is drawn on the host when the model is
 reset, since the core draws none. The cell models are consistent with each other so that they
 can be consolidated into one model later, the conventions are in
-`src/voxstrata_models/README.md` and `tests/models/test_tpm_consistency.py` checks them
-and merges the models; `tests/models/test_tpm_sbml_quality.py` holds the SBML to
+`src/voxstrata_models/README.md` and `tests/models/test_tpm_consistency.py` checks them,
+`tests/compose` composes the models; `tests/models/test_tpm_sbml_quality.py` holds the SBML to
 the best practices, and the tracked SBML of a tpm model is what its factory
 creates (`test_the_tracked_output_is_what_the_factory_writes` of
 `tests/models/test_factory.py`, which checks every package). The whole-body and zonated models

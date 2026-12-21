@@ -1,52 +1,10 @@
-# Model for hepatic ischemia reperfusion injury (IRI)
+# Lipid droplets of the liver coupled with ischemia-reperfusion injury
 
 Model `droplets_iri_liver`, SBML Level 3 Version 2, read from droplets\_iri\_liver.xml, written by sbmlsim-core 0.92.1.
 
-Phenomenological model for hepatic metabolism of relevant for IRI in SBML format.
+Lipid droplets of the liver with ischemia-reperfusion injury
 
-The model consists of of a single liver compartment with simplified glycolysis and oxidative phosphorylation.
-
-version: 6
-
-Changelog
-
-version 6
-
-necrosis is smooth and irreversible: a state with a rate, the dead fraction of the cells in \[0, 1\], which a trigger on the ATP threshold drives (a transient trigger leaves a stable value between 0 and 1)
-
-the activation of the glycolysis by falling ATP is bounded at ATP 0
-
-the production of ROS has a continuous ramp at its oxygen threshold
-
-version 5
-
-replaced switches and piecewise functions with hill type sigmoidal kinetics for improved numerical stability
-
-ROS detoxification added
-
-version 4
-
-fixed dimensions of membrane compartments
-
-added tsim for following models
-
-version 3
-
-annotation of model
-
-updated Ahrenius equation (\~0.2 \* rates at 4C° compared to 37°C)
-
-scaling factor to speedup/slowdown rates
-
-transport of ALT &amp; AST via perfusion
-
-version 2
-
-inhibition of LDH by NADH (negative feeback of energy status on the amount of pyruvate going to lactate.
-
-version 1
-
-initial model
+The droplet model of the liver (fat.droplets\_liver) composed with the ischemia-reperfusion model (iri.iri\_liver). The species of iri live on the volume of the cell without its fat (Vli\_nofat), the cell dies from either necrosis cause, and the glue fat.beta\_oxidation\_atp couples the beta-oxidation to oxygen and ATP.
 
 The content of this model has been carefully created in a manual research effort.
 
@@ -163,13 +121,6 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $f_{3}$ | `f3` | factor of the TG transfer into droplet class 3 | $1$ | \- | ✓ |
 | $f_{34}$ | `f34` | factor of the droplet fusion 3 to 4 | $0.5$ | \- | ✓ |
 | $f_{4}$ | `f4` | factor of the TG transfer into droplet class 4 | $1$ | \- | ✓ |
-| $\mathrm{necrosis}_{\mathrm{atp\_threshold}}$ | `necrosis_atp_threshold` | E50 ATP threshold for necrosis to occur \[mM\] | $0.1$ | mmol/l | ✓ |
-| $\mathrm{PROTEINR}_{\mathrm{k}}$ | `PROTEINR_k` | Vmax protein release | $0.2$ | 1/min | ✓ |
-| $\mathrm{BOX}_{\mathrm{Km\_o2}}$ | `BOX_Km_o2` | Km oxygen of BOX | $0.05$ | mmol/l | ✓ |
-| $f_{\mathrm{o2}}$ | `f_o2` | oxygen factor of the beta-oxidation |  | \- |  |
-| $\mathrm{BOX}_{\mathrm{Km\_adp}}$ | `BOX_Km_adp` | Km ADP of BOX | $0.05$ | mmol/l | ✓ |
-| $f_{\mathrm{adp}}$ | `f_adp` | ADP factor of the beta-oxidation |  | \- |  |
-| $\mathrm{BOXATP}_{\mathrm{f}}$ | `BOXATP_f` | factor of the ATP of the beta-oxidation | $0.001$ | \- | ✓ |
 | $f_{\mathrm{temperature}}$ | `f_temperature` | temperature dependence of reaction rates |  | \- |  |
 | $f_{\mathrm{fat}}$ | `f_fat` | fat fraction of volume |  | \- |  |
 | $\mathrm{necrosis}_{\mathrm{cause\_fat}}$ | `necrosis_cause_fat` | condition for necrosis by lipotoxicity |  | \- |  |
@@ -186,8 +137,6 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $n_{2}$ | `n2` | number of droplets of class 2 |  | \- |  |
 | $n_{3}$ | `n3` | number of droplets of class 3 |  | \- |  |
 | $n_{4}$ | `n4` | number of droplets of class 4 |  | \- |  |
-| $\mathrm{necrosis}_{\mathrm{trigger}}$ | `necrosis_trigger` | trigger of the necrosis of the cell |  | \- |  |
-| $\mathrm{necrosis}_{\mathrm{cause\_iri}}$ | `necrosis_cause_iri` | condition for necrosis depending on ATP |  | \- |  |
 | $\mathrm{INSCL}_{\mathrm{k}}$ | `INSCL_k` | rate insulin clearance | $0.0059$ | 1/min | ✓ |
 | $\mathrm{FFAIM}_{\mathrm{Vmax}}$ | `FFAIM_Vmax` | Vmax FFA import | $0.46$ | mmol/min/l | ✓ |
 | $\mathrm{FFAIM}_{\mathrm{Km\_ffa}}$ | `FFAIM_Km_ffa` | Km FFA import | $0.3$ | mmol/l | ✓ |
@@ -203,6 +152,9 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{VLDLS}_{\mathrm{ki}}$ | `VLDLS_ki` | maximal inhibition of the VLDL secretion via insulin | $0.3$ | \- | ✓ |
 | $\mathrm{VLDLCL}_{\mathrm{k}}$ | `VLDLCL_k` | rate of the VLDL clearance | $0.0058$ | 1/min | ✓ |
 | $\mathrm{TGDEG}_{\mathrm{Vmax}}$ | `TGDEG_Vmax` | rate of the TG degradation | $8 \times 10^{-5}$ | 1/min | ✓ |
+| $\mathrm{necrosis}_{\mathrm{atp\_threshold}}$ | `necrosis_atp_threshold` | E50 ATP threshold for necrosis to occur \[mM\] | $0.1$ | mmol/l | ✓ |
+| $\mathrm{PROTEINR}_{\mathrm{k}}$ | `PROTEINR_k` | Vmax protein release | $0.2$ | 1/min | ✓ |
+| $\mathrm{necrosis}_{\mathrm{cause\_iri}}$ | `necrosis_cause_iri` | condition for necrosis depending on ATP |  | \- |  |
 | $\mathrm{GLCIM}_{\mathrm{Vmax}}$ | `GLCIM_Vmax` | Vmax S import | $100$ | mmol/min/l | ✓ |
 | $\mathrm{GLCIM}_{\mathrm{Km\_glc}}$ | `GLCIM_Km_glc` | Km S import | $0.1$ | mmol/l | ✓ |
 | $\mathrm{O2IM}_{\mathrm{Vmax}}$ | `O2IM_Vmax` | Vmax O2 import | $100$ | mmol/min/l | ✓ |
@@ -232,6 +184,12 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{ROSP}_{\mathrm{Vmax}}$ | `ROSP_Vmax` | Vmax factor oxidative phosphorylation | $0.005$ | mmol/min/l | ✓ |
 | $\mathrm{ros}_{\mathrm{o2\_threshold}}$ | `ros_o2_threshold` | O2 threshold for ROS production \[mM\] | $0.1$ | mmol/l | ✓ |
 | $\mathrm{ros}_{\mathrm{o2\_w}}$ | `ros_o2_w` | relative width of the ramp of the O2 threshold for ROS | $0.001$ | \- | ✓ |
+| $\mathrm{necrosis}_{\mathrm{trigger}}$ | `necrosis_trigger` | trigger of the necrosis of the cell |  | \- |  |
+| $\mathrm{BOX}_{\mathrm{Km\_o2}}$ | `BOX_Km_o2` | Km oxygen of BOX | $0.05$ | mmol/l | ✓ |
+| $f_{\mathrm{o2}}$ | `f_o2` | oxygen factor of the beta-oxidation |  | \- |  |
+| $\mathrm{BOX}_{\mathrm{Km\_adp}}$ | `BOX_Km_adp` | Km ADP of BOX | $0.05$ | mmol/l | ✓ |
+| $f_{\mathrm{adp}}$ | `f_adp` | ADP factor of the beta-oxidation |  | \- |  |
+| $\mathrm{BOXATP}_{\mathrm{f}}$ | `BOXATP_f` | factor of the ATP of the beta-oxidation | $0.001$ | \- | ✓ |
 | $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vext relative to reference voxel volume |  | \- |  |
 | $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | Vli relative to reference voxel volume |  | \- |  |
 
@@ -282,8 +240,6 @@ $$
 f_{\mathrm{insulin}} &= \frac{\mathrm{ins}_{\mathrm{ext}}^{n_{\mathrm{ins}}}}{\mathrm{ins}_{\mathrm{ext}}^{n_{\mathrm{ins}}} + \mathrm{TGSYN}_{\mathrm{Ka\_ins}}^{n_{\mathrm{ins}}}} \\[1ex]
 f_{\mathrm{dnl\_insulin}} &= \frac{\mathrm{ins}_{\mathrm{ext}}^{\mathrm{DNL}_{\mathrm{n\_ins}}}}{\mathrm{ins}_{\mathrm{ext}}^{\mathrm{DNL}_{\mathrm{n\_ins}}} + \mathrm{DNL}_{\mathrm{Ka\_ins}}^{\mathrm{DNL}_{\mathrm{n\_ins}}}} \\[1ex]
 f_{\mathrm{ins\_inhibition}} &= 1 - \mathopen{}\left(1 - f_{\mathrm{ir}}\right) \cdot f_{\mathrm{insulin}} \\[1ex]
-f_{\mathrm{o2}} &= \frac{o_{2}}{o_{2} + \mathrm{BOX}_{\mathrm{Km\_o2}}} \\[1ex]
-f_{\mathrm{adp}} &= \frac{\mathrm{adp}}{\mathrm{adp} + \mathrm{BOX}_{\mathrm{Km\_adp}}} \\[1ex]
 f_{\mathrm{temperature}} &= \frac{f_{\mathrm{scale}} \cdot \exp\mathopen{}\left(\frac{-f_{\mathrm{Ea}} \cdot R \cdot \mathrm{temperature}_{\mathrm{ref}}}{R \cdot \mathrm{temperature}}\right)}{\exp\mathopen{}\left(\frac{-f_{\mathrm{Ea}} \cdot R \cdot \mathrm{temperature}_{\mathrm{ref}}}{R \cdot \mathrm{temperature}_{\mathrm{ref}}}\right)} \\[1ex]
 \mathrm{necrosis}_{\mathrm{cause\_fat}} &= \begin{cases} 0 & \text{if } \mathrm{ltx} \leq \mathrm{ltx}_{\mathrm{threshold}} \\ 1 & \text{if } \mathrm{ltx} \geq \mathrm{ltx}_{\mathrm{threshold}} \cdot \mathopen{}\left(1 + \mathrm{necrosis}_{\mathrm{w}}\right) \\ \mathopen{}\left(\frac{\mathrm{ltx} - \mathrm{ltx}_{\mathrm{threshold}}}{\mathrm{necrosis}_{\mathrm{w}} \cdot \mathrm{ltx}_{\mathrm{threshold}}}\right)^{2} \cdot \mathopen{}\left(3 - 2 \cdot \frac{\mathrm{ltx} - \mathrm{ltx}_{\mathrm{threshold}}}{\mathrm{necrosis}_{\mathrm{w}} \cdot \mathrm{ltx}_{\mathrm{threshold}}}\right) & \text{otherwise} \end{cases} \\[1ex]
 \mathrm{tg1}_{\mathrm{max}} &= \mathrm{tg}_{\mathrm{max}} - \mathrm{tg}_{2} - \mathrm{tg}_{3} - \mathrm{tg}_{4} \\[1ex]
@@ -305,6 +261,8 @@ n_{3} &= \frac{3 \cdot \mathrm{tg}_{\mathrm{vbar}} \cdot \mathrm{tg}_{3} \cdot \
 n_{4} &= \frac{3 \cdot \mathrm{tg}_{\mathrm{vbar}} \cdot \mathrm{tg}_{4} \cdot \mathrm{Vli}_{\mathrm{nofat}} \cdot \mathrm{cf}_{\mathrm{um3\_per\_l}}}{4 \cdot \pi \cdot r_{4}^{3}} \\[1ex]
 \mathrm{necrosis}_{\mathrm{cause\_iri}} &= \begin{cases} 0 & \text{if } \mathrm{atp} \geq \mathrm{necrosis}_{\mathrm{atp\_threshold}} \\ 1 & \text{if } \mathrm{atp} \leq \mathrm{necrosis}_{\mathrm{atp\_threshold}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}_{\mathrm{w}}\right) \\ \mathopen{}\left(\frac{\mathrm{necrosis}_{\mathrm{atp\_threshold}} - \mathrm{atp}}{\mathrm{necrosis}_{\mathrm{w}} \cdot \mathrm{necrosis}_{\mathrm{atp\_threshold}}}\right)^{2} \cdot \mathopen{}\left(3 - 2 \cdot \frac{\mathrm{necrosis}_{\mathrm{atp\_threshold}} - \mathrm{atp}}{\mathrm{necrosis}_{\mathrm{w}} \cdot \mathrm{necrosis}_{\mathrm{atp\_threshold}}}\right) & \text{otherwise} \end{cases} \\[1ex]
 \mathrm{necrosis}_{\mathrm{trigger}} &= 1 - \mathopen{}\left(1 - \mathrm{necrosis}_{\mathrm{cause\_fat}}\right) \cdot \mathopen{}\left(1 - \mathrm{necrosis}_{\mathrm{cause\_iri}}\right) \\[1ex]
+f_{\mathrm{o2}} &= \frac{o_{2}}{o_{2} + \mathrm{BOX}_{\mathrm{Km\_o2}}} \\[1ex]
+f_{\mathrm{adp}} &= \frac{\mathrm{adp}}{\mathrm{adp} + \mathrm{BOX}_{\mathrm{Km\_adp}}} \\[1ex]
 f_{\mathrm{voxel\_ext}} &= \frac{\mathrm{Vext}}{\mathrm{Vvoxel}} \\[1ex]
 f_{\mathrm{voxel\_tissue}} &= \frac{\mathrm{Vli}}{\mathrm{Vvoxel}}
 \end{aligned}

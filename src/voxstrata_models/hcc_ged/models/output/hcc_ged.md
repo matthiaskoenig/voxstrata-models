@@ -2,9 +2,25 @@
 
 Model `hcc_ged`, SBML Level 3 Version 2, read from hcc\_ged.xml, written by sbmlsim-core 0.92.1.
 
-The host supplies free lenvatinib and gadoxetate in porous blood (mM). Biliary gadoxetate collects in each voxel's own bile compartment, which stays closed unless the host drains it through a bile field; the exclusive coupling takes no bile field, so it does not. State codes 0 to 4 indicate liver, sensitive tumor, resistant tumor, retained debris and vacancy; only the first three transport gadoxetate. Viable tumor scales its sinusoidal uptake by ged\_tumor\_uptake and its canalicular excretion by ged\_tumor\_excretion, both relative to healthy liver. The transferred thyroid cancer fit TUMOR\_20261212\_054625\_\_c7ce7 (run 0) remains illustrative for HCC, and the gadoxetate capacities are the adopted pkdb\_models liver fit; neither is an HCC calibration. is illustrative for HCC. The content of this model has been carefully created in a manual research effort. ## Terms of use Copyright © 2026 Matthias König.
+Exclusive HCC patch imaged with gadoxetate
 
-This work is licensed under a Creative Commons Attribution-ShareAlike 4.0 International License. Redistribution and use of any part of this model, with or without modification, are permitted provided that the following conditions are met: - Redistributions of this SBML file must retain the above copyright notice, this list of conditions and the following disclaimer. - Redistributions in a different form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution. This model is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+The vascular HCC patch (hcc\_vascular.hcc\_vascular) composed with the gadoxetate transport of the liver (gdeobdtpa.gdeobdtpa\_liver). The host supplies free lenvatinib and gadoxetate in porous blood (mM); the plasma of the transport model is the porous blood of the patch. The glue hcc\_ged.identity\_transport makes the transport follow the patch identity: only viable patches transport, viable tumor scales its uptake by ged\_tumor\_uptake and its biliary excretion by ged\_tumor\_excretion. The transferred thyroid cancer fit remains illustrative for HCC and the gadoxetate capacities are the adopted pkdb\_models liver fit; neither is an HCC calibration.
+
+The content of this model has been carefully created in a manual research effort.
+
+Terms of use
+
+Copyright © 2026 Matthias König.
+
+This work is licensed under a Creative Commons Attribution-ShareAlike 4.0 International License.
+
+Redistribution and use of any part of this model, with or without modification, are permitted provided that the following conditions are met:
+
+Redistributions of this SBML file must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+Redistributions in a different form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+This model is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
 ## Units
 
@@ -26,7 +42,7 @@ This work is licensed under a Creative Commons Attribution-ShareAlike 4.0 Intern
 | Symbol | Id | Name | Compartment | Value | Unit | Properties |
 | --- | --- | --- | --- | --- | --- | --- |
 | $\mathrm{lvn}_{\mathrm{ext}}$ | `lvn_ext` | free lenvatinib in porous blood | $\mathrm{Vblood}$ | $0$ | mmol/l | concentration |
-| $\mathrm{ged}_{\mathrm{ext}}$ | `ged_ext` | free Gd-EOB-DTPA in porous blood | $\mathrm{Vblood}$ | $0$ | mmol/l | concentration |
+| $\mathrm{ged}_{\mathrm{ext}}$ | `ged_ext` | Gd-EOB-DTPA (plasma) | $\mathrm{Vblood}$ | $0$ | mmol/l | concentration |
 | $\mathrm{ged}$ | `ged` | Gd-EOB-DTPA (hepatocyte) | $\mathrm{Vli}$ | $0$ | mmol/l | concentration |
 | $\mathrm{ged}_{\mathrm{bi}}$ | `ged_bi` | Gd-EOB-DTPA (bile) | $\mathrm{Vbi}$ | $0$ | mmol/l | concentration |
 
@@ -49,20 +65,6 @@ This work is licensed under a Creative Commons Attribution-ShareAlike 4.0 Intern
 | $\mathrm{integral}_{\mathrm{hazard\_resistant\_death}}$ | `integral_hazard_resistant_death` | integrated hazard resistant death | $0$ | \- |  |
 | $\mathrm{integral}_{\mathrm{hazard\_clear\_dead}}$ | `integral_hazard_clear_dead` | integrated hazard clear dead | $0$ | \- |  |
 | $\mathrm{tissue}_{\mathrm{fraction}}$ | `tissue_fraction` | initial fraction outside resolved vessel lumen | $1$ | \- | ✓ |
-| $f_{\mathrm{metabolism}}$ | `f_metabolism` | relative hepatic transport activity | $1$ | \- | ✓ |
-| $\mathrm{fu}_{\mathrm{ged}}$ | `fu_ged` | fraction of plasma gadoxetate unbound (vanBeers2012) | $0.9$ | \- | ✓ |
-| $f_{\mathrm{OATP1B3\_OATP1B1}}$ | `f_OATP1B3_OATP1B1` | OATP1B3 to OATP1B1 Vmax ratio | $0.670110759493671$ | \- | ✓ |
-| $\mathrm{GEDIM}_{\mathrm{OATP1B1\_Vmax}}$ | `GEDIM_OATP1B1_Vmax` | Vmax for gadoxetate transport via OATP1B1 | $0.601991717446819$ | mmol/min/l | ✓ |
-| $\mathrm{GEDIM}_{\mathrm{OATP1B1\_Km\_ged}}$ | `GEDIM_OATP1B1_Km_ged` | Km for gadoxetate transport via OATP1B1 | $1.17$ | mmol/l | ✓ |
-| $\mathrm{GEDIM}_{\mathrm{OATP1B3\_Vmax}}$ | `GEDIM_OATP1B3_Vmax` | Vmax for gadoxetate transport via OATP1B3 |  | mmol/min/l |  |
-| $\mathrm{GEDIM}_{\mathrm{OATP1B3\_Km\_ged}}$ | `GEDIM_OATP1B3_Km_ged` | Km for gadoxetate transport via OATP1B3 | $0.532$ | mmol/l | ✓ |
-| $\mathrm{GEDEX2PL}_{\mathrm{k}}$ | `GEDEX2PL_k` | Vmax for gadoxetate transport via MRP3 | $0.219859764067861$ | mmol/min/l | ✓ |
-| $\mathrm{GEDEX2PL}_{\mathrm{Km\_ged}}$ | `GEDEX2PL_Km_ged` | Km for gadoxetate transport via MRP3 | $1.8$ | mmol/l | ✓ |
-| $\mathrm{GEDEX}_{\mathrm{k}}$ | `GEDEX_k` | Vmax for gadoxetate transport via MRP2 | $0.0174707387272233$ | mmol/min/l | ✓ |
-| $\mathrm{GEDEX}_{\mathrm{Km\_ged}}$ | `GEDEX_Km_ged` | Km for gadoxetate transport via MRP2 | $1$ | mmol/l | ✓ |
-| $\mathrm{ged}_{\mathrm{tumor\_uptake}}$ | `ged_tumor_uptake` | gadoxetate uptake of viable tumor relative to liver | $3$ | \- | ✓ |
-| $\mathrm{ged}_{\mathrm{tumor\_excretion}}$ | `ged_tumor_excretion` | biliary gadoxetate excretion of viable tumor relative to liver | $1$ | \- | ✓ |
-| $f_{\mathrm{bile\_tissue}}$ | `f_bile_tissue` | canalicular share of the patch's tissue | $0.0338095238095238$ | \- | ✓ |
 | $I_{\mathrm{lvn}}$ | `I_lvn` | kinase inhibition |  | \- |  |
 | $\mathrm{net}_{\mathrm{resistant}}$ | `net_resistant` | unrestricted resistant net growth rate constant |  | 1/min |  |
 | $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | replaceable fraction of voxel |  | \- |  |
@@ -85,13 +87,27 @@ This work is licensed under a Creative Commons Attribution-ShareAlike 4.0 Intern
 | $f_{\mathrm{voxel\_blood}}$ | `f_voxel_blood` | porous blood fraction |  | \- |  |
 | $f_{\mathrm{voxel\_lumen}}$ | `f_voxel_lumen` | resolved vessel lumen fraction |  | \- |  |
 | $\mathrm{Vinterstitial}$ | `Vinterstitial` | fluid volume replacing cleared debris |  | l |  |
-| $f_{\mathrm{voxel\_bile}}$ | `f_voxel_bile` | canalicular share of the voxel |  | \- |  |
-| $f_{\mathrm{viable}}$ | `f_viable` | transport-competent share of the patch identity |  | \- |  |
-| $f_{\mathrm{tumor\_identity}}$ | `f_tumor_identity` | viable tumor share of the patch identity |  | \- |  |
+| $f_{\mathrm{metabolism}}$ | `f_metabolism` | relative hepatic transport activity | $1$ | \- | ✓ |
+| $\mathrm{fu}_{\mathrm{ged}}$ | `fu_ged` | fraction of plasma gadoxetate unbound (vanBeers2012) | $0.9$ | \- | ✓ |
+| $f_{\mathrm{OATP1B3\_OATP1B1}}$ | `f_OATP1B3_OATP1B1` | OATP1B3 to OATP1B1 Vmax ratio | $0.670110759493671$ | \- | ✓ |
+| $\mathrm{GEDIM}_{\mathrm{OATP1B1\_Vmax}}$ | `GEDIM_OATP1B1_Vmax` | Vmax for gadoxetate transport via OATP1B1 | $0.601991717446819$ | mmol/min/l | ✓ |
+| $\mathrm{GEDIM}_{\mathrm{OATP1B1\_Km\_ged}}$ | `GEDIM_OATP1B1_Km_ged` | Km for gadoxetate transport via OATP1B1 | $1.17$ | mmol/l | ✓ |
+| $\mathrm{GEDIM}_{\mathrm{OATP1B3\_Vmax}}$ | `GEDIM_OATP1B3_Vmax` | Vmax for gadoxetate transport via OATP1B3 |  | mmol/min/l |  |
+| $\mathrm{GEDIM}_{\mathrm{OATP1B3\_Km\_ged}}$ | `GEDIM_OATP1B3_Km_ged` | Km for gadoxetate transport via OATP1B3 | $0.532$ | mmol/l | ✓ |
+| $\mathrm{GEDEX2PL}_{\mathrm{k}}$ | `GEDEX2PL_k` | Vmax for gadoxetate transport via MRP3 | $0.219859764067861$ | mmol/min/l | ✓ |
+| $\mathrm{GEDEX2PL}_{\mathrm{Km\_ged}}$ | `GEDEX2PL_Km_ged` | Km for gadoxetate transport via MRP3 | $1.8$ | mmol/l | ✓ |
+| $\mathrm{GEDEX}_{\mathrm{k}}$ | `GEDEX_k` | Vmax for gadoxetate transport via MRP2 | $0.0174707387272233$ | mmol/min/l | ✓ |
+| $\mathrm{GEDEX}_{\mathrm{Km\_ged}}$ | `GEDEX_Km_ged` | Km for gadoxetate transport via MRP2 | $1$ | mmol/l | ✓ |
 | $f_{\mathrm{OATP1B1}}$ | `f_OATP1B1` | identity-dependent relative activity of OATP1B1 |  | \- |  |
 | $f_{\mathrm{OATP1B3}}$ | `f_OATP1B3` | identity-dependent relative activity of OATP1B3 |  | \- |  |
 | $f_{\mathrm{MRP3}}$ | `f_MRP3` | identity-dependent relative activity of MRP3 |  | \- |  |
 | $f_{\mathrm{MRP2}}$ | `f_MRP2` | identity-dependent relative activity of MRP2 |  | \- |  |
+| $\mathrm{ged}_{\mathrm{tumor\_uptake}}$ | `ged_tumor_uptake` | gadoxetate uptake of viable tumor relative to liver | $3$ | \- | ✓ |
+| $\mathrm{ged}_{\mathrm{tumor\_excretion}}$ | `ged_tumor_excretion` | biliary gadoxetate excretion of viable tumor relative to liver | $1$ | \- | ✓ |
+| $f_{\mathrm{bile\_tissue}}$ | `f_bile_tissue` | canalicular share of the patch's tissue | $0.0338095238095238$ | \- | ✓ |
+| $f_{\mathrm{voxel\_bile}}$ | `f_voxel_bile` | canalicular share of the voxel |  | \- |  |
+| $f_{\mathrm{viable}}$ | `f_viable` | transport-competent share of the patch identity |  | \- |  |
+| $f_{\mathrm{tumor\_identity}}$ | `f_tumor_identity` | viable tumor share of the patch identity |  | \- |  |
 
 ## Initial values and assignment rules
 

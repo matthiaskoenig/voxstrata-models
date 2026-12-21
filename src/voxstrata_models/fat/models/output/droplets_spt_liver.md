@@ -1,72 +1,10 @@
-# Model for hepatic S -&gt; P + T metabolism in the liver
+# Lipid droplets of the liver coupled with SPT
 
 Model `droplets_spt_liver`, SBML Level 3 Version 2, read from droplets\_spt\_liver.xml, written by sbmlsim-core 0.92.1.
 
-Model for hepatic metabolism of substrate (S) to product (P) and toxic byproduct (T) encoded in SBML format.
+Lipid droplets of the liver with SPT
 
-The model consists of of a single liver compartment with single metabolic conversion reaction which converts the substrate S to the product P and a toxic byproduct T S -&gt; P + T. The product P can be exported from the liver with the toxic side product T being confined to the liver.
-
-If the hepatic concentration of the toxic substance T reaches a critical threshold necrosis is initiated. The necrosis is smooth and irreversible and stops the rates of the cell.
-
-version: 0.10.1
-
-Changelog
-
-version 0.10.1
-
-the models are licensed under MIT and their documentation under CC BY 4.0 (before CC BY-SA 4.0)
-
-version 0.10.0
-
-pattern 7 is the protein set from outside, protein = protein\_ext, so that a simulator can feed in the protein per cell (e.g. the CYP2E1 amount measured on a slide)
-
-the cell variant spt\_liver\_cell has the elements of the liver model without the comp and distrib packages: no ports, and the constant protein\_random = 0.5 instead of the random initial assignment
-
-version 0.9.0
-
-pattern 6 is the measured CYP2E1 zonation profile of the mouse liver, the mean profile of three control mice, and no longer the piecewise linear interpolation of twelve digitized bins. How the pattern was formed:
-
-measured: the brown of the CYP2E1 immunostaining of three whole sections, read every 1.8 µm against the clear glass and set against its 500 µm surroundings (palest tenth 0, darkest tenth 1); the lobules are the watershed of the blurred brown (604 lobules), the position is p = dp/(dp + dc) of Albadry et al. 2024 with the distances to the nearest portal and central point; one curve per mouse from 0 at its portal end to 1 at its top, the three averaged (data/mouse\_cyp2e1\_profile.csv, the forty positions of the pattern scan)
-
-fitted: the Hill rise of pattern 2 minus its periportal value, so the protein is 0 at the periportal pole, with the measured K = 0.5847 and n = 1.954 (half of the rise at position 0.55, pattern 2 is almost a step at 0.75); the fitted equation is off the measured mean by 0.013 (root mean square) and at most 0.024 on the 0 to 1 scale of the measurement, 0.015 and 0.029 as the pattern is normalized
-
-normalized: the profile is divided by its perivenous value 1/(1 + K^n) = 0.7405, so that the pattern runs from 0 at the periportal to 1 at the perivenous pole, as the other patterns of a profile do
-
-version 0.8.0
-
-the zonation patterns are normalized to a maximum of 1 instead of the protein content of the lobulus geometry: the random pattern draws in \[0, 1\], the linear and sharp patterns are unscaled, the CYP2E1 pattern is divided by the largest of its medians, the constant pattern is 0.5
-
-version 0.7.0
-
-experimental CYP2E1 zonation pattern of the mouse liver (pattern 6)
-
-the scaling factors of the patterns are computed on the geometry of the lobulus, the factors of the patterns 1-4 change by 1.1% to 4.5%
-
-version 0.6.0
-
-inflows and outflows for model coupling added
-
-necrosis is smooth and irreversible, the dead fraction of the cells in \[0, 1\]
-
-version 0.5.4
-
-typo fix: TDETOX\_Km\_napqi -&gt; TDETOX\_Km\_T
-
-version 0.5.3
-
-fixed switching thresholds for C++ export
-
-additional annotations and documentation
-
-removed source reactions
-
-version 0.5
-
-updated gamma thresholds
-
-version 0.1
-
-initial model version based on minimal apap model
+The droplet model of the liver (fat.droplets\_liver) composed with the SPT model (spt.spt\_liver). The species of SPT live on the volume of the cell without its fat (Vli\_nofat), so their concentrations do not depend on the liver fat; the cell dies from either necrosis cause.
 
 The content of this model has been carefully created in a manual research effort.
 
@@ -175,14 +113,6 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $f_{3}$ | `f3` | factor of the TG transfer into droplet class 3 | $1$ | \- | ✓ |
 | $f_{34}$ | `f34` | factor of the droplet fusion 3 to 4 | $0.5$ | \- | ✓ |
 | $f_{4}$ | `f4` | factor of the TG transfer into droplet class 4 | $1$ | \- | ✓ |
-| $f_{\mathrm{metabolism}}$ | `f_metabolism` | flag to change rate of metabolism | $1$ | \- | ✓ |
-| $\mathrm{position}$ | `position` | position within the lobulus in \[0, 1\] (pp, pv) | $0.5$ | \- | ✓ |
-| $\mathrm{pattern}$ | `pattern` | flag for zonation pattern | $0$ | \- | ✓ |
-| $\mathrm{protein}_{\mathrm{random}}$ | `protein_random` | random value set via initial assignment | $0.5$ | \- | ✓ |
-| $\mathrm{protein}_{\mathrm{ext}}$ | `protein_ext` | protein set from outside, in \[0, 1\] | $0.5$ | \- | ✓ |
-| $\mathrm{cf}_{\mathrm{protein}}$ | `cf_protein` | conversion factor for dimensionless species | $1$ | 1/mmol | ✓ |
-| $T_{\mathrm{threshold}}$ | `T_threshold` | T threshold for necrosis \[mM\] | $5$ | mmol/l | ✓ |
-| $f_{\mathrm{tpm}}$ | `f_tpm` | global flag for porous media modifications | $0$ | \- | ✓ |
 | $f_{\mathrm{temperature}}$ | `f_temperature` | temperature dependence of reaction rates |  | \- |  |
 | $f_{\mathrm{fat}}$ | `f_fat` | fat fraction of volume |  | \- |  |
 | $\mathrm{necrosis}_{\mathrm{cause\_fat}}$ | `necrosis_cause_fat` | condition for necrosis by lipotoxicity |  | \- |  |
@@ -199,8 +129,6 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $n_{2}$ | `n2` | number of droplets of class 2 |  | \- |  |
 | $n_{3}$ | `n3` | number of droplets of class 3 |  | \- |  |
 | $n_{4}$ | `n4` | number of droplets of class 4 |  | \- |  |
-| $\mathrm{necrosis}_{\mathrm{trigger}}$ | `necrosis_trigger` | trigger of the necrosis of the cell |  | \- |  |
-| $\mathrm{necrosis}_{\mathrm{cause\_spt}}$ | `necrosis_cause_spt` | condition for necrosis |  | \- |  |
 | $\mathrm{INSCL}_{\mathrm{k}}$ | `INSCL_k` | rate insulin clearance | $0.0059$ | 1/min | ✓ |
 | $\mathrm{FFAIM}_{\mathrm{Vmax}}$ | `FFAIM_Vmax` | Vmax FFA import | $0.46$ | mmol/min/l | ✓ |
 | $\mathrm{FFAIM}_{\mathrm{Km\_ffa}}$ | `FFAIM_Km_ffa` | Km FFA import | $0.3$ | mmol/l | ✓ |
@@ -216,6 +144,15 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{VLDLS}_{\mathrm{ki}}$ | `VLDLS_ki` | maximal inhibition of the VLDL secretion via insulin | $0.3$ | \- | ✓ |
 | $\mathrm{VLDLCL}_{\mathrm{k}}$ | `VLDLCL_k` | rate of the VLDL clearance | $0.0058$ | 1/min | ✓ |
 | $\mathrm{TGDEG}_{\mathrm{Vmax}}$ | `TGDEG_Vmax` | rate of the TG degradation | $8 \times 10^{-5}$ | 1/min | ✓ |
+| $f_{\mathrm{metabolism}}$ | `f_metabolism` | flag to change rate of metabolism | $1$ | \- | ✓ |
+| $\mathrm{position}$ | `position` | position within the lobulus in \[0, 1\] (pp, pv) | $0.5$ | \- | ✓ |
+| $\mathrm{pattern}$ | `pattern` | flag for zonation pattern | $0$ | \- | ✓ |
+| $\mathrm{protein}_{\mathrm{random}}$ | `protein_random` | random value set via initial assignment | $0.5$ | \- | ✓ |
+| $\mathrm{protein}_{\mathrm{ext}}$ | `protein_ext` | protein set from outside, in \[0, 1\] | $0.5$ | \- | ✓ |
+| $\mathrm{cf}_{\mathrm{protein}}$ | `cf_protein` | conversion factor for dimensionless species | $1$ | 1/mmol | ✓ |
+| $T_{\mathrm{threshold}}$ | `T_threshold` | T threshold for necrosis \[mM\] | $5$ | mmol/l | ✓ |
+| $f_{\mathrm{tpm}}$ | `f_tpm` | global flag for porous media modifications | $0$ | \- | ✓ |
+| $\mathrm{necrosis}_{\mathrm{cause\_spt}}$ | `necrosis_cause_spt` | condition for necrosis |  | \- |  |
 | $\mathrm{SIM}_{\mathrm{Vmax}}$ | `SIM_Vmax` | Vmax for S import |  | mmol/min/l |  |
 | $\mathrm{SIM}_{\mathrm{Km\_S}}$ | `SIM_Km_S` | Km for S import | $0.5$ | mmol/l | ✓ |
 | $\mathrm{PEX}_{\mathrm{Vmax}}$ | `PEX_Vmax` | Vmax for P export |  | mmol/min/l |  |
@@ -228,6 +165,7 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{LIVER2BODY}_{\mathrm{S\_flux}}$ | `LIVER2BODY_S_flux` | LIVER2BODY\_S\_flux | $0$ | mmol/min | ✓ |
 | $\mathrm{BODY2LIVER}_{\mathrm{P\_flux}}$ | `BODY2LIVER_P_flux` | BODY2LIVER\_P\_flux | $0$ | mmol/min | ✓ |
 | $\mathrm{LIVER2BODY}_{\mathrm{P\_flux}}$ | `LIVER2BODY_P_flux` | LIVER2BODY\_P\_flux | $0$ | mmol/min | ✓ |
+| $\mathrm{necrosis}_{\mathrm{trigger}}$ | `necrosis_trigger` | trigger of the necrosis of the cell |  | \- |  |
 | $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vext relative to reference voxel volume |  | \- |  |
 | $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | Vli relative to reference voxel volume |  | \- |  |
 | $\mathrm{BODY2LIVER}_{\mathrm{S\_flux\_ref}}$ | `BODY2LIVER_S_flux_ref` | BODY2LIVER\_S\_flux at reference voxel size | $0$ | mmol/min | ✓ |
@@ -276,8 +214,6 @@ $$
 f_{\mathrm{insulin}} &= \frac{\mathrm{ins}_{\mathrm{ext}}^{n_{\mathrm{ins}}}}{\mathrm{ins}_{\mathrm{ext}}^{n_{\mathrm{ins}}} + \mathrm{TGSYN}_{\mathrm{Ka\_ins}}^{n_{\mathrm{ins}}}} \\[1ex]
 f_{\mathrm{dnl\_insulin}} &= \frac{\mathrm{ins}_{\mathrm{ext}}^{\mathrm{DNL}_{\mathrm{n\_ins}}}}{\mathrm{ins}_{\mathrm{ext}}^{\mathrm{DNL}_{\mathrm{n\_ins}}} + \mathrm{DNL}_{\mathrm{Ka\_ins}}^{\mathrm{DNL}_{\mathrm{n\_ins}}}} \\[1ex]
 f_{\mathrm{ins\_inhibition}} &= 1 - \mathopen{}\left(1 - f_{\mathrm{ir}}\right) \cdot f_{\mathrm{insulin}} \\[1ex]
-\mathrm{SIM}_{\mathrm{Vmax}} &= \mathrm{S2PT}_{\mathrm{Vmax}} \cdot 100 \\[1ex]
-\mathrm{PEX}_{\mathrm{Vmax}} &= \mathrm{S2PT}_{\mathrm{Vmax}} \cdot 100 \\[1ex]
 f_{\mathrm{temperature}} &= \frac{f_{\mathrm{scale}} \cdot \exp\mathopen{}\left(\frac{-f_{\mathrm{Ea}} \cdot R \cdot \mathrm{temperature}_{\mathrm{ref}}}{R \cdot \mathrm{temperature}}\right)}{\exp\mathopen{}\left(\frac{-f_{\mathrm{Ea}} \cdot R \cdot \mathrm{temperature}_{\mathrm{ref}}}{R \cdot \mathrm{temperature}_{\mathrm{ref}}}\right)} \\[1ex]
 \mathrm{necrosis}_{\mathrm{cause\_fat}} &= \begin{cases} 0 & \text{if } \mathrm{ltx} \leq \mathrm{ltx}_{\mathrm{threshold}} \\ 1 & \text{if } \mathrm{ltx} \geq \mathrm{ltx}_{\mathrm{threshold}} \cdot \mathopen{}\left(1 + \mathrm{necrosis}_{\mathrm{w}}\right) \\ \mathopen{}\left(\frac{\mathrm{ltx} - \mathrm{ltx}_{\mathrm{threshold}}}{\mathrm{necrosis}_{\mathrm{w}} \cdot \mathrm{ltx}_{\mathrm{threshold}}}\right)^{2} \cdot \mathopen{}\left(3 - 2 \cdot \frac{\mathrm{ltx} - \mathrm{ltx}_{\mathrm{threshold}}}{\mathrm{necrosis}_{\mathrm{w}} \cdot \mathrm{ltx}_{\mathrm{threshold}}}\right) & \text{otherwise} \end{cases} \\[1ex]
 \mathrm{tg1}_{\mathrm{max}} &= \mathrm{tg}_{\mathrm{max}} - \mathrm{tg}_{2} - \mathrm{tg}_{3} - \mathrm{tg}_{4} \\[1ex]
@@ -297,9 +233,11 @@ n_{1} &= \frac{3 \cdot \mathrm{tg}_{\mathrm{vbar}} \cdot \mathrm{tg}_{1} \cdot \
 n_{2} &= \frac{3 \cdot \mathrm{tg}_{\mathrm{vbar}} \cdot \mathrm{tg}_{2} \cdot \mathrm{Vli}_{\mathrm{nofat}} \cdot \mathrm{cf}_{\mathrm{um3\_per\_l}}}{4 \cdot \pi \cdot r_{2}^{3}} \\[1ex]
 n_{3} &= \frac{3 \cdot \mathrm{tg}_{\mathrm{vbar}} \cdot \mathrm{tg}_{3} \cdot \mathrm{Vli}_{\mathrm{nofat}} \cdot \mathrm{cf}_{\mathrm{um3\_per\_l}}}{4 \cdot \pi \cdot r_{3}^{3}} \\[1ex]
 n_{4} &= \frac{3 \cdot \mathrm{tg}_{\mathrm{vbar}} \cdot \mathrm{tg}_{4} \cdot \mathrm{Vli}_{\mathrm{nofat}} \cdot \mathrm{cf}_{\mathrm{um3\_per\_l}}}{4 \cdot \pi \cdot r_{4}^{3}} \\[1ex]
+\mathrm{SIM}_{\mathrm{Vmax}} &= \mathrm{S2PT}_{\mathrm{Vmax}} \cdot 100 \\[1ex]
+\mathrm{PEX}_{\mathrm{Vmax}} &= \mathrm{S2PT}_{\mathrm{Vmax}} \cdot 100 \\[1ex]
 \mathrm{necrosis}_{\mathrm{cause\_spt}} &= \begin{cases} 0 & \text{if } T \leq T_{\mathrm{threshold}} \\ 1 & \text{if } T \geq T_{\mathrm{threshold}} \cdot \mathopen{}\left(1 + \mathrm{necrosis}_{\mathrm{w}}\right) \\ \mathopen{}\left(\frac{T - T_{\mathrm{threshold}}}{\mathrm{necrosis}_{\mathrm{w}} \cdot T_{\mathrm{threshold}}}\right)^{2} \cdot \mathopen{}\left(3 - 2 \cdot \frac{T - T_{\mathrm{threshold}}}{\mathrm{necrosis}_{\mathrm{w}} \cdot T_{\mathrm{threshold}}}\right) & \text{otherwise} \end{cases} \\[1ex]
-\mathrm{necrosis}_{\mathrm{trigger}} &= 1 - \mathopen{}\left(1 - \mathrm{necrosis}_{\mathrm{cause\_fat}}\right) \cdot \mathopen{}\left(1 - \mathrm{necrosis}_{\mathrm{cause\_spt}}\right) \\[1ex]
 \mathrm{protein} &= \begin{cases} 0.5 & \text{if } \mathopen{}\left| \mathrm{pattern} - 0 \right| < 10^{-6} \\ \mathrm{position} & \text{if } \mathopen{}\left| \mathrm{pattern} - 1 \right| < 10^{-6} \\ 1 - \frac{\mathopen{}\left(1 - \mathrm{position}\right)^{10}}{\mathopen{}\left(1 - \mathrm{position}\right)^{10} + 0.25^{10}} & \text{if } \mathopen{}\left| \mathrm{pattern} - 2 \right| < 10^{-6} \\ 1 - \mathrm{position} & \text{if } \mathopen{}\left| \mathrm{pattern} - 3 \right| < 10^{-6} \\ 1 - \frac{\mathrm{position}^{10}}{\mathrm{position}^{10} + 0.25^{10}} & \text{if } \mathopen{}\left| \mathrm{pattern} - 4 \right| < 10^{-6} \\ \mathrm{protein}_{\mathrm{random}} & \text{if } \mathopen{}\left| \mathrm{pattern} - 5 \right| < 10^{-6} \\ 1 - \frac{\mathopen{}\left(1 + 0.5847^{1.954}\right) \cdot \mathopen{}\left(1 - \mathrm{position}\right)^{1.954}}{\mathopen{}\left(1 - \mathrm{position}\right)^{1.954} + 0.5847^{1.954}} & \text{if } \mathopen{}\left| \mathrm{pattern} - 6 \right| < 10^{-6} \\ \mathrm{protein}_{\mathrm{ext}} & \text{if } \mathopen{}\left| \mathrm{pattern} - 7 \right| < 10^{-6} \\ \mathrm{protein}_{\mathrm{random}} & \text{otherwise} \end{cases} \\[1ex]
+\mathrm{necrosis}_{\mathrm{trigger}} &= 1 - \mathopen{}\left(1 - \mathrm{necrosis}_{\mathrm{cause\_fat}}\right) \cdot \mathopen{}\left(1 - \mathrm{necrosis}_{\mathrm{cause\_spt}}\right) \\[1ex]
 f_{\mathrm{voxel\_ext}} &= \frac{\mathrm{Vext}}{\mathrm{Vvoxel}} \\[1ex]
 f_{\mathrm{voxel\_tissue}} &= \frac{\mathrm{Vli}}{\mathrm{Vvoxel}}
 \end{aligned}

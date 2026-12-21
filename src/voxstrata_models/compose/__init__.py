@@ -1,0 +1,34 @@
+"""Compose library models through SBML comp and map their compartments onto phases.
+
+A composition (`voxstrata.model-composition/1`, `format`) names instances of library
+models (`library`), joins of their elements and the mapping of the compartments of
+the flat model onto the phases of a voxel. `comp` assembles the comp document and
+flattens it with libsbml, `build` applies the voxel reference and checks the phase
+mapping. `python -m voxstrata_models.compose` builds compositions and serves the
+editor (`server`). See `docs/reference/model-composition.md`.
+"""
+
+from voxstrata_models.compose.build import Built, build, create_composition, write
+from voxstrata_models.compose.format import (
+    Composition,
+    CompositionError,
+    Message,
+    load,
+    save,
+)
+from voxstrata_models.compose.library import LIBRARY, Kind, LibraryModel
+
+__all__ = [
+    "LIBRARY",
+    "Built",
+    "Composition",
+    "CompositionError",
+    "Kind",
+    "LibraryModel",
+    "Message",
+    "build",
+    "create_composition",
+    "load",
+    "save",
+    "write",
+]
