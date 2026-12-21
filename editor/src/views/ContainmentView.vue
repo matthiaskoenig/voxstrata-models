@@ -269,7 +269,8 @@ function onNodeDragStop(event: NodeDragEvent): void {
           : region.slice(2);
   const current = editor.doc?.mapping?.[compartment];
   if (region !== null && target !== current) {
-    editor.apply((c) => setMapping(c, compartment, target));
+    const where = target === undefined ? "unmapped" : target === null ? "no phase volume" : target;
+    editor.apply((c) => setMapping(c, compartment, target), `Map ${compartment} to ${where}`);
   }
   editor.select({ type: "compartment", id: compartment });
   revision.value++;
@@ -313,7 +314,10 @@ function onNodeClick(event: NodeMouseEvent): void {
       <Controls position="bottom-left" :show-interactive="false" />
     </VueFlow>
     <div class="legend">
-      <span class="muted">Drag a compartment onto the phase its volume is.</span>
+      <span class="muted"
+        >Drag a compartment onto the phase its volume is. Select a compartment or a phase and press
+        Delete to unmap or remove it.</span
+      >
     </div>
   </div>
 </template>

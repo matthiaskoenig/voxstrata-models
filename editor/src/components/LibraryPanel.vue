@@ -33,7 +33,7 @@ function add(model: LibraryModel): void {
     const result = addInstance(c, editor.inventories, model.id);
     added = result.id;
     return result.composition;
-  });
+  }, `Add ${model.id}`);
   if (added) editor.select({ type: "instance", id: added });
 }
 
@@ -45,7 +45,7 @@ function drag(event: DragEvent, model: LibraryModel): void {
 
 <template>
   <aside class="lib">
-    <h5 class="section-title">Library</h5>
+    <h5 class="section-title">Model library</h5>
     <label class="search">
       <PhMagnifyingGlass :size="13" class="muted" />
       <input v-model="query" placeholder="Search models" aria-label="Search models" />
@@ -89,7 +89,9 @@ function drag(event: DragEvent, model: LibraryModel): void {
       </li>
       <li v-if="shown.length === 0" class="none muted">No model matches.</li>
     </ul>
-    <p class="hint muted">Drag a model onto the wiring view, or add it.</p>
+    <p class="hint muted">
+      Drag a model onto the canvas, or add it. Select a model there and press Delete to remove it.
+    </p>
   </aside>
 </template>
 

@@ -20,9 +20,16 @@ import {
   type Inventories,
   type Kinds,
   type ResolvedJoin,
+  type Target,
+  fieldTargets,
   flatVolumes,
+  removeField,
+  removeInstance,
+  removeJoin,
+  removePhase,
   resolveJoins,
   serialize,
+  setMapping,
   suggestions,
   withView,
 } from "../model/composition";
@@ -32,7 +39,21 @@ export type Selection =
   | { type: "join"; id: string }
   | { type: "compartment"; id: string }
   | { type: "phase"; id: string }
+  | { type: "field"; id: string }
   | null;
+
+/** a step of the history: the action and the document on its other side */
+interface Step {
+  label: string;
+  state: string;
+}
+
+/** an action of the history, for the history list */
+export interface HistoryEntry {
+  label: string;
+  /** whether the document has the action: it is undone otherwise */
+  done: boolean;
+}
 
 /** the most steps the history keeps */
 const HISTORY = 200;
@@ -41,6 +62,14 @@ const BUILD_DELAY = 250;
 
 function inventoryKey(model: string, args?: Record<string, unknown>): string {
   return `${model}|${JSON.stringify(args ?? {})}`;
+}
+
+/** Get a composition without the view of the editor in its layout. */
+function withoutView(composition: Composition): Composition {
+  if (composition.layout?.view === undefined) return composition;
+  const { view: _view, ...layout } = composition.layout;
+  const { layout: _layout, ...rest } = composition;
+  return Object.keys(layout).length === 0 ? rest : { ...rest, layout };
 }
 
 function messageOf(error: unknown): Message {
@@ -59,8 +88,10 @@ export const useEditor = defineStore("editor", () => {
   const path = ref<string | null>(null);
   const doc = ref<Composition | null>(null);
   const saved = ref("");
-  const past = ref<string[]>([]);
-  const future = ref<string[]>([]);
+  /** the actions done, with the document before each */
+  const past = ref<Step[]>([]);
+  /** the actions undone, the last undone last, with the document after each */
+  const future = ref<Step[]>([]);
   const cache = ref<Record<string, Inventory | Message>>({});
   const messages = ref<Message[]>([]);
   const resolvedPhases = ref<ResolvedPhase[]>([]);
@@ -123,12 +154,27 @@ export const useEditor = defineStore("editor", () => {
     const ids = new Set(own.map((p) => p.id));
     return [...own, ...resolvedPhases.value.filter((p) => !ids.has(p.id))];
   });
-  const view = computed<View>(() => doc.value?.layout?.view ?? "containment");
-  const dirty = computed(() => doc.value !== null && serialize(doc.value) !== saved.value);
+  const view = computed<View>(() => doc.value?.layout?.view ?? "wiring");
+  const targets = computed<Record<string, Target[]>>(() =>
+    doc.value ? fieldTargets(doc.value, inventories.value, joins.value) : {},
+  );
+  /** whether the document differs from the file, apart from the view it is shown in */
+  const dirty = computed(
+    () =>
+      doc.value !== null &&
+      serialize(withoutView(doc.value)) !== serialize(withoutView(JSON.parse(saved.value))),
+  );
   const errors = computed(() => messages.value.filter((m) => m.level === "error"));
   const warnings = computed(() => messages.value.filter((m) => m.level === "warning"));
   const canUndo = computed(() => past.value.length > 0);
   const canRedo = computed(() => future.value.length > 0);
+  const undoLabel = computed(() => past.value.at(-1)?.label ?? null);
+  const redoLabel = computed(() => future.value.at(-1)?.label ?? null);
+  /** the actions, the oldest first: the done ones, then the undone ones */
+  const history = computed<HistoryEntry[]>(() => [
+    ...past.value.map((s) => ({ label: s.label, done: true })),
+    ...[...future.value].reverse().map((s) => ({ label: s.label, done: false })),
+  ]);
 
   function colorOf(phaseKey: string | null | undefined): string {
     return catalog.value.find((p) => p.key === phaseKey)?.color ?? "#8b929b";
@@ -201,40 +247,97 @@ export const useEditor = defineStore("editor", () => {
 
   // --- editing ---------------------------------------------------------------
 
-  /** Change the document; `record` false for layout, which the history skips. */
-  function apply(change: (c: Composition) => Composition, record = true): void {
+  /**
+   * Change the document as the action `label`, which the history keeps; `false`
+   * for a change the history skips, the view.
+   */
+  function apply(change: (c: Composition) => Composition, label: string | false): void {
     if (!doc.value) return;
     const before = doc.value;
     const after = change(before);
-    if (after === before) return;
-    if (record) {
-      past.value = [...past.value.slice(-HISTORY + 1), serialize(before)];
+    if (after === before || serialize(after) === serialize(before)) return;
+    if (label !== false) {
+      past.value = [...past.value.slice(-HISTORY + 1), { label, state: serialize(before) }];
       future.value = [];
     }
     doc.value = after;
     schedule();
   }
 
-  function undo(): void {
-    const previous = past.value.at(-1);
-    if (!doc.value || previous === undefined) return;
-    future.value = [...future.value, serialize(doc.value)];
-    past.value = past.value.slice(0, -1);
-    doc.value = JSON.parse(previous) as Composition;
+  /** Restore a document of the history in the current view. */
+  function restore(state: string): void {
+    const restored = JSON.parse(state) as Composition;
+    const shown = view.value;
+    doc.value =
+      (restored.layout?.view ?? "wiring") === shown ? restored : withView(restored, shown);
+    const s = selection.value;
+    if (s && !selectable(s)) selection.value = null;
     schedule();
   }
 
+  function undo(): void {
+    const step = past.value.at(-1);
+    if (!doc.value || step === undefined) return;
+    future.value = [...future.value, { label: step.label, state: serialize(doc.value) }];
+    past.value = past.value.slice(0, -1);
+    restore(step.state);
+  }
+
   function redo(): void {
-    const next = future.value.at(-1);
-    if (!doc.value || next === undefined) return;
-    past.value = [...past.value, serialize(doc.value)];
+    const step = future.value.at(-1);
+    if (!doc.value || step === undefined) return;
+    past.value = [...past.value, { label: step.label, state: serialize(doc.value) }];
     future.value = future.value.slice(0, -1);
-    doc.value = JSON.parse(next) as Composition;
-    schedule();
+    restore(step.state);
+  }
+
+  /** Go to the document after `count` actions of the history, 0 for the opened one. */
+  function travel(count: number): void {
+    while (past.value.length > count && past.value.length > 0) undo();
+    while (past.value.length < count && future.value.length > 0) redo();
   }
 
   function setView(next: View): void {
     apply((c) => withView(c, next), false);
+  }
+
+  /** Whether the document still has the element of a selection. */
+  function selectable(s: NonNullable<Selection>): boolean {
+    const c = doc.value;
+    if (!c) return false;
+    if (s.type === "instance") return c.instances.some((i) => i.id === s.id);
+    if (s.type === "phase") return (c.phases ?? []).some((p) => p.id === s.id);
+    if (s.type === "field") return (c.fields ?? []).some((f) => f.id === s.id);
+    return true;
+  }
+
+  /**
+   * Remove what is selected: an instance, a join, a phase of the composition or a
+   * field; unmap a compartment. Returns whether something was removed.
+   */
+  function removeSelection(): boolean {
+    const s = selection.value;
+    const c = doc.value;
+    if (!s || !c) return false;
+    if (s.type === "instance") {
+      apply((d) => removeInstance(d, s.id, inventories.value), `Remove instance ${s.id}`);
+    } else if (s.type === "join") {
+      const join = joins.value.find((j) => j.id === s.id);
+      if (!join || join.index === null) return false;
+      const index = join.index;
+      apply((d) => removeJoin(d, index), `Remove join ${s.id}`);
+    } else if (s.type === "phase") {
+      if (!(c.phases ?? []).some((p) => p.id === s.id)) return false;
+      apply((d) => removePhase(d, s.id), `Remove phase ${s.id}`);
+    } else if (s.type === "field") {
+      apply((d) => removeField(d, s.id), `Remove field ${s.id}`);
+    } else if (s.type === "compartment") {
+      if (c.mapping?.[s.id] === undefined) return false;
+      apply((d) => setMapping(d, s.id, undefined), `Unmap ${s.id}`);
+      return true;
+    }
+    selection.value = null;
+    return true;
   }
 
   function select(next: Selection): void {
@@ -316,8 +419,12 @@ export const useEditor = defineStore("editor", () => {
     dirty,
     errors,
     warnings,
+    targets,
     canUndo,
     canRedo,
+    undoLabel,
+    redoLabel,
+    history,
     colorOf,
     // actions
     connect,
@@ -327,6 +434,8 @@ export const useEditor = defineStore("editor", () => {
     apply,
     undo,
     redo,
+    travel,
+    removeSelection,
     setView,
     select,
     build,

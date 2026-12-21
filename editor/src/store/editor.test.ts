@@ -112,8 +112,9 @@ describe("editor store", () => {
   it("undoes and redoes a change, and validates it", async () => {
     vi.useFakeTimers();
     const editor = await opened();
-    editor.apply((c) => setMapping(c, "Vext", undefined));
+    editor.apply((c) => setMapping(c, "Vext", undefined), "Unmap Vext");
     expect(editor.dirty).toBe(true);
+    expect(editor.undoLabel).toBe("Unmap Vext");
     expect(editor.canUndo).toBe(true);
     await vi.runAllTimersAsync();
     expect(editor.errors.map((m) => m.code)).toEqual(["unmapped"]);
@@ -129,17 +130,86 @@ describe("editor store", () => {
     vi.useRealTimers();
   });
 
-  it("keeps the layout out of the history", async () => {
+  it("keeps the view out of the history", async () => {
     const editor = await opened();
-    editor.setView("wiring");
-    expect(editor.view).toBe("wiring");
+    editor.setView("fields");
+    expect(editor.view).toBe("fields");
     expect(editor.canUndo).toBe(false);
-    expect(editor.dirty).toBe(true);
+    // the view alone leaves the document unedited
+    expect(editor.dirty).toBe(false);
+  });
+
+  it("undoes in the current view", async () => {
+    const editor = await opened();
+    editor.apply((c) => setMapping(c, "Vext", null), "Map Vext to no phase volume");
+    editor.setView("containment");
+    editor.undo();
+    expect(editor.doc?.mapping).toEqual({ Vext: "plasma" });
+    expect(editor.view).toBe("containment");
+  });
+
+  it("keeps a history of labelled actions to travel in", async () => {
+    const editor = await opened();
+    editor.apply((c) => setMapping(c, "Vext", null), "first");
+    editor.apply((c) => setMapping(c, "Vext", undefined), "second");
+    editor.apply((c) => setMapping(c, "Vext", "plasma"), "third");
+    // a change which changes nothing is no action
+    editor.apply((c) => setMapping(c, "Vext", "plasma"), "nothing");
+    expect(editor.history).toEqual([
+      { label: "first", done: true },
+      { label: "second", done: true },
+      { label: "third", done: true },
+    ]);
+    editor.travel(1);
+    expect(editor.doc?.mapping).toEqual({ Vext: null });
+    expect(editor.history.map((h) => h.done)).toEqual([true, false, false]);
+    expect(editor.redoLabel).toBe("second");
+    editor.travel(3);
+    expect(editor.doc?.mapping).toEqual({ Vext: "plasma" });
+    editor.travel(0);
+    expect(editor.dirty).toBe(false);
+    // a new action drops the undone ones
+    editor.apply((c) => setMapping(c, "Vext", null), "other");
+    expect(editor.history).toEqual([{ label: "other", done: true }]);
+  });
+
+  it("removes the selected instance, and undoes it", async () => {
+    const editor = await opened();
+    editor.select({ type: "instance", id: "b" });
+    expect(editor.removeSelection()).toBe(true);
+    expect(editor.doc?.instances.map((i) => i.id)).toEqual(["a"]);
+    expect(editor.selection).toBeNull();
+    expect(editor.undoLabel).toBe("Remove instance b");
+    editor.undo();
+    expect(editor.doc?.instances.map((i) => i.id)).toEqual(["a", "b"]);
+    // an automatic join is no element of the composition to remove
+    editor.select({ type: "join", id: "Vext" });
+    expect(editor.removeSelection()).toBe(false);
+  });
+
+  it("removes a selected field and phase, and unmaps a compartment", async () => {
+    const editor = await opened();
+    editor.apply((c) => ({ ...c, fields: [{ id: "p", targets: ["x"] }] }), "Add field p");
+    editor.select({ type: "field", id: "p" });
+    expect(editor.removeSelection()).toBe(true);
+    expect(editor.doc?.fields).toBeUndefined();
+    editor.select({ type: "compartment", id: "Vext" });
+    expect(editor.removeSelection()).toBe(true);
+    expect(editor.doc?.mapping).toEqual({});
+    editor.select({ type: "phase", id: "plasma" });
+    expect(editor.removeSelection()).toBe(true);
+    expect(editor.doc?.phases).toEqual([]);
+    expect(editor.history.map((h) => h.label)).toEqual([
+      "Add field p",
+      "Remove field p",
+      "Unmap Vext",
+      "Remove phase plasma",
+    ]);
   });
 
   it("saves what the service writes, round trip", async () => {
     const editor = await opened();
-    editor.apply((c) => ({ ...c, layout: {} }));
+    editor.apply((c) => ({ ...c, layout: {} }), "Layout");
     expect(await editor.save()).toBe(true);
     expect(editor.dirty).toBe(false);
     expect(editor.doc).toEqual(FILE);
@@ -148,7 +218,10 @@ describe("editor store", () => {
 
   it("reports an instance whose model cannot be built", async () => {
     const editor = await opened();
-    editor.apply((c) => ({ ...c, instances: [...c.instances, { id: "x", model: "m.broken" }] }));
+    editor.apply(
+      (c) => ({ ...c, instances: [...c.instances, { id: "x", model: "m.broken" }] }),
+      "Add m.broken",
+    );
     await editor.ensureInventories();
     expect(editor.instanceErrors.x?.message).toBe("needs arguments");
     expect(editor.inventories.x).toBeUndefined();

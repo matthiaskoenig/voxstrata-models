@@ -3,7 +3,17 @@
 // The resolution of joins mirrors voxstrata_models.compose.comp.plan: the service
 // is the authority, these functions give the editor its picture between builds.
 
-import type { Composition, Inventory, Join, Kind, Phase, Port, Position, View } from "../api/types";
+import type {
+  Field,
+  Composition,
+  Inventory,
+  Join,
+  Kind,
+  Phase,
+  Port,
+  Position,
+  View,
+} from "../api/types";
 
 /** the inventories of the instances of a composition, by instance id */
 export type Inventories = Record<string, Inventory | undefined>;
@@ -342,7 +352,15 @@ export function addInstance(
   return { composition: next, id };
 }
 
-export function removeInstance(composition: Composition, id: string): Composition {
+/**
+ * Remove an instance, its members of joins and its positions; with the
+ * inventories, also the targets of fields which only the instance has.
+ */
+export function removeInstance(
+  composition: Composition,
+  id: string,
+  inventories?: Inventories,
+): Composition {
   const next = clone(composition);
   next.instances = next.instances.filter((i) => i.id !== id);
   next.joins = (next.joins ?? []).flatMap((join) => {
@@ -352,9 +370,27 @@ export function removeInstance(composition: Composition, id: string): Compositio
     const { keep, ...rest } = join;
     return [{ ...rest, members, ...(keep && keep !== id ? { keep } : {}) }];
   });
-  for (const view of ["wiring", "containment"] as const) {
+  for (const view of ["wiring", "containment", "fields"] as const) {
     const positions = next.layout?.[view];
-    if (positions) delete positions[id];
+    if (positions) {
+      delete positions[`i:${id}`];
+      delete positions[`s:${id}`];
+      delete positions[`t:${id}`];
+    }
+  }
+  // the targets which only the removed instance has
+  if (inventories && next.fields) {
+    const gone = new Set(
+      (inventories[id]?.ports ?? [])
+        .map((p) => p.id)
+        .filter((sid) => {
+          return !next.instances.some((i) => inventories[i.id]?.ports.some((p) => p.id === sid));
+        }),
+    );
+    next.fields = next.fields.map((f) => ({
+      ...f,
+      targets: f.targets.filter((t) => !gone.has(t)),
+    }));
   }
   return next;
 }
@@ -454,6 +490,188 @@ export function removePhase(composition: Composition, id: string): Composition {
   }
   next.mapping = mapping;
   return next;
+}
+
+// --- fields ----------------------------------------------------------------
+
+/** a field to start from: a name, a unit and a range */
+export interface FieldPreset {
+  id: string;
+  name: string;
+  description: string;
+  unit?: string;
+  default?: number;
+  min?: number;
+  max?: number;
+}
+
+export const FIELD_PRESETS: FieldPreset[] = [
+  {
+    id: "position",
+    name: "lobular position",
+    description: "Position of the voxel in the lobulus, from periportal (0) to perivenous (1).",
+    unit: "dimensionless",
+    default: 0.5,
+    min: 0,
+    max: 1,
+  },
+  {
+    id: "protein",
+    name: "protein amount",
+    description: "Relative amount of a protein in the voxel, for example from a staining.",
+    unit: "dimensionless",
+    default: 0.5,
+    min: 0,
+    max: 1,
+  },
+  {
+    id: "concentration",
+    name: "initial concentration",
+    description: "Initial concentration of a species, for example from an image.",
+    unit: "mM",
+    default: 0,
+    min: 0,
+  },
+  {
+    id: "value",
+    name: "value",
+    description: "A number of the voxel which a study supplies.",
+  },
+];
+
+export function addField(
+  composition: Composition,
+  preset: FieldPreset,
+  taken: Iterable<string> = [],
+): { composition: Composition; id: string } {
+  const next = clone(composition);
+  const fields = [...(next.fields ?? [])];
+  const id = uniqueId(preset.id, [...fields.map((f) => f.id), ...taken]);
+  const field: Field = { id, name: preset.name, description: preset.description, targets: [] };
+  if (preset.unit !== undefined) field.unit = preset.unit;
+  if (preset.default !== undefined) field.default = preset.default;
+  if (preset.min !== undefined) field.min = preset.min;
+  if (preset.max !== undefined) field.max = preset.max;
+  fields.push(field);
+  next.fields = fields;
+  return { composition: next, id };
+}
+
+/** Change a field; an undefined or empty value of the patch removes the key. */
+export function updateField(
+  composition: Composition,
+  id: string,
+  patch: Partial<Record<keyof Field, unknown>>,
+): Composition {
+  const next = clone(composition);
+  next.fields = (next.fields ?? []).map((f) => {
+    if (f.id !== id) return f;
+    const updated = { ...f } as Record<string, unknown>;
+    for (const [key, value] of Object.entries(patch)) {
+      if (value === undefined || value === "" || (typeof value === "number" && isNaN(value)))
+        delete updated[key];
+      else updated[key] = value;
+    }
+    return updated as unknown as Field;
+  });
+  if (patch.id && patch.id !== id) {
+    const positions = next.layout?.fields;
+    if (positions?.[`f:${id}`]) {
+      positions[`f:${patch.id as string}`] = positions[`f:${id}`]!;
+      delete positions[`f:${id}`];
+    }
+  }
+  return next;
+}
+
+export function removeField(composition: Composition, id: string): Composition {
+  const next = clone(composition);
+  next.fields = (next.fields ?? []).filter((f) => f.id !== id);
+  if (next.fields.length === 0) delete next.fields;
+  delete next.layout?.fields?.[`f:${id}`];
+  return next;
+}
+
+/** Let a field set a target, which no other field sets then. */
+export function bindField(composition: Composition, id: string, target: string): Composition {
+  if (!(composition.fields ?? []).some((f) => f.id === id)) return composition;
+  const next = clone(composition);
+  next.fields = (next.fields ?? []).map((f) =>
+    f.id === id
+      ? { ...f, targets: f.targets.includes(target) ? f.targets : [...f.targets, target] }
+      : { ...f, targets: f.targets.filter((t) => t !== target) },
+  );
+  return next;
+}
+
+export function unbindField(composition: Composition, id: string, target: string): Composition {
+  const next = clone(composition);
+  next.fields = (next.fields ?? []).map((f) =>
+    f.id === id ? { ...f, targets: f.targets.filter((t) => t !== target) } : f,
+  );
+  return next;
+}
+
+/** an input of the flat model which a field can set */
+export interface Target {
+  /** the flat id */
+  id: string;
+  kind: "input" | "species";
+  units: string | null;
+  name?: string;
+  /** the value in the model: of a parameter, or the initial value of a species */
+  value: number | null;
+}
+
+/**
+ * Get the inputs of each instance which a field can set, by their flat ids: its
+ * constant parameters and its species which no rule sets. A joined element is an
+ * input of the instance whose definition the join keeps.
+ */
+export function fieldTargets(
+  composition: Composition,
+  inventories: Inventories,
+  joins: ResolvedJoin[],
+): Record<string, Target[]> {
+  const result: Record<string, Target[]> = {};
+  const seen = new Set<string>();
+  for (const instance of composition.instances) {
+    const inventory = inventories[instance.id];
+    if (!inventory) continue;
+    const ruled = new Set(inventory.rules.map((r) => r.variable));
+    const targets: Target[] = [];
+    const add = (element: string, target: Omit<Target, "id">) => {
+      const member = { instance: instance.id, element };
+      const join = joinOf(joins, member);
+      if (join && (join.keep ?? join.members[0]?.instance) !== instance.id) return;
+      const id = flatId(joins, member);
+      if (seen.has(id)) return;
+      seen.add(id);
+      targets.push({ id, ...target });
+    };
+    for (const p of inventory.parameters) {
+      if (p.role !== "input") continue;
+      add(p.id, {
+        kind: "input",
+        units: p.units,
+        value: p.value,
+        ...(p.name ? { name: p.name } : {}),
+      });
+    }
+    for (const sp of inventory.species) {
+      if (ruled.has(sp.id)) continue;
+      // a field sets the initial concentration of a species in concentrations
+      const volume = inventory.compartments.find((c) => c.id === sp.compartment)?.units;
+      add(sp.id, {
+        kind: "species",
+        units: sp.only_substance || !sp.units || !volume ? sp.units : `${sp.units}/${volume}`,
+        value: sp.initial_concentration ?? sp.initial_amount ?? null,
+        ...(sp.name ? { name: sp.name } : {}),
+      });
+    }
+    result[instance.id] = targets;
+  }
+  return result;
 }
 
 // --- layout ----------------------------------------------------------------

@@ -7,7 +7,10 @@ import LibraryPanel from "./components/LibraryPanel.vue";
 import TopBar from "./components/TopBar.vue";
 import ValidationBar from "./components/ValidationBar.vue";
 import { useEditor } from "./store/editor";
+import FieldsPanel from "./components/FieldsPanel.vue";
+import PhasesPanel from "./components/PhasesPanel.vue";
 import ContainmentView from "./views/ContainmentView.vue";
+import FieldsView from "./views/FieldsView.vue";
 import WiringView from "./views/WiringView.vue";
 
 const editor = useEditor();
@@ -26,6 +29,14 @@ function onKey(event: KeyboardEvent): void {
   } else if (mod && event.key.toLowerCase() === "s") {
     event.preventDefault();
     void editor.save();
+  } else if (
+    (event.key === "Delete" || event.key === "Backspace") &&
+    !mod &&
+    !event.defaultPrevented &&
+    editor.removeSelection()
+  ) {
+    // a view removes a selected edge first and prevents the default
+    event.preventDefault();
   }
 }
 
@@ -52,10 +63,13 @@ onBeforeUnmount(() => {
   <div class="shell">
     <TopBar />
     <div class="body">
-      <LibraryPanel />
+      <PhasesPanel v-if="editor.view === 'containment'" />
+      <FieldsPanel v-else-if="editor.view === 'fields'" />
+      <LibraryPanel v-else />
       <main class="canvas">
         <template v-if="editor.doc">
           <ContainmentView v-if="editor.view === 'containment'" :key="`c-${editor.path}`" />
+          <FieldsView v-else-if="editor.view === 'fields'" :key="`f-${editor.path}`" />
           <WiringView v-else :key="`w-${editor.path}`" />
         </template>
         <div v-else class="empty">

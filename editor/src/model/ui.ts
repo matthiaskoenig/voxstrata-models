@@ -5,6 +5,9 @@ import type { PortKind } from "../api/types";
 /** the drag data of a library model */
 export const MODEL_MIME = "application/x-voxstrata-model";
 
+/** the color of the fields, apart from the kinds of models and the phase keys */
+export const FIELD_COLOR = "var(--field)";
+
 export type Side = "l" | "r";
 
 export interface PortHandle {
@@ -14,20 +17,33 @@ export interface PortHandle {
   side: Side;
 }
 
-export interface PhaseHandle {
-  type: "phase";
-  phase: string;
+/** the handle of a field of the fields view */
+export interface FieldHandle {
+  type: "field";
+  field: string;
 }
+
+/** the handle of an input of the flat model which a field can set */
+export interface TargetHandle {
+  type: "target";
+  target: string;
+}
+
+export type AnyHandle = PortHandle | FieldHandle | TargetHandle;
 
 export function portHandle(instance: string, element: string, side: Side): string {
   return `port|${instance}|${element}|${side}`;
 }
 
-export function phaseHandle(phase: string): string {
-  return `phase|${phase}`;
+export function fieldHandle(field: string): string {
+  return `field|${field}`;
 }
 
-export function parseHandle(handle: string | null | undefined): PortHandle | PhaseHandle | null {
+export function targetHandle(target: string): string {
+  return `target|${target}`;
+}
+
+export function parseHandle(handle: string | null | undefined): AnyHandle | null {
   const parts = (handle ?? "").split("|");
   if (parts[0] === "port" && parts.length === 4) {
     return {
@@ -37,7 +53,9 @@ export function parseHandle(handle: string | null | undefined): PortHandle | Pha
       side: parts[3] === "l" ? "l" : "r",
     };
   }
-  if (parts[0] === "phase" && parts.length === 2) return { type: "phase", phase: parts[1] ?? "" };
+  if (parts[0] === "field" && parts.length === 2) return { type: "field", field: parts[1] ?? "" };
+  if (parts[0] === "target" && parts.length === 2)
+    return { type: "target", target: parts[1] ?? "" };
   return null;
 }
 

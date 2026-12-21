@@ -1,25 +1,26 @@
 <script setup lang="ts">
-import { PhLinkBreak, PhPlus, PhTrash } from "@phosphor-icons/vue";
+import { PhLinkBreak, PhPlus, PhTrash, PhWaveform } from "@phosphor-icons/vue";
 import { computed, ref, watch } from "vue";
 
-import type { Composition } from "../api/types";
+import type { Composition, Field } from "../api/types";
 import {
-  addPhase,
+  type Target,
+  bindField,
   connect,
   disconnect,
   formatMember,
   isId,
   makeExplicit,
-  removeInstance,
-  removeJoin,
-  removePhase,
   renameJoin,
   setArgs,
   setKeep,
   setMapping,
+  unbindField,
+  updateField,
   updatePhase,
 } from "../model/composition";
 import { KIND_COLOR } from "../model/ui";
+import PortShape from "./nodes/PortShape.vue";
 import { useEditor } from "../store/editor";
 
 const editor = useEditor();
@@ -28,32 +29,14 @@ const selection = computed(() => editor.selection);
 
 // --- composition ---------------------------------------------------------------
 
-function setField(field: "id" | "name" | "notes", value: string): void {
-  if (field === "id" && !isId(value)) return;
+function setDocField(key: "id" | "name" | "notes", value: string): void {
+  if (key === "id" && !isId(value)) return;
   editor.apply((c) => {
     const next: Composition = { ...c };
-    if (value || field === "id") next[field] = value;
-    else delete next[field];
+    if (value || key === "id") next[key] = value;
+    else delete next[key];
     return next;
-  });
-}
-
-const newPhaseKey = ref("");
-function addOwnPhase(): void {
-  const key = newPhaseKey.value || editor.catalog[0]?.key;
-  if (!key) return;
-  let id = "";
-  editor.apply((c) => {
-    const result = addPhase(
-      c,
-      key,
-      editor.phases.map((p) => p.id),
-    );
-    id = result.id;
-    return result.composition;
-  });
-  editor.select({ type: "phase", id });
-  newPhaseKey.value = "";
+  }, `Set the ${key} of the composition`);
 }
 
 // --- instance --------------------------------------------------------------------
@@ -95,24 +78,24 @@ function applyArgs(): void {
     const parsed = JSON.parse(argsText.value || "{}") as unknown;
     if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new Error();
     argsInvalid.value = false;
-    editor.apply((c) => setArgs(c, i.id, parsed as Record<string, unknown>));
+    editor.apply(
+      (c) => setArgs(c, i.id, parsed as Record<string, unknown>),
+      `Set the args of ${i.id}`,
+    );
   } catch {
     argsInvalid.value = true;
   }
 }
 
 function removeSelectedInstance(): void {
-  const i = instance.value;
-  if (!i) return;
-  editor.apply((c) => removeInstance(c, i.id));
-  editor.select(null);
+  editor.removeSelection();
 }
 
 function acceptSuggestion(k: number): void {
   const s = instanceSuggestions.value[k];
   if (!s || !doc.value) return;
   const result = connect(doc.value, editor.inventories, editor.kinds, s.a, s.b);
-  if (result.ok) editor.apply(() => result.composition);
+  if (result.ok) editor.apply(() => result.composition, `Join ${result.join}`);
 }
 
 // --- join ------------------------------------------------------------------------
@@ -129,7 +112,7 @@ function renameSelectedJoin(): void {
   const j = join.value;
   if (!j || j.index === null || !isId(joinName.value) || joinName.value === j.id) return;
   const id = joinName.value;
-  editor.apply((c) => renameJoin(c, j.index as number, id));
+  editor.apply((c) => renameJoin(c, j.index as number, id), `Rename join ${j.id} to ${id}`);
   editor.select({ type: "join", id });
 }
 
@@ -137,12 +120,18 @@ function setJoinKeep(value: string): void {
   const j = join.value;
   if (!j) return;
   if (j.index === null) {
-    editor.apply((c) => {
-      const next = makeExplicit(c, editor.inventories, editor.kinds, j.id);
-      return setKeep(next, (next.joins?.length ?? 1) - 1, value || null);
-    });
+    editor.apply(
+      (c) => {
+        const next = makeExplicit(c, editor.inventories, editor.kinds, j.id);
+        return setKeep(next, (next.joins?.length ?? 1) - 1, value || null);
+      },
+      `Keep ${value || "the first"} in ${j.id}`,
+    );
   } else {
-    editor.apply((c) => setKeep(c, j.index as number, value || null));
+    editor.apply(
+      (c) => setKeep(c, j.index as number, value || null),
+      `Keep ${value || "the first"} in ${j.id}`,
+    );
   }
 }
 
@@ -150,15 +139,15 @@ function removeMember(k: number): void {
   const j = join.value;
   const member = j?.members[k];
   if (!member) return;
-  editor.apply((c) => disconnect(c, editor.inventories, editor.kinds, member));
+  editor.apply(
+    (c) => disconnect(c, editor.inventories, editor.kinds, member),
+    `Disconnect ${formatMember(member)} from ${j?.id}`,
+  );
   if (j && j.members.length <= 2) editor.select(null);
 }
 
 function removeSelectedJoin(): void {
-  const j = join.value;
-  if (!j || j.index === null) return;
-  editor.apply((c) => removeJoin(c, j.index as number));
-  editor.select(null);
+  editor.removeSelection();
 }
 
 // --- compartment -----------------------------------------------------------------
@@ -185,7 +174,8 @@ const mappedTo = computed({
     const c = compartment.value;
     if (!c) return;
     const phase = value === "__unmapped" ? undefined : value === "__none" ? null : value;
-    editor.apply((d) => setMapping(d, c.id, phase));
+    const where = phase === undefined ? "unmapped" : phase === null ? "no phase volume" : phase;
+    editor.apply((d) => setMapping(d, c.id, phase), `Map ${c.id} to ${where}`);
   },
 });
 
@@ -213,15 +203,87 @@ function patchPhase(patch: {
   if (!p) return;
   if (patch.id !== undefined && (!isId(patch.id) || editor.phases.some((x) => x.id === patch.id)))
     return;
-  editor.apply((c) => updatePhase(c, p.id, patch));
+  editor.apply((c) => updatePhase(c, p.id, patch), `Change phase ${p.id}`);
   if (patch.id) editor.select({ type: "phase", id: patch.id });
 }
 
 function removeSelectedPhase(): void {
-  const p = ownPhase.value;
-  if (!p) return;
-  editor.apply((c) => removePhase(c, p.id));
-  editor.select(null);
+  editor.removeSelection();
+}
+
+// --- field -----------------------------------------------------------------------
+
+const field = computed(() =>
+  selection.value?.type === "field"
+    ? doc.value?.fields?.find((f) => f.id === selection.value?.id)
+    : undefined,
+);
+const fieldMessages = computed(() =>
+  editor.messages.filter((m) => field.value && m.target === field.value.id),
+);
+/** the inputs a field can set, by instance, which the field does not set yet */
+const freeTargets = computed(() =>
+  Object.entries(editor.targets)
+    .map(([instance, targets]) => ({
+      instance,
+      targets: targets.filter((t) => !field.value?.targets.includes(t.id)),
+    }))
+    .filter((g) => g.targets.length > 0),
+);
+const targetInfo = computed(() => {
+  const result: Record<string, Target & { instance: string }> = {};
+  for (const [instance, targets] of Object.entries(editor.targets))
+    for (const t of targets) result[t.id] = { ...t, instance };
+  return result;
+});
+const units = computed(() =>
+  [...new Set(Object.values(editor.targets).flatMap((ts) => ts.map((t) => t.units ?? "")))]
+    .filter(Boolean)
+    .sort(),
+);
+const boundElsewhere = computed(() => {
+  const result: Record<string, string> = {};
+  for (const f of doc.value?.fields ?? [])
+    if (f.id !== field.value?.id) for (const t of f.targets) result[t] = f.id;
+  return result;
+});
+
+function patchField(patch: Partial<Record<keyof Field, unknown>>): void {
+  const f = field.value;
+  if (!f) return;
+  if (
+    patch.id !== undefined &&
+    (typeof patch.id !== "string" ||
+      !isId(patch.id) ||
+      (doc.value?.fields ?? []).some((x) => x.id === patch.id))
+  )
+    return;
+  editor.apply((c) => updateField(c, f.id, patch), `Change field ${f.id}`);
+  if (typeof patch.id === "string") editor.select({ type: "field", id: patch.id });
+}
+
+function numberOf(event: Event): number | undefined {
+  const text = (event.target as HTMLInputElement).value.trim();
+  return text === "" ? undefined : Number(text);
+}
+
+function addTarget(event: Event): void {
+  const select = event.target as HTMLSelectElement;
+  const target = select.value;
+  const f = field.value;
+  select.value = "";
+  if (!f || !target) return;
+  editor.apply((c) => bindField(c, f.id, target), `Set ${target} from field ${f.id}`);
+}
+
+function removeTarget(target: string): void {
+  const f = field.value;
+  if (!f) return;
+  editor.apply((c) => unbindField(c, f.id, target), `Unset ${target} from field ${f.id}`);
+}
+
+function removeSelectedField(): void {
+  editor.removeSelection();
 }
 
 const counts = computed(() => ({
@@ -230,6 +292,8 @@ const counts = computed(() => ({
   automatic: editor.joins.filter((j) => j.automatic).length,
   volumes: editor.volumes.length,
   unmapped: editor.volumes.filter((v) => doc.value?.mapping?.[v.id] === undefined).length,
+  phases: editor.phases.length,
+  fields: doc.value?.fields?.length ?? 0,
 }));
 </script>
 
@@ -292,7 +356,7 @@ const counts = computed(() => ({
         >; the elements it does not join keep their ids in the flat model.
       </p>
       <button class="btn danger wide" @click="removeSelectedInstance">
-        <PhTrash :size="13" /> Remove the instance
+        <PhTrash :size="13" /> Remove the instance <kbd>Del</kbd>
       </button>
     </template>
 
@@ -455,6 +519,117 @@ const counts = computed(() => ({
       </button>
     </template>
 
+    <!-- field -->
+    <template v-else-if="field">
+      <h5 class="section-title">Field</h5>
+      <div class="head">
+        <PhWaveform :size="14" weight="bold" class="field-icon" />
+        <b class="mono">{{ field.id }}</b>
+        <span v-if="field.unit" class="badge mono unit">{{ field.unit }}</span>
+      </div>
+      <p class="desc muted">
+        External numerical information of the voxel, which a study supplies for every voxel. It sets
+        its inputs once, at the start of a simulation.
+      </p>
+      <label class="row">
+        <span class="muted">Id</span>
+        <input
+          class="field mono"
+          :value="field.id"
+          @change="patchField({ id: ($event.target as HTMLInputElement).value })"
+        />
+      </label>
+      <label class="row">
+        <span class="muted">Name</span>
+        <input
+          class="field"
+          :value="field.name ?? ''"
+          @change="patchField({ name: ($event.target as HTMLInputElement).value })"
+        />
+      </label>
+      <label class="row">
+        <span class="muted">Description</span>
+        <textarea
+          class="field"
+          :value="field.description ?? ''"
+          @change="patchField({ description: ($event.target as HTMLTextAreaElement).value })"
+        />
+      </label>
+      <label class="row">
+        <span class="muted">Unit (SBML unit id)</span>
+        <input
+          class="field mono"
+          list="field-units"
+          :value="field.unit ?? ''"
+          @change="patchField({ unit: ($event.target as HTMLInputElement).value.trim() })"
+        />
+        <datalist id="field-units">
+          <option v-for="u in units" :key="u" :value="u" />
+        </datalist>
+      </label>
+      <div class="numbers">
+        <label class="row">
+          <span class="muted">Min</span>
+          <input
+            class="field mono"
+            type="number"
+            step="any"
+            :value="field.min ?? ''"
+            @change="patchField({ min: numberOf($event) })"
+          />
+        </label>
+        <label class="row">
+          <span class="muted">Default</span>
+          <input
+            class="field mono"
+            type="number"
+            step="any"
+            :value="field.default ?? ''"
+            @change="patchField({ default: numberOf($event) })"
+          />
+        </label>
+        <label class="row">
+          <span class="muted">Max</span>
+          <input
+            class="field mono"
+            type="number"
+            step="any"
+            :value="field.max ?? ''"
+            @change="patchField({ max: numberOf($event) })"
+          />
+        </label>
+      </div>
+      <p v-for="m in fieldMessages" :key="m.code + m.message" :class="`${m.level}-text desc`">
+        {{ m.message }}
+      </p>
+      <h5 class="section-title">Sets</h5>
+      <p v-if="field.targets.length === 0" class="desc muted">
+        No input yet. Drag from the field to an input, or pick one below.
+      </p>
+      <div v-for="t in field.targets" :key="t" class="member">
+        <PortShape v-if="targetInfo[t]" :kind="targetInfo[t]!.kind" />
+        <span class="mono">{{ t }}</span>
+        <span class="muted mono small">{{ targetInfo[t]?.instance ?? "not in the model" }}</span>
+        <span class="fill" />
+        <span class="muted mono small">{{ targetInfo[t]?.units ?? "" }}</span>
+        <button class="btn icon ghost" :title="`Unset ${t}`" @click="removeTarget(t)">
+          <PhLinkBreak :size="12" />
+        </button>
+      </div>
+      <select class="field mono add-target" aria-label="Add an input" @change="addTarget">
+        <option value="">add an input...</option>
+        <optgroup v-for="g in freeTargets" :key="g.instance" :label="g.instance">
+          <option v-for="t in g.targets" :key="t.id" :value="t.id">
+            {{ t.id }}{{ t.units ? ` [${t.units}]` : ""
+            }}{{ boundElsewhere[t.id] ? ` (from ${boundElsewhere[t.id]})` : "" }}
+          </option>
+        </optgroup>
+      </select>
+      <button class="btn danger wide" @click="removeSelectedField">
+        <PhTrash :size="13" /> Remove the field
+      </button>
+    </template>
+
     <!-- composition -->
     <template v-else-if="doc">
       <h5 class="section-title">Composition</h5>
@@ -463,7 +638,7 @@ const counts = computed(() => ({
         <input
           class="field mono"
           :value="doc.id"
-          @change="setField('id', ($event.target as HTMLInputElement).value)"
+          @change="setDocField('id', ($event.target as HTMLInputElement).value)"
         />
       </label>
       <label class="row">
@@ -471,7 +646,7 @@ const counts = computed(() => ({
         <input
           class="field"
           :value="doc.name ?? ''"
-          @change="setField('name', ($event.target as HTMLInputElement).value)"
+          @change="setDocField('name', ($event.target as HTMLInputElement).value)"
         />
       </label>
       <label class="row">
@@ -480,10 +655,13 @@ const counts = computed(() => ({
           class="field"
           :value="doc.auto_join ?? 'equal'"
           @change="
-            editor.apply((c) => ({
-              ...c,
-              auto_join: ($event.target as HTMLSelectElement).value as 'equal' | 'first',
-            }))
+            editor.apply(
+              (c) => ({
+                ...c,
+                auto_join: ($event.target as HTMLSelectElement).value as 'equal' | 'first',
+              }),
+              'Change the automatic joins',
+            )
           "
         >
           <option value="equal">equal definitions only</option>
@@ -504,35 +682,20 @@ const counts = computed(() => ({
         <span>Unmapped</span
         ><span class="mono" :class="{ 'warn-text': counts.unmapped }">{{ counts.unmapped }}</span>
       </div>
+      <div class="kv">
+        <span>Phases</span><span class="mono">{{ counts.phases }}</span>
+      </div>
+      <div class="kv">
+        <span>Fields</span><span class="mono">{{ counts.fields }}</span>
+      </div>
       <div v-if="doc.phase_source" class="kv">
         <span>Phase source</span><span class="mono">{{ doc.phase_source }}</span>
-      </div>
-      <h5 class="section-title">Phases</h5>
-      <div
-        v-for="p in editor.phases"
-        :key="p.id"
-        class="member clickable"
-        @click="editor.select({ type: 'phase', id: p.id })"
-      >
-        <span class="swatch" :style="{ background: editor.colorOf(p.phase_key) }" />
-        <span class="mono">{{ p.id }}</span>
-        <span class="fill" />
-        <span class="muted mono">{{ p.phase_key ?? "group" }}</span>
-      </div>
-      <div class="add-phase">
-        <select v-model="newPhaseKey" class="field mono" aria-label="Phase key">
-          <option value="" disabled>phase key</option>
-          <option v-for="k in editor.catalog" :key="k.key" :value="k.key">{{ k.key }}</option>
-        </select>
-        <button class="btn" :disabled="!newPhaseKey" @click="addOwnPhase">
-          <PhPlus :size="12" /> Phase
-        </button>
       </div>
       <h5 class="section-title">Notes</h5>
       <textarea
         class="field notes"
         :value="doc.notes ?? ''"
-        @change="setField('notes', ($event.target as HTMLTextAreaElement).value)"
+        @change="setDocField('notes', ($event.target as HTMLTextAreaElement).value)"
       />
     </template>
   </aside>
@@ -616,10 +779,35 @@ const counts = computed(() => ({
   color: var(--warn);
 }
 
-.add-phase {
-  display: flex;
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
-  margin: 8px 2px;
+}
+
+.numbers .row {
+  margin: 4px 2px;
+}
+
+.badge.unit {
+  text-transform: none;
+}
+
+.field-icon {
+  color: var(--field);
+}
+
+.small {
+  font-size: 10px;
+}
+
+.add-target {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.error-text {
+  color: var(--error);
 }
 
 .notes {

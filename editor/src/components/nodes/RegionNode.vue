@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PhDrop } from "@phosphor-icons/vue";
 import { computed } from "vue";
 
 import type { RegionData } from "../../model/ui";
@@ -26,7 +27,7 @@ const selected = computed(
     }"
   >
     <div class="label">
-      <span v-if="data.kind === 'phase'" class="swatch" :style="{ background: data.color }" />
+      <PhDrop v-if="data.kind === 'phase'" :size="14" weight="fill" class="drop" />
       <span class="name">{{ data.title }}</span>
       <span v-if="data.subtitle" class="sub mono muted">{{ data.subtitle }}</span>
     </div>
@@ -46,9 +47,30 @@ const selected = computed(
     rgb(27 29 33 / 55%);
 }
 
+/* a phase is a material, not a model: a tinted, rounded basin in its color */
 .region.phase {
-  border: 1px solid color-mix(in srgb, var(--tone) 65%, transparent);
-  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--tone) 80%, transparent);
+  border-radius: 16px;
+  background: radial-gradient(
+    120% 90% at 50% 0%,
+    color-mix(in srgb, var(--tone) 24%, transparent),
+    color-mix(in srgb, var(--tone) 9%, transparent)
+  );
+}
+
+.region.phase > .label {
+  border-bottom: 1px solid color-mix(in srgb, var(--tone) 35%, transparent);
+  border-radius: 14px 14px 0 0;
+  background: color-mix(in srgb, var(--tone) 22%, transparent);
+}
+
+.region.phase .name {
+  color: color-mix(in srgb, var(--tone) 55%, white);
+}
+
+.drop {
+  color: var(--tone);
+  flex: none;
 }
 
 .region.none {
@@ -64,6 +86,10 @@ const selected = computed(
 .region.selected {
   outline: 1.5px solid var(--accent);
   outline-offset: 2px;
+}
+
+.region.phase.selected {
+  outline-offset: 3px;
 }
 
 .region.active {

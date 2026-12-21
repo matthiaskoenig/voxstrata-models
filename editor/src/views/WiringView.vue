@@ -18,9 +18,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 
 import type { Position } from "../api/types";
 import InstanceNode from "../components/nodes/InstanceNode.vue";
-import PhaseNode from "../components/nodes/PhaseNode.vue";
-import { addInstance, connect, disconnect, flatId, placed, setMapping } from "../model/composition";
-import { MODEL_MIME, joinable, parseHandle, phaseHandle, portHandle } from "../model/ui";
+import { addInstance, connect, disconnect, placed } from "../model/composition";
+import { MODEL_MIME, joinable, parseHandle, portHandle } from "../model/ui";
 import { useEditor } from "../store/editor";
 
 const editor = useEditor();
@@ -67,34 +66,24 @@ const positions = computed<Record<string, Position>>(() => {
   const models = instances.filter((i) => editor.kinds[i.id] !== "glue");
   const glue = instances.filter((i) => editor.kinds[i.id] === "glue");
   models.forEach((i, k) => (result[`i:${i.id}`] = saved[`i:${i.id}`] ?? { x: k * COLUMN, y: 0 }));
-  // glue in a column between the models and the phases, as tall as its joined ports
+  // glue in a column right of the models, as tall as its joined ports
   const glueX = Math.max(models.length, 1) * COLUMN;
   let glueY = 0;
   for (const i of glue) {
     result[`i:${i.id}`] = saved[`i:${i.id}`] ?? { x: glueX, y: glueY };
     glueY += estimatedHeight(i.id) + 40;
   }
-  const right = glueX + (glue.length > 0 ? COLUMN : 0) + 60;
-  editor.phases.forEach(
-    (p, k) => (result[`ph:${p.id}`] = saved[`ph:${p.id}`] ?? { x: right, y: k * 56 }),
-  );
   return result;
 });
 
-const nodes = computed<Node[]>(() => [
-  ...(editor.doc?.instances ?? []).map((i) => ({
+const nodes = computed<Node[]>(() =>
+  (editor.doc?.instances ?? []).map((i) => ({
     id: `i:${i.id}`,
     type: "instance",
     position: positions.value[`i:${i.id}`] ?? { x: 0, y: 0 },
     data: { instance: i.id, expanded: expanded.value.has(i.id), toggle: () => toggle(i.id) },
   })),
-  ...editor.phases.map((p) => ({
-    id: `ph:${p.id}`,
-    type: "phase",
-    position: positions.value[`ph:${p.id}`] ?? { x: 0, y: 0 },
-    data: { phase: p.id },
-  })),
-]);
+);
 
 function sides(a: string, b: string): ["l" | "r", "l" | "r"] {
   const pa = positions.value[`i:${a}`]?.x ?? 0;
@@ -162,27 +151,6 @@ const edges = computed<Edge[]>(() => {
       });
     }
   }
-  for (const volume of editor.volumes) {
-    const phase = editor.doc?.mapping?.[volume.id];
-    if (!phase) continue;
-    const join = editor.joins.find((j) => j.id === volume.id);
-    const from = volume.members.find((m) => m.instance === join?.keep) ?? volume.members[0];
-    if (!from) continue;
-    const id = `m|${volume.id}`;
-    const color = editor.colorOf(editor.phases.find((p) => p.id === phase)?.phase_key);
-    const active =
-      selectedEdge.value === id ||
-      (editor.selection?.type === "compartment" && editor.selection.id === volume.id);
-    result.push({
-      id,
-      source: `i:${from.instance}`,
-      target: `ph:${phase}`,
-      sourceHandle: portHandle(from.instance, from.element, "r"),
-      targetHandle: phaseHandle(phase),
-      data: { compartment: volume.id },
-      style: { stroke: color, strokeWidth: active ? 2.4 : 1.4, opacity: active ? 1 : 0.75 },
-    });
-  }
   return result;
 });
 
@@ -193,12 +161,7 @@ function portKind(instance: string, element: string) {
 function isValidConnection(connection: Connection): boolean {
   const a = parseHandle(connection.sourceHandle);
   const b = parseHandle(connection.targetHandle);
-  if (!a || !b) return false;
-  if (a.type === "phase" && b.type === "phase") return false;
-  if (a.type === "phase" || b.type === "phase") {
-    const port = a.type === "port" ? a : b.type === "port" ? b : null;
-    return port !== null && portKind(port.instance, port.element) === "compartment";
-  }
+  if (!a || !b || a.type !== "port" || b.type !== "port") return false;
   if (a.instance === b.instance) return false;
   const ka = portKind(a.instance, a.element);
   const kb = portKind(b.instance, b.element);
@@ -209,45 +172,38 @@ function onConnect(connection: Connection): void {
   const a = parseHandle(connection.sourceHandle);
   const b = parseHandle(connection.targetHandle);
   if (!a || !b || !isValidConnection(connection)) return;
-  if (a.type === "phase" || b.type === "phase") {
-    const port = a.type === "port" ? a : b.type === "port" ? b : null;
-    const phase = a.type === "phase" ? a.phase : b.type === "phase" ? b.phase : null;
-    if (!port || !phase) return;
-    const compartment = flatId(editor.joins, port);
-    editor.apply((c) => setMapping(c, compartment, phase));
-    editor.select({ type: "compartment", id: compartment });
-    return;
-  }
   if (a.type !== "port" || b.type !== "port") return;
   const result = connect(editor.doc!, editor.inventories, editor.kinds, a, b);
   if (!result.ok) {
     say(result.reason);
     return;
   }
-  editor.apply(() => result.composition);
+  editor.apply(() => result.composition, `Join ${result.join}`);
   editor.select({ type: "join", id: result.join });
 }
 
 function onNodeClick(event: NodeMouseEvent): void {
   selectedEdge.value = null;
-  const [type, id] = [event.node.id.slice(0, event.node.id.indexOf(":")), event.node.data];
-  if (type === "i") editor.select({ type: "instance", id: id.instance });
-  else editor.select({ type: "phase", id: id.phase });
+  editor.select({ type: "instance", id: (event.node.data as { instance: string }).instance });
 }
 
 function onEdgeClick(event: EdgeMouseEvent): void {
   selectedEdge.value = event.edge.id;
-  const data = event.edge.data as { join?: string; compartment?: string };
-  if (data.join) editor.select({ type: "join", id: data.join });
-  else if (data.compartment) editor.select({ type: "compartment", id: data.compartment });
+  const data = event.edge.data as { join: string };
+  editor.select({ type: "join", id: data.join });
 }
 
 function onNodeDragStop(event: NodeDragEvent): void {
-  editor.apply((c) => {
-    let next = c;
-    for (const node of event.nodes) next = placed(next, "wiring", node.id, node.position);
-    return next;
-  }, false);
+  editor.apply(
+    (c) => {
+      let next = c;
+      for (const node of event.nodes) next = placed(next, "wiring", node.id, node.position);
+      return next;
+    },
+    event.nodes.length === 1
+      ? `Move ${event.node.id.slice(2)}`
+      : `Move ${event.nodes.length} models`,
+  );
 }
 
 function onPaneClick(): void {
@@ -258,23 +214,22 @@ function onPaneClick(): void {
 function removeSelectedEdge(): void {
   const edge = edges.value.find((e) => e.id === selectedEdge.value);
   if (!edge || !editor.doc) return;
-  const data = edge.data as {
-    member?: { instance: string; element: string };
-    compartment?: string;
+  const { member, join } = edge.data as {
+    member: { instance: string; element: string };
+    join: string;
   };
-  if (data.member) {
-    const member = data.member;
-    editor.apply((c) => disconnect(c, editor.inventories, editor.kinds, member));
-  } else if (data.compartment) {
-    const compartment = data.compartment;
-    editor.apply((c) => setMapping(c, compartment, undefined));
-  }
+  editor.apply(
+    (c) => disconnect(c, editor.inventories, editor.kinds, member),
+    `Disconnect ${member.instance}.${member.element} from ${join}`,
+  );
   selectedEdge.value = null;
+  editor.select(null);
 }
 
 function onKey(event: KeyboardEvent): void {
   const target = event.target as HTMLElement | null;
   if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+  // an edge first; the selected instance the shell removes
   if ((event.key === "Delete" || event.key === "Backspace") && selectedEdge.value) {
     event.preventDefault();
     removeSelectedEdge();
@@ -298,12 +253,13 @@ function onDrop(event: DragEvent): void {
     const result = addInstance(c, editor.inventories, model);
     added = result.id;
     return placed(result.composition, "wiring", `i:${result.id}`, at);
-  });
+  }, `Add ${model}`);
   editor.select({ type: "instance", id: added });
 }
 
-onMounted(() => window.addEventListener("keydown", onKey));
-onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
+// on the document, which the event reaches before the window of the shell
+onMounted(() => document.addEventListener("keydown", onKey));
+onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
 </script>
 
 <template>
@@ -327,9 +283,6 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
       <template #node-instance="props">
         <InstanceNode v-bind="props" />
       </template>
-      <template #node-phase="props">
-        <PhaseNode v-bind="props" />
-      </template>
       <Background :gap="16" :size="1" pattern-color="#23262b" />
       <Controls position="bottom-left" :show-interactive="false" />
       <MiniMap
@@ -344,9 +297,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
     <div class="legend">
       <span><i class="line solid" /> join</span>
       <span><i class="line dashed" /> automatic join</span>
-      <span><i class="line phase" /> onto a phase</span>
       <span class="muted"
-        >Drag between ports to join, from a compartment to a phase to map it.</span
+        >Drag between ports to join them. Select an edge or a model and press Delete.</span
       >
     </div>
     <Transition name="fade">
@@ -391,10 +343,6 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 
 .line.dashed {
   border-top: 1.5px dashed var(--faint);
-}
-
-.line.phase {
-  border-top-color: #e88375;
 }
 
 .notice {

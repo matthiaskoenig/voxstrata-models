@@ -52,6 +52,8 @@ export interface SpeciesInfo {
   name?: string;
   compartment: string;
   units: string | null;
+  /** whether the species is in amounts, not concentrations */
+  only_substance?: boolean;
   initial_concentration?: number;
   initial_amount?: number;
   annotations?: Annotation[];
@@ -105,7 +107,22 @@ export interface Phase {
   name?: string;
 }
 
-export type View = "containment" | "wiring";
+/** external numerical information of a voxel which sets inputs of the flat model */
+export interface Field {
+  id: string;
+  name?: string;
+  description?: string;
+  /** the SBML unit id of the values */
+  unit?: string;
+  default?: number;
+  min?: number;
+  max?: number;
+  /** the flat ids the field sets: constant parameters, initial values of species */
+  targets: string[];
+}
+
+/** the workspaces of the editor: models (wiring), phases (containment), fields */
+export type View = "wiring" | "containment" | "fields";
 
 export interface Position {
   x: number;
@@ -117,6 +134,7 @@ export interface Layout {
   /** node positions of a view, by node id */
   wiring?: Record<string, Position>;
   containment?: Record<string, Position>;
+  fields?: Record<string, Position>;
   [key: string]: unknown;
 }
 
@@ -131,6 +149,7 @@ export interface Composition {
   phases?: Phase[];
   phase_source?: string | null;
   mapping?: Record<string, string | null>;
+  fields?: Field[];
   layout?: Layout;
 }
 

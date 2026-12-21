@@ -2,12 +2,20 @@ import { describe, expect, it } from "vitest";
 
 import { type Composition, type Inventory, type Port, SCHEMA } from "../api/types";
 import {
+  FIELD_PRESETS,
+  addField,
   addInstance,
   addPhase,
+  bindField,
+  fieldTargets,
+  removeField,
+  unbindField,
+  updateField,
   connect,
   disconnect,
   flatVolumes,
   makeExplicit,
+  placed,
   removeInstance,
   removePhase,
   renameJoin,
@@ -207,6 +215,17 @@ describe("instances, phases and mapping", () => {
     expect(removeInstance(joined, "glue").joins?.[1]).toEqual({ id: "f" });
   });
 
+  it("removes the positions and the field targets which only the instance has", () => {
+    const placedOut = composition({
+      layout: { wiring: { "i:b": { x: 1, y: 2 }, "i:a": { x: 0, y: 0 } } },
+      fields: [{ id: "p", targets: ["glucose", "Vext"] }],
+    });
+    const next = removeInstance(placedOut, "b", inventories);
+    expect(next.layout?.wiring).toEqual({ "i:a": { x: 0, y: 0 } });
+    // a still has Vext
+    expect(next.fields?.[0]?.targets).toEqual(["Vext"]);
+  });
+
   it("maps compartments and forgets the mapping of a removed phase", () => {
     let next = addPhase(composition(), "plasma").composition;
     next = setMapping(next, "Vext", "plasma");
@@ -279,5 +298,92 @@ describe("moving a port out of an automatic join", () => {
       { instance: "a", element: "Vli" },
     );
     expect(result.ok && result.composition.joins?.[0]?.keep).toBe("a");
+  });
+});
+
+describe("fields", () => {
+  const withInputs = {
+    ...inventories,
+    a: {
+      ...inventories.a,
+      parameters: [
+        { id: "position", value: 0.5, units: "dimensionless", constant: true, role: "input" },
+        { id: "rate", value: null, units: "per_min", constant: false, role: "output" },
+      ],
+      species: [
+        { id: "glc", compartment: "Vli", units: "mmole", initial_concentration: 5 },
+        { id: "n", compartment: "Vli", units: "mmole", only_substance: true, initial_amount: 2 },
+        { id: "ruled", compartment: "Vli", units: "mmole" },
+      ],
+      rules: [{ variable: "ruled", kind: "assignment", formula: "1" }],
+    },
+  } as unknown as typeof inventories;
+
+  it("adds a field from a preset under a free id, and changes it", () => {
+    const preset = FIELD_PRESETS[0]!;
+    const first = addField(composition(), preset);
+    const second = addField(first.composition, preset);
+    expect([first.id, second.id]).toEqual(["position", "position_2"]);
+    expect(first.composition.fields?.[0]).toMatchObject({
+      id: "position",
+      unit: "dimensionless",
+      default: 0.5,
+      min: 0,
+      max: 1,
+      targets: [],
+    });
+    const changed = updateField(first.composition, "position", { max: undefined, unit: "mM" });
+    expect(changed.fields?.[0]?.max).toBeUndefined();
+    expect(changed.fields?.[0]?.unit).toBe("mM");
+    const renamed = updateField(
+      placed(first.composition, "fields", "f:position", { x: 3, y: 4 }),
+      "position",
+      { id: "pos" },
+    );
+    expect(renamed.fields?.[0]?.id).toBe("pos");
+    expect(renamed.layout?.fields).toEqual({ "f:pos": { x: 3, y: 4 } });
+    expect(removeField(renamed, "pos").fields).toBeUndefined();
+  });
+
+  it("binds a target to one field only", () => {
+    let next = addField(composition(), FIELD_PRESETS[0]!).composition;
+    next = addField(next, FIELD_PRESETS[1]!).composition;
+    next = bindField(next, "position", "position");
+    expect(next.fields?.map((f) => f.targets)).toEqual([["position"], []]);
+    next = bindField(next, "protein", "position");
+    expect(next.fields?.map((f) => f.targets)).toEqual([[], ["position"]]);
+    next = unbindField(next, "protein", "position");
+    expect(next.fields?.map((f) => f.targets)).toEqual([[], []]);
+    expect(bindField(next, "nothing", "x")).toBe(next);
+  });
+
+  it("offers the constant inputs and the species no rule sets", () => {
+    const c = composition();
+    const targets = fieldTargets(c, withInputs, resolveJoins(c, withInputs, kinds));
+    expect(targets.a?.map((t) => [t.id, t.kind, t.value, t.units])).toEqual([
+      ["position", "input", 0.5, "dimensionless"],
+      ["glc", "species", 5, "mmole/litre"],
+      ["n", "species", 2, "mmole"],
+    ]);
+  });
+
+  it("offers a joined input once, under its flat id, at the kept instance", () => {
+    const shared = {
+      a: { ...withInputs.a, parameters: withInputs.a.parameters.slice(0, 1) },
+      b: {
+        ...withInputs.a,
+        id: "b",
+        species: [],
+        rules: [],
+        parameters: withInputs.a.parameters.slice(0, 1),
+      },
+      glue: inventories.glue,
+    } as unknown as typeof inventories;
+    const c = composition({
+      joins: [{ id: "pos", members: ["a.position", "b.position"], keep: "b" }],
+    });
+    const targets = fieldTargets(c, shared, resolveJoins(c, shared, kinds));
+    expect(targets.a?.map((t) => t.id)).toEqual(["glc", "n"]);
+    expect(targets.b?.map((t) => t.id)).toEqual(["pos"]);
   });
 });
