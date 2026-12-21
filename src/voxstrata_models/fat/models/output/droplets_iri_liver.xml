@@ -96,10 +96,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T20:10:07Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T20:13:08Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T20:10:07Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T20:13:08Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>
@@ -1032,6 +1032,7 @@ does not determine the value.</p>
       </parameter>
       <parameter sboTerm="SBO:0000002" id="f_temperature" name="temperature dependence of reaction rates" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="f_fat" name="fat fraction of volume" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="necrosis_cause_fat" name="condition for necrosis by lipotoxicity" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="tg1_max" name="free capacity of droplet class 1" units="mM" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="tg2_max" name="free capacity of droplet class 2" units="mM" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="tg3_max" name="free capacity of droplet class 3" units="mM" constant="false"/>
@@ -1046,6 +1047,7 @@ does not determine the value.</p>
       <parameter sboTerm="SBO:0000002" id="n3" name="number of droplets of class 3" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="n4" name="number of droplets of class 4" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="necrosis_trigger" name="trigger of the necrosis of the cell" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="necrosis_cause_iri" name="condition for necrosis depending on ATP" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000153" id="INSCL_k" name="rate insulin clearance" value="0.0059" units="per_min" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
@@ -1415,6 +1417,79 @@ other species changes.</p>
           </apply>
         </math>
       </assignmentRule>
+      <assignmentRule name="condition for necrosis by lipotoxicity" variable="necrosis_cause_fat">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <piecewise>
+            <piece>
+              <cn sbml:units="dimensionless" type="integer"> 0 </cn>
+              <apply>
+                <leq/>
+                <ci> ltx </ci>
+                <ci> ltx_threshold </ci>
+              </apply>
+            </piece>
+            <piece>
+              <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+              <apply>
+                <geq/>
+                <ci> ltx </ci>
+                <apply>
+                  <times/>
+                  <ci> ltx_threshold </ci>
+                  <apply>
+                    <plus/>
+                    <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+                    <ci> necrosis_w </ci>
+                  </apply>
+                </apply>
+              </apply>
+            </piece>
+            <otherwise>
+              <apply>
+                <times/>
+                <apply>
+                  <power/>
+                  <apply>
+                    <divide/>
+                    <apply>
+                      <minus/>
+                      <ci> ltx </ci>
+                      <ci> ltx_threshold </ci>
+                    </apply>
+                    <apply>
+                      <times/>
+                      <ci> necrosis_w </ci>
+                      <ci> ltx_threshold </ci>
+                    </apply>
+                  </apply>
+                  <cn sbml:units="dimensionless" type="integer"> 2 </cn>
+                </apply>
+                <apply>
+                  <minus/>
+                  <cn sbml:units="dimensionless" type="integer"> 3 </cn>
+                  <apply>
+                    <times/>
+                    <cn sbml:units="dimensionless" type="integer"> 2 </cn>
+                    <apply>
+                      <divide/>
+                      <apply>
+                        <minus/>
+                        <ci> ltx </ci>
+                        <ci> ltx_threshold </ci>
+                      </apply>
+                      <apply>
+                        <times/>
+                        <ci> necrosis_w </ci>
+                        <ci> ltx_threshold </ci>
+                      </apply>
+                    </apply>
+                  </apply>
+                </apply>
+              </apply>
+            </otherwise>
+          </piecewise>
+        </math>
+      </assignmentRule>
       <assignmentRule name="free capacity of droplet class 1" variable="tg1_max">
         <math xmlns="http://www.w3.org/1998/Math/MathML">
           <apply>
@@ -1661,151 +1736,88 @@ droplet with the radius of the class.</p>
               <apply>
                 <minus/>
                 <cn sbml:units="dimensionless" type="integer"> 1 </cn>
-                <piecewise>
-                  <piece>
-                    <cn sbml:units="dimensionless" type="integer"> 0 </cn>
-                    <apply>
-                      <leq/>
-                      <ci> ltx </ci>
-                      <ci> ltx_threshold </ci>
-                    </apply>
-                  </piece>
-                  <piece>
-                    <cn sbml:units="dimensionless" type="integer"> 1 </cn>
-                    <apply>
-                      <geq/>
-                      <ci> ltx </ci>
-                      <apply>
-                        <times/>
-                        <ci> ltx_threshold </ci>
-                        <apply>
-                          <plus/>
-                          <cn sbml:units="dimensionless" type="integer"> 1 </cn>
-                          <ci> necrosis_w </ci>
-                        </apply>
-                      </apply>
-                    </apply>
-                  </piece>
-                  <otherwise>
-                    <apply>
-                      <times/>
-                      <apply>
-                        <power/>
-                        <apply>
-                          <divide/>
-                          <apply>
-                            <minus/>
-                            <ci> ltx </ci>
-                            <ci> ltx_threshold </ci>
-                          </apply>
-                          <apply>
-                            <times/>
-                            <ci> necrosis_w </ci>
-                            <ci> ltx_threshold </ci>
-                          </apply>
-                        </apply>
-                        <cn sbml:units="dimensionless" type="integer"> 2 </cn>
-                      </apply>
-                      <apply>
-                        <minus/>
-                        <cn sbml:units="dimensionless" type="integer"> 3 </cn>
-                        <apply>
-                          <times/>
-                          <cn sbml:units="dimensionless" type="integer"> 2 </cn>
-                          <apply>
-                            <divide/>
-                            <apply>
-                              <minus/>
-                              <ci> ltx </ci>
-                              <ci> ltx_threshold </ci>
-                            </apply>
-                            <apply>
-                              <times/>
-                              <ci> necrosis_w </ci>
-                              <ci> ltx_threshold </ci>
-                            </apply>
-                          </apply>
-                        </apply>
-                      </apply>
-                    </apply>
-                  </otherwise>
-                </piecewise>
+                <ci> necrosis_cause_fat </ci>
               </apply>
               <apply>
                 <minus/>
                 <cn sbml:units="dimensionless" type="integer"> 1 </cn>
-                <piecewise>
-                  <piece>
-                    <cn sbml:units="dimensionless" type="integer"> 0 </cn>
-                    <apply>
-                      <geq/>
-                      <ci> atp </ci>
-                      <ci> necrosis_atp_threshold </ci>
-                    </apply>
-                  </piece>
-                  <piece>
-                    <cn sbml:units="dimensionless" type="integer"> 1 </cn>
-                    <apply>
-                      <leq/>
-                      <ci> atp </ci>
-                      <apply>
-                        <times/>
-                        <ci> necrosis_atp_threshold </ci>
-                        <apply>
-                          <minus/>
-                          <cn sbml:units="dimensionless" type="integer"> 1 </cn>
-                          <ci> necrosis_w </ci>
-                        </apply>
-                      </apply>
-                    </apply>
-                  </piece>
-                  <otherwise>
-                    <apply>
-                      <times/>
-                      <apply>
-                        <power/>
-                        <apply>
-                          <divide/>
-                          <apply>
-                            <minus/>
-                            <ci> necrosis_atp_threshold </ci>
-                            <ci> atp </ci>
-                          </apply>
-                          <apply>
-                            <times/>
-                            <ci> necrosis_w </ci>
-                            <ci> necrosis_atp_threshold </ci>
-                          </apply>
-                        </apply>
-                        <cn sbml:units="dimensionless" type="integer"> 2 </cn>
-                      </apply>
-                      <apply>
-                        <minus/>
-                        <cn sbml:units="dimensionless" type="integer"> 3 </cn>
-                        <apply>
-                          <times/>
-                          <cn sbml:units="dimensionless" type="integer"> 2 </cn>
-                          <apply>
-                            <divide/>
-                            <apply>
-                              <minus/>
-                              <ci> necrosis_atp_threshold </ci>
-                              <ci> atp </ci>
-                            </apply>
-                            <apply>
-                              <times/>
-                              <ci> necrosis_w </ci>
-                              <ci> necrosis_atp_threshold </ci>
-                            </apply>
-                          </apply>
-                        </apply>
-                      </apply>
-                    </apply>
-                  </otherwise>
-                </piecewise>
+                <ci> necrosis_cause_iri </ci>
               </apply>
             </apply>
           </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="condition for necrosis depending on ATP" variable="necrosis_cause_iri">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <piecewise>
+            <piece>
+              <cn sbml:units="dimensionless" type="integer"> 0 </cn>
+              <apply>
+                <geq/>
+                <ci> atp </ci>
+                <ci> necrosis_atp_threshold </ci>
+              </apply>
+            </piece>
+            <piece>
+              <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+              <apply>
+                <leq/>
+                <ci> atp </ci>
+                <apply>
+                  <times/>
+                  <ci> necrosis_atp_threshold </ci>
+                  <apply>
+                    <minus/>
+                    <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+                    <ci> necrosis_w </ci>
+                  </apply>
+                </apply>
+              </apply>
+            </piece>
+            <otherwise>
+              <apply>
+                <times/>
+                <apply>
+                  <power/>
+                  <apply>
+                    <divide/>
+                    <apply>
+                      <minus/>
+                      <ci> necrosis_atp_threshold </ci>
+                      <ci> atp </ci>
+                    </apply>
+                    <apply>
+                      <times/>
+                      <ci> necrosis_w </ci>
+                      <ci> necrosis_atp_threshold </ci>
+                    </apply>
+                  </apply>
+                  <cn sbml:units="dimensionless" type="integer"> 2 </cn>
+                </apply>
+                <apply>
+                  <minus/>
+                  <cn sbml:units="dimensionless" type="integer"> 3 </cn>
+                  <apply>
+                    <times/>
+                    <cn sbml:units="dimensionless" type="integer"> 2 </cn>
+                    <apply>
+                      <divide/>
+                      <apply>
+                        <minus/>
+                        <ci> necrosis_atp_threshold </ci>
+                        <ci> atp </ci>
+                      </apply>
+                      <apply>
+                        <times/>
+                        <ci> necrosis_w </ci>
+                        <ci> necrosis_atp_threshold </ci>
+                      </apply>
+                    </apply>
+                  </apply>
+                </apply>
+              </apply>
+            </otherwise>
+          </piecewise>
         </math>
       </assignmentRule>
       <rateRule name="tsim rate rule" variable="tsim">

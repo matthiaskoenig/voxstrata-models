@@ -95,7 +95,8 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{necrosis}$ | `necrosis` | necrosis, dead fraction of the cells \[0, 1\] | $0$ | \- |  |
 | $f_{\mathrm{temperature}}$ | `f_temperature` | temperature dependence of reaction rates |  | \- |  |
 | $f_{\mathrm{fat}}$ | `f_fat` | fat fraction of volume |  | \- |  |
-| $\mathrm{necrosis}_{\mathrm{trigger}}$ | `necrosis_trigger` | condition for necrosis by lipotoxicity |  | \- |  |
+| $\mathrm{necrosis}_{\mathrm{cause\_fat}}$ | `necrosis_cause_fat` | condition for necrosis by lipotoxicity |  | \- |  |
+| $\mathrm{necrosis}_{\mathrm{trigger}}$ | `necrosis_trigger` | trigger of the necrosis of the cell |  | \- |  |
 | $\mathrm{INSCL}_{\mathrm{k}}$ | `INSCL_k` | rate insulin clearance | $0.0059$ | 1/min | ✓ |
 | $\mathrm{FFAIM}_{\mathrm{Vmax}}$ | `FFAIM_Vmax` | Vmax FFA import | $0.46$ | mmol/min/l | ✓ |
 | $\mathrm{FFAIM}_{\mathrm{Km\_ffa}}$ | `FFAIM_Km_ffa` | Km FFA import | $0.3$ | mmol/l | ✓ |
@@ -145,7 +146,8 @@ f_{\mathrm{temperature}} &= \frac{f_{\mathrm{scale}} \cdot \exp\mathopen{}\left(
 \mathrm{Vli}_{\mathrm{fat}} &= \mathrm{tg}_{\mathrm{vbar}} \cdot \mathrm{tg} \cdot \mathrm{Vli}_{\mathrm{nofat}} \\[1ex]
 \mathrm{Vli} &= \mathrm{Vli}_{\mathrm{nofat}} + \mathrm{Vli}_{\mathrm{fat}} \\[1ex]
 f_{\mathrm{fat}} &= \frac{\mathrm{Vli}_{\mathrm{fat}}}{\mathrm{Vli}_{\mathrm{fat}} + \mathrm{Vli}_{\mathrm{nofat}}} \\[1ex]
-\mathrm{necrosis}_{\mathrm{trigger}} &= \begin{cases} 0 & \text{if } \mathrm{ltx} \leq \mathrm{ltx}_{\mathrm{threshold}} \\ 1 & \text{if } \mathrm{ltx} \geq \mathrm{ltx}_{\mathrm{threshold}} \cdot \mathopen{}\left(1 + \mathrm{necrosis}_{\mathrm{w}}\right) \\ \mathopen{}\left(\frac{\mathrm{ltx} - \mathrm{ltx}_{\mathrm{threshold}}}{\mathrm{necrosis}_{\mathrm{w}} \cdot \mathrm{ltx}_{\mathrm{threshold}}}\right)^{2} \cdot \mathopen{}\left(3 - 2 \cdot \frac{\mathrm{ltx} - \mathrm{ltx}_{\mathrm{threshold}}}{\mathrm{necrosis}_{\mathrm{w}} \cdot \mathrm{ltx}_{\mathrm{threshold}}}\right) & \text{otherwise} \end{cases} \\[1ex]
+\mathrm{necrosis}_{\mathrm{cause\_fat}} &= \begin{cases} 0 & \text{if } \mathrm{ltx} \leq \mathrm{ltx}_{\mathrm{threshold}} \\ 1 & \text{if } \mathrm{ltx} \geq \mathrm{ltx}_{\mathrm{threshold}} \cdot \mathopen{}\left(1 + \mathrm{necrosis}_{\mathrm{w}}\right) \\ \mathopen{}\left(\frac{\mathrm{ltx} - \mathrm{ltx}_{\mathrm{threshold}}}{\mathrm{necrosis}_{\mathrm{w}} \cdot \mathrm{ltx}_{\mathrm{threshold}}}\right)^{2} \cdot \mathopen{}\left(3 - 2 \cdot \frac{\mathrm{ltx} - \mathrm{ltx}_{\mathrm{threshold}}}{\mathrm{necrosis}_{\mathrm{w}} \cdot \mathrm{ltx}_{\mathrm{threshold}}}\right) & \text{otherwise} \end{cases} \\[1ex]
+\mathrm{necrosis}_{\mathrm{trigger}} &= \mathrm{necrosis}_{\mathrm{cause\_fat}} \\[1ex]
 f_{\mathrm{voxel\_ext}} &= \frac{\mathrm{Vext}}{\mathrm{Vvoxel}} \\[1ex]
 f_{\mathrm{voxel\_tissue}} &= \frac{\mathrm{Vli}}{\mathrm{Vvoxel}}
 \end{aligned}

@@ -1,0 +1,43 @@
+"""The composed models simulate like the hand-built models they replaced.
+
+`tests/data/compose` holds trajectories of the hand-built `droplets_iri_liver`,
+`droplets_spt_liver` and `hcc_ged`, recorded before they became compositions, and
+the scenarios they were recorded with.
+"""
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from voxstrata_models.common.simulation import load_model
+
+ROOT = Path(__file__).parents[2]
+DATA = ROOT / "tests" / "data" / "compose"
+SCENARIOS: dict[str, dict] = json.loads((DATA / "scenarios.json").read_text())
+CASES = [
+    (model, scenario)
+    for model, spec in SCENARIOS.items()
+    for scenario in spec["scenarios"]
+]
+
+
+@pytest.mark.parametrize(("model", "scenario"), CASES)
+def test_composed_model_reproduces_hand_built(model: str, scenario: str) -> None:
+    """The tracked model of a composition reproduces the recorded trajectories."""
+    spec = SCENARIOS[model]
+    case = spec["scenarios"][scenario]
+    expected = pd.read_csv(DATA / f"{model}__{scenario}.tsv", sep="\t")
+    cell = load_model(ROOT / spec["sbml"])
+    cell.reset(case.get("reset") or None)
+    actual = cell.simulate(0, case["end"], case["steps"], selections=spec["selections"])
+    for column in spec["selections"]:
+        np.testing.assert_allclose(
+            actual[column].to_numpy(),
+            expected[column].to_numpy(),
+            rtol=1e-6,
+            atol=1e-12,
+            err_msg=f"{model} {scenario}: {column}",
+        )

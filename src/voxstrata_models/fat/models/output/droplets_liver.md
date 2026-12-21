@@ -119,7 +119,8 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $f_{4}$ | `f4` | factor of the TG transfer into droplet class 4 | $1$ | \- | ✓ |
 | $f_{\mathrm{temperature}}$ | `f_temperature` | temperature dependence of reaction rates |  | \- |  |
 | $f_{\mathrm{fat}}$ | `f_fat` | fat fraction of volume |  | \- |  |
-| $\mathrm{necrosis}_{\mathrm{trigger}}$ | `necrosis_trigger` | condition for necrosis by lipotoxicity |  | \- |  |
+| $\mathrm{necrosis}_{\mathrm{cause\_fat}}$ | `necrosis_cause_fat` | condition for necrosis by lipotoxicity |  | \- |  |
+| $\mathrm{necrosis}_{\mathrm{trigger}}$ | `necrosis_trigger` | trigger of the necrosis of the cell |  | \- |  |
 | $\mathrm{tg1}_{\mathrm{max}}$ | `tg1_max` | free capacity of droplet class 1 |  | mmol/l |  |
 | $\mathrm{tg2}_{\mathrm{max}}$ | `tg2_max` | free capacity of droplet class 2 |  | mmol/l |  |
 | $\mathrm{tg3}_{\mathrm{max}}$ | `tg3_max` | free capacity of droplet class 3 |  | mmol/l |  |
@@ -183,7 +184,8 @@ f_{\mathrm{insulin}} &= \frac{\mathrm{ins}_{\mathrm{ext}}^{n_{\mathrm{ins}}}}{\m
 f_{\mathrm{dnl\_insulin}} &= \frac{\mathrm{ins}_{\mathrm{ext}}^{\mathrm{DNL}_{\mathrm{n\_ins}}}}{\mathrm{ins}_{\mathrm{ext}}^{\mathrm{DNL}_{\mathrm{n\_ins}}} + \mathrm{DNL}_{\mathrm{Ka\_ins}}^{\mathrm{DNL}_{\mathrm{n\_ins}}}} \\[1ex]
 f_{\mathrm{ins\_inhibition}} &= 1 - \mathopen{}\left(1 - f_{\mathrm{ir}}\right) \cdot f_{\mathrm{insulin}} \\[1ex]
 f_{\mathrm{temperature}} &= \frac{f_{\mathrm{scale}} \cdot \exp\mathopen{}\left(\frac{-f_{\mathrm{Ea}} \cdot R \cdot \mathrm{temperature}_{\mathrm{ref}}}{R \cdot \mathrm{temperature}}\right)}{\exp\mathopen{}\left(\frac{-f_{\mathrm{Ea}} \cdot R \cdot \mathrm{temperature}_{\mathrm{ref}}}{R \cdot \mathrm{temperature}_{\mathrm{ref}}}\right)} \\[1ex]
-\mathrm{necrosis}_{\mathrm{trigger}} &= \begin{cases} 0 & \text{if } \mathrm{ltx} \leq \mathrm{ltx}_{\mathrm{threshold}} \\ 1 & \text{if } \mathrm{ltx} \geq \mathrm{ltx}_{\mathrm{threshold}} \cdot \mathopen{}\left(1 + \mathrm{necrosis}_{\mathrm{w}}\right) \\ \mathopen{}\left(\frac{\mathrm{ltx} - \mathrm{ltx}_{\mathrm{threshold}}}{\mathrm{necrosis}_{\mathrm{w}} \cdot \mathrm{ltx}_{\mathrm{threshold}}}\right)^{2} \cdot \mathopen{}\left(3 - 2 \cdot \frac{\mathrm{ltx} - \mathrm{ltx}_{\mathrm{threshold}}}{\mathrm{necrosis}_{\mathrm{w}} \cdot \mathrm{ltx}_{\mathrm{threshold}}}\right) & \text{otherwise} \end{cases} \\[1ex]
+\mathrm{necrosis}_{\mathrm{cause\_fat}} &= \begin{cases} 0 & \text{if } \mathrm{ltx} \leq \mathrm{ltx}_{\mathrm{threshold}} \\ 1 & \text{if } \mathrm{ltx} \geq \mathrm{ltx}_{\mathrm{threshold}} \cdot \mathopen{}\left(1 + \mathrm{necrosis}_{\mathrm{w}}\right) \\ \mathopen{}\left(\frac{\mathrm{ltx} - \mathrm{ltx}_{\mathrm{threshold}}}{\mathrm{necrosis}_{\mathrm{w}} \cdot \mathrm{ltx}_{\mathrm{threshold}}}\right)^{2} \cdot \mathopen{}\left(3 - 2 \cdot \frac{\mathrm{ltx} - \mathrm{ltx}_{\mathrm{threshold}}}{\mathrm{necrosis}_{\mathrm{w}} \cdot \mathrm{ltx}_{\mathrm{threshold}}}\right) & \text{otherwise} \end{cases} \\[1ex]
+\mathrm{necrosis}_{\mathrm{trigger}} &= \mathrm{necrosis}_{\mathrm{cause\_fat}} \\[1ex]
 \mathrm{tg1}_{\mathrm{max}} &= \mathrm{tg}_{\mathrm{max}} - \mathrm{tg}_{2} - \mathrm{tg}_{3} - \mathrm{tg}_{4} \\[1ex]
 \mathrm{tg2}_{\mathrm{max}} &= \mathrm{tg}_{\mathrm{max}} - \mathrm{tg}_{1} - \mathrm{tg}_{3} - \mathrm{tg}_{4} \\[1ex]
 \mathrm{tg3}_{\mathrm{max}} &= \mathrm{tg}_{\mathrm{max}} - \mathrm{tg}_{1} - \mathrm{tg}_{2} - \mathrm{tg}_{4} \\[1ex]

@@ -1115,6 +1115,7 @@ def create_fat_model(sid: str, droplet_classes: int) -> Model:
         U,
         cell.above("ltx", "ltx_threshold"),
         name="condition for necrosis by lipotoxicity",
+        cause="fat",
     )
     model.compartments = _compartments()
     model.species = _species()

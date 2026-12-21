@@ -98,7 +98,9 @@ MIN_PER_YEAR = 365 * 24 * 60
 def necrosis_model(path: Path, trigger: str) -> simulation.CellModel:
     """Get a model with the necrosis of a trigger on `x` with the threshold `thr`."""
     U = templates.U
-    parameters, rules, rate_rules = cell.necrosis_elements(U, trigger, name="trigger")
+    parameters, rules, rate_rules = cell.necrosis_elements(
+        U, trigger, name="trigger", cause="test"
+    )
     model = Model("necrosis_cell", units=U, model_units=templates.model_units)
     model.parameters = [
         Parameter("x", 0.0, U.mM, constant=False),
@@ -115,12 +117,13 @@ def necrosis_model(path: Path, trigger: str) -> simulation.CellModel:
 def test_necrosis_elements() -> None:
     """The necrosis is a parameter with a rate rule on its calculated trigger."""
     parameters, rules, rate_rules = cell.necrosis_elements(
-        templates.U, "1 dimensionless", name="trigger"
+        templates.U, "1 dimensionless", name="trigger", cause="test"
     )
     values = {parameter.sid: parameter.value for parameter in parameters}
     assert values == {"necrosis_k": 1.0, "necrosis_w": 0.05, "necrosis": 0.0}
     assert [(rule.variable, rule.value) for rule in rules] == [
-        ("necrosis_trigger", "1 dimensionless")
+        ("necrosis_cause_test", "1 dimensionless"),
+        ("necrosis_trigger", "necrosis_cause_test"),
     ]
     assert [rule.variable for rule in rate_rules] == ["necrosis"]
     assert rate_rules[0].value == (

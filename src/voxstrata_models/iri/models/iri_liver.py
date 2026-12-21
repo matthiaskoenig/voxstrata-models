@@ -279,6 +279,7 @@ necrosis_parameters, necrosis_rules, necrosis_rate_rules = cell.necrosis_element
     U,
     cell.below("atp", "necrosis_atp_threshold"),
     name="condition for necrosis depending on ATP",
+    cause="iri",
 )
 _m.parameters.extend(necrosis_parameters)
 _m.rules.extend(necrosis_rules)

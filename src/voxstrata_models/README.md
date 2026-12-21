@@ -52,12 +52,14 @@ models means the same thing.
   a point, in [0, 1]: smooth and irreversible, it rises with the trigger within
   minutes and stays when the trigger is gone. A trigger which lasts reaches 1, a
   transient trigger leaves a stable value between 0 and 1 (an ischemia of 107 min at
-  37 degrees followed by reperfusion leaves `iri_perfusion` at 0.19). The trigger `necrosis_trigger` is the
-  threshold of the model (`common.cell.above`, `common.cell.below`), exactly 0 before
-  the threshold, so that a living cell accumulates no necrosis. The rates carry
-  `(1 - necrosis)`, with one exception: the `ATPU` of IRI has no factor, so that its
-  ATP drains to 0 after the necrosis. Merged
-  models combine their triggers (`common.merge.merge_cell_models`).
+  37 degrees followed by reperfusion leaves `iri_perfusion` at 0.19). The cause
+  `necrosis_cause_<package>` is the threshold of the model (`common.cell.above`,
+  `common.cell.below`), exactly 0 before the threshold, so that a living cell
+  accumulates no necrosis; the trigger `necrosis_trigger` drives the necrosis and is
+  the cause in a single model. The rates carry `(1 - necrosis)`, with one exception:
+  the `ATPU` of IRI has no factor, so that its ATP drains to 0 after the necrosis.
+  A composition joins `necrosis_trigger` onto the combination of the causes of its
+  models (`compose.glue.necrosis_combine`), the cell dies from any of them.
 - Coupling with the fat model: merge the model with `model_droplets_liver`
   (`common.merge.merge_cell_models`), its species move onto `Vli_nofat` and their
   concentrations do not depend on the liver fat, see `fat/README.md`

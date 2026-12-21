@@ -87,7 +87,8 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $f_{\mathrm{Ea}}$ | `f_Ea` | factor activation energy Ea | $12$ | \- | ✓ |
 | $f_{\mathrm{scale}}$ | `f_scale` | factor for speedup/slowdown of system | $2$ | \- | ✓ |
 | $\mathrm{PROTEINR}_{\mathrm{k}}$ | `PROTEINR_k` | Vmax protein release | $0.2$ | 1/min | ✓ |
-| $\mathrm{necrosis}_{\mathrm{trigger}}$ | `necrosis_trigger` | condition for necrosis depending on ATP |  | \- |  |
+| $\mathrm{necrosis}_{\mathrm{cause\_iri}}$ | `necrosis_cause_iri` | condition for necrosis depending on ATP |  | \- |  |
+| $\mathrm{necrosis}_{\mathrm{trigger}}$ | `necrosis_trigger` | trigger of the necrosis of the cell |  | \- |  |
 | $f_{\mathrm{temperature}}$ | `f_temperature` | temperature dependence of reaction rates |  | \- |  |
 | $\mathrm{perfusion}$ | `perfusion` | perfusion in ml/min per ml tissue | $1$ | 1/min | ✓ |
 | $\mathrm{Qli}$ | `Qli` | liver blood flow \[l/min\] |  | l/min |  |
@@ -157,7 +158,8 @@ The assignment rules hold at every time $t$:
 
 $$
 \begin{aligned}
-\mathrm{necrosis}_{\mathrm{trigger}} &= \begin{cases} 0 & \text{if } \mathrm{atp} \geq \mathrm{necrosis}_{\mathrm{atp\_threshold}} \\ 1 & \text{if } \mathrm{atp} \leq \mathrm{necrosis}_{\mathrm{atp\_threshold}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}_{\mathrm{w}}\right) \\ \mathopen{}\left(\frac{\mathrm{necrosis}_{\mathrm{atp\_threshold}} - \mathrm{atp}}{\mathrm{necrosis}_{\mathrm{w}} \cdot \mathrm{necrosis}_{\mathrm{atp\_threshold}}}\right)^{2} \cdot \mathopen{}\left(3 - 2 \cdot \frac{\mathrm{necrosis}_{\mathrm{atp\_threshold}} - \mathrm{atp}}{\mathrm{necrosis}_{\mathrm{w}} \cdot \mathrm{necrosis}_{\mathrm{atp\_threshold}}}\right) & \text{otherwise} \end{cases} \\[1ex]
+\mathrm{necrosis}_{\mathrm{cause\_iri}} &= \begin{cases} 0 & \text{if } \mathrm{atp} \geq \mathrm{necrosis}_{\mathrm{atp\_threshold}} \\ 1 & \text{if } \mathrm{atp} \leq \mathrm{necrosis}_{\mathrm{atp\_threshold}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}_{\mathrm{w}}\right) \\ \mathopen{}\left(\frac{\mathrm{necrosis}_{\mathrm{atp\_threshold}} - \mathrm{atp}}{\mathrm{necrosis}_{\mathrm{w}} \cdot \mathrm{necrosis}_{\mathrm{atp\_threshold}}}\right)^{2} \cdot \mathopen{}\left(3 - 2 \cdot \frac{\mathrm{necrosis}_{\mathrm{atp\_threshold}} - \mathrm{atp}}{\mathrm{necrosis}_{\mathrm{w}} \cdot \mathrm{necrosis}_{\mathrm{atp\_threshold}}}\right) & \text{otherwise} \end{cases} \\[1ex]
+\mathrm{necrosis}_{\mathrm{trigger}} &= \mathrm{necrosis}_{\mathrm{cause\_iri}} \\[1ex]
 f_{\mathrm{temperature}} &= \frac{f_{\mathrm{scale}} \cdot \exp\mathopen{}\left(\frac{-f_{\mathrm{Ea}} \cdot R \cdot \mathrm{temperature}_{\mathrm{ref}}}{R \cdot \mathrm{temperature}}\right)}{\exp\mathopen{}\left(\frac{-f_{\mathrm{Ea}} \cdot R \cdot \mathrm{temperature}_{\mathrm{ref}}}{R \cdot \mathrm{temperature}_{\mathrm{ref}}}\right)} \\[1ex]
 \mathrm{Qli} &= \mathrm{Vli} \cdot \mathrm{perfusion} \\[1ex]
 f_{\mathrm{voxel\_ext}} &= \frac{\mathrm{Vext}}{\mathrm{Vvoxel}} \\[1ex]

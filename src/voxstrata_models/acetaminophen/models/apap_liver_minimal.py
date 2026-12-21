@@ -157,7 +157,10 @@ _m.parameters = [
     cell.tsim_parameter(U),
 ]
 necrosis_parameters, necrosis_rules, necrosis_rate_rules = cell.necrosis_elements(
-    U, cell.above("napqi", "necrosis_threshold"), name="condition for necrosis"
+    U,
+    cell.above("napqi", "necrosis_threshold"),
+    name="condition for necrosis",
+    cause="apap",
 )
 _m.parameters.extend(necrosis_parameters)
 

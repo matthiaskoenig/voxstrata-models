@@ -61,10 +61,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T20:10:14Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T20:13:15Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T20:10:14Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T20:13:15Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>
@@ -584,7 +584,8 @@ the Arrhenius equation</p>
       <parameter sboTerm="SBO:0000002" id="f_Ea" name="factor activation energy Ea" value="12" units="dimensionless" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="f_scale" name="factor for speedup/slowdown of system" value="2" units="dimensionless" constant="true"/>
       <parameter sboTerm="SBO:0000186" id="PROTEINR_k" name="Vmax protein release" value="0.2" units="per_min" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="necrosis_trigger" name="condition for necrosis depending on ATP" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="necrosis_cause_iri" name="condition for necrosis depending on ATP" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="necrosis_trigger" name="trigger of the necrosis of the cell" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="f_temperature" name="temperature dependence of reaction rates" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="perfusion" name="perfusion in ml/min per ml tissue" value="1" units="per_min" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="Qli" name="liver blood flow [l/min]" units="l_per_min" constant="false"/>
@@ -692,7 +693,7 @@ other species changes.</p>
       </initialAssignment>
     </listOfInitialAssignments>
     <listOfRules>
-      <assignmentRule name="condition for necrosis depending on ATP" variable="necrosis_trigger">
+      <assignmentRule name="condition for necrosis depending on ATP" variable="necrosis_cause_iri">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <piecewise>
             <piece>
@@ -763,6 +764,11 @@ other species changes.</p>
               </apply>
             </otherwise>
           </piecewise>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="trigger of the necrosis of the cell" variable="necrosis_trigger">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <ci> necrosis_cause_iri </ci>
         </math>
       </assignmentRule>
       <assignmentRule name="temperature dependence of reaction rates" variable="f_temperature">

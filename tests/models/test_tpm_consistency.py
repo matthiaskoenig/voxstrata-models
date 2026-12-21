@@ -196,8 +196,8 @@ def test_merged_necrosis_combines_triggers() -> None:
     merged = merge_cell_models([model_iri_liver, model_spt_liver], "merged")
     rules = [rule for rule in merged.rules if rule.variable == "necrosis_trigger"]
     assert len(rules) == 1
-    assert cell.below("atp", "necrosis_atp_threshold") in str(rules[0].value)
-    assert cell.above("T", "T_threshold") in str(rules[0].value)
+    assert "necrosis_cause_iri" in str(rules[0].value)
+    assert "necrosis_cause_spt" in str(rules[0].value)
     assert [rule.variable for rule in merged.rules].count("necrosis") == 0
     assert [rule.variable for rule in merged.rate_rules].count("necrosis") == 1
     for sid in ("necrosis", "necrosis_k", "necrosis_w"):
@@ -210,7 +210,7 @@ def necrosis_part(sid: str, threshold: str) -> Model:
     model = Model(sid, units=U, model_units=templates.model_units)
     model.compartments = [cell.vli(U, 1.5)]
     parameters, rules, rate_rules = cell.necrosis_elements(
-        U, cell.above("x", threshold), name="trigger"
+        U, cell.above("x", threshold), name="trigger", cause=sid
     )
     model.parameters = [
         Parameter("x", 0.0, U.mM, constant=False),
@@ -238,28 +238,6 @@ def test_merged_trigger_combines_three_models(tmp_path: Path) -> None:
         r.reset({f"thr{other}": 1e6 for other in (1, 2, 3)})
         r.set_values({f"thr{k}": 1.0, "x": 2.0})
         assert r.value("necrosis_trigger") == 1
-
-
-def test_merge_does_not_depend_on_declared_triggers() -> None:
-    """A model which `create_sbml` declared before the merge merges to the same."""
-    plain = merge_cell_models(
-        [necrosis_part("m1", "thr1"), necrosis_part("m2", "thr2")], "merged"
-    )
-    first, second = necrosis_part("m1", "thr1"), necrosis_part("m2", "thr2")
-    cell.declare_calculated_parameters(first)
-    declared = merge_cell_models([first, second], "merged")
-    assert [parameter.sid for parameter in declared.parameters] == [
-        parameter.sid for parameter in plain.parameters
-    ]
-
-
-def test_merge_takes_a_repeated_trigger_once() -> None:
-    """Models with the same trigger keep it as it is."""
-    merged = merge_cell_models(
-        [necrosis_part("m1", "thr"), necrosis_part("m2", "thr")], "merged"
-    )
-    rules = [rule for rule in merged.rules if rule.variable == "necrosis_trigger"]
-    assert [str(rule.value) for rule in rules] == [cell.above("x", "thr")]
 
 
 @dataclass(frozen=True)

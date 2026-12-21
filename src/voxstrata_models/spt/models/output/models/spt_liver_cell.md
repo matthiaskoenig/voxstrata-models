@@ -119,7 +119,8 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{necrosis}_{\mathrm{w}}$ | `necrosis_w` | relative width of the ramp of the necrosis trigger | $0.05$ | \- | ✓ |
 | $\mathrm{necrosis}$ | `necrosis` | necrosis, dead fraction of the cells \[0, 1\] | $0$ | \- |  |
 | $f_{\mathrm{tpm}}$ | `f_tpm` | global flag for porous media modifications | $0$ | \- | ✓ |
-| $\mathrm{necrosis}_{\mathrm{trigger}}$ | `necrosis_trigger` | condition for necrosis |  | \- |  |
+| $\mathrm{necrosis}_{\mathrm{cause\_spt}}$ | `necrosis_cause_spt` | condition for necrosis |  | \- |  |
+| $\mathrm{necrosis}_{\mathrm{trigger}}$ | `necrosis_trigger` | trigger of the necrosis of the cell |  | \- |  |
 | $\mathrm{SIM}_{\mathrm{Vmax}}$ | `SIM_Vmax` | Vmax for S import |  | mmol/min/l |  |
 | $\mathrm{SIM}_{\mathrm{Km\_S}}$ | `SIM_Km_S` | Km for S import | $0.5$ | mmol/l | ✓ |
 | $\mathrm{PEX}_{\mathrm{Vmax}}$ | `PEX_Vmax` | Vmax for P export |  | mmol/min/l |  |
@@ -167,7 +168,8 @@ $$
 \begin{aligned}
 \mathrm{SIM}_{\mathrm{Vmax}} &= \mathrm{S2PT}_{\mathrm{Vmax}} \cdot 100 \\[1ex]
 \mathrm{PEX}_{\mathrm{Vmax}} &= \mathrm{S2PT}_{\mathrm{Vmax}} \cdot 100 \\[1ex]
-\mathrm{necrosis}_{\mathrm{trigger}} &= \begin{cases} 0 & \text{if } T \leq T_{\mathrm{threshold}} \\ 1 & \text{if } T \geq T_{\mathrm{threshold}} \cdot \mathopen{}\left(1 + \mathrm{necrosis}_{\mathrm{w}}\right) \\ \mathopen{}\left(\frac{T - T_{\mathrm{threshold}}}{\mathrm{necrosis}_{\mathrm{w}} \cdot T_{\mathrm{threshold}}}\right)^{2} \cdot \mathopen{}\left(3 - 2 \cdot \frac{T - T_{\mathrm{threshold}}}{\mathrm{necrosis}_{\mathrm{w}} \cdot T_{\mathrm{threshold}}}\right) & \text{otherwise} \end{cases} \\[1ex]
+\mathrm{necrosis}_{\mathrm{cause\_spt}} &= \begin{cases} 0 & \text{if } T \leq T_{\mathrm{threshold}} \\ 1 & \text{if } T \geq T_{\mathrm{threshold}} \cdot \mathopen{}\left(1 + \mathrm{necrosis}_{\mathrm{w}}\right) \\ \mathopen{}\left(\frac{T - T_{\mathrm{threshold}}}{\mathrm{necrosis}_{\mathrm{w}} \cdot T_{\mathrm{threshold}}}\right)^{2} \cdot \mathopen{}\left(3 - 2 \cdot \frac{T - T_{\mathrm{threshold}}}{\mathrm{necrosis}_{\mathrm{w}} \cdot T_{\mathrm{threshold}}}\right) & \text{otherwise} \end{cases} \\[1ex]
+\mathrm{necrosis}_{\mathrm{trigger}} &= \mathrm{necrosis}_{\mathrm{cause\_spt}} \\[1ex]
 \mathrm{protein} &= \begin{cases} 0.5 & \text{if } \mathopen{}\left| \mathrm{pattern} - 0 \right| < 10^{-6} \\ \mathrm{position} & \text{if } \mathopen{}\left| \mathrm{pattern} - 1 \right| < 10^{-6} \\ 1 - \frac{\mathopen{}\left(1 - \mathrm{position}\right)^{10}}{\mathopen{}\left(1 - \mathrm{position}\right)^{10} + 0.25^{10}} & \text{if } \mathopen{}\left| \mathrm{pattern} - 2 \right| < 10^{-6} \\ 1 - \mathrm{position} & \text{if } \mathopen{}\left| \mathrm{pattern} - 3 \right| < 10^{-6} \\ 1 - \frac{\mathrm{position}^{10}}{\mathrm{position}^{10} + 0.25^{10}} & \text{if } \mathopen{}\left| \mathrm{pattern} - 4 \right| < 10^{-6} \\ \mathrm{protein}_{\mathrm{random}} & \text{if } \mathopen{}\left| \mathrm{pattern} - 5 \right| < 10^{-6} \\ 1 - \frac{\mathopen{}\left(1 + 0.5847^{1.954}\right) \cdot \mathopen{}\left(1 - \mathrm{position}\right)^{1.954}}{\mathopen{}\left(1 - \mathrm{position}\right)^{1.954} + 0.5847^{1.954}} & \text{if } \mathopen{}\left| \mathrm{pattern} - 6 \right| < 10^{-6} \\ \mathrm{protein}_{\mathrm{ext}} & \text{if } \mathopen{}\left| \mathrm{pattern} - 7 \right| < 10^{-6} \\ \mathrm{protein}_{\mathrm{random}} & \text{otherwise} \end{cases} \\[1ex]
 f_{\mathrm{voxel\_ext}} &= \frac{\mathrm{Vext}}{\mathrm{Vvoxel}} \\[1ex]
 f_{\mathrm{voxel\_tissue}} &= \frac{\mathrm{Vli}}{\mathrm{Vvoxel}}

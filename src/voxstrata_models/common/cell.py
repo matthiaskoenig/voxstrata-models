@@ -130,7 +130,7 @@ def below(x: str, threshold: str, width: str = "necrosis_w") -> str:
 
 
 def necrosis_elements(
-    U: type[templates.U], trigger: str, name: str
+    U: type[templates.U], trigger: str, name: str, cause: str
 ) -> tuple[list[Parameter], list[AssignmentRule], list[RateRule]]:
     """Get the necrosis of a cell: smooth and irreversible, a state of the cell.
 
@@ -142,11 +142,16 @@ def necrosis_elements(
     Args:
         U: the units of the model.
         trigger: the formula of the trigger in [0, 1] (`above`, `below`).
-        name: name of the assignment rule of the trigger.
+        name: name of the assignment rule of the cause.
+        cause: the id of the cause, the cause of the model is
+            `necrosis_cause_<cause>`.
 
     Returns:
-        The parameters, the assignment rule of `necrosis_trigger` and the rate rule
-        of `necrosis`.
+        The parameters, the assignment rules of the cause `necrosis_cause_<cause>`
+        and of `necrosis_trigger`, and the rate rule of `necrosis`. The model's own
+        cause is the trigger of its necrosis; a composition of models joins
+        `necrosis_trigger` onto the combination of their causes
+        (`voxstrata_models.compose.glue.necrosis_combine`).
     """
     parameters = [
         Parameter(
@@ -176,7 +181,15 @@ def necrosis_elements(
             necrosis.""",
         ),
     ]
-    rules = [AssignmentRule("necrosis_trigger", trigger, U.dimensionless, name=name)]
+    rules = [
+        AssignmentRule(f"necrosis_cause_{cause}", trigger, U.dimensionless, name=name),
+        AssignmentRule(
+            "necrosis_trigger",
+            f"necrosis_cause_{cause}",
+            U.dimensionless,
+            name="trigger of the necrosis of the cell",
+        ),
+    ]
     rate_rules = [
         RateRule(
             "necrosis",

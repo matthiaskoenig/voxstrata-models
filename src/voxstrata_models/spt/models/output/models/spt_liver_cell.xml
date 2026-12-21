@@ -142,10 +142,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p>
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T20:10:15Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T20:13:16Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T20:10:15Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T20:13:16Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>
@@ -450,7 +450,8 @@ necrosis.</p>
         </notes>
       </parameter>
       <parameter sboTerm="SBO:0000002" id="f_tpm" name="global flag for porous media modifications" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="necrosis_trigger" name="condition for necrosis" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="necrosis_cause_spt" name="condition for necrosis" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="necrosis_trigger" name="trigger of the necrosis of the cell" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000186" id="SIM_Vmax" name="Vmax for S import" value="NaN" units="mmole_per_min_l" constant="false"/>
       <parameter sboTerm="SBO:0000027" id="SIM_Km_S" name="Km for S import" value="0.5" units="mM" constant="true"/>
       <parameter sboTerm="SBO:0000186" id="PEX_Vmax" name="Vmax for P export" value="NaN" units="mmole_per_min_l" constant="false"/>
@@ -569,7 +570,7 @@ necrosis.</p>
           </apply>
         </math>
       </assignmentRule>
-      <assignmentRule name="condition for necrosis" variable="necrosis_trigger">
+      <assignmentRule name="condition for necrosis" variable="necrosis_cause_spt">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <piecewise>
             <piece>
@@ -640,6 +641,11 @@ necrosis.</p>
               </apply>
             </otherwise>
           </piecewise>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="trigger of the necrosis of the cell" variable="necrosis_trigger">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <ci> necrosis_cause_spt </ci>
         </math>
       </assignmentRule>
       <assignmentRule name="protein depending on position" variable="protein">

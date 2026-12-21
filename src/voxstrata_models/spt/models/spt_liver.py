@@ -298,7 +298,7 @@ def build_model(cell_variant: bool = False, terms: str = terms_of_use) -> Model:
         cell.tsim_parameter(U),
     ]
     necrosis_parameters, necrosis_rules, necrosis_rate_rules = cell.necrosis_elements(
-        U, cell.above("T", "T_threshold"), name="condition for necrosis"
+        U, cell.above("T", "T_threshold"), name="condition for necrosis", cause="spt"
     )
     _m.parameters.extend(necrosis_parameters)
     # the cell variant has no distrib package, `protein_random` stays the constant 0.5
