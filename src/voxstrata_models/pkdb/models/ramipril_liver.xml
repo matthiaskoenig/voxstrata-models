@@ -1,0 +1,637 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:comp="http://www.sbml.org/sbml/level3/version1/comp/version1" xmlns:distrib="http://www.sbml.org/sbml/level3/version1/distrib/version1" level="3" version="2" comp:required="true" distrib:required="true">
+  <notes>
+    <body xmlns="http://www.w3.org/1999/xhtml">
+      <p>Created with <a href="https://github.com/matthiaskoenig/sbmlutils">https://github.com/matthiaskoenig/sbmlutils</a>.
+<a href="https://doi.org/10.5281/zenodo.5525390">
+        <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.5525390.svg" alt="DOI"/></a></p>
+      </body>
+    </notes>
+  <model metaid="meta_ramipril_liver" id="ramipril_liver" name="Model for hepatic ramipril metabolism." substanceUnits="mmole" timeUnits="min" volumeUnits="litre" areaUnits="m2" lengthUnits="metre" extentUnits="mmole">
+    <notes>
+      <body xmlns="http://www.w3.org/1999/xhtml">
+        <p>Model for ramipril metabolism.</p>
+        <h2>Changelog</h2>
+        <p>
+          <strong>version 1</strong>
+        </p>
+        <ul>
+          <li>initial model for demonstration</li>
+        </ul>
+        <p>
+          <strong>version 2</strong>
+        </p>
+        <ul>
+          <li>added conversion and export of ramiprilat metabolites</li>
+        </ul>
+        <p>The content of this model has been carefully created in a manual research effort.</p>
+        <h2>Terms of use</h2>
+        <p>Copyright © 2026 <a href="https://livermetabolism.com" title="Matthias König" target="_blank">Matthias König</a>.</p>
+        <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">
+          <img alt="Creative Commons License" style="border-width:0" src="https://mirrors.creativecommons.org/presskit/buttons/88x31/png/by-sa.png"/>
+        </a>
+        <br/>This work is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+<p>Redistribution and use of any part of this model, with or without modification, are permitted provided
+that the following conditions are met:</p>
+        <ul>
+          <li>Redistributions of this SBML file must retain the above copyright notice, this list of conditions and the following disclaimer.</li>
+          <li>Redistributions in a different form must reproduce the above copyright notice, this list of conditions
+and the following disclaimer in the documentation and/or other materials provided
+with the distribution.</li>
+        </ul>
+        <p>This model is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></body>
+      </notes>
+    <annotation>
+      <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+        <rdf:Description rdf:about="#meta_ramipril_liver">
+          <dcterms:creator>
+            <rdf:Bag>
+              <rdf:li rdf:parseType="Resource">
+                <vCard4:hasName rdf:parseType="Resource">
+                  <vCard4:family-name>König</vCard4:family-name>
+                  <vCard4:given-name>Matthias</vCard4:given-name>
+                </vCard4:hasName>
+                <vCard4:hasEmail>matthias.koenig@uni-luebeck.de</vCard4:hasEmail>
+                <vCard4:organization-name>University of Lübeck, Lübeck, Germany; University Hospital Schleswig-Holstein, Campus Lübeck, First Department of Medicine, Lübeck, Germany; Humboldt-Universität zu Berlin, Faculty of Life Sciences, Department of Biology, Institute of Theoretical Biology, Berlin, Germany</vCard4:organization-name>
+              </rdf:li>
+            </rdf:Bag>
+          </dcterms:creator>
+          <dcterms:created rdf:parseType="Resource">
+            <dcterms:W3CDTF>2026-12-12T00:09:27Z</dcterms:W3CDTF>
+          </dcterms:created>
+          <dcterms:modified rdf:parseType="Resource">
+            <dcterms:W3CDTF>2026-12-12T00:09:27Z</dcterms:W3CDTF>
+          </dcterms:modified>
+          <bqbiol:occursIn>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+              <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+            </rdf:Bag>
+          </bqbiol:occursIn>
+          <bqbiol:hasProperty>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C79371"/>
+              <rdf:li rdf:resource="https://identifiers.org/mamo:MAMO_0000046"/>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C29411"/>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C270"/>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C247"/>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C15299"/>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C15720"/>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C3117"/>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C3478"/>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C172184"/>
+            </rdf:Bag>
+          </bqbiol:hasProperty>
+          <bqbiol:hasTaxon>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/taxonomy:9606"/>
+              <rdf:li rdf:resource="https://identifiers.org/snomedct:337915000"/>
+            </rdf:Bag>
+          </bqbiol:hasTaxon>
+        </rdf:Description>
+      </rdf:RDF>
+    </annotation>
+    <listOfUnitDefinitions>
+      <unitDefinition id="g_per_mole" name="g/mole">
+        <listOfUnits>
+          <unit kind="gram" exponent="1" scale="0" multiplier="1"/>
+          <unit kind="mole" exponent="-1" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="l_per_min" name="l/min">
+        <listOfUnits>
+          <unit kind="litre" exponent="1" scale="0" multiplier="1"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="m2" name="meter^2">
+        <listOfUnits>
+          <unit kind="metre" exponent="2" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mM" name="mmole/liter">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
+          <unit kind="litre" exponent="-1" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mg" name="mg">
+        <listOfUnits>
+          <unit kind="gram" exponent="1" scale="0" multiplier="0.001"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mg_per_s_l" name="mg/s/l">
+        <listOfUnits>
+          <unit kind="gram" exponent="1" scale="0" multiplier="0.001"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="1"/>
+          <unit kind="litre" exponent="-1" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="min" name="min">
+        <listOfUnits>
+          <unit kind="second" exponent="1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="min_per_hr" name="min/hour">
+        <listOfUnits>
+          <unit kind="second" exponent="1" scale="0" multiplier="60"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="3600"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mmole" name="mmole">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mmole_per_min" name="mmole/min">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mmole_per_min_l" name="mmole/min/l">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+          <unit kind="litre" exponent="-1" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="per_min" name="1/min">
+        <listOfUnits>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="per_mmole" name="1/mmole">
+        <listOfUnits>
+          <unit kind="mole" exponent="-1" scale="0" multiplier="0.001"/>
+        </listOfUnits>
+      </unitDefinition>
+    </listOfUnitDefinitions>
+    <listOfCompartments>
+      <compartment metaid="meta_Vext" sboTerm="SBO:0000290" id="Vext" name="plasma" size="1.5" units="litre" constant="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vext">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C13356"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000131"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0001969"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+      <compartment metaid="meta_Vli" sboTerm="SBO:0000290" id="Vli" name="liver" size="1.5" units="litre" constant="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vli">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+      <compartment metaid="meta_Vmem" sboTerm="SBO:0000290" id="Vmem" name="plasma membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vmem">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C13735"/>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:63841"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0005886"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+    </listOfCompartments>
+    <listOfSpecies>
+      <species metaid="meta_ril_ext" sboTerm="SBO:0000247" id="ril_ext" name="ramipril (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_ril_ext">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:8774"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:5362129"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:HDACQVRGBOVJII-JBDAPHQKSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_rat_ext" sboTerm="SBO:0000247" id="rat_ext" name="ramiprilat (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_rat_ext">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:77363"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:5464096"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:KEDYTOTWMPBSLG-HILJTLORSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species sboTerm="SBO:0000247" id="ratmet_ext" name="ramiprilat metabolites (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species metaid="meta_ril" sboTerm="SBO:0000247" id="ril" name="ramipril (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_ril">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:8774"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:5362129"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:HDACQVRGBOVJII-JBDAPHQKSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_rat" sboTerm="SBO:0000247" id="rat" name="ramiprilat (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_rat">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:77363"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:5464096"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:KEDYTOTWMPBSLG-HILJTLORSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species sboTerm="SBO:0000247" id="ratmet" name="ramiprilat metabolites (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+    </listOfSpecies>
+    <listOfParameters>
+      <parameter sboTerm="SBO:0000186" id="RILIM_Vmax" name="Vmax ramipril import" value="1" units="mmole_per_min_l" constant="true"/>
+      <parameter sboTerm="SBO:0000027" id="RILIM_Km_ril" name="Km ramipril import" value="0.0001" units="mM" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The uptake of ramipril does not limit its conversion: the fits
+of the pharmacokinetics gave the same cost for every value
+below 1e-3 mM.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000186" id="RIL2RAT_Vmax" name="Vmax ramipril conversion" value="1" units="mmole_per_min_l" constant="true"/>
+      <parameter sboTerm="SBO:0000027" id="RIL2RAT_Km_ril" name="Km ramipril conversion" value="1.67363052703182" units="mM" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Km CES1 to ramipril: 690.4±61.8µM {Wang2016}</p>
+          </body>
+        </notes>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261211_233149__50faa">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__RIL2RAT_Km_ril</code> is the result of the fit <code>PK_20261211_233149__50faa</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261211_233149__50faa</code> |
+| record | <code>PK_20261211_233149__50faa/</code> |
+| cost | -5202.04 |
+| data points | 524 |
+| value | 1.67363 mmol/l |
+| bounds | [0.001, 10] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [1.41554, 2.00182] |
+| Fisher confidence interval | [1.38474, 2.02279] |
+| distribution of the draws | <code>lognormal(0.5149952350613928, 0.08840537839324808, 0.001, 10.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mM" distrib:type="confidenceInterval" distrib:valueLower="1.41554172182411" distrib:valueUpper="2.00181649427206"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.161800559480321" distrib:units="mM" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <cn> 0.514995235061393 </cn>
+                  <cn> 0.0884053783932481 </cn>
+                  <cn> 0.001 </cn>
+                  <cn> 10 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000186" id="RATEX_Vmax" name="Vmax ramiprilat export" value="1" units="mmole_per_min_l" constant="true"/>
+      <parameter sboTerm="SBO:0000027" id="RATEX_Km_rat" name="Km ramiprilat export" value="67.1521843951814" units="mM" constant="true">
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261211_233149__50faa">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__RATEX_Km_rat</code> is the result of the fit <code>PK_20261211_233149__50faa</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261211_233149__50faa</code> |
+| record | <code>PK_20261211_233149__50faa/</code> |
+| cost | -5202.04 |
+| data points | 524 |
+| value | 67.1522 mmol/l |
+| bounds | [0.001, 10000] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [48.2015, 89.9758] |
+| Fisher confidence interval | [41.137, 109.62] |
+| distribution of the draws | <code>lognormal(4.206961452524762, 0.15922476518783166, 0.001, 10000.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mM" distrib:type="confidenceInterval" distrib:valueLower="48.2015441357575" distrib:valueUpper="89.9757929549578"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="16.7902170653489" distrib:units="mM" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <cn> 4.20696145252476 </cn>
+                  <cn> 0.159224765187832 </cn>
+                  <cn> 0.001 </cn>
+                  <cn> 10000 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000186" id="RAT2RATMET_Vmax" name="Vmax ramiprilat model conversion" value="1" units="mmole_per_min_l" constant="true"/>
+      <parameter sboTerm="SBO:0000027" id="RAT2RATMET_Km_rat" name="Km ramiprilat conversion" value="48.3192774353797" units="mM" constant="true">
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261211_233149__50faa">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__RAT2RATMET_Km_rat</code> is the result of the fit <code>PK_20261211_233149__50faa</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261211_233149__50faa</code> |
+| record | <code>PK_20261211_233149__50faa/</code> |
+| cost | -5202.04 |
+| data points | 524 |
+| value | 48.3193 mmol/l |
+| bounds | [0.001, 10000] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [38.4193, 64.4815] |
+| Fisher confidence interval | [31.8085, 73.4003] |
+| distribution of the draws | <code>lognormal(3.877830599776748, 0.13209914967898237, 0.001, 10000.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mM" distrib:type="confidenceInterval" distrib:valueLower="38.4192661594147" distrib:valueUpper="64.4814901496461"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="10.3074113500572" distrib:units="mM" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <cn> 3.87783059977675 </cn>
+                  <cn> 0.132099149678982 </cn>
+                  <cn> 0.001 </cn>
+                  <cn> 10000 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000186" id="RATMETEX_Vmax" name="Vmax ramiprilat export" value="1" units="mmole_per_min_l" constant="true"/>
+      <parameter sboTerm="SBO:0000027" id="RATMETEX_Km_ratmet" name="Km ramiprilat export" value="0.1" units="mM" constant="true"/>
+    </listOfParameters>
+    <listOfReactions>
+      <reaction sboTerm="SBO:0000655" id="RILIM" name="ramipril import (RILIM)" reversible="true" compartment="Vmem">
+        <listOfReactants>
+          <speciesReference species="ril_ext" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="ril" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+            <apply>
+              <divide/>
+              <apply>
+                <times/>
+                <apply>
+                  <divide/>
+                  <ci> RILIM_Vmax </ci>
+                  <ci> RILIM_Km_ril </ci>
+                </apply>
+                <ci> Vli </ci>
+                <apply>
+                  <minus/>
+                  <ci> ril_ext </ci>
+                  <ci> ril </ci>
+                </apply>
+              </apply>
+              <apply>
+                <plus/>
+                <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+                <apply>
+                  <divide/>
+                  <ci> ril_ext </ci>
+                  <ci> RILIM_Km_ril </ci>
+                </apply>
+                <apply>
+                  <divide/>
+                  <ci> ril </ci>
+                  <ci> RILIM_Km_ril </ci>
+                </apply>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="RIL2RAT" name="ramipril conversion (RIL2RAT) CES1" reversible="false" compartment="Vli">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Catalyzed via liver carboxylesterase 1 (CES1)</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="ril" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="rat" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+            <apply>
+              <divide/>
+              <apply>
+                <times/>
+                <apply>
+                  <divide/>
+                  <ci> RIL2RAT_Vmax </ci>
+                  <ci> RIL2RAT_Km_ril </ci>
+                </apply>
+                <ci> Vli </ci>
+                <ci> ril </ci>
+              </apply>
+              <apply>
+                <plus/>
+                <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+                <apply>
+                  <divide/>
+                  <ci> ril </ci>
+                  <ci> RIL2RAT_Km_ril </ci>
+                </apply>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="RATEX" name="ramiprilat export (RATEX)" reversible="true" compartment="Vmem">
+        <listOfReactants>
+          <speciesReference species="rat" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="rat_ext" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+            <apply>
+              <divide/>
+              <apply>
+                <times/>
+                <apply>
+                  <divide/>
+                  <ci> RATEX_Vmax </ci>
+                  <ci> RATEX_Km_rat </ci>
+                </apply>
+                <ci> Vli </ci>
+                <apply>
+                  <minus/>
+                  <ci> rat </ci>
+                  <ci> rat_ext </ci>
+                </apply>
+              </apply>
+              <apply>
+                <plus/>
+                <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+                <apply>
+                  <divide/>
+                  <ci> rat_ext </ci>
+                  <ci> RATEX_Km_rat </ci>
+                </apply>
+                <apply>
+                  <divide/>
+                  <ci> rat </ci>
+                  <ci> RATEX_Km_rat </ci>
+                </apply>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="RAT2RATMET" name="ramiprilat conversion (RAT2RATMET)" reversible="false" compartment="Vli">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Catalyzed partially via glucoronidases.</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="rat" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="ratmet" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+            <apply>
+              <divide/>
+              <apply>
+                <times/>
+                <apply>
+                  <divide/>
+                  <ci> RAT2RATMET_Vmax </ci>
+                  <ci> RAT2RATMET_Km_rat </ci>
+                </apply>
+                <ci> Vli </ci>
+                <ci> rat </ci>
+              </apply>
+              <apply>
+                <plus/>
+                <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+                <apply>
+                  <divide/>
+                  <ci> rat </ci>
+                  <ci> RAT2RATMET_Km_rat </ci>
+                </apply>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="RATMETEX" name="ramiprilat export (RATMETEX)" reversible="true" compartment="Vmem">
+        <listOfReactants>
+          <speciesReference species="ratmet" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="ratmet_ext" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+            <apply>
+              <divide/>
+              <apply>
+                <times/>
+                <apply>
+                  <divide/>
+                  <ci> RATMETEX_Vmax </ci>
+                  <ci> RATMETEX_Km_ratmet </ci>
+                </apply>
+                <ci> Vli </ci>
+                <apply>
+                  <minus/>
+                  <ci> ratmet </ci>
+                  <ci> ratmet_ext </ci>
+                </apply>
+              </apply>
+              <apply>
+                <plus/>
+                <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+                <apply>
+                  <divide/>
+                  <ci> ratmet_ext </ci>
+                  <ci> RATMETEX_Km_ratmet </ci>
+                </apply>
+                <apply>
+                  <divide/>
+                  <ci> ratmet </ci>
+                  <ci> RATMETEX_Km_ratmet </ci>
+                </apply>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+    </listOfReactions>
+    <comp:listOfPorts>
+      <comp:port metaid="Vext_port" sboTerm="SBO:0000599" id="Vext_port" name="Port of Vext" comp:idRef="Vext"/>
+      <comp:port metaid="Vli_port" sboTerm="SBO:0000599" id="Vli_port" name="Port of Vli" comp:idRef="Vli"/>
+      <comp:port metaid="ril_ext_port" sboTerm="SBO:0000599" id="ril_ext_port" name="Port of ril_ext" comp:idRef="ril_ext"/>
+      <comp:port metaid="rat_ext_port" sboTerm="SBO:0000599" id="rat_ext_port" name="Port of rat_ext" comp:idRef="rat_ext"/>
+      <comp:port metaid="ratmet_ext_port" sboTerm="SBO:0000599" id="ratmet_ext_port" name="Port of ratmet_ext" comp:idRef="ratmet_ext"/>
+    </comp:listOfPorts>
+  </model>
+</sbml>

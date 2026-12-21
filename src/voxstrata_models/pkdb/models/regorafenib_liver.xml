@@ -1,0 +1,1014 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:comp="http://www.sbml.org/sbml/level3/version1/comp/version1" xmlns:distrib="http://www.sbml.org/sbml/level3/version1/distrib/version1" level="3" version="2" comp:required="true" distrib:required="true">
+  <notes>
+    <body xmlns="http://www.w3.org/1999/xhtml">
+      <p>Created with <a href="https://github.com/matthiaskoenig/sbmlutils">https://github.com/matthiaskoenig/sbmlutils</a>.
+<a href="https://doi.org/10.5281/zenodo.5525390">
+        <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.5525390.svg" alt="DOI"/></a></p>
+      </body>
+    </notes>
+  <model metaid="meta_regorafenib_liver" id="regorafenib_liver" name="Model for hepatic regorafenib metabolism." substanceUnits="mmole" timeUnits="min" volumeUnits="litre" areaUnits="m2" lengthUnits="metre" extentUnits="mmole">
+    <notes>
+      <body xmlns="http://www.w3.org/1999/xhtml">
+        <h1>Model for the hepatic metabolism and the biliary excretion of regorafenib</h1>
+        <p>Regorafenib is metabolized by CYP3A4 to its N-oxide M-2 and by UGT1A9 to
+its glucuronide M-7. M-2 is demethylated to M-5 (N-oxide and N-desmethyl)
+and glucuronidated by UGT1A9 to M-8; M-5 is eliminated as the oxidative
+metabolites M-3, M-4 and M-6 (mox), which are excreted with the bile into
+the feces. The glucuronides M-7 and M-8 are exported into the plasma and
+excreted in the urine; M-7 is excreted in the bile as well. M-2 is excreted
+with the bile and reduced to regorafenib in the gut, which is reabsorbed
+(enterohepatic circulation, Gerisch2018).</p>
+        <p>Regorafenib, M-2 and M-5 equilibrate fast between plasma and liver.</p>
+        <p>The content of this model has been carefully created in a manual research effort.</p>
+        <h2>Terms of use</h2>
+        <p>Copyright © 2026 <a href="https://livermetabolism.com" title="Matthias König" target="_blank">Matthias König</a>.</p>
+        <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">
+          <img alt="Creative Commons License" style="border-width:0" src="https://mirrors.creativecommons.org/presskit/buttons/88x31/png/by-sa.png"/>
+        </a>
+        <br/>This work is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+<p>Redistribution and use of any part of this model, with or without modification, are permitted provided
+that the following conditions are met:</p>
+        <ul>
+          <li>Redistributions of this SBML file must retain the above copyright notice, this list of conditions and the following disclaimer.</li>
+          <li>Redistributions in a different form must reproduce the above copyright notice, this list of conditions
+and the following disclaimer in the documentation and/or other materials provided
+with the distribution.</li>
+        </ul>
+        <p>This model is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></body>
+      </notes>
+    <annotation>
+      <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+        <rdf:Description rdf:about="#meta_regorafenib_liver">
+          <dcterms:creator>
+            <rdf:Bag>
+              <rdf:li rdf:parseType="Resource">
+                <vCard4:hasName rdf:parseType="Resource">
+                  <vCard4:family-name>Konaka Gautamdas</vCard4:family-name>
+                  <vCard4:given-name>Sandeep</vCard4:given-name>
+                </vCard4:hasName>
+                <vCard4:hasEmail>sandeep.konaka-gautamdas.3939@student.uu.se</vCard4:hasEmail>
+                <vCard4:organization-name>Uppsala University</vCard4:organization-name>
+              </rdf:li>
+              <rdf:li rdf:parseType="Resource">
+                <vCard4:hasName rdf:parseType="Resource">
+                  <vCard4:family-name>Myshkina</vCard4:family-name>
+                  <vCard4:given-name>Mariia</vCard4:given-name>
+                </vCard4:hasName>
+                <vCard4:hasEmail>mariia.myshkina@hu-berlin.de</vCard4:hasEmail>
+                <vCard4:organization-name>Humboldt-Universität zu Berlin, Institute for Theoretical Biology</vCard4:organization-name>
+              </rdf:li>
+              <rdf:li rdf:parseType="Resource">
+                <vCard4:hasName rdf:parseType="Resource">
+                  <vCard4:family-name>König</vCard4:family-name>
+                  <vCard4:given-name>Matthias</vCard4:given-name>
+                </vCard4:hasName>
+                <vCard4:hasEmail>matthias.koenig@uni-luebeck.de</vCard4:hasEmail>
+                <vCard4:organization-name>University of Lübeck, Lübeck, Germany; University Hospital Schleswig-Holstein, Campus Lübeck, First Department of Medicine, Lübeck, Germany; Humboldt-Universität zu Berlin, Faculty of Life Sciences, Department of Biology, Institute of Theoretical Biology, Berlin, Germany</vCard4:organization-name>
+              </rdf:li>
+            </rdf:Bag>
+          </dcterms:creator>
+          <dcterms:created rdf:parseType="Resource">
+            <dcterms:W3CDTF>2026-12-15T22:51:48Z</dcterms:W3CDTF>
+          </dcterms:created>
+          <dcterms:modified rdf:parseType="Resource">
+            <dcterms:W3CDTF>2026-12-15T22:51:48Z</dcterms:W3CDTF>
+          </dcterms:modified>
+          <bqbiol:hasTaxon>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/taxonomy:9606"/>
+              <rdf:li rdf:resource="https://identifiers.org/snomedct:337915000"/>
+            </rdf:Bag>
+          </bqbiol:hasTaxon>
+          <bqbiol:hasProperty>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/mamo:MAMO_0000046"/>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C184955"/>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C15299"/>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C15720"/>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C79371"/>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C79372"/>
+            </rdf:Bag>
+          </bqbiol:hasProperty>
+          <bqbiol:occursIn>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+              <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+            </rdf:Bag>
+          </bqbiol:occursIn>
+        </rdf:Description>
+      </rdf:RDF>
+    </annotation>
+    <listOfUnitDefinitions>
+      <unitDefinition id="g_per_mole" name="g/mole">
+        <listOfUnits>
+          <unit kind="gram" exponent="1" scale="0" multiplier="1"/>
+          <unit kind="mole" exponent="-1" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="l_per_min" name="l/min">
+        <listOfUnits>
+          <unit kind="litre" exponent="1" scale="0" multiplier="1"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="m2" name="meter^2">
+        <listOfUnits>
+          <unit kind="metre" exponent="2" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mM" name="mmole/liter">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
+          <unit kind="litre" exponent="-1" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mg" name="mg">
+        <listOfUnits>
+          <unit kind="gram" exponent="1" scale="0" multiplier="0.001"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mg_per_s_l" name="mg/s/l">
+        <listOfUnits>
+          <unit kind="gram" exponent="1" scale="0" multiplier="0.001"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="1"/>
+          <unit kind="litre" exponent="-1" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="min" name="min">
+        <listOfUnits>
+          <unit kind="second" exponent="1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="min_per_hr" name="min/hour">
+        <listOfUnits>
+          <unit kind="second" exponent="1" scale="0" multiplier="60"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="3600"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mmole" name="mmole">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mmole_per_min" name="mmole/min">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mmole_per_min_l" name="mmole/min/l">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+          <unit kind="litre" exponent="-1" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="per_min" name="1/min">
+        <listOfUnits>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="per_mmole" name="1/mmole">
+        <listOfUnits>
+          <unit kind="mole" exponent="-1" scale="0" multiplier="0.001"/>
+        </listOfUnits>
+      </unitDefinition>
+    </listOfUnitDefinitions>
+    <listOfCompartments>
+      <compartment metaid="meta_Vext" sboTerm="SBO:0000290" id="Vext" name="plasma" size="1.5" units="litre" constant="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vext">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C13356"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000131"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0001969"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+      <compartment metaid="meta_Vli" sboTerm="SBO:0000290" id="Vli" name="liver" size="1.5" units="litre" constant="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vli">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+      <compartment metaid="meta_Vmem" sboTerm="SBO:0000290" id="Vmem" name="membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Reference surface area; transport rates do not scale with this area.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vmem">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:84669"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0016323"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+      <compartment metaid="meta_Vlumen" sboTerm="SBO:0000290" id="Vlumen" name="gut lumen" size="1" units="litre" constant="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vlumen">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:14586"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0018543"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+    </listOfCompartments>
+    <listOfSpecies>
+      <species metaid="meta_reg_ext" sboTerm="SBO:0000247" id="reg_ext" name="regorafenib (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_reg_ext">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:11167602"/>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:68647"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C184955"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:FNHKPVJBJVTLMP-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_reg" sboTerm="SBO:0000247" id="reg" name="regorafenib (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_reg">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:11167602"/>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:68647"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C184955"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:FNHKPVJBJVTLMP-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_m2_ext" sboTerm="SBO:0000247" id="m2_ext" name="M-2 (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_m2_ext">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:53491674"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:NUCXNEKIESREQY-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_m2" sboTerm="SBO:0000247" id="m2" name="M-2 (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_m2">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:53491674"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:NUCXNEKIESREQY-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_m5_ext" sboTerm="SBO:0000247" id="m5_ext" name="M-5 (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_m5_ext">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:53491673"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:JPEWXTSDCNCZOD-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_m5" sboTerm="SBO:0000247" id="m5" name="M-5 (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_m5">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:53491673"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:JPEWXTSDCNCZOD-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_m7_ext" sboTerm="SBO:0000247" id="m7_ext" name="M-7 (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_m7_ext">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:145996739"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:DCTLRMLSYWVRFB-QMDPOKHVSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_m7" sboTerm="SBO:0000247" id="m7" name="M-7 (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_m7">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:145996739"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:DCTLRMLSYWVRFB-QMDPOKHVSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species sboTerm="SBO:0000247" id="m8_ext" name="M-8 (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species sboTerm="SBO:0000247" id="m8" name="M-8 (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species sboTerm="SBO:0000247" id="mox" name="M-3, M-4, M-6 (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species metaid="meta_reg_lumen" sboTerm="SBO:0000247" id="reg_lumen" name="regorafenib (gut lumen)" compartment="Vlumen" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_reg_lumen">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:11167602"/>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:68647"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C184955"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:FNHKPVJBJVTLMP-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_m7_lumen" sboTerm="SBO:0000247" id="m7_lumen" name="M-7 (gut lumen)" compartment="Vlumen" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_m7_lumen">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:145996739"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:DCTLRMLSYWVRFB-QMDPOKHVSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species sboTerm="SBO:0000247" id="mox_lumen" name="M-3, M-4, M-6 (gut lumen)" compartment="Vlumen" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+    </listOfSpecies>
+    <listOfParameters>
+      <parameter sboTerm="SBO:0000009" id="f_cyp3a4" name="CYP3A4 activity of the liver" value="1" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>1.0 normal activity, &lt;1 inhibition, &gt;1 induction. Scales the
+formation of M-2 (REG2M2) and of M-5 (M22M5): ketoconazole
+decreases M-2 and M-5 by 93 %, rifampicin increases M-5 by 264 %
+(Stivarga label).</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="f_ugt1a9" name="UGT1A9 activity of the liver" value="1" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>1.0 normal activity. Scales the glucuronidation of regorafenib to
+M-7 (REG2M7) and of M-2 to M-8 (M22M8).</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="REGIM_k" name="rate regorafenib import" value="1000" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Fast equilibration, fixed.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="M2IM_k" name="rate M-2 import" value="1000" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Fast equilibration, fixed.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="M5IM_k" name="rate M-5 import" value="1000" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Fast equilibration, fixed.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="M7EX_k" name="rate M-7 export" value="0.1" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Irreversible export of the glucuronide into the plasma
+(half-life of about 7 min in the liver), fixed. The
+glucuronides do not re-enter the liver.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="M8EX_k" name="rate M-8 export" value="0.1" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Irreversible export of the glucuronide into the plasma
+(half-life of about 7 min in the liver), fixed. The
+glucuronides do not re-enter the liver.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="REG2M2_k" name="rate regorafenib -&gt; M-2 (CYP3A4)" value="0.000553841447415822" units="per_min" constant="true">
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261215_112234__571d4">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__REG2M2_k</code> is the result of the fit <code>PK_20261215_112234__571d4</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261215_112234__571d4</code> |
+| record | <code>PK_20261215_112234__571d4/</code> |
+| cost | -3592.33 |
+| data points | 526 |
+| value | 0.000553841 1/min |
+| bounds | [1e-06, 0.1] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | non_identifiable_lower |
+| 95 % confidence interval | [1e-06, 0.00155148] (open sides at the bounds) |
+| Fisher confidence interval | [0.000116221, 0.00263929] |
+| distribution of the draws | <code>lognormal(-7.498632108179202, 0.525563224826306, 1e-06, 0.1)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="1e-06" distrib:valueUpper="0.00155147821423032"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.000441213081344991" distrib:units="per_min" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 7.4986321081792 </cn>
+                  </apply>
+                  <cn> 0.525563224826306 </cn>
+                  <cn type="e-notation"> 1 <sep/> -6 </cn>
+                  <cn> 0.1 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="REG2M7_k" name="rate regorafenib -&gt; M-7 (UGT1A9)" value="0.0120766096165071" units="per_min" constant="true">
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261215_112234__571d4">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__REG2M7_k</code> is the result of the fit <code>PK_20261215_112234__571d4</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261215_112234__571d4</code> |
+| record | <code>PK_20261215_112234__571d4/</code> |
+| cost | -3592.33 |
+| data points | 526 |
+| value | 0.0120766 1/min |
+| bounds | [0.0001, 0.3] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.0074389, 0.0362187] |
+| Fisher confidence interval | [0.00603107, 0.0241822] |
+| distribution of the draws | <code>lognormal(-4.416484786753283, 0.403796085178226, 0.0001, 0.3)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="0.00743890189755516" distrib:valueUpper="0.0362186728937099"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.00427831714495991" distrib:units="per_min" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 4.41648478675328 </cn>
+                  </apply>
+                  <cn> 0.403796085178226 </cn>
+                  <cn> 0.0001 </cn>
+                  <cn> 0.3 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="M22M5_k" name="rate M-2 -&gt; M-5 (CYP3A4)" value="0.0115378323283466" units="per_min" constant="true">
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261215_112234__571d4">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__M22M5_k</code> is the result of the fit <code>PK_20261215_112234__571d4</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261215_112234__571d4</code> |
+| record | <code>PK_20261215_112234__571d4/</code> |
+| cost | -3592.33 |
+| data points | 526 |
+| value | 0.0115378 1/min |
+| bounds | [0.0001, 0.3] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.00770027, 0.0169593] |
+| Fisher confidence interval | [0.00797966, 0.0166826] |
+| distribution of the draws | <code>lognormal(-4.462123875377614, 0.2014219140384594, 0.0001, 0.3)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="0.00770027154345211" distrib:valueUpper="0.0169592768017142"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.00217065972336807" distrib:units="per_min" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 4.46212387537761 </cn>
+                  </apply>
+                  <cn> 0.201421914038459 </cn>
+                  <cn> 0.0001 </cn>
+                  <cn> 0.3 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="M22M8_k" name="rate M-2 -&gt; M-8 (UGT1A9)" value="0.00232379617318572" units="per_min" constant="true">
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261215_112234__571d4">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__M22M8_k</code> is the result of the fit <code>PK_20261215_112234__571d4</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261215_112234__571d4</code> |
+| record | <code>PK_20261215_112234__571d4/</code> |
+| cost | -3592.33 |
+| data points | 526 |
+| value | 0.0023238 1/min |
+| bounds | [1e-05, 0.1] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.00106374, 0.00394395] |
+| Fisher confidence interval | [0.00135031, 0.00399912] |
+| distribution of the draws | <code>lognormal(-6.064553149008452, 0.3342895667870522, 1e-05, 0.1)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="0.00106374045528891" distrib:valueUpper="0.00394394878372076"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.000643645692309504" distrib:units="per_min" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 6.06455314900845 </cn>
+                  </apply>
+                  <cn> 0.334289566787052 </cn>
+                  <cn type="e-notation"> 1 <sep/> -5 </cn>
+                  <cn> 0.1 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="M52MOX_k" name="rate M-5 -&gt; M-3, M-4, M-6" value="0.0126884724867556" units="per_min" constant="true">
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261215_112234__571d4">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__M52MOX_k</code> is the result of the fit <code>PK_20261215_112234__571d4</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261215_112234__571d4</code> |
+| record | <code>PK_20261215_112234__571d4/</code> |
+| cost | -3592.33 |
+| data points | 526 |
+| value | 0.0126885 1/min |
+| bounds | [0.0001, 0.3] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.00741931, 0.0211824] |
+| Fisher confidence interval | [0.00775932, 0.0207489] |
+| distribution of the draws | <code>lognormal(-4.36706137591512, 0.26762916657213803, 0.0001, 0.3)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="0.00741930854620683" distrib:valueUpper="0.0211824481302963"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.0031838254030211" distrib:units="per_min" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 4.36706137591512 </cn>
+                  </apply>
+                  <cn> 0.267629166572138 </cn>
+                  <cn> 0.0001 </cn>
+                  <cn> 0.3 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="M2EXBI_k" name="rate M-2 bile excretion and reduction to regorafenib" value="0.00057" units="per_min" constant="true"/>
+      <parameter sboTerm="SBO:0000009" id="M7EXBI_k" name="rate M-7 bile excretion" value="0.177466536578967" units="per_min" constant="true">
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261215_112234__571d4">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__M7EXBI_k</code> is the result of the fit <code>PK_20261215_112234__571d4</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261215_112234__571d4</code> |
+| record | <code>PK_20261215_112234__571d4/</code> |
+| cost | -3592.33 |
+| data points | 526 |
+| value | 0.177467 1/min |
+| bounds | [0.001, 5] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.0595051, 0.825227] |
+| Fisher confidence interval | [0.0524503, 0.600461] |
+| distribution of the draws | <code>lognormal(-1.728973214155665, 0.6708279152018193, 0.001, 5.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="0.0595050911177827" distrib:valueUpper="0.825227397043685"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.110367747589048" distrib:units="per_min" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 1.72897321415567 </cn>
+                  </apply>
+                  <cn> 0.670827915201819 </cn>
+                  <cn> 0.001 </cn>
+                  <cn> 5 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="MOXEXBI_k" name="rate M-3, M-4, M-6 bile excretion" value="0.1" units="per_min" constant="true"/>
+    </listOfParameters>
+    <listOfReactions>
+      <reaction sboTerm="SBO:0000655" id="REGIM" name="regorafenib import (REGIM)" reversible="true" compartment="Vmem">
+        <listOfReactants>
+          <speciesReference species="reg_ext" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="reg" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> REGIM_k </ci>
+              <ci> Vli </ci>
+              <apply>
+                <minus/>
+                <ci> reg_ext </ci>
+                <ci> reg </ci>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="M2IM" name="M-2 import (M2IM)" reversible="true" compartment="Vmem">
+        <listOfReactants>
+          <speciesReference species="m2_ext" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="m2" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> M2IM_k </ci>
+              <ci> Vli </ci>
+              <apply>
+                <minus/>
+                <ci> m2_ext </ci>
+                <ci> m2 </ci>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="M5IM" name="M-5 import (M5IM)" reversible="true" compartment="Vmem">
+        <listOfReactants>
+          <speciesReference species="m5_ext" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="m5" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> M5IM_k </ci>
+              <ci> Vli </ci>
+              <apply>
+                <minus/>
+                <ci> m5_ext </ci>
+                <ci> m5 </ci>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="M7EX" name="M-7 export (M7EX)" reversible="false" compartment="Vmem">
+        <listOfReactants>
+          <speciesReference species="m7" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="m7_ext" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> M7EX_k </ci>
+              <ci> Vli </ci>
+              <ci> m7 </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="M8EX" name="M-8 export (M8EX)" reversible="false" compartment="Vmem">
+        <listOfReactants>
+          <speciesReference species="m8" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="m8_ext" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> M8EX_k </ci>
+              <ci> Vli </ci>
+              <ci> m8 </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="REG2M2" name="regorafenib -&gt; M-2 (CYP3A4)" reversible="false" compartment="Vli">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>N-oxidation of regorafenib by CYP3A4 in the liver; most M-2 of an oral dose is formed in the gut wall (<code>GU__F_m2_gut</code>).</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="reg" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="m2" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> f_cyp3a4 </ci>
+              <ci> REG2M2_k </ci>
+              <ci> Vli </ci>
+              <ci> reg </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="REG2M7" name="regorafenib -&gt; M-7 (UGT1A9)" reversible="false" compartment="Vli">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Glucuronidation of regorafenib by UGT1A9, the main route of its hepatic clearance: M-7 is 12.9 % of the dose in the urine and 5.0 % in the feces, the biliary M-7 is mostly hydrolysed to regorafenib in the gut and reabsorbed (Gerisch2018); ketoconazole (CYP3A4) increases the AUC of regorafenib only by 33 % (Stivarga label).</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="reg" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="m7" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> f_ugt1a9 </ci>
+              <ci> REG2M7_k </ci>
+              <ci> Vli </ci>
+              <ci> reg </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="M22M5" name="M-2 -&gt; M-5 (CYP3A4)" reversible="false" compartment="Vli">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>N-demethylation of M-2 to M-5, attributed to CYP3A4 (rifampicin increases M-5 by 264 %, ketoconazole decreases it by 93 %).</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="m2" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="m5" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> f_cyp3a4 </ci>
+              <ci> M22M5_k </ci>
+              <ci> Vli </ci>
+              <ci> m2 </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="M22M8" name="M-2 -&gt; M-8 (UGT1A9)" reversible="false" compartment="Vli">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Glucuronidation of M-2 by UGT1A9; M-8 is 4.7 % of the dose in the urine (Gerisch2018).</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="m2" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="m8" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> f_ugt1a9 </ci>
+              <ci> M22M8_k </ci>
+              <ci> Vli </ci>
+              <ci> m2 </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="M52MOX" name="M-5 -&gt; M-3, M-4, M-6" reversible="false" compartment="Vli">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Elimination of M-5 to the oxidative metabolites M-3, M-4 and M-6 (18.7 % of the dose in the feces, Gerisch2018), which leave the liver with the bile; M-5 is excreted via M-4 as M-6 in the feces (EMA assessment report). The enzymes are not known.</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="m5" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="mox" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> M52MOX_k </ci>
+              <ci> Vli </ci>
+              <ci> m5 </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="M2EXBI" name="M-2 bile excretion and reduction to regorafenib" reversible="false" compartment="Vmem">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>M-2 is excreted with the bile and reduced to regorafenib by the gut flora (M-2 is reduced quantitatively in feces within 24 hr, M-2 and M-5 are not found in the feces, Gerisch2018); the regorafenib is reabsorbed (enterohepatic circulation).</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="m2" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="reg_lumen" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> M2EXBI_k </ci>
+              <ci> Vli </ci>
+              <ci> m2 </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="M7EXBI" name="M-7 bile excretion" reversible="false" compartment="Vmem">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Biliary excretion of the glucuronide M-7, its share of the hepatic M-7 is M7EXBI_k/(M7EX_k + M7EXBI_k).</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="m7" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="m7_lumen" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> M7EXBI_k </ci>
+              <ci> Vli </ci>
+              <ci> m7 </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="MOXEXBI" name="M-3, M-4, M-6 bile excretion" reversible="false" compartment="Vmem">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The oxidative metabolites leave the liver with the bile, fast, fixed.</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="mox" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="mox_lumen" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> MOXEXBI_k </ci>
+              <ci> Vli </ci>
+              <ci> mox </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+    </listOfReactions>
+    <comp:listOfPorts>
+      <comp:port metaid="f_cyp3a4_port" sboTerm="SBO:0000599" id="f_cyp3a4_port" name="Port of f_cyp3a4" comp:idRef="f_cyp3a4"/>
+      <comp:port metaid="f_ugt1a9_port" sboTerm="SBO:0000599" id="f_ugt1a9_port" name="Port of f_ugt1a9" comp:idRef="f_ugt1a9"/>
+      <comp:port metaid="Vext_port" sboTerm="SBO:0000599" id="Vext_port" name="Port of Vext" comp:idRef="Vext"/>
+      <comp:port metaid="Vli_port" sboTerm="SBO:0000599" id="Vli_port" name="Port of Vli" comp:idRef="Vli"/>
+      <comp:port metaid="Vmem_port" sboTerm="SBO:0000599" id="Vmem_port" name="Port of Vmem" comp:idRef="Vmem"/>
+      <comp:port metaid="Vlumen_port" sboTerm="SBO:0000599" id="Vlumen_port" name="Port of Vlumen" comp:idRef="Vlumen"/>
+      <comp:port metaid="reg_ext_port" sboTerm="SBO:0000599" id="reg_ext_port" name="Port of reg_ext" comp:idRef="reg_ext"/>
+      <comp:port metaid="m2_ext_port" sboTerm="SBO:0000599" id="m2_ext_port" name="Port of m2_ext" comp:idRef="m2_ext"/>
+      <comp:port metaid="m5_ext_port" sboTerm="SBO:0000599" id="m5_ext_port" name="Port of m5_ext" comp:idRef="m5_ext"/>
+      <comp:port metaid="m7_ext_port" sboTerm="SBO:0000599" id="m7_ext_port" name="Port of m7_ext" comp:idRef="m7_ext"/>
+      <comp:port metaid="m8_ext_port" sboTerm="SBO:0000599" id="m8_ext_port" name="Port of m8_ext" comp:idRef="m8_ext"/>
+      <comp:port metaid="reg_lumen_port" sboTerm="SBO:0000599" id="reg_lumen_port" name="Port of reg_lumen" comp:idRef="reg_lumen"/>
+      <comp:port metaid="m7_lumen_port" sboTerm="SBO:0000599" id="m7_lumen_port" name="Port of m7_lumen" comp:idRef="m7_lumen"/>
+      <comp:port metaid="mox_lumen_port" sboTerm="SBO:0000599" id="mox_lumen_port" name="Port of mox_lumen" comp:idRef="mox_lumen"/>
+    </comp:listOfPorts>
+  </model>
+</sbml>

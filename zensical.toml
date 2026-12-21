@@ -69,6 +69,7 @@ nav = [
     { "Vascular HCC patches" = "reference/vascular-hcc.md" },
     { "Voxel volume and scaling" = "reference/voxel-volume.md" },
     { "Model composition" = "reference/model-composition.md" },
+    { "Liver models of pkdb_models" = "reference/pkdb-import.md" },
   ] },
   { "Development" = "development.md" },
 ]

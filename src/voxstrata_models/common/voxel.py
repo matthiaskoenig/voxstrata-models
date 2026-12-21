@@ -40,7 +40,8 @@ def add_voxel_reference(model: libsbml.Model) -> None:
         model: the SBML model, changed in place.
 
     Raises:
-        ValueError: if a leaf volume of the reference has no size.
+        ValueError: if a leaf volume of the reference has no size, or the model has
+            no leaf volume.
     """
     if model.getCompartment("Vvoxel") is not None:
         return
@@ -53,6 +54,10 @@ def add_voxel_reference(model: libsbml.Model) -> None:
         leaves.append("Vli_fat")
     if "Vbi" in volumes:
         leaves.append("Vbi")
+    # a model without a plasma or a cell volume has the reference of what it has
+    leaves = [sid for sid in leaves if sid in volumes]
+    if not leaves:
+        raise ValueError("No volume of the voxel reference: Vext, Vli or Vli_nofat.")
     reference = sum(_volume(model, sid) for sid in leaves)
     scale = f"(Vvoxel / ({reference} litre))"
 

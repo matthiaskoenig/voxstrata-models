@@ -5,7 +5,8 @@ applied to the flat model of a composition (`common.voxel`). The models are abst
 examples of four classes (`Kind`): metabolism, tissue, adaptor and block models. An
 adaptor couples two specific models in a way a join cannot express, a block is a
 generic model which a composition reuses (`compose.blocks`), e.g. the combination of
-the necrosis causes of several models.
+the necrosis causes of several models. The liver models imported from pkdb_models
+(`voxstrata_models.pkdb`) are metabolism models `pkdb.<model>`, read from their SBML.
 """
 
 import importlib
@@ -14,12 +15,14 @@ from copy import deepcopy
 from dataclasses import dataclass, field
 from enum import StrEnum
 from functools import cache
+from pathlib import Path
 from typing import Any
 
 import libsbml
 from sbmlutils.factory import Document, Model
 
 from voxstrata_models.common.cell import declare_calculated_parameters
+from voxstrata_models.pkdb import importer
 
 
 class Kind(StrEnum):
@@ -65,7 +68,7 @@ class LibraryModel:
         description: one line on what the model is.
         target: `module:attribute` of the factory model, or of a function which
             builds it from the arguments of an instance; or the model itself, for a
-            model outside the package library.
+            model outside the package library; or the path of its SBML file.
         parameters: the arguments of a builder, with a description each.
     """
 
@@ -73,7 +76,7 @@ class LibraryModel:
     kind: Kind
     name: str
     description: str
-    target: str | Model
+    target: str | Model | Path
     parameters: dict[str, str] = field(default_factory=dict)
 
     @property
@@ -85,8 +88,11 @@ class LibraryModel:
         """Get a copy of the factory model, built with the arguments of an instance.
 
         Raises:
-            TypeError: for arguments of a model which takes none.
+            TypeError: for arguments of a model which takes none, and for a model
+                of an SBML file, which has no factory model.
         """
+        if isinstance(self.target, Path):
+            raise TypeError(f"The model '{self.id}' is an SBML file.")
         if isinstance(self.target, Model):
             value: object = self.target
         else:
@@ -264,8 +270,30 @@ _ENTRIES = [
     ),
 ]
 
+
+def imported(manifest: Path = importer.MANIFEST) -> list[LibraryModel]:
+    """Get the entries of the liver models imported from pkdb_models."""
+    entries = []
+    for entry in importer.manifest(manifest)["models"]:
+        model_id = entry["id"]
+        without = entry["removed"].get("reactions", [])
+        note = f" Without the feces ({', '.join(without)})." if without else ""
+        entries.append(
+            LibraryModel(
+                f"pkdb.{model_id}",
+                Kind.METABOLISM,
+                model_id.replace("_", " ").capitalize(),
+                f"{entry['name'].rstrip('.')}, imported from pkdb_models.{note}",
+                manifest.parent / f"{model_id}.xml",
+            )
+        )
+    return entries
+
+
 #: the library by the ids of its models
-LIBRARY: dict[str, LibraryModel] = {entry.id: entry for entry in _ENTRIES}
+LIBRARY: dict[str, LibraryModel] = {
+    entry.id: entry for entry in [*_ENTRIES, *imported()]
+}
 
 
 def instance_document(
@@ -279,6 +307,10 @@ def instance_document(
 
 def _create(entry: LibraryModel, args: dict[str, Any]) -> libsbml.SBMLDocument:
     """Create the document of a model and its arguments."""
+    if isinstance(entry.target, Path):
+        if args:
+            raise TypeError(f"The model '{entry.id}' takes no arguments.")
+        return libsbml.readSBMLFromFile(str(entry.target))
     model = entry.build(args)
     declare_calculated_parameters(model)
     return Document(model=model, sbml_level=3, sbml_version=2).create_sbml()

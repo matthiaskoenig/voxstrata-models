@@ -1,0 +1,2284 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:comp="http://www.sbml.org/sbml/level3/version1/comp/version1" xmlns:distrib="http://www.sbml.org/sbml/level3/version1/distrib/version1" level="3" version="2" comp:required="true" distrib:required="true">
+  <notes>
+    <body xmlns="http://www.w3.org/1999/xhtml">
+      <p>Created with <a href="https://github.com/matthiaskoenig/sbmlutils">https://github.com/matthiaskoenig/sbmlutils</a>.
+<a href="https://doi.org/10.5281/zenodo.5525390">
+        <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.5525390.svg" alt="DOI"/></a></p>
+      </body>
+    </notes>
+  <model metaid="meta_dextromethorphan_liver" id="dextromethorphan_liver" name="Dextromethorphan (DXM) liver model" substanceUnits="mmole" timeUnits="min" volumeUnits="litre" areaUnits="m2" lengthUnits="metre" extentUnits="mmole">
+    <notes>
+      <body xmlns="http://www.w3.org/1999/xhtml">
+        <h1>Liver model of the metabolism of dextromethorphan</h1>
+        <p>Dextromethorphan (DXM) is O-demethylated to dextrorphan (DXO) by CYP2D6,
+the pathway of the metabolizer phenotype, and by a CYP2D6-independent
+pathway (<code>DXMCYPX</code>, mainly CYP3A4 and CYP2C9), which carries the
+O-demethylation of poor metabolizers. Dextromethorphan and dextrorphan are
+N-demethylated by CYP3A4 to 3-methoxymorphinan and 3-hydroxymorphinan,
+which the model keeps as one lumped species (<code>mm</code>, free and conjugated), as
+the studies report them. Dextrorphan is glucuronidated (UGT2B15).</p>
+        <p>The rates are Michaelis-Menten kinetics; the hepatic concentrations are far
+below every Km, so the kinetics are linear and the data identify the
+intrinsic clearance <code>Vmax/Km * Vli</code> of a pathway: the Km are fixed at the
+values of human liver microsomes, the Vmax are the parameters of the fits.</p>
+        <p>The activity of CYP2D6 is the activity score of the diplotype
+(<code>cyp2d6_activity</code>) relative to two functional alleles
+(<code>cyp2d6_activity_ref</code>), times the factor <code>f_cyp2d6</code> of an inhibitor; the
+activity of CYP3A4 is <code>f_cyp3a4</code>. The factors are set by the experiments
+from the observed interaction and are never fitted.</p>
+        <p>The content of this model has been carefully created in a manual research effort.</p>
+        <h2>Terms of use</h2>
+        <p>Copyright © 2026 <a href="https://livermetabolism.com" title="Matthias König" target="_blank">Matthias König</a>.</p>
+        <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">
+          <img alt="Creative Commons License" style="border-width:0" src="https://mirrors.creativecommons.org/presskit/buttons/88x31/png/by-sa.png"/>
+        </a>
+        <br/>This work is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+<p>Redistribution and use of any part of this model, with or without modification, are permitted provided
+that the following conditions are met:</p>
+        <ul>
+          <li>Redistributions of this SBML file must retain the above copyright notice, this list of conditions and the following disclaimer.</li>
+          <li>Redistributions in a different form must reproduce the above copyright notice, this list of conditions
+and the following disclaimer in the documentation and/or other materials provided
+with the distribution.</li>
+        </ul>
+        <p>This model is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></body>
+      </notes>
+    <annotation>
+      <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+        <rdf:Description rdf:about="#meta_dextromethorphan_liver">
+          <dcterms:creator>
+            <rdf:Bag>
+              <rdf:li rdf:parseType="Resource">
+                <vCard4:hasName rdf:parseType="Resource">
+                  <vCard4:family-name>Grzegorzewski</vCard4:family-name>
+                  <vCard4:given-name>Jan</vCard4:given-name>
+                </vCard4:hasName>
+                <vCard4:hasEmail>janekG89@hotmail.de</vCard4:hasEmail>
+                <vCard4:organization-name>Humboldt-Universität zu Berlin, Institute for Theoretical Biology</vCard4:organization-name>
+              </rdf:li>
+              <rdf:li rdf:parseType="Resource">
+                <vCard4:hasName rdf:parseType="Resource">
+                  <vCard4:family-name>Brandhorst</vCard4:family-name>
+                  <vCard4:given-name>Janosch</vCard4:given-name>
+                </vCard4:hasName>
+                <vCard4:hasEmail>jbrandhorst1@googlemail.com</vCard4:hasEmail>
+                <vCard4:organization-name>Humboldt-Universität zu Berlin, Institute for Theoretical Biology</vCard4:organization-name>
+              </rdf:li>
+              <rdf:li rdf:parseType="Resource">
+                <vCard4:hasName rdf:parseType="Resource">
+                  <vCard4:family-name>König</vCard4:family-name>
+                  <vCard4:given-name>Matthias</vCard4:given-name>
+                </vCard4:hasName>
+                <vCard4:hasEmail>matthias.koenig@uni-luebeck.de</vCard4:hasEmail>
+                <vCard4:organization-name>University of Lübeck, Lübeck, Germany; University Hospital Schleswig-Holstein, Campus Lübeck, First Department of Medicine, Lübeck, Germany; Humboldt-Universität zu Berlin, Faculty of Life Sciences, Department of Biology, Institute of Theoretical Biology, Berlin, Germany</vCard4:organization-name>
+              </rdf:li>
+            </rdf:Bag>
+          </dcterms:creator>
+          <dcterms:created rdf:parseType="Resource">
+            <dcterms:W3CDTF>2026-12-11T22:05:08Z</dcterms:W3CDTF>
+          </dcterms:created>
+          <dcterms:modified rdf:parseType="Resource">
+            <dcterms:W3CDTF>2026-12-11T22:05:08Z</dcterms:W3CDTF>
+          </dcterms:modified>
+          <bqbiol:occursIn>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+              <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+            </rdf:Bag>
+          </bqbiol:occursIn>
+          <bqbiol:hasProperty>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C79371"/>
+              <rdf:li rdf:resource="https://identifiers.org/mamo:MAMO_0000046"/>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C15299"/>
+            </rdf:Bag>
+          </bqbiol:hasProperty>
+          <bqbiol:hasTaxon>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/taxonomy:9606"/>
+              <rdf:li rdf:resource="https://identifiers.org/snomedct:337915000"/>
+            </rdf:Bag>
+          </bqbiol:hasTaxon>
+        </rdf:Description>
+      </rdf:RDF>
+    </annotation>
+    <listOfUnitDefinitions>
+      <unitDefinition id="g_per_mole" name="g/mole">
+        <listOfUnits>
+          <unit kind="gram" exponent="1" scale="0" multiplier="1"/>
+          <unit kind="mole" exponent="-1" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="litre_per_min" name="litre/min">
+        <listOfUnits>
+          <unit kind="litre" exponent="1" scale="0" multiplier="1"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="l_per_ml" name="l/ml">
+        <listOfUnits>
+          <unit kind="litre" exponent="1" scale="0" multiplier="1"/>
+          <unit kind="litre" exponent="-1" scale="0" multiplier="0.001"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="m2" name="meter^2">
+        <listOfUnits>
+          <unit kind="metre" exponent="2" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mM" name="mmole/liter">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
+          <unit kind="litre" exponent="-1" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mg" name="mg">
+        <listOfUnits>
+          <unit kind="gram" exponent="1" scale="0" multiplier="0.001"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="microM" name="micromole/liter">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="0" multiplier="1e-06"/>
+          <unit kind="litre" exponent="-1" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="min" name="min">
+        <listOfUnits>
+          <unit kind="second" exponent="1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="min_per_hr" name="min/hr">
+        <listOfUnits>
+          <unit kind="second" exponent="1" scale="0" multiplier="60"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="3600"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="ml_per_min" name="ml/min">
+        <listOfUnits>
+          <unit kind="litre" exponent="1" scale="0" multiplier="0.001"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mmole" name="mmole">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mmole_per_min" name="mmole/min">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mmole_per_min_l" name="mmole/min/liter">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+          <unit kind="litre" exponent="-1" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="per_hr" name="1/hr">
+        <listOfUnits>
+          <unit kind="second" exponent="-1" scale="0" multiplier="3600"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="per_min" name="1/min">
+        <listOfUnits>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+    </listOfUnitDefinitions>
+    <listOfCompartments>
+      <compartment metaid="meta_Vli" sboTerm="SBO:0000290" id="Vli" name="liver" size="1.575" units="litre" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Overwritten by the whole-body model.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vli">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+      <compartment metaid="meta_Vmem" sboTerm="SBO:0000290" id="Vmem" name="plasma membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vmem">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C13735"/>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:63841"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0005886"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+    </listOfCompartments>
+    <listOfSpecies>
+      <species metaid="meta_dxm" sboTerm="SBO:0000247" id="dxm" name="dextromethorphan (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_dxm">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:4470"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C62022"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:MKXZASYAUGDDCJ-NJAFHUGGSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_dxo" sboTerm="SBO:0000247" id="dxo" name="dextrorphan (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_dxo">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:29133"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C171857"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:JAQUASYNZVUNQP-PVAVHDDUSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_dxo_glu" sboTerm="SBO:0000247" id="dxo_glu" name="dextrorphan glucuronide (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_dxo_glu">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:32645"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:24883428"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:YQAUTKINOXBFCA-DCWOAAMISA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species sboTerm="SBO:0000247" id="mm" name="N-demethylated morphinans (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+    </listOfSpecies>
+    <listOfParameters>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a0" name="*1 activity" value="1" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a1" name="*10 activity" value="0.25" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a2" name="*100 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a3" name="*101 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a4" name="*10x2 activity" value="0.5" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a5" name="*11 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a6" name="*114 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a7" name="*12 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a8" name="*120 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a9" name="*124 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a10" name="*129 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a11" name="*13 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a12" name="*14 activity" value="0.5" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a13" name="*15 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a14" name="*17 activity" value="0.5" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a15" name="*17x2 activity" value="1" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a16" name="*18 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a17" name="*19 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a18" name="*1x2 activity" value="2" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a19" name="*1x3 activity" value="3" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a20" name="*1x4 activity" value="4" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a21" name="*1x5 activity" value="5" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a22" name="*1x6 activity" value="6" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a23" name="*2 activity" value="1" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a24" name="*20 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a25" name="*21 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a26" name="*27 activity" value="1" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a27" name="*29 activity" value="0.5" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a28" name="*29x2 activity" value="1" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a29" name="*2x2 activity" value="2" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a30" name="*2x3 activity" value="3" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a31" name="*2x4 activity" value="4" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a32" name="*2x5 activity" value="5" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a33" name="*2x6 activity" value="6" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a34" name="*3 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a35" name="*31 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a36" name="*33 activity" value="1" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a37" name="*34 activity" value="1" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a38" name="*35 activity" value="1" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a39" name="*35x2 activity" value="2" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a40" name="*36 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a41" name="*36x2 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a42" name="*38 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a43" name="*39 activity" value="1" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a44" name="*3x2 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a45" name="*4 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a46" name="*40 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a47" name="*41 activity" value="0.5" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a48" name="*41x2 activity" value="1" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a49" name="*41x3 activity" value="1.5" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a50" name="*42 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a51" name="*44 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a52" name="*45 activity" value="1" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a53" name="*45x2 activity" value="2" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a54" name="*46 activity" value="1" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a55" name="*47 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a56" name="*48 activity" value="1" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a57" name="*49 activity" value="0.5" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a58" name="*4x2 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a59" name="*4x3 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a60" name="*4x4 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a61" name="*4x5 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a62" name="*5 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a63" name="*50 activity" value="0.5" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a64" name="*51 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a65" name="*53 activity" value="1" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a66" name="*54 activity" value="0.5" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a67" name="*55 activity" value="0.5" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a68" name="*56 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a69" name="*57 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a70" name="*59 activity" value="0.5" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a71" name="*6 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a72" name="*60 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a73" name="*62 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a74" name="*68 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a75" name="*69 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a76" name="*6x2 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a77" name="*7 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a78" name="*8 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a79" name="*81 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a80" name="*9 activity" value="0.5" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a81" name="*92 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a82" name="*96 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a83" name="*99 activity" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_a84" name="*9x2 activity" value="1" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_ac" name="custom allele activity" value="1" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000389" id="cyp2d6_allele1" name="allele 1" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000389" id="cyp2d6_allele2" name="allele 2" value="0" units="dimensionless" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_activity1" name="activity of allele 1" value="NaN" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_activity2" name="activity of allele 2" value="NaN" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_activity" name="activity of CYP2D6 diplotype" units="dimensionless" constant="false"/>
+      <parameter sboTerm="SBO:0000002" id="f_cyp2d6" name="activity of CYP2D6" value="1" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Activity of CYP2D6 relative to the reference (1.0, no interacting
+drug), set by the experiments for an interaction, never fitted. The
+activity of CYP2D6 of a diplotype is the activity score
+<code>cyp2d6_activity</code> of the CYP2D6 submodel, which this factor multiplies.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000002" id="f_cyp3a4" name="activity of CYP3A4" value="1" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Activity of CYP3A4 relative to the reference (1.0, no interacting
+drug), set by the experiments for an interaction, never fitted. The
+activity of CYP2D6 of a diplotype is the activity score
+<code>cyp2d6_activity</code> of the CYP2D6 submodel, which this factor multiplies.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000002" id="f_ugt2b15" name="activity of UGT2B15" value="1" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Activity of UGT2B15 relative to the reference (1.0, no interacting
+drug), set by the experiments for an interaction, never fitted. The
+activity of CYP2D6 of a diplotype is the activity score
+<code>cyp2d6_activity</code> of the CYP2D6 submodel, which this factor multiplies.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000002" id="cyp2d6_activity_ref" name="reference CYP2D6 activity score" value="2" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The activity score of a diplotype of two fully functional alleles
+(*1/*1), at which the maximal rate <code>DXMCYP2D6_Vmax</code> is given: the rate
+of the O-demethylation by CYP2D6 scales linearly with
+<code>cyp2d6_activity/cyp2d6_activity_ref</code>.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000186" id="DXMCYP2D6_Vmax" name="Vmax DXMCYP2D6" value="0.00212007175522606" units="mmole_per_min_l" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Maximal rate per liver volume.</p>
+          </body>
+        </notes>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261211_210103__7f2a5">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__DXMCYP2D6_Vmax</code> is the result of the fit <code>PK_20261211_210103__7f2a5</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261211_210103__7f2a5</code> |
+| record | <code>PK_20261211_210103__7f2a5/</code> |
+| cost | -9959.11 |
+| data points | 2158 |
+| value | 0.00212007 mmol/min/l |
+| bounds | [0.0001, 1] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.00158715, 0.00284655] |
+| Fisher confidence interval | [0.00163728, 0.00274522] |
+| distribution of the draws | <code>lognormal(-6.156305344066262, 0.1490249261020576, 0.0001, 1.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.00158715162655395" distrib:valueUpper="0.00284655062935539"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.000279521629269439" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 6.15630534406626 </cn>
+                  </apply>
+                  <cn> 0.149024926102058 </cn>
+                  <cn> 0.0001 </cn>
+                  <cn> 1 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000027" id="DXMCYP2D6_Km_dxm" name="Km DXMCYP2D6" value="0.004" units="mM" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Of the order of the values of human liver microsomes, fixed: the hepatic concentrations are far below it, the kinetics are linear.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000186" id="DXMCYPX_Vmax" name="Vmax DXMCYPX" value="0.000560517521569233" units="mmole_per_min_l" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Maximal rate per liver volume.</p>
+          </body>
+        </notes>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261211_210103__7f2a5">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__DXMCYPX_Vmax</code> is the result of the fit <code>PK_20261211_210103__7f2a5</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261211_210103__7f2a5</code> |
+| record | <code>PK_20261211_210103__7f2a5/</code> |
+| cost | -9959.11 |
+| data points | 2158 |
+| value | 0.000560518 mmol/min/l |
+| bounds | [1e-06, 0.01] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.000433868, 0.000732892] |
+| Fisher confidence interval | [0.0004408, 0.00071275] |
+| distribution of the draws | <code>lognormal(-7.48665005533543, 0.1337419320976384, 1e-06, 0.01)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.000433867757920402" distrib:valueUpper="0.000732892125583191"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="6.87132639479661e-05" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 7.48665005533543 </cn>
+                  </apply>
+                  <cn> 0.133741932097638 </cn>
+                  <cn type="e-notation"> 1 <sep/> -6 </cn>
+                  <cn> 0.01 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000027" id="DXMCYPX_Km_dxm" name="Km DXMCYPX" value="0.157" units="mM" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Of the order of the values of human liver microsomes, fixed: the hepatic concentrations are far below it, the kinetics are linear.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000186" id="DXMNDM_Vmax" name="Vmax DXMNDM" value="0.000535101955400866" units="mmole_per_min_l" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Maximal rate per liver volume.</p>
+          </body>
+        </notes>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261211_210103__7f2a5">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__DXMNDM_Vmax</code> is the result of the fit <code>PK_20261211_210103__7f2a5</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261211_210103__7f2a5</code> |
+| record | <code>PK_20261211_210103__7f2a5/</code> |
+| cost | -9959.11 |
+| data points | 2158 |
+| value | 0.000535102 mmol/min/l |
+| bounds | [1e-05, 1] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | non_identifiable_lower |
+| 95 % confidence interval | [1e-05, 0.00151697] (open sides at the bounds) |
+| Fisher confidence interval | [0.000113829, 0.00251548] |
+| distribution of the draws | <code>lognormal(-7.533053258381845, 0.5316502771163866, 1e-05, 1.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="1e-05" distrib:valueUpper="0.00151697378002353"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.000422563892183941" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 7.53305325838184 </cn>
+                  </apply>
+                  <cn> 0.531650277116387 </cn>
+                  <cn type="e-notation"> 1 <sep/> -5 </cn>
+                  <cn> 1 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000027" id="DXMNDM_Km_dxm" name="Km DXMNDM" value="0.7" units="mM" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Of the order of the values of human liver microsomes, fixed: the hepatic concentrations are far below it, the kinetics are linear.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000186" id="DXONDM_Vmax" name="Vmax DXONDM" value="0.484523127001708" units="mmole_per_min_l" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Maximal rate per liver volume.</p>
+          </body>
+        </notes>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261211_210103__7f2a5">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__DXONDM_Vmax</code> is the result of the fit <code>PK_20261211_210103__7f2a5</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261211_210103__7f2a5</code> |
+| record | <code>PK_20261211_210103__7f2a5/</code> |
+| cost | -9959.11 |
+| data points | 2158 |
+| value | 0.484523 mmol/min/l |
+| bounds | [0.001, 50] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.372915, 0.701291] |
+| Fisher confidence interval | [0.377689, 0.621577] |
+| distribution of the draws | <code>lognormal(-0.7245901150408804, 0.16111813510756073, 0.001, 50.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.37291547289462" distrib:valueUpper="0.701291239647024"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.0615786974531487" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 0.72459011504088 </cn>
+                  </apply>
+                  <cn> 0.161118135107561 </cn>
+                  <cn> 0.001 </cn>
+                  <cn> 50 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000027" id="DXONDM_Km_dxo" name="Km DXONDM" value="0.72" units="mM" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Of the order of the values of human liver microsomes, fixed: the hepatic concentrations are far below it, the kinetics are linear.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000186" id="DXOUGT_Vmax" name="Vmax DXOUGT" value="0.309786674750414" units="mmole_per_min_l" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Maximal rate per liver volume.</p>
+          </body>
+        </notes>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261211_210103__7f2a5">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__DXOUGT_Vmax</code> is the result of the fit <code>PK_20261211_210103__7f2a5</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261211_210103__7f2a5</code> |
+| record | <code>PK_20261211_210103__7f2a5/</code> |
+| cost | -9959.11 |
+| data points | 2158 |
+| value | 0.309787 mmol/min/l |
+| bounds | [0.01, 100] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.252755, 0.372966] |
+| Fisher confidence interval | [0.265599, 0.361326] |
+| distribution of the draws | <code>lognormal(-1.1718713643504646, 0.09925355840571312, 0.01, 100.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.252754685971907" distrib:valueUpper="0.372965602652703"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.0243246135376201" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 1.17187136435046 </cn>
+                  </apply>
+                  <cn> 0.0992535584057131 </cn>
+                  <cn> 0.01 </cn>
+                  <cn> 100 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000027" id="DXOUGT_Km_dxo" name="Km DXOUGT" value="0.69" units="mM" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Of the order of the values of human liver microsomes, fixed: the hepatic concentrations are far below it, the kinetics are linear.</p>
+          </body>
+        </notes>
+      </parameter>
+    </listOfParameters>
+    <listOfRules>
+      <assignmentRule name="activity of allele 1" variable="cyp2d6_activity1">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <piecewise>
+            <piece>
+              <apply>
+                <divide/>
+                <ci> cyp2d6_ac </ci>
+                <cn sbml:units="dimensionless" type="integer"> 2 </cn>
+              </apply>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <apply>
+                  <minus/>
+                  <cn type="integer"> 1 </cn>
+                </apply>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a0 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 0 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a1 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 1 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a2 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 2 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a3 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 3 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a4 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 4 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a5 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 5 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a6 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 6 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a7 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 7 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a8 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 8 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a9 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 9 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a10 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 10 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a11 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 11 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a12 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 12 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a13 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 13 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a14 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 14 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a15 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 15 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a16 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 16 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a17 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 17 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a18 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 18 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a19 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 19 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a20 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 20 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a21 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 21 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a22 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 22 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a23 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 23 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a24 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 24 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a25 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 25 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a26 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 26 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a27 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 27 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a28 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 28 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a29 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 29 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a30 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 30 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a31 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 31 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a32 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 32 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a33 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 33 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a34 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 34 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a35 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 35 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a36 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 36 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a37 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 37 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a38 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 38 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a39 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 39 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a40 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 40 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a41 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 41 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a42 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 42 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a43 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 43 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a44 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 44 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a45 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 45 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a46 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 46 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a47 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 47 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a48 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 48 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a49 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 49 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a50 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 50 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a51 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 51 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a52 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 52 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a53 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 53 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a54 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 54 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a55 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 55 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a56 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 56 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a57 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 57 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a58 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 58 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a59 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 59 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a60 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 60 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a61 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 61 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a62 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 62 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a63 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 63 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a64 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 64 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a65 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 65 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a66 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 66 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a67 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 67 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a68 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 68 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a69 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 69 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a70 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 70 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a71 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 71 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a72 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 72 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a73 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 73 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a74 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 74 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a75 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 75 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a76 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 76 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a77 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 77 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a78 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 78 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a79 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 79 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a80 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 80 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a81 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 81 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a82 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 82 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a83 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 83 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a84 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele1 </ci>
+                <cn type="integer"> 84 </cn>
+              </apply>
+            </piece>
+            <otherwise>
+              <apply>
+                <divide/>
+                <ci> cyp2d6_ac </ci>
+                <cn sbml:units="dimensionless" type="integer"> 2 </cn>
+              </apply>
+            </otherwise>
+          </piecewise>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="activity of allele 2" variable="cyp2d6_activity2">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <piecewise>
+            <piece>
+              <apply>
+                <divide/>
+                <ci> cyp2d6_ac </ci>
+                <cn sbml:units="dimensionless" type="integer"> 2 </cn>
+              </apply>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <apply>
+                  <minus/>
+                  <cn type="integer"> 1 </cn>
+                </apply>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a0 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 0 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a1 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 1 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a2 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 2 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a3 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 3 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a4 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 4 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a5 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 5 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a6 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 6 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a7 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 7 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a8 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 8 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a9 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 9 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a10 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 10 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a11 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 11 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a12 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 12 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a13 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 13 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a14 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 14 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a15 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 15 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a16 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 16 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a17 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 17 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a18 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 18 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a19 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 19 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a20 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 20 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a21 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 21 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a22 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 22 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a23 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 23 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a24 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 24 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a25 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 25 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a26 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 26 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a27 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 27 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a28 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 28 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a29 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 29 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a30 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 30 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a31 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 31 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a32 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 32 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a33 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 33 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a34 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 34 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a35 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 35 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a36 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 36 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a37 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 37 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a38 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 38 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a39 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 39 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a40 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 40 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a41 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 41 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a42 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 42 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a43 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 43 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a44 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 44 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a45 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 45 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a46 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 46 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a47 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 47 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a48 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 48 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a49 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 49 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a50 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 50 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a51 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 51 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a52 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 52 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a53 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 53 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a54 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 54 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a55 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 55 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a56 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 56 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a57 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 57 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a58 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 58 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a59 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 59 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a60 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 60 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a61 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 61 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a62 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 62 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a63 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 63 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a64 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 64 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a65 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 65 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a66 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 66 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a67 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 67 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a68 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 68 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a69 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 69 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a70 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 70 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a71 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 71 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a72 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 72 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a73 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 73 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a74 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 74 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a75 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 75 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a76 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 76 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a77 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 77 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a78 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 78 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a79 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 79 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a80 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 80 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a81 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 81 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a82 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 82 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a83 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 83 </cn>
+              </apply>
+            </piece>
+            <piece>
+              <ci> cyp2d6_a84 </ci>
+              <apply>
+                <eq/>
+                <ci> cyp2d6_allele2 </ci>
+                <cn type="integer"> 84 </cn>
+              </apply>
+            </piece>
+            <otherwise>
+              <apply>
+                <divide/>
+                <ci> cyp2d6_ac </ci>
+                <cn sbml:units="dimensionless" type="integer"> 2 </cn>
+              </apply>
+            </otherwise>
+          </piecewise>
+        </math>
+      </assignmentRule>
+      <assignmentRule variable="cyp2d6_activity">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <plus/>
+            <ci> cyp2d6_activity1 </ci>
+            <ci> cyp2d6_activity2 </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+    </listOfRules>
+    <listOfReactions>
+      <reaction sboTerm="SBO:0000176" id="DXMCYP2D6" name="dextromethorphan -&gt; dextrorphan (CYP2D6)" reversible="false" compartment="Vli">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>O-demethylation of dextromethorphan to dextrorphan (CYP2D6), the pathway of the metabolizer phenotype: it is most of the clearance of extensive metabolizers and absent in poor metabolizers.</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="dxm" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="dxo" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <divide/>
+              <apply>
+                <times/>
+                <apply>
+                  <divide/>
+                  <apply>
+                    <times/>
+                    <ci> f_cyp2d6 </ci>
+                    <ci> cyp2d6_activity </ci>
+                  </apply>
+                  <ci> cyp2d6_activity_ref </ci>
+                </apply>
+                <ci> DXMCYP2D6_Vmax </ci>
+                <ci> Vli </ci>
+                <ci> dxm </ci>
+              </apply>
+              <apply>
+                <plus/>
+                <ci> DXMCYP2D6_Km_dxm </ci>
+                <ci> dxm </ci>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="DXMCYPX" name="dextromethorphan -&gt; dextrorphan (CYP3A4)" reversible="false" compartment="Vli">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>CYP2D6-independent O-demethylation of dextromethorphan to dextrorphan (CYP3A4, CYP2C9), the low affinity site of the microsomes; it forms the dextrorphan of poor metabolizers.</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="dxm" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="dxo" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <divide/>
+              <apply>
+                <times/>
+                <ci> f_cyp3a4 </ci>
+                <ci> DXMCYPX_Vmax </ci>
+                <ci> Vli </ci>
+                <ci> dxm </ci>
+              </apply>
+              <apply>
+                <plus/>
+                <ci> DXMCYPX_Km_dxm </ci>
+                <ci> dxm </ci>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="DXMNDM" name="dextromethorphan -&gt; N-demethylated morphinans (CYP3A4)" reversible="false" compartment="Vli">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>N-demethylation of dextromethorphan to 3-methoxymorphinan (CYP3A4), the main CYP2D6-independent clearance of dextromethorphan.</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="dxm" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="mm" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <divide/>
+              <apply>
+                <times/>
+                <ci> f_cyp3a4 </ci>
+                <ci> DXMNDM_Vmax </ci>
+                <ci> Vli </ci>
+                <ci> dxm </ci>
+              </apply>
+              <apply>
+                <plus/>
+                <ci> DXMNDM_Km_dxm </ci>
+                <ci> dxm </ci>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="DXONDM" name="dextrorphan -&gt; N-demethylated morphinans (CYP3A4)" reversible="false" compartment="Vli">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>N-demethylation of dextrorphan to 3-hydroxymorphinan (CYP3A4); 3-hydroxymorphinan is about 16 % of an oral dose in the urine of extensive metabolizers (Capon1996, Schadel1995).</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="dxo" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="mm" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <divide/>
+              <apply>
+                <times/>
+                <ci> f_cyp3a4 </ci>
+                <ci> DXONDM_Vmax </ci>
+                <ci> Vli </ci>
+                <ci> dxo </ci>
+              </apply>
+              <apply>
+                <plus/>
+                <ci> DXONDM_Km_dxo </ci>
+                <ci> dxo </ci>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="DXOUGT" name="dextrorphan -&gt; dextrorphan glucuronide (UGT2B15)" reversible="false" compartment="Vli">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Glucuronidation of dextrorphan (UGT2B15), the main route of the dextrorphan which is formed: about 96 % of the dextrorphan of the plasma is conjugated (Nagai1996).</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="dxo" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="dxo_glu" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <divide/>
+              <apply>
+                <times/>
+                <ci> f_ugt2b15 </ci>
+                <ci> DXOUGT_Vmax </ci>
+                <ci> Vli </ci>
+                <ci> dxo </ci>
+              </apply>
+              <apply>
+                <plus/>
+                <ci> DXOUGT_Km_dxo </ci>
+                <ci> dxo </ci>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+    </listOfReactions>
+    <comp:listOfPorts>
+      <comp:port metaid="Vli_port" sboTerm="SBO:0000599" id="Vli_port" name="Port of Vli" comp:idRef="Vli"/>
+      <comp:port metaid="dxm_port" sboTerm="SBO:0000599" id="dxm_port" name="Port of dxm" comp:idRef="dxm"/>
+      <comp:port metaid="dxo_port" sboTerm="SBO:0000599" id="dxo_port" name="Port of dxo" comp:idRef="dxo"/>
+      <comp:port metaid="dxo_glu_port" sboTerm="SBO:0000599" id="dxo_glu_port" name="Port of dxo_glu" comp:idRef="dxo_glu"/>
+      <comp:port metaid="mm_port" sboTerm="SBO:0000599" id="mm_port" name="Port of mm" comp:idRef="mm"/>
+    </comp:listOfPorts>
+  </model>
+</sbml>

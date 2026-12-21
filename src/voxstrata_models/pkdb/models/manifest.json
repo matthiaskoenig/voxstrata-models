@@ -1,0 +1,515 @@
+{
+  "format": "voxstrata.pkdb-import/1",
+  "revision": "49326277f1597586a77057bb7404a15a54040bd9",
+  "models": [
+    {
+      "id": "acetaminophen_liver",
+      "name": "Model for hepatic acetaminophen (paracetamol) metabolism.",
+      "source": "pkdb_models/models/acetaminophen/models/output/models/acetaminophen_liver.xml",
+      "sha256": "ff833470af7fc250eacedd7a12819a0cebc397c6ee65d2c593803440499ef6fa",
+      "removed": {},
+      "membranes": [
+        "Vmem"
+      ]
+    },
+    {
+      "id": "albuterol_liver",
+      "name": "Model for hepatic albuterol metabolism.",
+      "source": "pkdb_models/models/albuterol/models/output/models/albuterol_liver.xml",
+      "sha256": "77f84e415ea4a2b8066144103248374cac70023f105aad07fb4ad24e444ef534",
+      "removed": {},
+      "membranes": [
+        "Vmem"
+      ]
+    },
+    {
+      "id": "aliskiren_liver",
+      "name": "Model for hepatic aliskiren metabolism.",
+      "source": "pkdb_models/models/aliskiren/models/output/models/aliskiren_liver.xml",
+      "sha256": "6dd1bbfec8b866fc3dea15945ba9f773db219feab92a0fd2ff29d39483b7a981",
+      "removed": {
+        "compartments": [
+          "Vfeces"
+        ],
+        "species": [
+          "alm_feces"
+        ],
+        "reactions": [
+          "ALM"
+        ],
+        "parameters": [
+          "ALM_k",
+          "f_cyp3a4"
+        ],
+        "ports": [
+          "Vfeces_port",
+          "alm_feces_port"
+        ],
+        "clearance": [
+          "ALM"
+        ]
+      },
+      "membranes": [
+        "Vmem",
+        "Vapical"
+      ]
+    },
+    {
+      "id": "atorvastatin_liver",
+      "name": "Model for hepatic atorvastatin metabolism.",
+      "source": "pkdb_models/models/atorvastatin/models/output/models/atorvastatin_liver.xml",
+      "sha256": "96d4d43fd3e2dbdbc00f46c73f6eadf3df4e5239fa3f830d44538b259a076200",
+      "removed": {
+        "compartments": [
+          "Vfeces"
+        ],
+        "species": [
+          "Hyd2AtoAcid_feces",
+          "Hyd4AtoAcid_feces",
+          "ato_feces"
+        ],
+        "reactions": [
+          "Hyd2AtoAcidBEX",
+          "Hyd4AtoAcidBEX",
+          "atoBEX"
+        ],
+        "parameters": [
+          "ATOBEX_k",
+          "MBEX2_k",
+          "MBEX4_k"
+        ],
+        "ports": [
+          "Hyd2AtoAcid_feces_port",
+          "Hyd4AtoAcid_feces_port",
+          "Vfeces_port",
+          "ato_feces_port"
+        ],
+        "clearance": [
+          "Hyd2AtoAcidBEX",
+          "Hyd4AtoAcidBEX",
+          "atoBEX"
+        ]
+      },
+      "membranes": [
+        "Vmem",
+        "Vapical"
+      ]
+    },
+    {
+      "id": "caffeine_liver",
+      "name": "Model for hepatic caffeine metabolism.",
+      "source": "pkdb_models/models/caffeine/models/output/models/caffeine_liver.xml",
+      "sha256": "275abd001bd137f1317a0e8e6f69b66220a79817ac1c5d118acdfb70334b39f0",
+      "removed": {},
+      "membranes": [
+        "Vmem"
+      ]
+    },
+    {
+      "id": "canagliflozin_liver",
+      "name": "Model for hepatic canagliflozin metabolism.",
+      "source": "pkdb_models/models/canagliflozin/models/output/models/canagliflozin_liver.xml",
+      "sha256": "88f453d54c2e8c1c6a21dff7a32533e7d4cb408c3202b63c3df60392daf24c14",
+      "removed": {},
+      "membranes": [
+        "Vmem",
+        "Vapical"
+      ]
+    },
+    {
+      "id": "captopril_liver",
+      "name": "Model for captopril disulfide elimination in bile",
+      "source": "pkdb_models/models/captopril/models/output/models/captopril_liver.xml",
+      "sha256": "6bb063d3768d41363d840cb8ae99d3cfac2a673a9c8738e648320bdfcb5d4c8e",
+      "removed": {},
+      "membranes": [
+        "Vbaso",
+        "Vapical"
+      ]
+    },
+    {
+      "id": "chlorzoxazone_liver",
+      "name": "Model for chlorzoxazone elimination in the liver",
+      "source": "pkdb_models/models/chlorzoxazone/models/output/models/chlorzoxazone_liver.xml",
+      "sha256": "54199adbd92c488a30acc08c95ea15acc7d89c1cfb0ba2bbc56345aff6301d00",
+      "removed": {},
+      "membranes": []
+    },
+    {
+      "id": "codeine_liver",
+      "name": "Model for the hepatic metabolism of codeine and morphine.",
+      "source": "pkdb_models/models/codeine/models/output/models/codeine_liver.xml",
+      "sha256": "9dc556604224a6bc6ea5aadd8f1b423342536312b8f727482757548a5c3d1cd4",
+      "removed": {},
+      "membranes": [
+        "Vmem"
+      ]
+    },
+    {
+      "id": "dapagliflozin_liver",
+      "name": "Model for the hepatic metabolism of dapagliflozin.",
+      "source": "pkdb_models/models/dapagliflozin/models/output/models/dapagliflozin_liver.xml",
+      "sha256": "e60cb4464a44cb173f26c08ed8d49dfaaed997f28284f50c4c07054aba1c2965",
+      "removed": {},
+      "membranes": []
+    },
+    {
+      "id": "dextromethorphan_liver",
+      "name": "Dextromethorphan (DXM) liver model",
+      "source": "pkdb_models/models/dextromethorphan/models/output/models/dextromethorphan_liver.xml",
+      "sha256": "ee7e723ed323b4fc8673062b4a30bc7ce46d4f3c8433e63123ab549375c9f82f",
+      "removed": {},
+      "membranes": [
+        "Vmem"
+      ]
+    },
+    {
+      "id": "diazepam_liver",
+      "name": "Model for hepatic diazepam metabolism.",
+      "source": "pkdb_models/models/diazepam/models/output/models/diazepam_liver.xml",
+      "sha256": "6fb5105386e56ff59ea5b05ad4464c839c03b87e7429ae8aa05130fd703ec6d4",
+      "removed": {
+        "compartments": [
+          "Vfeces"
+        ],
+        "species": [
+          "oxazglu_feces"
+        ],
+        "reactions": [
+          "OXAZGLUBI"
+        ],
+        "ports": [
+          "Vfeces_port",
+          "oxazglu_feces_port"
+        ],
+        "clearance": [
+          "OXAZGLUBI"
+        ]
+      },
+      "membranes": []
+    },
+    {
+      "id": "edoxaban_liver",
+      "name": "Model for hepatic edoxaban metabolism.",
+      "source": "pkdb_models/models/edoxaban/models/output/models/edoxaban_liver.xml",
+      "sha256": "17a7f4a5d640c92d4917ae720eab87bc7384d30da5965a50cad0050d1df7ef79",
+      "removed": {
+        "compartments": [
+          "Vfeces"
+        ],
+        "species": [
+          "edo_feces"
+        ],
+        "reactions": [
+          "EDOEXBI"
+        ],
+        "parameters": [
+          "EDOEXBI_k",
+          "f_pgp"
+        ],
+        "ports": [
+          "Vfeces_port",
+          "edo_feces_port",
+          "f_pgp_port"
+        ],
+        "clearance": [
+          "EDOEXBI"
+        ]
+      },
+      "membranes": [
+        "Vmem"
+      ]
+    },
+    {
+      "id": "ee_lng_liver",
+      "name": "Model for the hepatic metabolism of ethinylestradiol and levonorgestrel",
+      "source": "pkdb_models/models/ethinylestradiol/models/output/models/ee_lng_liver.xml",
+      "sha256": "2d2496e3e9ea34755e10460f9bd14f6ff12696ad8a08d79b0ff26a5976bc1e9a",
+      "removed": {
+        "compartments": [
+          "Vfeces"
+        ],
+        "species": [
+          "eem_feces",
+          "lngm_feces"
+        ],
+        "reactions": [
+          "EEMBEX",
+          "LNGMBEX"
+        ],
+        "parameters": [
+          "EEMBEX_k",
+          "LNGMBEX_k"
+        ],
+        "ports": [
+          "Vfeces_port",
+          "eem_feces_port",
+          "lngm_feces_port"
+        ],
+        "clearance": [
+          "EEMBEX",
+          "LNGMBEX"
+        ]
+      },
+      "membranes": []
+    },
+    {
+      "id": "empagliflozin_liver",
+      "name": "Model for the hepatic metabolism of empagliflozin.",
+      "source": "pkdb_models/models/empagliflozin/models/output/models/empagliflozin_liver.xml",
+      "sha256": "1f6fbc5a8c8d7b0c33c958498b6b94b7c1181ccf4ca7ed28ef9b37d8cb337049",
+      "removed": {},
+      "membranes": []
+    },
+    {
+      "id": "enalapril_liver",
+      "name": "Model for hepatic enalapril metabolism.",
+      "source": "pkdb_models/models/enalapril/models/output/models/enalapril_liver.xml",
+      "sha256": "48bbd9d28816a7972eb2a877a6a94a4cec0e9d9e16fd3d4e4c8dde1c0545f3cb",
+      "removed": {},
+      "membranes": [
+        "Vmem"
+      ]
+    },
+    {
+      "id": "gdeobdtpa_liver",
+      "name": "Model for Gd-EOB-DTPA elimination in the liver",
+      "source": "pkdb_models/models/gdeobdtpa/models/output/models/gdeobdtpa_liver.xml",
+      "sha256": "24b8a6f2b9d0b9bc83ace73c131abe09837ecb6fc1958dd0dc563dcf7a10a48d",
+      "removed": {},
+      "membranes": [
+        "Vbaso",
+        "Vapical"
+      ]
+    },
+    {
+      "id": "glucose_liver",
+      "name": "Koenig Human Glucose Metabolism",
+      "source": "pkdb_models/models/glucose/models/output/models/glucose_liver.xml",
+      "sha256": "445d8a8540bb9914d275c54e618d035a99d61df4417e4d45d1e79a5d99a11df1",
+      "removed": {},
+      "membranes": []
+    },
+    {
+      "id": "icg_liver",
+      "name": "model for icg elimination by the liver",
+      "source": "pkdb_models/models/icg/models/output/models/icg_liver.xml",
+      "sha256": "52ebdd722b1a48545b057fa1d4daf16de3027e9a3ac8c25627ae94b39e367209",
+      "removed": {
+        "compartments": [
+          "Vfeces"
+        ],
+        "species": [
+          "icg_feces"
+        ],
+        "reactions": [
+          "ICGLI2BI"
+        ],
+        "parameters": [
+          "ICGLI2BI_k"
+        ],
+        "ports": [
+          "Vfeces_port",
+          "icg_feces_port"
+        ]
+      },
+      "membranes": []
+    },
+    {
+      "id": "limax_liver",
+      "name": "LiMAx liver model",
+      "source": "pkdb_models/models/limax/models/output/models/limax_liver.xml",
+      "sha256": "6dcf121155fc9928c978ef1f2df1cf76aabc071050c4991b8233891b7e83e1e3",
+      "removed": {},
+      "membranes": []
+    },
+    {
+      "id": "losartan_liver",
+      "name": "Model for hepatic losartan metabolism.",
+      "source": "pkdb_models/models/losartan/models/output/models/losartan_liver.xml",
+      "sha256": "18bb49df4a4d756f0280b60c188eaae136c4bc27df8b285943e8474337f88ba9",
+      "removed": {},
+      "membranes": [
+        "Vmem",
+        "Vapical"
+      ]
+    },
+    {
+      "id": "metoprolol_liver",
+      "name": "Metoprolol liver model",
+      "source": "pkdb_models/models/metoprolol/models/output/models/metoprolol_liver.xml",
+      "sha256": "a190cac1ab02a5c4327511061428aabf987d1f1f0eeec1de6c8ff8570fa838db",
+      "removed": {},
+      "membranes": []
+    },
+    {
+      "id": "midazolam_liver",
+      "name": "Model for the hepatic metabolism of midazolam",
+      "source": "pkdb_models/models/midazolam/models/output/models/midazolam_liver.xml",
+      "sha256": "b20119af0854ccfd3edb2fd7d69cbf461f76778564d83e2c61929008943a5042",
+      "removed": {},
+      "membranes": [
+        "Vmem"
+      ]
+    },
+    {
+      "id": "montelukast_liver",
+      "name": "Model for hepatic montelukast metabolism.",
+      "source": "pkdb_models/models/montelukast/models/output/models/montelukast_liver.xml",
+      "sha256": "501667d80ff671da676b7cb10af0eac3272d92b321de4c4d6cb2db6c00385193",
+      "removed": {},
+      "membranes": [
+        "Vmem"
+      ]
+    },
+    {
+      "id": "morphine_liver",
+      "name": "Model for the hepatic metabolism of morphine.",
+      "source": "pkdb_models/models/morphine/models/output/models/morphine_liver.xml",
+      "sha256": "664979df1d86f966c9f84d5dd7b9e18d8b5e0043007a81927985453cb2b52041",
+      "removed": {},
+      "membranes": [
+        "Vmem",
+        "Vapical"
+      ]
+    },
+    {
+      "id": "omeprazole_liver",
+      "name": "Model for omeprazole metabolism in the liver",
+      "source": "pkdb_models/models/omeprazole/models/output/models/omeprazole_liver.xml",
+      "sha256": "42a6b7f2e004ed36b7eda7faba91997c11b01c5e8bd7e888c69ea1a67b372e6b",
+      "removed": {},
+      "membranes": []
+    },
+    {
+      "id": "pravastatin_liver_all",
+      "name": "Model for pravastatin and cholesterol metabolism in the liver",
+      "source": "pkdb_models/models/pravastatin/models/output/models/pravastatin_liver_all.xml",
+      "sha256": "b7b7dfbeb4020215f538332b9874ab2911028fd3329a8df52ad07e52cadd7634",
+      "removed": {},
+      "membranes": []
+    },
+    {
+      "id": "pravastatin_liver_cholesterol",
+      "name": "Model for cholesterol metabolism in the liver",
+      "source": "pkdb_models/models/pravastatin/models/output/models/pravastatin_liver_cholesterol.xml",
+      "sha256": "9f2759afa36cf4f14ce4cbd61d44adacc59f3e9e4b148aaf7a4926774cd91750",
+      "removed": {},
+      "membranes": []
+    },
+    {
+      "id": "pravastatin_liver_pravastatin",
+      "name": "Model for pravastatin elimination in the liver",
+      "source": "pkdb_models/models/pravastatin/models/output/models/pravastatin_liver_pravastatin.xml",
+      "sha256": "dfa4ccceb75666397c39fcf3c8ff382daea63118eb98a62d0d846ee2c490eda2",
+      "removed": {},
+      "membranes": []
+    },
+    {
+      "id": "ramipril_liver",
+      "name": "Model for hepatic ramipril metabolism.",
+      "source": "pkdb_models/models/ramipril/models/output/models/ramipril_liver.xml",
+      "sha256": "5d0d2f3836c9dc20ccfe0b4f52b367e4dba3d64f6be38c2f00b8c702efa2dead",
+      "removed": {},
+      "membranes": [
+        "Vmem"
+      ]
+    },
+    {
+      "id": "regorafenib_liver",
+      "name": "Model for hepatic regorafenib metabolism.",
+      "source": "pkdb_models/models/regorafenib/models/output/models/regorafenib_liver.xml",
+      "sha256": "deb38371aaa30175e252fc00af40712bbba2f6ec85bb02868c0719ba99f84dc3",
+      "removed": {},
+      "membranes": []
+    },
+    {
+      "id": "rivaroxaban_liver",
+      "name": "Model for hepatic rivaroxaban metabolism.",
+      "source": "pkdb_models/models/rivaroxaban/models/output/models/rivaroxaban_liver.xml",
+      "sha256": "30f0af416ab0226d61bfa9fccb47299b061f4d1c79278d7420e6c3bfc8266b76",
+      "removed": {},
+      "membranes": [
+        "Vmem"
+      ]
+    },
+    {
+      "id": "semaglutide_liver",
+      "name": "Model for the hepatic metabolism of SNAC",
+      "source": "pkdb_models/models/semaglutide/models/output/models/semaglutide_liver.xml",
+      "sha256": "b31565c29b805b66bdb4f54d47948758bf64f4a9781f29b44203284cf0da0993",
+      "removed": {},
+      "membranes": []
+    },
+    {
+      "id": "simvastatin_liver",
+      "name": "Model for simvastatin and cholesterol metabolism in the liver",
+      "source": "pkdb_models/models/simvastatin/models/output/models/simvastatin_liver.xml",
+      "sha256": "ad473ba166861e759a208bd2ce69ded381efa6fdaa5f0aeb45064f212abef6ba",
+      "removed": {},
+      "membranes": [
+        "Vapical"
+      ]
+    },
+    {
+      "id": "simvastatin_liver_base",
+      "name": "Model for base liver elements",
+      "source": "pkdb_models/models/simvastatin/models/output/models/simvastatin_liver_base.xml",
+      "sha256": "70720bfd87bfa42c7b495f3d8be21cda6e2e9d7fa4df4b1e019f456cd35de489",
+      "removed": {},
+      "membranes": [
+        "Vapical"
+      ]
+    },
+    {
+      "id": "simvastatin_liver_cholesterol",
+      "name": "Model for cholesterol metabolism in the liver",
+      "source": "pkdb_models/models/simvastatin/models/output/models/simvastatin_liver_cholesterol.xml",
+      "sha256": "acc28614e95f9d450c3b3cd8a016b7696953df742bd1e1b82f0ea45f68bc3847",
+      "removed": {},
+      "membranes": [
+        "Vapical"
+      ]
+    },
+    {
+      "id": "simvastatin_liver_simvastatin",
+      "name": "Model for simvastatin metabolism in the liver",
+      "source": "pkdb_models/models/simvastatin/models/output/models/simvastatin_liver_simvastatin.xml",
+      "sha256": "38b7013cb7497c91e9b98a598a528511ec7020d5802c98334099d5f0b9b35cb5",
+      "removed": {},
+      "membranes": [
+        "Vapical"
+      ]
+    },
+    {
+      "id": "sorafenib_liver",
+      "name": "Model for hepatic sorafenib metabolism.",
+      "source": "pkdb_models/models/sorafenib/models/output/models/sorafenib_liver.xml",
+      "sha256": "e722dfa48f5d78f18312ce292b24786c0a5e211bbfd6496a577fd63416eeae74",
+      "removed": {},
+      "membranes": [
+        "Vbaso",
+        "Vapical"
+      ]
+    },
+    {
+      "id": "talinolol_liver",
+      "name": "Model for talinolol elimination in the liver",
+      "source": "pkdb_models/models/talinolol/models/output/models/talinolol_liver.xml",
+      "sha256": "f5f75a05d0724984e5dc2640a8e82c956eed855a1495f3dc1d1a3905a660c9c6",
+      "removed": {},
+      "membranes": [
+        "Vbaso",
+        "Vapical"
+      ]
+    },
+    {
+      "id": "tirzepatide_liver",
+      "name": "Model for the biliary excretion of the tirzepatide metabolites.",
+      "source": "pkdb_models/models/tirzepatide/models/output/models/tirzepatide_liver.xml",
+      "sha256": "9e3566043b1412481090f61de04d4bdefe1cefce29ed53e235bddacf384338ca",
+      "removed": {},
+      "membranes": []
+    }
+  ]
+}

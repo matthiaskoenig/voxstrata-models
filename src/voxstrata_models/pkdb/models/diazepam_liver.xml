@@ -1,0 +1,679 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:comp="http://www.sbml.org/sbml/level3/version1/comp/version1" xmlns:distrib="http://www.sbml.org/sbml/level3/version1/distrib/version1" level="3" version="2" comp:required="true" distrib:required="true">
+  <notes>
+    <body xmlns="http://www.w3.org/1999/xhtml">
+      <p>Created with <a href="https://github.com/matthiaskoenig/sbmlutils">https://github.com/matthiaskoenig/sbmlutils</a>.
+<a href="https://doi.org/10.5281/zenodo.5525390">
+        <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.5525390.svg" alt="DOI"/></a></p>
+      </body>
+    </notes>
+  <model id="diazepam_liver" name="Model for hepatic diazepam metabolism." substanceUnits="mmole" timeUnits="min" volumeUnits="litre" areaUnits="m2" lengthUnits="m" extentUnits="mmole">
+    <notes>
+      <body xmlns="http://www.w3.org/1999/xhtml">
+        <h1>Diazepam liver model</h1>
+        <p>Hepatic metabolism of diazepam to nordazepam (CYP2C19, CYP3A4) and
+temazepam (CYP3A4, CYP2C19), of nordazepam to oxazepam (CYP3A4, CYP2C19)
+and the glucuronidation of oxazepam. The activities of CYP2C19
+(<code>f_cyp2c19</code>) and CYP3A4 (<code>f_cyp3a4</code>) describe the genotype and the
+interactions.</p>
+        <p>The content of this model has been carefully created in a manual research effort.</p>
+        <h2>Terms of use</h2>
+        <p>Copyright © 2026 <a href="https://livermetabolism.com" title="Matthias König" target="_blank">Matthias König</a>.</p>
+        <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">
+          <img alt="Creative Commons License" style="border-width:0" src="https://mirrors.creativecommons.org/presskit/buttons/88x31/png/by-sa.png"/>
+        </a>
+        <br/>This work is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+<p>Redistribution and use of any part of this model, with or without modification, are permitted provided
+that the following conditions are met:</p>
+        <ul>
+          <li>Redistributions of this SBML file must retain the above copyright notice, this list of conditions and the following disclaimer.</li>
+          <li>Redistributions in a different form must reproduce the above copyright notice, this list of conditions
+and the following disclaimer in the documentation and/or other materials provided
+with the distribution.</li>
+        </ul>
+        <p>This model is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></body>
+      </notes>
+    <listOfUnitDefinitions>
+      <unitDefinition id="mmole" name="mmole">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="min" name="min">
+        <listOfUnits>
+          <unit kind="second" exponent="1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="m" name="meter">
+        <listOfUnits>
+          <unit kind="metre" exponent="1" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="m2" name="meter^2">
+        <listOfUnits>
+          <unit kind="metre" exponent="2" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mM" name="mmole/liter">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
+          <unit kind="litre" exponent="-1" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mmole_per_min" name="mmole/min">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="litre_per_min" name="liter/min">
+        <listOfUnits>
+          <unit kind="litre" exponent="1" scale="0" multiplier="1"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="per_min" name="1/min">
+        <listOfUnits>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+    </listOfUnitDefinitions>
+    <listOfCompartments>
+      <compartment sboTerm="SBO:0000290" id="Vext" name="liver blood" size="1" units="litre" constant="true"/>
+      <compartment sboTerm="SBO:0000290" id="Vli" name="liver" size="1.5" units="litre" constant="true"/>
+      <compartment sboTerm="SBO:0000290" id="Vurine" name="urine" size="1" units="litre" constant="true"/>
+    </listOfCompartments>
+    <listOfSpecies>
+      <species sboTerm="SBO:0000247" id="diaz_ext" name="diazepam (liver blood)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species sboTerm="SBO:0000247" id="dmdiaz_ext" name="nordazepam (desmethyldiazepam) (liver blood)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species sboTerm="SBO:0000247" id="oxaz_ext" name="oxazepam (liver blood)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species sboTerm="SBO:0000247" id="oxazglu_ext" name="oxazepam glucuronide (liver blood)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species sboTerm="SBO:0000247" id="diaz" name="diazepam (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species sboTerm="SBO:0000247" id="dmdiaz" name="nordazepam (desmethyldiazepam) (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species sboTerm="SBO:0000247" id="oxaz" name="oxazepam (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species sboTerm="SBO:0000247" id="oxazglu" name="oxazepam glucuronide (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species sboTerm="SBO:0000247" id="tem" name="temazepam (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species sboTerm="SBO:0000247" id="temglu_urine" name="temazepam glucuronide (urine)" compartment="Vurine" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
+    </listOfSpecies>
+    <listOfParameters>
+      <parameter sboTerm="SBO:0000002" id="f_cyp2c19" name="activity of CYP2C19" value="1" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Activity of CYP2C19 relative to an extensive metabolizer (*1/*1):
+1 extensive metabolizer, 0 poor metabolizer (*2/*2, *2/*3); below 1
+an inhibition (e.g. fluvoxamine, oral contraceptives), above 1 an
+induction (e.g. carbamazepine).</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000002" id="f_cyp3a4" name="activity of CYP3A4" value="1" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Activity of CYP3A4 relative to normal: below 1 an inhibition (e.g.
+diltiazem), above 1 an induction (e.g. carbamazepine, antipyrine).</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000002" id="DIAZDM_f2c19" name="fraction of the diazepam demethylation by CYP2C19" value="0.6" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The share of CYP2C19 in the N-demethylation of diazepam at normal
+activity, the rest is CYP3A4. Together with <code>DIAZHY_f2c19</code> from the
+poor metabolizers of Bertilsson1989: the clearance of diazepam of
+the CYP2C19 poor metabolizers is 0.47 of the one of the extensive
+metabolizers (12.0 vs 25.7 ml/min), the fraction demethylated is
+about the same (0.51 vs 0.62-0.72), so both pathways lose about half:
+0.62*(1-0.6) + 0.38*(1-0.4) = 0.48 of the clearance remains, 52 % of
+it by demethylation.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000002" id="DIAZHY_f2c19" name="fraction of the diazepam 3-hydroxylation by CYP2C19" value="0.4" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The share of CYP2C19 in the 3-hydroxylation of diazepam to temazepam
+at normal activity, the rest is CYP3A4, see <code>DIAZDM_f2c19</code>.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000002" id="DMDIAZHY_f2c19" name="fraction of the nordazepam hydroxylation by CYP2C19" value="0.55" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The share of CYP2C19 in the 3-hydroxylation of nordazepam to
+oxazepam at normal activity, the rest is CYP3A4: the clearance of
+nordazepam of the CYP2C19 poor metabolizers is 0.45 of the one of the
+extensive metabolizers (5.0 vs 11.0 ml/min, Bertilsson1989).</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="DIAZIM_k" name="rate of the diazepam exchange of the liver" value="10" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Assumed to be fast, not rate limiting.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="DMDIAZIM_k" name="rate of the nordazepam (desmethyldiazepam) exchange of the liver" value="10" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Assumed to be fast, not rate limiting.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="OXAZIM_k" name="rate of the oxazepam exchange of the liver" value="10" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Assumed to be fast, not rate limiting.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="OXAZGLUIM_k" name="rate of the oxazepam glucuronide exchange of the liver" value="10" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Assumed to be fast, not rate limiting.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="DIAZDM_k" name="rate of the diazepam N-demethylation" value="0.0117671193922187" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Intrinsic clearance per liver volume. The plasma clearance
+of diazepam is 20-27 ml/min (Dhillon1981, Klotz1975,
+Ghoneim1981, Bertilsson1989), about 62 % of it is the
+demethylation to nordazepam (Bertilsson1989: 0.62 +- 0.09).</p>
+          </body>
+        </notes>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261212_152517__e31f0">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__DIAZDM_k</code> is the result of the fit <code>PK_20261212_152517__e31f0</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261212_152517__e31f0</code> |
+| record | <code>PK_20261212_152517__e31f0/</code> |
+| cost | -7979.49 |
+| data points | 1024 |
+| value | 0.0117671 1/min |
+| bounds | [0.001, 0.2] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.0107884, 0.012824] |
+| Fisher confidence interval | [0.0107909, 0.0128316] |
+| distribution of the draws | <code>lognormal(-4.442446129191773, 0.04409326992763114, 0.001, 0.2)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="0.0107884403270121" distrib:valueUpper="0.0128239903505329"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.00051993332460303" distrib:units="per_min" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 4.44244612919177 </cn>
+                  </apply>
+                  <cn> 0.0440932699276311 </cn>
+                  <cn> 0.001 </cn>
+                  <cn> 0.2 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="DIAZHY_k" name="rate of the diazepam 3-hydroxylation" value="0.0132738824057955" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Intrinsic clearance per liver volume.</p>
+          </body>
+        </notes>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261212_152517__e31f0">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__DIAZHY_k</code> is the result of the fit <code>PK_20261212_152517__e31f0</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261212_152517__e31f0</code> |
+| record | <code>PK_20261212_152517__e31f0/</code> |
+| cost | -7979.49 |
+| data points | 1024 |
+| value | 0.0132739 1/min |
+| bounds | [0.001, 0.2] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.0117697, 0.0147885] |
+| Fisher confidence interval | [0.0118513, 0.0148672] |
+| distribution of the draws | <code>lognormal(-4.321956903285478, 0.058247240337052836, 0.001, 0.2)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="0.0117696531905111" distrib:valueUpper="0.0147884939383264"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.000767721058077835" distrib:units="per_min" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 4.32195690328548 </cn>
+                  </apply>
+                  <cn> 0.0582472403370528 </cn>
+                  <cn> 0.001 </cn>
+                  <cn> 0.2 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="TEMGLUEX_k" name="rate of the temazepam glucuronidation and excretion" value="1" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The glucuronidation of temazepam and the renal excretion of
+its glucuronide, lumped and assumed to be fast; the
+demethylation of temazepam to oxazepam is minor and left out.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="DMDIAZHY_k" name="rate of the nordazepam 3-hydroxylation" value="0.0113459893915237" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Intrinsic clearance per liver volume.</p>
+          </body>
+        </notes>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261212_152517__e31f0">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__DMDIAZHY_k</code> is the result of the fit <code>PK_20261212_152517__e31f0</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261212_152517__e31f0</code> |
+| record | <code>PK_20261212_152517__e31f0/</code> |
+| cost | -7979.49 |
+| data points | 1024 |
+| value | 0.011346 1/min |
+| bounds | [0.001, 0.2] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.00999649, 0.0127471] |
+| Fisher confidence interval | [0.0100521, 0.0128064] |
+| distribution of the draws | <code>lognormal(-4.478890955075225, 0.06200852232405443, 0.001, 0.2)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="0.0099964877676353" distrib:valueUpper="0.0127470866702433"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.000700932815287856" distrib:units="per_min" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 4.47889095507522 </cn>
+                  </apply>
+                  <cn> 0.0620085223240544 </cn>
+                  <cn> 0.001 </cn>
+                  <cn> 0.2 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="OXAZGLU_k" name="rate of the oxazepam glucuronidation" value="0.0605604456620667" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Intrinsic clearance per liver volume.</p>
+          </body>
+        </notes>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261212_152517__e31f0">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__OXAZGLU_k</code> is the result of the fit <code>PK_20261212_152517__e31f0</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261212_152517__e31f0</code> |
+| record | <code>PK_20261212_152517__e31f0/</code> |
+| cost | -7979.49 |
+| data points | 1024 |
+| value | 0.0605604 1/min |
+| bounds | [0.005, 0.5] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.0545843, 0.0670775] |
+| Fisher confidence interval | [0.0547024, 0.0670458] |
+| distribution of the draws | <code>lognormal(-2.8041133108630674, 0.05257823066056274, 0.005, 0.5)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="0.0545843105755135" distrib:valueUpper="0.0670775468847548"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.00314347055177569" distrib:units="per_min" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 2.80411331086307 </cn>
+                  </apply>
+                  <cn> 0.0525782306605627 </cn>
+                  <cn> 0.005 </cn>
+                  <cn> 0.5 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000002" id="OXAZGLUBI_f" name="fraction of the oxazepam glucuronide excreted in the bile" value="0.324423273839087" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The urine contains 72-79 % of an oral or intravenous dose of
+oxazepam as glucuronide (Sonne1988a), less than 1 % as
+oxazepam; the rest is assumed to be the glucuronide excreted
+in the bile (feces).</p>
+          </body>
+        </notes>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261212_152517__e31f0">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__OXAZGLUBI_f</code> is the result of the fit <code>PK_20261212_152517__e31f0</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261212_152517__e31f0</code> |
+| record | <code>PK_20261212_152517__e31f0/</code> |
+| cost | -7979.49 |
+| data points | 1024 |
+| value | 0.324423 dimensionless |
+| bounds | [0.01, 0.5] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.28423, 0.361064] |
+| Fisher confidence interval | [0.288313, 0.365057] |
+| distribution of the draws | <code>lognormal(-1.1257062150508532, 0.061039870451623485, 0.01, 0.5)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="dimensionless" distrib:type="confidenceInterval" distrib:valueLower="0.284230117200948" distrib:valueUpper="0.361064306679448"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.0195326067191765" distrib:units="dimensionless" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 1.12570621505085 </cn>
+                  </apply>
+                  <cn> 0.0610398704516235 </cn>
+                  <cn> 0.01 </cn>
+                  <cn> 0.5 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+    </listOfParameters>
+    <listOfReactions>
+      <reaction sboTerm="SBO:0000655" id="DIAZIM" name="diazepam exchange liver" reversible="true">
+        <listOfReactants>
+          <speciesReference species="diaz_ext" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="diaz" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> DIAZIM_k </ci>
+              <ci> Vli </ci>
+              <apply>
+                <minus/>
+                <ci> diaz_ext </ci>
+                <ci> diaz </ci>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="DMDIAZIM" name="nordazepam (desmethyldiazepam) exchange liver" reversible="true">
+        <listOfReactants>
+          <speciesReference species="dmdiaz_ext" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="dmdiaz" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> DMDIAZIM_k </ci>
+              <ci> Vli </ci>
+              <apply>
+                <minus/>
+                <ci> dmdiaz_ext </ci>
+                <ci> dmdiaz </ci>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="OXAZIM" name="oxazepam exchange liver" reversible="true">
+        <listOfReactants>
+          <speciesReference species="oxaz_ext" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="oxaz" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> OXAZIM_k </ci>
+              <ci> Vli </ci>
+              <apply>
+                <minus/>
+                <ci> oxaz_ext </ci>
+                <ci> oxaz </ci>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="OXAZGLUIM" name="oxazepam glucuronide exchange liver" reversible="true">
+        <listOfReactants>
+          <speciesReference species="oxazglu_ext" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="oxazglu" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> OXAZGLUIM_k </ci>
+              <ci> Vli </ci>
+              <apply>
+                <minus/>
+                <ci> oxazglu_ext </ci>
+                <ci> oxazglu </ci>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="DIAZDM" name="diazepam N-demethylation (CYP2C19, CYP3A4)" reversible="false">
+        <listOfReactants>
+          <speciesReference species="diaz" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="dmdiaz" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+            <apply>
+              <times/>
+              <apply>
+                <plus/>
+                <apply>
+                  <times/>
+                  <ci> DIAZDM_f2c19 </ci>
+                  <ci> f_cyp2c19 </ci>
+                </apply>
+                <apply>
+                  <times/>
+                  <apply>
+                    <minus/>
+                    <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+                    <ci> DIAZDM_f2c19 </ci>
+                  </apply>
+                  <ci> f_cyp3a4 </ci>
+                </apply>
+              </apply>
+              <ci> DIAZDM_k </ci>
+              <ci> Vli </ci>
+              <ci> diaz </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="DIAZHY" name="diazepam 3-hydroxylation (CYP3A4, CYP2C19)" reversible="false">
+        <listOfReactants>
+          <speciesReference species="diaz" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="tem" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+            <apply>
+              <times/>
+              <apply>
+                <plus/>
+                <apply>
+                  <times/>
+                  <ci> DIAZHY_f2c19 </ci>
+                  <ci> f_cyp2c19 </ci>
+                </apply>
+                <apply>
+                  <times/>
+                  <apply>
+                    <minus/>
+                    <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+                    <ci> DIAZHY_f2c19 </ci>
+                  </apply>
+                  <ci> f_cyp3a4 </ci>
+                </apply>
+              </apply>
+              <ci> DIAZHY_k </ci>
+              <ci> Vli </ci>
+              <ci> diaz </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="TEMGLUEX" name="temazepam glucuronidation and urinary excretion" reversible="false">
+        <listOfReactants>
+          <speciesReference species="tem" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="temglu_urine" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> TEMGLUEX_k </ci>
+              <ci> Vli </ci>
+              <ci> tem </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="DMDIAZHY" name="nordazepam 3-hydroxylation (CYP3A4, CYP2C19)" reversible="false">
+        <listOfReactants>
+          <speciesReference species="dmdiaz" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="oxaz" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+            <apply>
+              <times/>
+              <apply>
+                <plus/>
+                <apply>
+                  <times/>
+                  <ci> DMDIAZHY_f2c19 </ci>
+                  <ci> f_cyp2c19 </ci>
+                </apply>
+                <apply>
+                  <times/>
+                  <apply>
+                    <minus/>
+                    <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+                    <ci> DMDIAZHY_f2c19 </ci>
+                  </apply>
+                  <ci> f_cyp3a4 </ci>
+                </apply>
+              </apply>
+              <ci> DMDIAZHY_k </ci>
+              <ci> Vli </ci>
+              <ci> dmdiaz </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="OXAZGLU" name="oxazepam glucuronidation (UGT2B15, UGT1A9, UGT2B7)" reversible="false">
+        <listOfReactants>
+          <speciesReference species="oxaz" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="oxazglu" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+            <apply>
+              <times/>
+              <apply>
+                <minus/>
+                <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+                <ci> OXAZGLUBI_f </ci>
+              </apply>
+              <ci> OXAZGLU_k </ci>
+              <ci> Vli </ci>
+              <ci> oxaz </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+    </listOfReactions>
+    <comp:listOfPorts>
+      <comp:port metaid="mmole_unit_port" sboTerm="SBO:0000599" id="mmole_unit_port" name="Port of mmole" comp:unitRef="mmole"/>
+      <comp:port metaid="min_unit_port" sboTerm="SBO:0000599" id="min_unit_port" name="Port of min" comp:unitRef="min"/>
+      <comp:port metaid="m_unit_port" sboTerm="SBO:0000599" id="m_unit_port" name="Port of m" comp:unitRef="m"/>
+      <comp:port metaid="m2_unit_port" sboTerm="SBO:0000599" id="m2_unit_port" name="Port of m2" comp:unitRef="m2"/>
+      <comp:port metaid="mM_unit_port" sboTerm="SBO:0000599" id="mM_unit_port" name="Port of mM" comp:unitRef="mM"/>
+      <comp:port metaid="mmole_per_min_unit_port" sboTerm="SBO:0000599" id="mmole_per_min_unit_port" name="Port of mmole_per_min" comp:unitRef="mmole_per_min"/>
+      <comp:port metaid="litre_per_min_unit_port" sboTerm="SBO:0000599" id="litre_per_min_unit_port" name="Port of litre_per_min" comp:unitRef="litre_per_min"/>
+      <comp:port metaid="per_min_unit_port" sboTerm="SBO:0000599" id="per_min_unit_port" name="Port of per_min" comp:unitRef="per_min"/>
+      <comp:port metaid="Vext_port" sboTerm="SBO:0000599" id="Vext_port" name="Port of Vext" comp:idRef="Vext"/>
+      <comp:port metaid="Vli_port" sboTerm="SBO:0000599" id="Vli_port" name="Port of Vli" comp:idRef="Vli"/>
+      <comp:port metaid="Vurine_port" sboTerm="SBO:0000599" id="Vurine_port" name="Port of Vurine" comp:idRef="Vurine"/>
+      <comp:port metaid="diaz_ext_port" sboTerm="SBO:0000599" id="diaz_ext_port" name="Port of diaz_ext" comp:idRef="diaz_ext"/>
+      <comp:port metaid="dmdiaz_ext_port" sboTerm="SBO:0000599" id="dmdiaz_ext_port" name="Port of dmdiaz_ext" comp:idRef="dmdiaz_ext"/>
+      <comp:port metaid="oxaz_ext_port" sboTerm="SBO:0000599" id="oxaz_ext_port" name="Port of oxaz_ext" comp:idRef="oxaz_ext"/>
+      <comp:port metaid="oxazglu_ext_port" sboTerm="SBO:0000599" id="oxazglu_ext_port" name="Port of oxazglu_ext" comp:idRef="oxazglu_ext"/>
+      <comp:port metaid="temglu_urine_port" sboTerm="SBO:0000599" id="temglu_urine_port" name="Port of temglu_urine" comp:idRef="temglu_urine"/>
+    </comp:listOfPorts>
+  </model>
+</sbml>

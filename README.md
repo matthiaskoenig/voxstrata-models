@@ -69,6 +69,11 @@ uv run python -m voxstrata_models.compose serve
 
 See the [model composition reference](docs/reference/model-composition.md).
 
+The liver submodels of the PBPK models of pkdb_models are metabolism models
+of the library. `uv run python -m voxstrata_models.pkdb sync` keeps them in
+line with a checkout of pkdb_models, see the
+[import reference](docs/reference/pkdb-import.md).
+
 ## Voxel model concept
 
 The [voxel model design proposal](docs/voxel-model-concept.md) describes extensible

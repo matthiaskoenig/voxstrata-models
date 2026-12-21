@@ -1,0 +1,1318 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:comp="http://www.sbml.org/sbml/level3/version1/comp/version1" xmlns:distrib="http://www.sbml.org/sbml/level3/version1/distrib/version1" level="3" version="2" comp:required="true" distrib:required="true">
+  <notes>
+    <body xmlns="http://www.w3.org/1999/xhtml">
+      <p>Created with <a href="https://github.com/matthiaskoenig/sbmlutils">https://github.com/matthiaskoenig/sbmlutils</a>.
+<a href="https://doi.org/10.5281/zenodo.5525390">
+        <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.5525390.svg" alt="DOI"/></a></p>
+      </body>
+    </notes>
+  <model metaid="meta_codeine_liver" id="codeine_liver" name="Model for the hepatic metabolism of codeine and morphine." substanceUnits="mmole" timeUnits="min" volumeUnits="litre" areaUnits="m2" lengthUnits="metre" extentUnits="mmole">
+    <notes>
+      <body xmlns="http://www.w3.org/1999/xhtml">
+        <h1>Liver model of the metabolism of codeine and morphine</h1>
+        <p>Codeine is glucuronidated to codeine-6-glucuronide (UGT2B7),
+N-demethylated to norcodeine (CYP3A4) and O-demethylated to morphine
+(CYP2D6). Norcodeine is glucuronidated (UGT) and O-demethylated to
+normorphine (CYP2D6). Morphine is glucuronidated to
+morphine-3-glucuronide and morphine-6-glucuronide (UGT2B7) and
+N-demethylated to normorphine (CYP3A4), normorphine is glucuronidated.</p>
+        <p>Codeine, morphine and their N-demethylated metabolites exchange passively
+and fast with the plasma of the liver, the exchange does not limit their
+metabolism. The glucuronides formed in the liver are exported into the
+plasma (MRP3) and are not taken up again.</p>
+        <p>The metabolic rates are Michaelis-Menten kinetics. The hepatic
+concentrations after therapeutic doses are micromolar, far below every Km,
+so the kinetics are linear and the data identify the intrinsic clearance
+<code>Vmax/Km * Vli</code> of a pathway, not Vmax and Km apart: the Km are fixed, the
+Vmax are the parameters of the fits. The N-demethylation of morphine is
+the fixed fraction <code>f_mor_nmor</code> (5 %) of its hepatic metabolism. The activities of CYP2D6
+(<code>f_cyp2d6</code>, the metabolizer phenotype and the inhibition by quinidine),
+CYP3A4 (<code>f_cyp3a4</code>) and UGT2B7 (<code>f_ugt2b7</code>) are set by the experiments and
+never fitted.</p>
+        <p>The content of this model has been carefully created in a manual research effort.</p>
+        <h2>Terms of use</h2>
+        <p>Copyright © 2026 <a href="https://livermetabolism.com" title="Matthias König" target="_blank">Matthias König</a>.</p>
+        <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">
+          <img alt="Creative Commons License" style="border-width:0" src="https://mirrors.creativecommons.org/presskit/buttons/88x31/png/by-sa.png"/>
+        </a>
+        <br/>This work is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+<p>Redistribution and use of any part of this model, with or without modification, are permitted provided
+that the following conditions are met:</p>
+        <ul>
+          <li>Redistributions of this SBML file must retain the above copyright notice, this list of conditions and the following disclaimer.</li>
+          <li>Redistributions in a different form must reproduce the above copyright notice, this list of conditions
+and the following disclaimer in the documentation and/or other materials provided
+with the distribution.</li>
+        </ul>
+        <p>This model is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></body>
+      </notes>
+    <annotation>
+      <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+        <rdf:Description rdf:about="#meta_codeine_liver">
+          <dcterms:creator>
+            <rdf:Bag>
+              <rdf:li rdf:parseType="Resource">
+                <vCard4:hasName rdf:parseType="Resource">
+                  <vCard4:family-name>König</vCard4:family-name>
+                  <vCard4:given-name>Matthias</vCard4:given-name>
+                </vCard4:hasName>
+                <vCard4:hasEmail>matthias.koenig@uni-luebeck.de</vCard4:hasEmail>
+                <vCard4:organization-name>University of Lübeck, Lübeck, Germany; University Hospital Schleswig-Holstein, Campus Lübeck, First Department of Medicine, Lübeck, Germany; Humboldt-Universität zu Berlin, Faculty of Life Sciences, Department of Biology, Institute of Theoretical Biology, Berlin, Germany</vCard4:organization-name>
+              </rdf:li>
+            </rdf:Bag>
+          </dcterms:creator>
+          <dcterms:created rdf:parseType="Resource">
+            <dcterms:W3CDTF>2026-12-06T21:32:55Z</dcterms:W3CDTF>
+          </dcterms:created>
+          <dcterms:modified rdf:parseType="Resource">
+            <dcterms:W3CDTF>2026-12-06T21:32:55Z</dcterms:W3CDTF>
+          </dcterms:modified>
+          <bqbiol:occursIn>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+              <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+            </rdf:Bag>
+          </bqbiol:occursIn>
+          <bqbiol:hasProperty>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C79371"/>
+              <rdf:li rdf:resource="https://identifiers.org/mamo:MAMO_0000046"/>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C15299"/>
+            </rdf:Bag>
+          </bqbiol:hasProperty>
+          <bqbiol:hasTaxon>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/taxonomy:9606"/>
+              <rdf:li rdf:resource="https://identifiers.org/snomedct:337915000"/>
+            </rdf:Bag>
+          </bqbiol:hasTaxon>
+        </rdf:Description>
+      </rdf:RDF>
+    </annotation>
+    <listOfUnitDefinitions>
+      <unitDefinition id="g_per_mole" name="g/mole">
+        <listOfUnits>
+          <unit kind="gram" exponent="1" scale="0" multiplier="1"/>
+          <unit kind="mole" exponent="-1" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="l_per_min" name="l/min">
+        <listOfUnits>
+          <unit kind="litre" exponent="1" scale="0" multiplier="1"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="m2" name="meter^2">
+        <listOfUnits>
+          <unit kind="metre" exponent="2" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mM" name="mmole/liter">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
+          <unit kind="litre" exponent="-1" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mg" name="mg">
+        <listOfUnits>
+          <unit kind="gram" exponent="1" scale="0" multiplier="0.001"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="min" name="min">
+        <listOfUnits>
+          <unit kind="second" exponent="1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="min_per_hr" name="min/hour">
+        <listOfUnits>
+          <unit kind="second" exponent="1" scale="0" multiplier="60"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="3600"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mmole" name="mmole">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mmole_per_min" name="mmole/min">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="mmole_per_min_l" name="mmole/min/l">
+        <listOfUnits>
+          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+          <unit kind="litre" exponent="-1" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="per_hr" name="1/hr">
+        <listOfUnits>
+          <unit kind="second" exponent="-1" scale="0" multiplier="3600"/>
+        </listOfUnits>
+      </unitDefinition>
+      <unitDefinition id="per_min" name="1/min">
+        <listOfUnits>
+          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
+        </listOfUnits>
+      </unitDefinition>
+    </listOfUnitDefinitions>
+    <listOfCompartments>
+      <compartment metaid="meta_Vext" sboTerm="SBO:0000290" id="Vext" name="plasma" size="1.5" units="litre" constant="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vext">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C13356"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000131"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0001969"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+      <compartment metaid="meta_Vli" sboTerm="SBO:0000290" id="Vli" name="liver" size="1.5" units="litre" constant="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vli">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+      <compartment metaid="meta_Vmem" sboTerm="SBO:0000290" id="Vmem" name="plasma membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vmem">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C13735"/>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:63841"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0005886"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+    </listOfCompartments>
+    <listOfSpecies>
+      <species metaid="meta_cod_ext" sboTerm="SBO:0000247" id="cod_ext" name="codeine (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_cod_ext">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16714"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:5284371"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_cod" sboTerm="SBO:0000247" id="cod" name="codeine (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_cod">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16714"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:5284371"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species sboTerm="SBO:0000247" id="c6g_ext" name="codeine-6-glucuronide (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species sboTerm="SBO:0000247" id="c6g" name="codeine-6-glucuronide (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species sboTerm="SBO:0000247" id="ncod_ext" name="norcodeine (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species sboTerm="SBO:0000247" id="ncod" name="norcodeine (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species sboTerm="SBO:0000247" id="ncg_ext" name="norcodeine glucuronide (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species sboTerm="SBO:0000247" id="ncg" name="norcodeine glucuronide (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species metaid="meta_mor_ext" sboTerm="SBO:0000247" id="mor_ext" name="morphine (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_mor_ext">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:17303"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C62051"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:5288826"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:BQJCRHHNABKAKU-KBQPJGBKSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_mor" sboTerm="SBO:0000247" id="mor" name="morphine (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_mor">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:17303"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C62051"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:5288826"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:BQJCRHHNABKAKU-KBQPJGBKSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_m3g_ext" sboTerm="SBO:0000247" id="m3g_ext" name="morphine-3-glucuronide (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_m3g_ext">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:80631"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:5484731"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:WAEXKFONHRHFBZ-ZXDZBKESSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_m3g" sboTerm="SBO:0000247" id="m3g" name="morphine-3-glucuronide (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_m3g">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:80631"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:5484731"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:WAEXKFONHRHFBZ-ZXDZBKESSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_m6g_ext" sboTerm="SBO:0000247" id="m6g_ext" name="morphine-6-glucuronide (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_m6g_ext">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:80581"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:5360621"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:GNJCUHZOSOYIEC-GAROZEBRSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_m6g" sboTerm="SBO:0000247" id="m6g" name="morphine-6-glucuronide (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_m6g">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:80581"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:5360621"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:GNJCUHZOSOYIEC-GAROZEBRSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_nmor_ext" sboTerm="SBO:0000247" id="nmor_ext" name="normorphine (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_nmor_ext">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:7633"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:5462508"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:ONBWJWYUHXVEJS-ZTYRTETDSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_nmor" sboTerm="SBO:0000247" id="nmor" name="normorphine (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_nmor">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:7633"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:5462508"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:ONBWJWYUHXVEJS-ZTYRTETDSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species sboTerm="SBO:0000247" id="nmg_ext" name="normorphine glucuronides (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species sboTerm="SBO:0000247" id="nmg" name="normorphine glucuronides (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+    </listOfSpecies>
+    <listOfParameters>
+      <parameter sboTerm="SBO:0000002" id="f_cyp2d6" name="activity of CYP2D6" value="1" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Activity of CYP2D6 relative to the reference (1.0, extensive
+metabolizers without an interacting drug), set by the experiments for
+a phenotype or an interaction, never fitted.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000002" id="f_cyp3a4" name="activity of CYP3A4" value="1" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Activity of CYP3A4 relative to the reference (1.0, extensive
+metabolizers without an interacting drug), set by the experiments for
+a phenotype or an interaction, never fitted.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000002" id="f_ugt2b7" name="activity of UGT2B7" value="1" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Activity of UGT2B7 relative to the reference (1.0, extensive
+metabolizers without an interacting drug), set by the experiments for
+a phenotype or an interaction, never fitted.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="PASSIVE_k" name="rate of the passive exchange with the plasma" value="100" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The lipophilic substances (codeine, norcodeine, morphine,
+normorphine) exchange passively with the plasma of the liver. The
+exchange (PASSIVE_k * Vli, 150 l/min) is fast against the blood
+flow and the metabolism, it does not limit the hepatic clearance.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="GLUEX_k" name="rate of the export of the glucuronides" value="100" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The glucuronides formed in the liver are exported into the plasma
+(MRP3); the export is fast and does not limit their appearance.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000186" id="CODC6G_Vmax" name="Vmax CODC6G" value="0.654755102222087" units="mmole_per_min_l" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Maximal rate per liver volume, from the adopted fit if it is fitted.</p>
+          </body>
+        </notes>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261019_214959__46773">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__CODC6G_Vmax</code> is the result of the fit <code>PK_20261019_214959__46773</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261019_214959__46773</code> |
+| record | <code>PK_20261019_214959__46773/</code> |
+| cost | 24.7179 |
+| data points | 359 |
+| value | 0.654755 (mmol)/(min)/l |
+| bounds | [0.001, 50] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.461507, 0.901553] |
+| Fisher confidence interval | [0.57424, 0.74656] |
+| distribution of the draws | <code>lognormal(-0.42349400299835205, 0.17082480128613262, 0.001, 50.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.461507184800826" distrib:valueUpper="0.901552735612681"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.0436785063332144" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 0.423494002998352 </cn>
+                  </apply>
+                  <cn> 0.170824801286133 </cn>
+                  <cn> 0.001 </cn>
+                  <cn> 50 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000027" id="CODC6G_Km_cod" name="Km CODC6G" value="1" units="mM" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Of the order of the values of human liver microsomes, fixed: the hepatic concentrations are micromolar, the kinetics are linear.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000186" id="CODNCOD_Vmax" name="Vmax CODNCOD" value="0.0551080544183743" units="mmole_per_min_l" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Maximal rate per liver volume, from the adopted fit if it is fitted.</p>
+          </body>
+        </notes>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261019_214959__46773">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__CODNCOD_Vmax</code> is the result of the fit <code>PK_20261019_214959__46773</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261019_214959__46773</code> |
+| record | <code>PK_20261019_214959__46773/</code> |
+| cost | 24.7179 |
+| data points | 359 |
+| value | 0.0551081 (mmol)/(min)/l |
+| bounds | [0.0001, 10] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.0433878, 0.0703703] |
+| Fisher confidence interval | [0.05024, 0.0604478] |
+| distribution of the draws | <code>lognormal(-2.8984593953143483, 0.1233679522413501, 0.0001, 10.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.0433877988000399" distrib:valueUpper="0.0703703320375332"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.00259114025311292" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 2.89845939531435 </cn>
+                  </apply>
+                  <cn> 0.12336795224135 </cn>
+                  <cn> 0.0001 </cn>
+                  <cn> 10 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000027" id="CODNCOD_Km_cod" name="Km CODNCOD" value="0.5" units="mM" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Of the order of the values of human liver microsomes, fixed: the hepatic concentrations are micromolar, the kinetics are linear.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000186" id="CODMOR_Vmax" name="Vmax CODMOR" value="0.00956342095674916" units="mmole_per_min_l" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Maximal rate per liver volume, from the adopted fit if it is fitted.</p>
+          </body>
+        </notes>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261019_214959__46773">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__CODMOR_Vmax</code> is the result of the fit <code>PK_20261019_214959__46773</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261019_214959__46773</code> |
+| record | <code>PK_20261019_214959__46773/</code> |
+| cost | 24.7179 |
+| data points | 359 |
+| value | 0.00956342 (mmol)/(min)/l |
+| bounds | [1e-05, 1] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.00670043, 0.0132375] |
+| Fisher confidence interval | [0.00841985, 0.0108623] |
+| distribution of the draws | <code>lognormal(-4.64980977526439, 0.17369776058013556, 1e-05, 1.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.00670043334569528" distrib:valueUpper="0.0132375159075725"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.000619203973182555" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 4.64980977526439 </cn>
+                  </apply>
+                  <cn> 0.173697760580136 </cn>
+                  <cn type="e-notation"> 1 <sep/> -5 </cn>
+                  <cn> 1 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000027" id="CODMOR_Km_cod" name="Km CODMOR" value="0.15" units="mM" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Of the order of the values of human liver microsomes, fixed: the hepatic concentrations are micromolar, the kinetics are linear.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000186" id="NCODNCG_Vmax" name="Vmax NCODNCG" value="0.176993626166082" units="mmole_per_min_l" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Maximal rate per liver volume, from the adopted fit if it is fitted.</p>
+          </body>
+        </notes>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261019_214959__46773">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__NCODNCG_Vmax</code> is the result of the fit <code>PK_20261019_214959__46773</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261019_214959__46773</code> |
+| record | <code>PK_20261019_214959__46773/</code> |
+| cost | 24.7179 |
+| data points | 359 |
+| value | 0.176994 (mmol)/(min)/l |
+| bounds | [0.0001, 10] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.102082, 0.323797] |
+| Fisher confidence interval | [0.143481, 0.218334] |
+| distribution of the draws | <code>lognormal(-1.7316415574178148, 0.2944797517843818, 0.0001, 10.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.102082202016482" distrib:valueUpper="0.323797333500406"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.0188887075371533" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 1.73164155741781 </cn>
+                  </apply>
+                  <cn> 0.294479751784382 </cn>
+                  <cn> 0.0001 </cn>
+                  <cn> 10 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000027" id="NCODNCG_Km_ncod" name="Km NCODNCG" value="1" units="mM" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Of the order of the values of human liver microsomes, fixed: the hepatic concentrations are micromolar, the kinetics are linear.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000186" id="NCODNMOR_Vmax" name="Vmax NCODNMOR" value="0.03116374133875" units="mmole_per_min_l" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Maximal rate per liver volume, from the adopted fit if it is fitted.</p>
+          </body>
+        </notes>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261019_214959__46773">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__NCODNMOR_Vmax</code> is the result of the fit <code>PK_20261019_214959__46773</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261019_214959__46773</code> |
+| record | <code>PK_20261019_214959__46773/</code> |
+| cost | 24.7179 |
+| data points | 359 |
+| value | 0.0311637 (mmol)/(min)/l |
+| bounds | [1e-05, 1] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.0185756, 0.0566471] |
+| Fisher confidence interval | [0.0253951, 0.0382428] |
+| distribution of the draws | <code>lognormal(-3.468499996549576, 0.28444125363053746, 1e-05, 1.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.018575645232012" distrib:valueUpper="0.0566470862694461"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.00324321363934701" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 3.46849999654958 </cn>
+                  </apply>
+                  <cn> 0.284441253630537 </cn>
+                  <cn type="e-notation"> 1 <sep/> -5 </cn>
+                  <cn> 1 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000027" id="NCODNMOR_Km_ncod" name="Km NCODNMOR" value="0.15" units="mM" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Of the order of the values of human liver microsomes, fixed: the hepatic concentrations are micromolar, the kinetics are linear.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000186" id="MORM3G_Vmax" name="Vmax MORM3G" value="1.5862443534025" units="mmole_per_min_l" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Maximal rate per liver volume, from the adopted fit if it is fitted.</p>
+          </body>
+        </notes>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261019_214959__46773">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__MORM3G_Vmax</code> is the result of the fit <code>PK_20261019_214959__46773</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261019_214959__46773</code> |
+| record | <code>PK_20261019_214959__46773/</code> |
+| cost | 24.7179 |
+| data points | 359 |
+| value | 1.58624 (mmol)/(min)/l |
+| bounds | [0.01, 200] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.84101, 2.7166] |
+| Fisher confidence interval | [1.2779, 1.96899] |
+| distribution of the draws | <code>lognormal(0.46136918032539004, 0.2991207576635549, 0.01, 200.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.841010189249457" distrib:valueUpper="2.71659788715014"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.174316204625652" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <cn> 0.46136918032539 </cn>
+                  <cn> 0.299120757663555 </cn>
+                  <cn> 0.01 </cn>
+                  <cn> 200 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000027" id="MORM3G_Km_mor" name="Km MORM3G" value="1.5" units="mM" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Of the order of the values of human liver microsomes, fixed: the hepatic concentrations are micromolar, the kinetics are linear.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000186" id="MORM6G_Vmax" name="Vmax MORM6G" value="0.529975803783247" units="mmole_per_min_l" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Maximal rate per liver volume, from the adopted fit if it is fitted.</p>
+          </body>
+        </notes>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261019_214959__46773">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__MORM6G_Vmax</code> is the result of the fit <code>PK_20261019_214959__46773</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261019_214959__46773</code> |
+| record | <code>PK_20261019_214959__46773/</code> |
+| cost | 24.7179 |
+| data points | 359 |
+| value | 0.529976 (mmol)/(min)/l |
+| bounds | [0.001, 100] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.301219, 0.878959] |
+| Fisher confidence interval | [0.4364, 0.643617] |
+| distribution of the draws | <code>lognormal(-0.634923926717266, 0.2731941667351138, 0.001, 100.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.301218928428438" distrib:valueUpper="0.8789594744884"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.0523449598177133" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 0.634923926717266 </cn>
+                  </apply>
+                  <cn> 0.273194166735114 </cn>
+                  <cn> 0.001 </cn>
+                  <cn> 100 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000027" id="MORM6G_Km_mor" name="Km MORM6G" value="2" units="mM" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Of the order of the values of human liver microsomes, fixed: the hepatic concentrations are micromolar, the kinetics are linear.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000186" id="NMORNMG_Vmax" name="Vmax NMORNMG" value="0.12" units="mmole_per_min_l" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Maximal rate per liver volume, from the adopted fit if it is fitted.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000027" id="NMORNMG_Km_nmor" name="Km NMORNMG" value="1" units="mM" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Of the order of the values of human liver microsomes, fixed: the hepatic concentrations are micromolar, the kinetics are linear.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000002" id="f_mor_nmor" name="fraction of the hepatic metabolism of morphine to normorphine" value="0.05" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Normorphine is a minor metabolite of morphine: about 5 % of
+its hepatic metabolism, normorphine and its glucuronide are a
+few percent of a dose in the urine. Fixed, the data of the
+fits do not identify it (the normorphine after codeine comes
+from norcodeine).</p>
+          </body>
+        </notes>
+      </parameter>
+    </listOfParameters>
+    <listOfReactions>
+      <reaction sboTerm="SBO:0000655" id="CODIM" name="codeine exchange" reversible="true" compartment="Vmem">
+        <listOfReactants>
+          <speciesReference species="cod_ext" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="cod" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> PASSIVE_k </ci>
+              <ci> Vli </ci>
+              <apply>
+                <minus/>
+                <ci> cod_ext </ci>
+                <ci> cod </ci>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="NCODIM" name="norcodeine exchange" reversible="true" compartment="Vmem">
+        <listOfReactants>
+          <speciesReference species="ncod_ext" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="ncod" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> PASSIVE_k </ci>
+              <ci> Vli </ci>
+              <apply>
+                <minus/>
+                <ci> ncod_ext </ci>
+                <ci> ncod </ci>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="MORIM" name="morphine exchange" reversible="true" compartment="Vmem">
+        <listOfReactants>
+          <speciesReference species="mor_ext" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="mor" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> PASSIVE_k </ci>
+              <ci> Vli </ci>
+              <apply>
+                <minus/>
+                <ci> mor_ext </ci>
+                <ci> mor </ci>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="NMORIM" name="normorphine exchange" reversible="true" compartment="Vmem">
+        <listOfReactants>
+          <speciesReference species="nmor_ext" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="nmor" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> PASSIVE_k </ci>
+              <ci> Vli </ci>
+              <apply>
+                <minus/>
+                <ci> nmor_ext </ci>
+                <ci> nmor </ci>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="C6GEX" name="codeine-6-glucuronide export" reversible="false" compartment="Vmem">
+        <listOfReactants>
+          <speciesReference species="c6g" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c6g_ext" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> GLUEX_k </ci>
+              <ci> Vli </ci>
+              <ci> c6g </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="NCGEX" name="norcodeine glucuronide export" reversible="false" compartment="Vmem">
+        <listOfReactants>
+          <speciesReference species="ncg" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="ncg_ext" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> GLUEX_k </ci>
+              <ci> Vli </ci>
+              <ci> ncg </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="M3GEX" name="morphine-3-glucuronide export" reversible="false" compartment="Vmem">
+        <listOfReactants>
+          <speciesReference species="m3g" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="m3g_ext" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> GLUEX_k </ci>
+              <ci> Vli </ci>
+              <ci> m3g </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="M6GEX" name="morphine-6-glucuronide export" reversible="false" compartment="Vmem">
+        <listOfReactants>
+          <speciesReference species="m6g" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="m6g_ext" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> GLUEX_k </ci>
+              <ci> Vli </ci>
+              <ci> m6g </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="NMGEX" name="normorphine glucuronides export" reversible="false" compartment="Vmem">
+        <listOfReactants>
+          <speciesReference species="nmg" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="nmg_ext" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> GLUEX_k </ci>
+              <ci> Vli </ci>
+              <ci> nmg </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="CODC6G" name="codeine -&gt; codeine-6-glucuronide (UGT2B7)" reversible="false" compartment="Vli">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Glucuronidation of codeine to codeine-6-glucuronide (UGT2B7), about 80 % of the metabolism of codeine.</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="cod" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c6g" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <divide/>
+              <apply>
+                <times/>
+                <ci> f_ugt2b7 </ci>
+                <ci> CODC6G_Vmax </ci>
+                <ci> Vli </ci>
+                <ci> cod </ci>
+              </apply>
+              <apply>
+                <plus/>
+                <ci> CODC6G_Km_cod </ci>
+                <ci> cod </ci>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="CODNCOD" name="codeine -&gt; norcodeine (CYP3A4)" reversible="false" compartment="Vli">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>N-demethylation of codeine to norcodeine (CYP3A4).</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="cod" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="ncod" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <divide/>
+              <apply>
+                <times/>
+                <ci> f_cyp3a4 </ci>
+                <ci> CODNCOD_Vmax </ci>
+                <ci> Vli </ci>
+                <ci> cod </ci>
+              </apply>
+              <apply>
+                <plus/>
+                <ci> CODNCOD_Km_cod </ci>
+                <ci> cod </ci>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="CODMOR" name="codeine -&gt; morphine (CYP2D6)" reversible="false" compartment="Vli">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>O-demethylation of codeine to morphine (CYP2D6), about 10 % of the metabolism of codeine in extensive metabolizers, below 0.5 % in poor metabolizers (Caraco1996a: 0.86 vs 162.7 ml/min).</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="cod" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="mor" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <divide/>
+              <apply>
+                <times/>
+                <ci> f_cyp2d6 </ci>
+                <ci> CODMOR_Vmax </ci>
+                <ci> Vli </ci>
+                <ci> cod </ci>
+              </apply>
+              <apply>
+                <plus/>
+                <ci> CODMOR_Km_cod </ci>
+                <ci> cod </ci>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="NCODNCG" name="norcodeine -&gt; norcodeine glucuronide (UGT2B7)" reversible="false" compartment="Vli">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Glucuronidation of norcodeine (UGT).</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="ncod" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="ncg" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <divide/>
+              <apply>
+                <times/>
+                <ci> f_ugt2b7 </ci>
+                <ci> NCODNCG_Vmax </ci>
+                <ci> Vli </ci>
+                <ci> ncod </ci>
+              </apply>
+              <apply>
+                <plus/>
+                <ci> NCODNCG_Km_ncod </ci>
+                <ci> ncod </ci>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="NCODNMOR" name="norcodeine -&gt; normorphine (CYP2D6)" reversible="false" compartment="Vli">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>O-demethylation of norcodeine to normorphine (CYP2D6).</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="ncod" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="nmor" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <divide/>
+              <apply>
+                <times/>
+                <ci> f_cyp2d6 </ci>
+                <ci> NCODNMOR_Vmax </ci>
+                <ci> Vli </ci>
+                <ci> ncod </ci>
+              </apply>
+              <apply>
+                <plus/>
+                <ci> NCODNMOR_Km_ncod </ci>
+                <ci> ncod </ci>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="MORM3G" name="morphine -&gt; morphine-3-glucuronide (UGT2B7)" reversible="false" compartment="Vli">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Glucuronidation of morphine to morphine-3-glucuronide (UGT2B7).</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="mor" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="m3g" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <divide/>
+              <apply>
+                <times/>
+                <ci> f_ugt2b7 </ci>
+                <ci> MORM3G_Vmax </ci>
+                <ci> Vli </ci>
+                <ci> mor </ci>
+              </apply>
+              <apply>
+                <plus/>
+                <ci> MORM3G_Km_mor </ci>
+                <ci> mor </ci>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="MORM6G" name="morphine -&gt; morphine-6-glucuronide (UGT2B7)" reversible="false" compartment="Vli">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Glucuronidation of morphine to morphine-6-glucuronide (UGT2B7).</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="mor" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="m6g" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <divide/>
+              <apply>
+                <times/>
+                <ci> f_ugt2b7 </ci>
+                <ci> MORM6G_Vmax </ci>
+                <ci> Vli </ci>
+                <ci> mor </ci>
+              </apply>
+              <apply>
+                <plus/>
+                <ci> MORM6G_Km_mor </ci>
+                <ci> mor </ci>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="NMORNMG" name="normorphine -&gt; normorphine glucuronides (UGT2B7)" reversible="false" compartment="Vli">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Glucuronidation of normorphine (UGT).</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="nmor" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="nmg" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <divide/>
+              <apply>
+                <times/>
+                <ci> f_ugt2b7 </ci>
+                <ci> NMORNMG_Vmax </ci>
+                <ci> Vli </ci>
+                <ci> nmor </ci>
+              </apply>
+              <apply>
+                <plus/>
+                <ci> NMORNMG_Km_nmor </ci>
+                <ci> nmor </ci>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="MORNMOR" name="morphine -&gt; normorphine (CYP3A4)" reversible="false" compartment="Vli">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>N-demethylation of morphine to normorphine (CYP3A4, CYP2C8), the fraction <code>f_mor_nmor</code> of the hepatic metabolism of morphine.</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="mor" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="nmor" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+            <apply>
+              <times/>
+              <apply>
+                <divide/>
+                <apply>
+                  <times/>
+                  <ci> f_cyp3a4 </ci>
+                  <ci> f_mor_nmor </ci>
+                </apply>
+                <apply>
+                  <minus/>
+                  <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+                  <ci> f_mor_nmor </ci>
+                </apply>
+              </apply>
+              <ci> Vli </ci>
+              <ci> mor </ci>
+              <apply>
+                <plus/>
+                <apply>
+                  <divide/>
+                  <ci> MORM3G_Vmax </ci>
+                  <apply>
+                    <plus/>
+                    <ci> MORM3G_Km_mor </ci>
+                    <ci> mor </ci>
+                  </apply>
+                </apply>
+                <apply>
+                  <divide/>
+                  <ci> MORM6G_Vmax </ci>
+                  <apply>
+                    <plus/>
+                    <ci> MORM6G_Km_mor </ci>
+                    <ci> mor </ci>
+                  </apply>
+                </apply>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+    </listOfReactions>
+    <comp:listOfPorts>
+      <comp:port metaid="Vext_port" sboTerm="SBO:0000599" id="Vext_port" name="Port of Vext" comp:idRef="Vext"/>
+      <comp:port metaid="Vli_port" sboTerm="SBO:0000599" id="Vli_port" name="Port of Vli" comp:idRef="Vli"/>
+      <comp:port metaid="cod_ext_port" sboTerm="SBO:0000599" id="cod_ext_port" name="Port of cod_ext" comp:idRef="cod_ext"/>
+      <comp:port metaid="c6g_ext_port" sboTerm="SBO:0000599" id="c6g_ext_port" name="Port of c6g_ext" comp:idRef="c6g_ext"/>
+      <comp:port metaid="ncod_ext_port" sboTerm="SBO:0000599" id="ncod_ext_port" name="Port of ncod_ext" comp:idRef="ncod_ext"/>
+      <comp:port metaid="ncg_ext_port" sboTerm="SBO:0000599" id="ncg_ext_port" name="Port of ncg_ext" comp:idRef="ncg_ext"/>
+      <comp:port metaid="mor_ext_port" sboTerm="SBO:0000599" id="mor_ext_port" name="Port of mor_ext" comp:idRef="mor_ext"/>
+      <comp:port metaid="m3g_ext_port" sboTerm="SBO:0000599" id="m3g_ext_port" name="Port of m3g_ext" comp:idRef="m3g_ext"/>
+      <comp:port metaid="m6g_ext_port" sboTerm="SBO:0000599" id="m6g_ext_port" name="Port of m6g_ext" comp:idRef="m6g_ext"/>
+      <comp:port metaid="nmor_ext_port" sboTerm="SBO:0000599" id="nmor_ext_port" name="Port of nmor_ext" comp:idRef="nmor_ext"/>
+      <comp:port metaid="nmg_ext_port" sboTerm="SBO:0000599" id="nmg_ext_port" name="Port of nmg_ext" comp:idRef="nmg_ext"/>
+    </comp:listOfPorts>
+  </model>
+</sbml>

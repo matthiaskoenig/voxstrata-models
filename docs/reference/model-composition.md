@@ -39,6 +39,9 @@ join and are not compared. An adaptor holds the rules of one coupling, for
 example the ATP and the oxygen of the beta-oxidation of the droplets in the
 energy metabolism of iri (`fat.beta_oxidation_atp`).
 
+The liver models of pkdb_models are metabolism models of the library,
+`pkdb.<model>`, see the [import](pkdb-import.md).
+
 ### Blocks
 
 A block (`voxstrata_models.compose.blocks`) is built from the `args` of its
