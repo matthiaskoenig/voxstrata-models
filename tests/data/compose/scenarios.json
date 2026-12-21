@@ -1,0 +1,26 @@
+{
+  "droplets_iri_liver": {
+    "sbml": "src/voxstrata_models/fat/models/output/droplets_iri_liver.xml",
+    "selections": ["tsim", "ltx", "necrosis", "ffa", "tg", "tgd", "glc", "o2", "lac", "atp", "adp", "ros", "Vli", "Vli_fat", "f_o2", "f_adp", "necrosis_trigger"],
+    "scenarios": {
+      "default": {"end": 600, "steps": 60},
+      "hypoxia": {"end": 600, "steps": 60, "reset": {"o2_ext": 0.0, "ffa_ext": 2.0}}
+    }
+  },
+  "droplets_spt_liver": {
+    "sbml": "src/voxstrata_models/fat/models/output/droplets_spt_liver.xml",
+    "selections": ["tsim", "ltx", "necrosis", "ffa", "tg", "tgd", "S_ext", "S", "P", "T", "Vli", "Vli_fat", "necrosis_trigger"],
+    "scenarios": {
+      "default": {"end": 600, "steps": 60},
+      "substrate": {"end": 600, "steps": 60, "reset": {"S_ext": 10.0, "ffa_ext": 2.0}}
+    }
+  },
+  "hcc_ged": {
+    "sbml": "src/voxstrata_models/hcc_ged/models/output/hcc_ged.xml",
+    "selections": ["lvn_ext", "ged_ext", "ged", "ged_bi", "f_viable", "f_OATP1B1", "f_MRP2", "f_voxel_bile", "Vbi"],
+    "scenarios": {
+      "liver": {"end": 120, "steps": 60, "reset": {"ged_ext": 1.0}},
+      "sensitive": {"end": 120, "steps": 60, "reset": {"ged_ext": 1.0, "lvn_ext": 0.001, "state_code": 1}}
+    }
+  }
+}
