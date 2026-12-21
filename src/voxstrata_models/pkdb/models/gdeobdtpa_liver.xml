@@ -71,10 +71,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-12T17:55:26Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:44Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-12T17:55:26Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:44Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:hasTaxon>
             <rdf:Bag>
@@ -241,21 +241,13 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vlumen" sboTerm="SBO:0000290" id="Vlumen" name="intestinal lumen" size="0.1" units="litre" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vlumen">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:14586"/>
-                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0018543"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </compartment>
       <compartment metaid="meta_Vbaso" sboTerm="SBO:0000290" id="Vbaso" name="basolateral membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Basolateral (sinusoidal) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_Vbaso">
@@ -270,6 +262,12 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         </annotation>
       </compartment>
       <compartment metaid="meta_Vapical" sboTerm="SBO:0000290" id="Vapical" name="apical membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Apical (canalicular) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_Vapical">
@@ -325,21 +323,6 @@ intestinal lumen (<code>GEDBIEX</code>).</p>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_ged_bi">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:56841043"/>
-                  <rdf:li rdf:resource="https://identifiers.org/ncit:C77548"/>
-                  <rdf:li rdf:resource="https://identifiers.org/inchikey:PCZHWPSNPWAQNF-LMOVPXPDSA-K"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </species>
-      <species metaid="meta_ged_lumen" sboTerm="SBO:0000247" id="ged_lumen" name="Gd-EOB-DTPA (intestinal lumen)" compartment="Vlumen" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_ged_lumen">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:56841043"/>
@@ -872,26 +855,6 @@ the genetic variants of ABCC2 would act.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="GEDBIEX" name="biliary excretion Gd-EOB-DTPA" reversible="false" compartment="Vli">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>The bile passes the excreted Gd-EOB-DTPA on into the intestinal lumen
-at the rate of its excretion, the bile is no store (no data). The
-zonated liver model replaces it by the bile flow along the canaliculi.</p>
-          </body>
-        </notes>
-        <listOfReactants>
-          <speciesReference species="ged_bi" stoichiometry="1" constant="true"/>
-        </listOfReactants>
-        <listOfProducts>
-          <speciesReference species="ged_lumen" stoichiometry="1" constant="true"/>
-        </listOfProducts>
-        <kineticLaw>
-          <math xmlns="http://www.w3.org/1998/Math/MathML">
-            <ci> GEDEX </ci>
-          </math>
-        </kineticLaw>
-      </reaction>
     </listOfReactions>
     <comp:listOfPorts>
       <comp:port metaid="tsim_port" sboTerm="SBO:0000599" id="tsim_port" name="Port of tsim" comp:idRef="tsim"/>
@@ -902,12 +865,9 @@ zonated liver model replaces it by the bile flow along the canaliculi.</p>
       <comp:port metaid="Vext_port" sboTerm="SBO:0000599" id="Vext_port" name="Port of Vext" comp:idRef="Vext"/>
       <comp:port metaid="Vli_port" sboTerm="SBO:0000599" id="Vli_port" name="Port of Vli" comp:idRef="Vli"/>
       <comp:port metaid="Vbi_port" sboTerm="SBO:0000599" id="Vbi_port" name="Port of Vbi" comp:idRef="Vbi"/>
-      <comp:port metaid="Vlumen_port" sboTerm="SBO:0000599" id="Vlumen_port" name="Port of Vlumen" comp:idRef="Vlumen"/>
       <comp:port metaid="ged_ext_port" sboTerm="SBO:0000599" id="ged_ext_port" name="Port of ged_ext" comp:idRef="ged_ext"/>
       <comp:port metaid="ged_port" sboTerm="SBO:0000599" id="ged_port" name="Port of ged" comp:idRef="ged"/>
       <comp:port metaid="ged_bi_port" sboTerm="SBO:0000599" id="ged_bi_port" name="Port of ged_bi" comp:idRef="ged_bi"/>
-      <comp:port metaid="ged_lumen_port" sboTerm="SBO:0000599" id="ged_lumen_port" name="Port of ged_lumen" comp:idRef="ged_lumen"/>
-      <comp:port metaid="GEDBIEX_port" sboTerm="SBO:0000599" id="GEDBIEX_port" name="Port of GEDBIEX" comp:idRef="GEDBIEX"/>
     </comp:listOfPorts>
   </model>
 </sbml>

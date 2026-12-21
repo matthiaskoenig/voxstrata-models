@@ -277,7 +277,11 @@ def imported(manifest: Path = importer.MANIFEST) -> list[LibraryModel]:
     for entry in importer.manifest(manifest)["models"]:
         model_id = entry["id"]
         without = entry["removed"].get("reactions", [])
-        note = f" Without the feces ({', '.join(without)})." if without else ""
+        note = (
+            f" Without the excretion out of the bile ({', '.join(without)})."
+            if without
+            else ""
+        )
         entries.append(
             LibraryModel(
                 f"pkdb.{model_id}",

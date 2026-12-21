@@ -66,10 +66,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-11T22:40:18Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:54Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-11T22:40:18Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:54Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:hasTaxon>
             <rdf:Bag>
@@ -212,14 +212,40 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vmem" sboTerm="SBO:0000290" id="Vmem" name="membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+      <compartment metaid="meta_Vbaso" sboTerm="SBO:0000290" id="Vbaso" name="basolateral membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Basolateral (sinusoidal) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vmem">
+            <rdf:Description rdf:about="#meta_Vbaso">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/FMA:84669"/>
                   <rdf:li rdf:resource="https://identifiers.org/GO:0016323"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+      <compartment metaid="meta_Vapical" sboTerm="SBO:0000290" id="Vapical" name="apical membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Apical (canalicular) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vapical">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:84666"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0016324"/>
                 </rdf:Bag>
               </bqbiol:is>
             </rdf:Description>
@@ -234,22 +260,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/FMA:62971"/>
                   <rdf:li rdf:resource="https://identifiers.org/ncit:C13192"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </compartment>
-      <compartment metaid="meta_Vlumen" sboTerm="SBO:0000290" id="Vlumen" name="gut lumen" size="1" units="litre" constant="true">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vlumen">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000545"/>
-                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12736"/>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:7199"/>
-                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000648"/>
                 </rdf:Bag>
               </bqbiol:is>
             </rdf:Description>
@@ -322,19 +332,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_rx_bi">
-              <bqbiol:isVersionOf>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/ncit:C1513"/>
-                </rdf:Bag>
-              </bqbiol:isVersionOf>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </species>
-      <species metaid="meta_rx_lumen" sboTerm="SBO:0000247" id="rx_lumen" name="rivaroxaban metabolites (gut)" compartment="Vlumen" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_rx_lumen">
               <bqbiol:isVersionOf>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/ncit:C1513"/>
@@ -468,7 +465,7 @@ l/hr are non-renal (Mueck2014).</p>
       <parameter sboTerm="SBO:0000009" id="RXEX_k" name="rate of rivaroxaban metabolite export" value="1000" units="per_min" constant="true"/>
     </listOfParameters>
     <listOfReactions>
-      <reaction sboTerm="SBO:0000655" id="RIVIM" name="rivaroxaban import (RIVIM)" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="RIVIM" name="rivaroxaban import (RIVIM)" reversible="true" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Assuming fast equilibration.</p>
@@ -534,7 +531,7 @@ changed by <code>f_cyp3a4</code>.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="RXEX" name="rivaroxaban metabolite export (RXEX)" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="RXEX" name="rivaroxaban metabolite export (RXEX)" reversible="true" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Assuming fast equilibration.</p>
@@ -561,7 +558,7 @@ changed by <code>f_cyp3a4</code>.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="RXEX_BI" name="rivaroxaban metabolite bile export" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="RXEX_BI" name="rivaroxaban metabolite bile export" reversible="false" compartment="Vapical">
         <listOfReactants>
           <speciesReference species="rx" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -579,29 +576,13 @@ changed by <code>f_cyp3a4</code>.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="RXEXEHC" name="rivaroxaban metabolite enterohepatic circulation" reversible="false" compartment="Vlumen">
-        <listOfReactants>
-          <speciesReference species="rx_bi" stoichiometry="1" constant="true"/>
-        </listOfReactants>
-        <listOfProducts>
-          <speciesReference species="rx_lumen" stoichiometry="1" constant="true"/>
-        </listOfProducts>
-        <kineticLaw>
-          <math xmlns="http://www.w3.org/1998/Math/MathML">
-            <ci> RXEX_BI </ci>
-          </math>
-        </kineticLaw>
-      </reaction>
     </listOfReactions>
     <comp:listOfPorts>
       <comp:port metaid="Vext_port" sboTerm="SBO:0000599" id="Vext_port" name="Port of Vext" comp:idRef="Vext"/>
       <comp:port metaid="Vli_port" sboTerm="SBO:0000599" id="Vli_port" name="Port of Vli" comp:idRef="Vli"/>
-      <comp:port metaid="Vmem_port" sboTerm="SBO:0000599" id="Vmem_port" name="Port of Vmem" comp:idRef="Vmem"/>
       <comp:port metaid="Vbi_port" sboTerm="SBO:0000599" id="Vbi_port" name="Port of Vbi" comp:idRef="Vbi"/>
-      <comp:port metaid="Vlumen_port" sboTerm="SBO:0000599" id="Vlumen_port" name="Port of Vlumen" comp:idRef="Vlumen"/>
       <comp:port metaid="riv_ext_port" sboTerm="SBO:0000599" id="riv_ext_port" name="Port of riv_ext" comp:idRef="riv_ext"/>
       <comp:port metaid="rx_ext_port" sboTerm="SBO:0000599" id="rx_ext_port" name="Port of rx_ext" comp:idRef="rx_ext"/>
-      <comp:port metaid="rx_lumen_port" sboTerm="SBO:0000599" id="rx_lumen_port" name="Port of rx_lumen" comp:idRef="rx_lumen"/>
     </comp:listOfPorts>
   </model>
 </sbml>

@@ -6,14 +6,16 @@ liver submodel into a metabolism model of the tissue and writes it to `pkdb/mode
 with a manifest, from which the library of `voxstrata_models.compose` lists the
 models as `pkdb.<model>`.
 
-The translation has one rule: the feces are no part of the tissue. The compartment
-`Vfeces`, its species and the reactions into it are removed, with what only they
-use (parameters, rules and ports). The bile stays a phase of the model.
+The translation has one rule: what is outside of the liver is no part of the tissue.
+The compartments of the feces and of the intestinal lumen (`OUTSIDE`), their species
+and the reactions with one of them are removed, with what only they use (parameters,
+rules and ports). The bile stays a phase of the model: what the cell exports into the
+bile stays in it, and there is no enterohepatic circulation.
 
-A liver submodel leaves the area of its membranes open, the PBPK model sets it. A
-membrane without an area gets the area of the membrane of the cell models of the
-package, `MEMBRANE_AREA`, so that the model simulates on its own; no rate depends on
-it.
+The liver models of pkdb_models follow two conventions the translation relies on and
+checks: the cell exports into the bile and only the bile into the feces or the
+lumen, so that the removal takes no elimination out of the cell; and every model has
+the basolateral and the apical membrane, `MEMBRANES`, with an area.
 
 `synchronize` brings `pkdb/models` in line with a checkout of pkdb_models: it writes
 the models which are new or changed and removes the ones which are gone, so that a
@@ -30,10 +32,11 @@ from typing import TypedDict
 
 import libsbml
 
-#: the compartment of the feces, which is no part of the tissue
-FECES = "Vfeces"
-#: the area of a membrane which has none [m2], as `Vmem` of the cell models
-MEMBRANE_AREA = 1.0
+#: the compartments outside of the liver, which are no part of the tissue: the feces
+#: and the intestinal lumen
+OUTSIDE = ("Vfeces", "Vlumen", "Vduodenum")
+#: the membranes of every liver model: basolateral (sinusoidal), apical (canalicular)
+MEMBRANES = ("Vbaso", "Vapical")
 #: the directory of the imported models
 MODELS = Path(__file__).parent / "models"
 #: the manifest of the imported models
@@ -55,7 +58,6 @@ class Entry(TypedDict):
         source: the path of the model in pkdb_models.
         sha256: the hash of the source file.
         removed: what the translation removed, see `Removed`.
-        membranes: the membranes which got the area `MEMBRANE_AREA`.
     """
 
     id: str
@@ -63,7 +65,6 @@ class Entry(TypedDict):
     source: str
     sha256: str
     removed: dict[str, list[str]]
-    membranes: list[str]
 
 
 class Manifest(TypedDict):
@@ -83,14 +84,12 @@ class Removed:
     """What the translation removed from a model, sorted ids per class.
 
     Attributes:
-        compartments: the compartment of the feces.
-        species: the species of the feces.
-        reactions: the reactions with a species of the feces.
+        compartments: the compartments outside of the liver.
+        species: their species.
+        reactions: the reactions with one of these species.
         parameters: the parameters only the removed elements used.
         rules: the variables of the rules and initial assignments removed.
         ports: the ports of the removed elements.
-        clearance: the removed reactions which take their substrate from a
-            compartment other than the bile: the tissue loses this elimination.
     """
 
     compartments: list[str] = field(default_factory=list)
@@ -99,7 +98,6 @@ class Removed:
     parameters: list[str] = field(default_factory=list)
     rules: list[str] = field(default_factory=list)
     ports: list[str] = field(default_factory=list)
-    clearance: list[str] = field(default_factory=list)
 
     def to_json(self) -> dict[str, list[str]]:
         """Get the non-empty classes as JSON."""
@@ -169,18 +167,21 @@ def translate(document: libsbml.SBMLDocument) -> Removed:
     """Translate a liver model of pkdb_models into a metabolism model, in place.
 
     Raises:
-        TranslationError: if what stays of the model depends on the feces.
+        TranslationError: if what stays of the model depends on what is removed, or
+            a removed reaction takes its substrate from the cell and not from the
+            bile.
     """
     model = document.getModel()
     removed = Removed()
-    if model.getCompartment(FECES) is None:
+    outside = [sid for sid in OUTSIDE if model.getCompartment(sid) is not None]
+    if not outside:
         return removed
     before = _referenced(model)
 
     species = {
-        s.getId() for s in model.getListOfSpecies() if s.getCompartment() == FECES
+        s.getId() for s in model.getListOfSpecies() if s.getCompartment() in outside
     }
-    gone = {FECES, *species}
+    gone = {*outside, *species}
     for reaction in list(model.getListOfReactions()):
         if not {ref.getSpecies() for ref in _participants(reaction)} & species:
             continue
@@ -189,14 +190,19 @@ def translate(document: libsbml.SBMLDocument) -> Removed:
             model.getSpecies(ref.getSpecies()).getCompartment()
             for ref in reaction.getListOfReactants()
         ]
-        if any(not compartment.startswith("Vbi") for compartment in substrates):
-            removed.clearance.append(reaction.getId())
+        if any(c not in outside and not c.startswith("Vbi") for c in substrates):
+            raise TranslationError(
+                f"'{model.getId()}': the reaction '{reaction.getId()}' leaves the "
+                f"liver without the bile; its removal would take the elimination "
+                f"out of the cell. Route it through the bile in pkdb_models."
+            )
         gone.add(reaction.getId())
         reaction.removeFromParentAndDelete()
     for sid in sorted(species):
         model.removeSpecies(sid)
-    model.removeCompartment(FECES)
-    removed.compartments = [FECES]
+    for sid in outside:
+        model.removeCompartment(sid)
+    removed.compartments = outside
     removed.species = sorted(species)
 
     # what the removed elements defined is gone with them, then what only they used
@@ -209,7 +215,7 @@ def translate(document: libsbml.SBMLDocument) -> Removed:
         if kept:
             raise TranslationError(
                 f"'{model.getId()}': the definition of {sorted(kept)} depends on the "
-                f"feces."
+                f"removed compartments."
             )
         removed.rules.extend(variables)
         now = _referenced(model)
@@ -240,7 +246,9 @@ def translate(document: libsbml.SBMLDocument) -> Removed:
         for event in model.getListOfEvents()
         for trigger in [event.getTrigger().getMath() if event.isSetTrigger() else None]
     ):
-        raise TranslationError(f"'{model.getId()}': an event depends on the feces.")
+        raise TranslationError(
+            f"'{model.getId()}': an event depends on the removed elements."
+        )
 
     plugin = model.getPlugin("comp")
     if plugin is not None:
@@ -249,26 +257,27 @@ def translate(document: libsbml.SBMLDocument) -> Removed:
                 removed.ports.append(port.getId())
                 port.removeFromParentAndDelete()
 
-    for key in ("reactions", "parameters", "rules", "ports", "clearance"):
+    for key in ("reactions", "parameters", "rules", "ports"):
         setattr(removed, key, sorted(set(getattr(removed, key))))
     return removed
 
 
-def size_membranes(model: libsbml.Model) -> list[str]:
-    """Set the area of the membranes which have none, get their ids."""
-    assigned = {rule.getVariable() for rule in model.getListOfRules()}
-    assigned |= {a.getSymbol() for a in model.getListOfInitialAssignments()}
-    sized = []
-    for compartment in model.getListOfCompartments():
-        unset = not compartment.isSetSize() or math.isnan(compartment.getSize())
+def check_membranes(model: libsbml.Model) -> None:
+    """Check that a liver model has its membranes with an area.
+
+    Raises:
+        TranslationError: for a missing membrane or one without an area.
+    """
+    for sid in MEMBRANES:
+        membrane = model.getCompartment(sid)
         if (
-            unset
-            and compartment.getId() not in assigned
-            and compartment.getUnits() == "m2"
+            membrane is None
+            or not membrane.isSetSize()
+            or math.isnan(membrane.getSize())
         ):
-            compartment.setSize(MEMBRANE_AREA)
-            sized.append(compartment.getId())
-    return sized
+            raise TranslationError(
+                f"'{model.getId()}': the membrane '{sid}' is missing or has no area."
+            )
 
 
 @dataclass(frozen=True)
@@ -343,7 +352,7 @@ def convert(source: Source) -> tuple[str, Entry]:
         raise TranslationError(f"'{source.id}' does not convert to SBML L3V2.")
     removed = translate(document)
     model = document.getModel()
-    membranes = size_membranes(model)
+    check_membranes(model)
     _check(document, source.id)
     entry: Entry = {
         "id": source.id,
@@ -351,7 +360,6 @@ def convert(source: Source) -> tuple[str, Entry]:
         "source": source.relative,
         "sha256": hashlib.sha256(source.path.read_bytes()).hexdigest(),
         "removed": removed.to_json(),
-        "membranes": membranes,
     }
     return libsbml.writeSBMLToString(document), entry
 

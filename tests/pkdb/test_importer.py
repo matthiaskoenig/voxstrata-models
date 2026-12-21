@@ -17,16 +17,22 @@ PATTERN_DIRECTORY = Path("pkdb_models/models/drug/models/output/models")
 
 
 def liver(
-    model_id: str = "drug_liver", feces: bool = True, rule: str | None = None
+    model_id: str = "drug_liver",
+    feces: bool = True,
+    rule: str | None = None,
+    direct: bool = False,
 ) -> libsbml.SBMLDocument:
-    """Get a liver model: import, biliary export and an excretion into the feces."""
+    """Get a liver model: import, export into the bile, from there to feces and lumen.
+
+    With `direct` the metabolite leaves the cell into the feces without the bile.
+    """
     document = libsbml.SBMLDocument(3, 2)
     document.enablePackage(libsbml.CompExtension.getXmlnsL3V1V1(), "comp", True)
     document.setPackageRequired("comp", True)
     model = document.createModel()
     model.setId(model_id)
     model.setName("Model of the drug in the liver.")
-    compartments = ["Vext", "Vli", "Vbi", *(["Vfeces"] if feces else [])]
+    compartments = ["Vext", "Vli", "Vbi", *(["Vfeces", "Vlumen"] if feces else [])]
     for sid in compartments:
         compartment = model.createCompartment()
         compartment.setId(sid)
@@ -39,14 +45,16 @@ def liver(
     unit.setExponent(2.0)
     unit.setScale(0)
     unit.setMultiplier(1.0)
-    membrane = model.createCompartment()
-    membrane.setId("Vmem")
-    membrane.setUnits("m2")
-    membrane.setSpatialDimensions(2)
-    membrane.setConstant(True)
-    species = {"drug_ext": "Vext", "drug": "Vli", "drug_bi": "Vbi"}
+    for sid in importer.MEMBRANES:
+        membrane = model.createCompartment()
+        membrane.setId(sid)
+        membrane.setUnits("m2")
+        membrane.setSpatialDimensions(2)
+        membrane.setSize(1.0)
+        membrane.setConstant(True)
+    species = {"drug_ext": "Vext", "drug": "Vli", "drug_bi": "Vbi", "met_bi": "Vbi"}
     if feces:
-        species |= {"drug_feces": "Vfeces", "met_feces": "Vfeces"}
+        species |= {"drug_lumen": "Vlumen", "met_feces": "Vfeces"}
     for sid, compartment_id in species.items():
         s = model.createSpecies()
         s.setId(sid)
@@ -58,15 +66,18 @@ def liver(
     reactions = {
         "IM": ("drug_ext", "drug", "IM_k * Vli * drug_ext"),
         "EXBI": ("drug", "drug_bi", "f_pgp * EXBI_k * Vli * drug"),
+        "MET": ("drug", "met_bi", "f_cyp * MET_k * Vli * drug"),
     }
     if feces:
         reactions |= {
-            "BI2FE": ("drug_bi", "drug_feces", "BI2FE_k * Vbi * drug_bi"),
-            "MET": ("drug", "met_feces", "f_cyp * MET_k * Vli * drug"),
+            "BILU": ("drug_bi", "drug_lumen", "BILU_k * Vbi * drug_bi"),
+            "METBIFE": ("met_bi", "met_feces", "MET"),
         }
-    parameters = {"IM_k", "EXBI_k", "f_pgp", "f_total"}
+    if direct:
+        reactions["MET"] = ("drug", "met_feces", "f_cyp * MET_k * Vli * drug")
+    parameters = {"IM_k", "EXBI_k", "MET_k", "f_cyp", "f_pgp", "f_total"}
     if feces:
-        parameters |= {"BI2FE_k", "MET_k", "f_cyp", "feces_total"}
+        parameters |= {"BILU_k", "feces_total"}
     for sid in sorted(parameters):
         p = model.createParameter()
         p.setId(sid)
@@ -84,13 +95,13 @@ def liver(
         reaction.createKineticLaw().setMath(libsbml.parseL3Formula(formula))
     rules = {"f_total": rule or "f_pgp * 2"}
     if feces:
-        rules["feces_total"] = "drug_feces + met_feces"
+        rules["feces_total"] = "drug_lumen + met_feces"
     for variable, formula in rules.items():
         assignment = model.createAssignmentRule()
         assignment.setVariable(variable)
         assignment.setMath(libsbml.parseL3Formula(formula))
     plugin = model.getPlugin("comp")
-    for sid in [*compartments, "drug_ext", *(["drug_feces", "f_cyp"] if feces else [])]:
+    for sid in [*compartments, "drug_ext", *(["met_feces", "BILU_k"] if feces else [])]:
         port = plugin.createPort()
         port.setId(f"{sid}_port")
         port.setIdRef(sid)
@@ -111,26 +122,26 @@ def checkout(root: Path, *documents: libsbml.SBMLDocument) -> Path:
 
 
 def test_translation_removes_the_feces_and_what_only_they_use() -> None:
-    """The feces, their species, reactions, parameters, rules and ports are removed."""
+    """The feces and the lumen go with their species, reactions, parameters and ports."""
     document = liver()
     removed = importer.translate(document)
     model = document.getModel()
     assert removed.to_json() == {
-        "compartments": ["Vfeces"],
-        "species": ["drug_feces", "met_feces"],
-        "reactions": ["BI2FE", "MET"],
-        "parameters": ["BI2FE_k", "MET_k", "f_cyp", "feces_total"],
+        "compartments": ["Vfeces", "Vlumen"],
+        "species": ["drug_lumen", "met_feces"],
+        "reactions": ["BILU", "METBIFE"],
+        "parameters": ["BILU_k", "feces_total"],
         "rules": ["feces_total"],
-        "ports": ["Vfeces_port", "drug_feces_port", "f_cyp_port"],
-        "clearance": ["MET"],
+        "ports": ["BILU_k_port", "Vfeces_port", "Vlumen_port", "met_feces_port"],
     }
     assert [c.getId() for c in model.getListOfCompartments()] == [
         "Vext",
         "Vli",
         "Vbi",
-        "Vmem",
+        "Vbaso",
+        "Vapical",
     ]
-    assert [r.getId() for r in model.getListOfReactions()] == ["IM", "EXBI"]
+    assert [r.getId() for r in model.getListOfReactions()] == ["IM", "EXBI", "MET"]
     assert model.getParameter("f_pgp") is not None
     assert model.getRule("f_total") is not None
     document.checkConsistency()
@@ -138,12 +149,25 @@ def test_translation_removes_the_feces_and_what_only_they_use() -> None:
 
 
 def test_translation_keeps_the_bile() -> None:
-    """The bile is a phase of the model, with the export into it."""
+    """The bile is a phase of the model: what the cell exports into it stays in it."""
     document = liver()
     importer.translate(document)
     model = document.getModel()
-    assert model.getSpecies("drug_bi").getCompartment() == "Vbi"
-    assert model.getReaction("EXBI").getProduct(0).getSpecies() == "drug_bi"
+    for species, reaction in (("drug_bi", "EXBI"), ("met_bi", "MET")):
+        assert model.getSpecies(species).getCompartment() == "Vbi"
+        assert model.getReaction(reaction).getProduct(0).getSpecies() == species
+    used = {
+        ref.getSpecies()
+        for r in model.getListOfReactions()
+        for ref in r.getListOfReactants()
+    }
+    assert not used & {"drug_bi", "met_bi"}
+
+
+def test_excretion_without_the_bile_is_an_error() -> None:
+    """A reaction from the cell into the feces would take its elimination along."""
+    with pytest.raises(importer.TranslationError, match="'MET' leaves the liver"):
+        importer.translate(liver(direct=True))
 
 
 def test_model_without_feces_is_unchanged() -> None:
@@ -158,8 +182,8 @@ def test_dependency_of_a_kept_element_on_the_feces_is_an_error() -> None:
     """A kept reaction which depends on the feces cannot be translated."""
     document = liver()
     law = document.getModel().getReaction("IM").getKineticLaw()
-    law.setMath(libsbml.parseL3Formula("IM_k * Vli * drug_ext * drug_feces"))
-    with pytest.raises(importer.TranslationError, match="drug_feces"):
+    law.setMath(libsbml.parseL3Formula("IM_k * Vli * drug_ext * met_feces"))
+    with pytest.raises(importer.TranslationError, match="met_feces"):
         importer.translate(document)
 
 
@@ -171,12 +195,16 @@ def test_rule_with_the_feces_takes_its_parameter_along() -> None:
     assert document.getModel().getParameter("f_total") is None
 
 
-def test_membrane_without_area_gets_the_area_of_the_cell_models() -> None:
-    """A membrane without an area gets 1 m2, a set size stays."""
+def test_membranes_are_required() -> None:
+    """A liver model has the basolateral and the apical membrane with an area."""
     model = liver().getModel()
-    assert importer.size_membranes(model) == ["Vmem"]
-    assert model.getCompartment("Vmem").getSize() == importer.MEMBRANE_AREA
-    assert importer.size_membranes(model) == []
+    importer.check_membranes(model)
+    model.getCompartment("Vapical").unsetSize()
+    with pytest.raises(importer.TranslationError, match="Vapical"):
+        importer.check_membranes(model)
+    model.removeCompartment("Vbaso")
+    with pytest.raises(importer.TranslationError, match="Vbaso"):
+        importer.check_membranes(model)
 
 
 # --- synchronization -----------------------------------------------------------
@@ -191,10 +219,10 @@ def test_synchronization_adds_updates_and_removes(tmp_path: Path) -> None:
     content = json.loads((target / "manifest.json").read_text())
     assert content["format"] == importer.FORMAT
     assert [e["id"] for e in content["models"]] == ["a_liver", "b_liver"]
-    assert content["models"][0]["removed"]["reactions"] == ["BI2FE", "MET"]
-    assert content["models"][0]["membranes"] == ["Vmem"]
+    assert content["models"][0]["removed"]["reactions"] == ["BILU", "METBIFE"]
     imported = libsbml.readSBMLFromFile(str(target / "a_liver.xml")).getModel()
     assert imported.getCompartment("Vfeces") is None
+    assert imported.getCompartment("Vlumen") is None
 
     again = importer.synchronize(source, target)
     assert (again.changed, again.unchanged) == (False, ["a_liver", "b_liver"])
@@ -246,7 +274,7 @@ def test_model_which_does_not_translate_keeps_its_import(tmp_path: Path) -> None
     before = (target / "a_liver.xml").read_text()
     broken = liver("a_liver")
     law = broken.getModel().getReaction("IM").getKineticLaw()
-    law.setMath(libsbml.parseL3Formula("IM_k * Vli * drug_feces"))
+    law.setMath(libsbml.parseL3Formula("IM_k * Vli * met_feces"))
     checkout(source, broken)
     result = importer.synchronize(source, target)
     assert list(result.failed) == ["a_liver"]
@@ -288,14 +316,17 @@ def test_imported_models_are_metabolism_models_of_the_library() -> None:
 
 @pytest.mark.parametrize("model", IMPORTED)
 def test_imported_model_has_no_feces_and_composes(model: str) -> None:
-    """An imported model has no feces and builds as a composition of its own."""
+    """An imported model has neither feces nor lumen and builds as a composition."""
     composition = Composition.from_json(
         {"schema": SCHEMA, "id": "one", "instances": [{"id": "m", "model": model}]}
     )
     built = build(composition)
     flat = built.flat.getModel()
-    assert flat.getCompartment(importer.FECES) is None
-    assert not [s.getId() for s in flat.getListOfSpecies() if "feces" in s.getId()]
+    assert not [sid for sid in importer.OUTSIDE if flat.getCompartment(sid)]
+    species = [s.getId() for s in flat.getListOfSpecies()]
+    assert not [sid for sid in species if sid.endswith(("_feces", "_lumen"))]
+    for sid in importer.MEMBRANES:
+        assert flat.getCompartment(sid).getSize() == 1.0
     # the composition maps no compartment onto a phase, which is its only finding
     assert {m.code for m in built.messages} <= {"unmapped"}
 

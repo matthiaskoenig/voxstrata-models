@@ -23,8 +23,9 @@ minor pathway, itraconazole does not change the AUC of montelukast but
 suppresses M5a and M5b by about 92 % (Karonen2012).</li>
           <li>UGT1A3 forms the acyl glucuronide M1 (Hirvensalo2018).</li>
         </ul>
-        <p>Montelukast and its metabolites are excreted into the bile and so into
-the intestinal lumen: the parent with its own, slow rate (little unchanged
+        <p>Montelukast and its metabolites are excreted into the bile (<code>*EXBI</code>) and
+so into the intestinal lumen (<code>*BILU</code>, at the rate of the biliary
+excretion, the bile holds no amount): the parent with its own, slow rate (little unchanged
 montelukast in the bile, Balani1997), M1 with its own rate (an acyl
 glucuronide with a half-life of about 1.4-1.8 hr, Itkonen2018,
 Hirvensalo2018) and the other metabolites with one rate. The scaling
@@ -80,10 +81,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-11T22:40:00Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:49Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-11T22:40:00Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:49Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:hasTaxon>
             <rdf:Bag>
@@ -220,10 +221,16 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vmem" sboTerm="SBO:0000290" id="Vmem" name="membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+      <compartment metaid="meta_Vbaso" sboTerm="SBO:0000290" id="Vbaso" name="basolateral membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Basolateral (sinusoidal) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vmem">
+            <rdf:Description rdf:about="#meta_Vbaso">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/FMA:84669"/>
@@ -234,16 +241,34 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vlumen" sboTerm="SBO:0000290" id="Vlumen" name="gut lumen" size="1" units="litre" constant="true">
+      <compartment metaid="meta_Vapical" sboTerm="SBO:0000290" id="Vapical" name="apical membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Apical (canalicular) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vlumen">
+            <rdf:Description rdf:about="#meta_Vapical">
               <bqbiol:is>
                 <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000545"/>
-                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12736"/>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:7199"/>
-                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000648"/>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:84666"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0016324"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+      <compartment metaid="meta_Vbi" sboTerm="SBO:0000290" id="Vbi" name="bile" size="1" units="litre" constant="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vbi">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:62971"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C13192"/>
                 </rdf:Bag>
               </bqbiol:is>
             </rdf:Description>
@@ -284,10 +309,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_mon_lumen" sboTerm="SBO:0000247" id="mon_lumen" name="montelukast (gut)" compartment="Vlumen" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
+      <species metaid="meta_mon_bi" sboTerm="SBO:0000247" id="mon_bi" name="montelukast (bile)" compartment="Vbi" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_mon_lumen">
+            <rdf:Description rdf:about="#meta_mon_bi">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/CHEBI:50730"/>
@@ -328,10 +353,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_m1_lumen" sboTerm="SBO:0000247" id="m1_lumen" name="M1 (gut)" compartment="Vlumen" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
+      <species metaid="meta_m1_bi" sboTerm="SBO:0000247" id="m1_bi" name="M1 (bile)" compartment="Vbi" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_m1_lumen">
+            <rdf:Description rdf:about="#meta_m1_bi">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:11061671"/>
@@ -370,10 +395,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_m4_lumen" sboTerm="SBO:0000247" id="m4_lumen" name="M4 (gut)" compartment="Vlumen" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
+      <species metaid="meta_m4_bi" sboTerm="SBO:0000247" id="m4_bi" name="M4 (bile)" compartment="Vbi" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_m4_lumen">
+            <rdf:Description rdf:about="#meta_m4_bi">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:9873776"/>
@@ -412,10 +437,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_m5a_lumen" sboTerm="SBO:0000247" id="m5a_lumen" name="M5a (gut)" compartment="Vlumen" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
+      <species metaid="meta_m5a_bi" sboTerm="SBO:0000247" id="m5a_bi" name="M5a (bile)" compartment="Vbi" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_m5a_lumen">
+            <rdf:Description rdf:about="#meta_m5a_bi">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:10841306"/>
@@ -454,10 +479,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_m5b_lumen" sboTerm="SBO:0000247" id="m5b_lumen" name="M5b (gut)" compartment="Vlumen" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
+      <species metaid="meta_m5b_bi" sboTerm="SBO:0000247" id="m5b_bi" name="M5b (bile)" compartment="Vbi" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_m5b_lumen">
+            <rdf:Description rdf:about="#meta_m5b_bi">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:10841306"/>
@@ -496,10 +521,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_m6_lumen" sboTerm="SBO:0000247" id="m6_lumen" name="M6 (gut)" compartment="Vlumen" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
+      <species metaid="meta_m6_bi" sboTerm="SBO:0000247" id="m6_bi" name="M6 (bile)" compartment="Vbi" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_m6_lumen">
+            <rdf:Description rdf:about="#meta_m6_bi">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:9960377"/>
@@ -767,7 +792,7 @@ urine, Balani1997).</p>
       <parameter sboTerm="SBO:0000186" id="M6IM_k" name="rate M6 exchange liver" value="1000" units="per_min" constant="true"/>
     </listOfParameters>
     <listOfReactions>
-      <reaction sboTerm="SBO:0000655" id="MONIM" name="montelukast exchange liver (MONIM)" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="MONIM" name="montelukast exchange liver (MONIM)" reversible="true" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Fast equilibrium of the liver with its blood.</p>
@@ -794,7 +819,7 @@ urine, Balani1997).</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M1IM" name="M1 exchange liver (M1IM)" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="M1IM" name="M1 exchange liver (M1IM)" reversible="true" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Fast equilibrium of the liver with its blood.</p>
@@ -821,7 +846,7 @@ urine, Balani1997).</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M4IM" name="M4 exchange liver (M4IM)" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="M4IM" name="M4 exchange liver (M4IM)" reversible="true" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Fast equilibrium of the liver with its blood.</p>
@@ -848,7 +873,7 @@ urine, Balani1997).</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M5AIM" name="M5a exchange liver (M5AIM)" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="M5AIM" name="M5a exchange liver (M5AIM)" reversible="true" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Fast equilibrium of the liver with its blood.</p>
@@ -875,7 +900,7 @@ urine, Balani1997).</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M5BIM" name="M5b exchange liver (M5BIM)" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="M5BIM" name="M5b exchange liver (M5BIM)" reversible="true" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Fast equilibrium of the liver with its blood.</p>
@@ -902,7 +927,7 @@ urine, Balani1997).</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M6IM" name="M6 exchange liver (M6IM)" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="M6IM" name="M6 exchange liver (M6IM)" reversible="true" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Fast equilibrium of the liver with its blood.</p>
@@ -1047,12 +1072,12 @@ urine, Balani1997).</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="MONEXBI" name="montelukast biliary excretion" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="MONEXBI" name="montelukast biliary excretion" reversible="false" compartment="Vapical">
         <listOfReactants>
           <speciesReference species="mon" stoichiometry="1" constant="true"/>
         </listOfReactants>
         <listOfProducts>
-          <speciesReference species="mon_lumen" stoichiometry="1" constant="true"/>
+          <speciesReference species="mon_bi" stoichiometry="1" constant="true"/>
         </listOfProducts>
         <kineticLaw>
           <math xmlns="http://www.w3.org/1998/Math/MathML">
@@ -1065,12 +1090,12 @@ urine, Balani1997).</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M1EXBI" name="M1 biliary excretion" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="M1EXBI" name="M1 biliary excretion" reversible="false" compartment="Vapical">
         <listOfReactants>
           <speciesReference species="m1" stoichiometry="1" constant="true"/>
         </listOfReactants>
         <listOfProducts>
-          <speciesReference species="m1_lumen" stoichiometry="1" constant="true"/>
+          <speciesReference species="m1_bi" stoichiometry="1" constant="true"/>
         </listOfProducts>
         <kineticLaw>
           <math xmlns="http://www.w3.org/1998/Math/MathML">
@@ -1083,12 +1108,12 @@ urine, Balani1997).</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M4EXBI" name="M4 biliary excretion" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="M4EXBI" name="M4 biliary excretion" reversible="false" compartment="Vapical">
         <listOfReactants>
           <speciesReference species="m4" stoichiometry="1" constant="true"/>
         </listOfReactants>
         <listOfProducts>
-          <speciesReference species="m4_lumen" stoichiometry="1" constant="true"/>
+          <speciesReference species="m4_bi" stoichiometry="1" constant="true"/>
         </listOfProducts>
         <kineticLaw>
           <math xmlns="http://www.w3.org/1998/Math/MathML">
@@ -1101,12 +1126,12 @@ urine, Balani1997).</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M5AEXBI" name="M5a biliary excretion" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="M5AEXBI" name="M5a biliary excretion" reversible="false" compartment="Vapical">
         <listOfReactants>
           <speciesReference species="m5a" stoichiometry="1" constant="true"/>
         </listOfReactants>
         <listOfProducts>
-          <speciesReference species="m5a_lumen" stoichiometry="1" constant="true"/>
+          <speciesReference species="m5a_bi" stoichiometry="1" constant="true"/>
         </listOfProducts>
         <kineticLaw>
           <math xmlns="http://www.w3.org/1998/Math/MathML">
@@ -1119,12 +1144,12 @@ urine, Balani1997).</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M5BEXBI" name="M5b biliary excretion" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="M5BEXBI" name="M5b biliary excretion" reversible="false" compartment="Vapical">
         <listOfReactants>
           <speciesReference species="m5b" stoichiometry="1" constant="true"/>
         </listOfReactants>
         <listOfProducts>
-          <speciesReference species="m5b_lumen" stoichiometry="1" constant="true"/>
+          <speciesReference species="m5b_bi" stoichiometry="1" constant="true"/>
         </listOfProducts>
         <kineticLaw>
           <math xmlns="http://www.w3.org/1998/Math/MathML">
@@ -1137,12 +1162,12 @@ urine, Balani1997).</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M6EXBI" name="M6 biliary excretion" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="M6EXBI" name="M6 biliary excretion" reversible="false" compartment="Vapical">
         <listOfReactants>
           <speciesReference species="m6" stoichiometry="1" constant="true"/>
         </listOfReactants>
         <listOfProducts>
-          <speciesReference species="m6_lumen" stoichiometry="1" constant="true"/>
+          <speciesReference species="m6_bi" stoichiometry="1" constant="true"/>
         </listOfProducts>
         <kineticLaw>
           <math xmlns="http://www.w3.org/1998/Math/MathML">
@@ -1159,20 +1184,13 @@ urine, Balani1997).</p>
     <comp:listOfPorts>
       <comp:port metaid="Vext_port" sboTerm="SBO:0000599" id="Vext_port" name="Port of Vext" comp:idRef="Vext"/>
       <comp:port metaid="Vli_port" sboTerm="SBO:0000599" id="Vli_port" name="Port of Vli" comp:idRef="Vli"/>
-      <comp:port metaid="Vmem_port" sboTerm="SBO:0000599" id="Vmem_port" name="Port of Vmem" comp:idRef="Vmem"/>
-      <comp:port metaid="Vlumen_port" sboTerm="SBO:0000599" id="Vlumen_port" name="Port of Vlumen" comp:idRef="Vlumen"/>
+      <comp:port metaid="Vbi_port" sboTerm="SBO:0000599" id="Vbi_port" name="Port of Vbi" comp:idRef="Vbi"/>
       <comp:port metaid="mon_ext_port" sboTerm="SBO:0000599" id="mon_ext_port" name="Port of mon_ext" comp:idRef="mon_ext"/>
-      <comp:port metaid="mon_lumen_port" sboTerm="SBO:0000599" id="mon_lumen_port" name="Port of mon_lumen" comp:idRef="mon_lumen"/>
       <comp:port metaid="m1_ext_port" sboTerm="SBO:0000599" id="m1_ext_port" name="Port of m1_ext" comp:idRef="m1_ext"/>
-      <comp:port metaid="m1_lumen_port" sboTerm="SBO:0000599" id="m1_lumen_port" name="Port of m1_lumen" comp:idRef="m1_lumen"/>
       <comp:port metaid="m4_ext_port" sboTerm="SBO:0000599" id="m4_ext_port" name="Port of m4_ext" comp:idRef="m4_ext"/>
-      <comp:port metaid="m4_lumen_port" sboTerm="SBO:0000599" id="m4_lumen_port" name="Port of m4_lumen" comp:idRef="m4_lumen"/>
       <comp:port metaid="m5a_ext_port" sboTerm="SBO:0000599" id="m5a_ext_port" name="Port of m5a_ext" comp:idRef="m5a_ext"/>
-      <comp:port metaid="m5a_lumen_port" sboTerm="SBO:0000599" id="m5a_lumen_port" name="Port of m5a_lumen" comp:idRef="m5a_lumen"/>
       <comp:port metaid="m5b_ext_port" sboTerm="SBO:0000599" id="m5b_ext_port" name="Port of m5b_ext" comp:idRef="m5b_ext"/>
-      <comp:port metaid="m5b_lumen_port" sboTerm="SBO:0000599" id="m5b_lumen_port" name="Port of m5b_lumen" comp:idRef="m5b_lumen"/>
       <comp:port metaid="m6_ext_port" sboTerm="SBO:0000599" id="m6_ext_port" name="Port of m6_ext" comp:idRef="m6_ext"/>
-      <comp:port metaid="m6_lumen_port" sboTerm="SBO:0000599" id="m6_lumen_port" name="Port of m6_lumen" comp:idRef="m6_lumen"/>
     </comp:listOfPorts>
   </model>
 </sbml>

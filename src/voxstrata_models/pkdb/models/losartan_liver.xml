@@ -75,10 +75,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-11T22:56:43Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:45Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-11T22:56:43Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:45Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:occursIn>
             <rdf:Bag>
@@ -224,15 +224,20 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vmem" sboTerm="SBO:0000290" id="Vmem" name="plasma membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+      <compartment metaid="meta_Vbaso" sboTerm="SBO:0000290" id="Vbaso" name="basolateral membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Basolateral (sinusoidal) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vmem">
+            <rdf:Description rdf:about="#meta_Vbaso">
               <bqbiol:is>
                 <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/ncit:C13735"/>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:63841"/>
-                  <rdf:li rdf:resource="https://identifiers.org/GO:0005886"/>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:84669"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0016323"/>
                 </rdf:Bag>
               </bqbiol:is>
             </rdf:Description>
@@ -240,6 +245,12 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         </annotation>
       </compartment>
       <compartment metaid="meta_Vapical" sboTerm="SBO:0000290" id="Vapical" name="apical membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Apical (canalicular) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_Vapical">
@@ -261,20 +272,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/FMA:62971"/>
                   <rdf:li rdf:resource="https://identifiers.org/ncit:C13192"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </compartment>
-      <compartment metaid="meta_Vlumen" sboTerm="SBO:0000290" id="Vlumen" name="intestinal lumen (inner part of intestine)" size="1.15425" units="litre" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vlumen">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:14586"/>
-                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0018543"/>
                 </rdf:Bag>
               </bqbiol:is>
             </rdf:Description>
@@ -362,20 +359,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_e3174_lumen" sboTerm="SBO:0000247" id="e3174_lumen" name="E3174 (gut lumen)" compartment="Vlumen" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_e3174_lumen">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:108185"/>
-                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:74125"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </species>
       <species sboTerm="SBO:0000247" id="l158_ext" name="other losartan metabolites (blood)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
       <species sboTerm="SBO:0000247" id="l158" name="other losartan metabolites (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
       <species sboTerm="SBO:0000247" id="l158_bi" name="other losartan metabolites (bile)" compartment="Vbi" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
@@ -385,7 +368,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </body>
         </notes>
       </species>
-      <species sboTerm="SBO:0000247" id="l158_lumen" name="other losartan metabolites (gut lumen)" compartment="Vlumen" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
     </listOfSpecies>
     <listOfParameters>
       <parameter sboTerm="SBO:0000002" id="f_cyp2c9" name="activity of CYP2C9" value="1" units="dimensionless" constant="true">
@@ -704,7 +686,7 @@ in about equal parts in the urine and the feces (17.9 and
       </parameter>
     </listOfParameters>
     <listOfReactions>
-      <reaction sboTerm="SBO:0000655" id="LOSIM" name="losartan import (LOSIM)" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="LOSIM" name="losartan import (LOSIM)" reversible="true" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Exchange of losartan between the blood and the hepatocytes, partly by
@@ -798,7 +780,7 @@ They are lumped into one species.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="E3174EX" name="E3174 export (E3174EX)" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="E3174EX" name="E3174 export (E3174EX)" reversible="true" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="e3174" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -827,7 +809,7 @@ They are lumped into one species.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="L158EX" name="other metabolites export (L158EX)" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="L158EX" name="other metabolites export (L158EX)" reversible="true" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Assumption: fast transport.</p>
@@ -890,43 +872,14 @@ They are lumped into one species.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="E3174EHC" name="E3174 bile into the gut lumen" reversible="false" compartment="Vlumen">
-        <listOfReactants>
-          <speciesReference species="e3174_bi" stoichiometry="1" constant="true"/>
-        </listOfReactants>
-        <listOfProducts>
-          <speciesReference species="e3174_lumen" stoichiometry="1" constant="true"/>
-        </listOfProducts>
-        <kineticLaw>
-          <math xmlns="http://www.w3.org/1998/Math/MathML">
-            <ci> E3174BIEX </ci>
-          </math>
-        </kineticLaw>
-      </reaction>
-      <reaction sboTerm="SBO:0000655" id="L158EHC" name="other losartan metabolites bile into the gut lumen" reversible="false" compartment="Vlumen">
-        <listOfReactants>
-          <speciesReference species="l158_bi" stoichiometry="1" constant="true"/>
-        </listOfReactants>
-        <listOfProducts>
-          <speciesReference species="l158_lumen" stoichiometry="1" constant="true"/>
-        </listOfProducts>
-        <kineticLaw>
-          <math xmlns="http://www.w3.org/1998/Math/MathML">
-            <ci> L158BIEX </ci>
-          </math>
-        </kineticLaw>
-      </reaction>
     </listOfReactions>
     <comp:listOfPorts>
       <comp:port metaid="Vext_port" sboTerm="SBO:0000599" id="Vext_port" name="Port of Vext" comp:idRef="Vext"/>
       <comp:port metaid="Vli_port" sboTerm="SBO:0000599" id="Vli_port" name="Port of Vli" comp:idRef="Vli"/>
       <comp:port metaid="Vbi_port" sboTerm="SBO:0000599" id="Vbi_port" name="Port of Vbi" comp:idRef="Vbi"/>
-      <comp:port metaid="Vlumen_port" sboTerm="SBO:0000599" id="Vlumen_port" name="Port of Vlumen" comp:idRef="Vlumen"/>
       <comp:port metaid="los_ext_port" sboTerm="SBO:0000599" id="los_ext_port" name="Port of los_ext" comp:idRef="los_ext"/>
       <comp:port metaid="e3174_ext_port" sboTerm="SBO:0000599" id="e3174_ext_port" name="Port of e3174_ext" comp:idRef="e3174_ext"/>
-      <comp:port metaid="e3174_lumen_port" sboTerm="SBO:0000599" id="e3174_lumen_port" name="Port of e3174_lumen" comp:idRef="e3174_lumen"/>
       <comp:port metaid="l158_ext_port" sboTerm="SBO:0000599" id="l158_ext_port" name="Port of l158_ext" comp:idRef="l158_ext"/>
-      <comp:port metaid="l158_lumen_port" sboTerm="SBO:0000599" id="l158_lumen_port" name="Port of l158_lumen" comp:idRef="l158_lumen"/>
     </comp:listOfPorts>
   </model>
 </sbml>

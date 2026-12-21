@@ -20,7 +20,8 @@ plasma (<code>fup_&lt;sid&gt; * &lt;sid&gt;_ext</code>), with the outflow of the
 concentration (well-stirred liver). The metabolism is linear at the
 concentrations of contraceptive doses.</p>
         <p>The metabolites (<code>eem</code>, <code>lngm</code>) are released into the plasma and excreted
-in the urine (kidney model) and with the bile into the feces (<code>&lt;SID&gt;MBEX</code>);
+in the urine (kidney model) and with the bile (<code>&lt;SID&gt;MBEX</code>) into the feces
+(<code>&lt;SID&gt;MBIFE</code>);
 the enterohepatic circulation of the EE conjugates is not modelled.</p>
         <p>The content of this model has been carefully created in a manual research effort.</p>
         <h2>Terms of use</h2>
@@ -64,10 +65,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-12T15:55:26Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:40Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-12T15:55:26Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:40Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:occursIn>
             <rdf:Bag>
@@ -196,6 +197,60 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </compartment>
+      <compartment metaid="meta_Vbaso" sboTerm="SBO:0000290" id="Vbaso" name="basolateral membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Basolateral (sinusoidal) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vbaso">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:84669"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0016323"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+      <compartment metaid="meta_Vapical" sboTerm="SBO:0000290" id="Vapical" name="apical membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Apical (canalicular) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vapical">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:84666"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0016324"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+      <compartment metaid="meta_Vbi" sboTerm="SBO:0000290" id="Vbi" name="bile" size="1" units="litre" constant="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vbi">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:62971"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C13192"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
     </listOfCompartments>
     <listOfSpecies>
       <species metaid="meta_ee_ext" sboTerm="SBO:0000247" id="ee_ext" name="ethinylestradiol (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
@@ -226,6 +281,19 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </species>
+      <species metaid="meta_eem_bi" sboTerm="SBO:0000247" id="eem_bi" name="ethinylestradiol metabolites (bile)" compartment="Vbi" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_eem_bi">
+              <bqbiol:isVersionOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:4903"/>
+                </rdf:Bag>
+              </bqbiol:isVersionOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
       <species metaid="meta_lng_ext" sboTerm="SBO:0000247" id="lng_ext" name="levonorgestrel (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
@@ -245,6 +313,19 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_lngm_ext">
+              <bqbiol:isVersionOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:6443"/>
+                </rdf:Bag>
+              </bqbiol:isVersionOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_lngm_bi" sboTerm="SBO:0000247" id="lngm_bi" name="levonorgestrel metabolites (bile)" compartment="Vbi" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_lngm_bi">
               <bqbiol:isVersionOf>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/CHEBI:6443"/>
@@ -361,6 +442,24 @@ fraction, which falls when EE induces SHBG.</p>
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
+      <parameter sboTerm="SBO:0000009" id="EEMBEX_k" name="rate of the biliary excretion of the ethinylestradiol metabolites" value="0.11" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Biliary clearance of the EE metabolites per volume of the liver,
+1.5 times their renal clearance (GFR): urine to feces about 40:60
+(Goldzieher1980).</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="LNGMBEX_k" name="rate of the biliary excretion of the levonorgestrel metabolites" value="0.053" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Biliary clearance of the LNG metabolites per volume of the liver,
+0.71 times their renal clearance (GFR): urine to feces about 45:32
+(Stanczyk1990).</p>
+          </body>
+        </notes>
+      </parameter>
     </listOfParameters>
     <listOfReactions>
       <reaction sboTerm="SBO:0000176" id="EE2EEM" name="hepatic metabolism ethinylestradiol" reversible="false" compartment="Vli">
@@ -379,6 +478,30 @@ fraction, which falls when EE induces SHBG.</p>
               <ci> Vli </ci>
               <ci> fup_ee </ci>
               <ci> ee_ext </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="EEMBEX" name="biliary excretion ethinylestradiol metabolites" reversible="false" compartment="Vapical">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The metabolites of the liver plasma are excreted into the
+bile; the uptake into the hepatocytes is not resolved.</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="eem_ext" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="eem_bi" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> EEMBEX_k </ci>
+              <ci> Vli </ci>
+              <ci> eem_ext </ci>
             </apply>
           </math>
         </kineticLaw>
@@ -403,12 +526,37 @@ fraction, which falls when EE induces SHBG.</p>
           </math>
         </kineticLaw>
       </reaction>
+      <reaction sboTerm="SBO:0000655" id="LNGMBEX" name="biliary excretion levonorgestrel metabolites" reversible="false" compartment="Vapical">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The metabolites of the liver plasma are excreted into the
+bile; the uptake into the hepatocytes is not resolved.</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="lngm_ext" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="lngm_bi" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> LNGMBEX_k </ci>
+              <ci> Vli </ci>
+              <ci> lngm_ext </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
     </listOfReactions>
     <comp:listOfPorts>
       <comp:port metaid="fup_ee_port" sboTerm="SBO:0000599" id="fup_ee_port" name="Port of fup_ee" comp:idRef="fup_ee"/>
       <comp:port metaid="fup_lng_port" sboTerm="SBO:0000599" id="fup_lng_port" name="Port of fup_lng" comp:idRef="fup_lng"/>
       <comp:port metaid="Vext_port" sboTerm="SBO:0000599" id="Vext_port" name="Port of Vext" comp:idRef="Vext"/>
       <comp:port metaid="Vli_port" sboTerm="SBO:0000599" id="Vli_port" name="Port of Vli" comp:idRef="Vli"/>
+      <comp:port metaid="Vbi_port" sboTerm="SBO:0000599" id="Vbi_port" name="Port of Vbi" comp:idRef="Vbi"/>
       <comp:port metaid="ee_ext_port" sboTerm="SBO:0000599" id="ee_ext_port" name="Port of ee_ext" comp:idRef="ee_ext"/>
       <comp:port metaid="eem_ext_port" sboTerm="SBO:0000599" id="eem_ext_port" name="Port of eem_ext" comp:idRef="eem_ext"/>
       <comp:port metaid="lng_ext_port" sboTerm="SBO:0000599" id="lng_ext_port" name="Port of lng_ext" comp:idRef="lng_ext"/>

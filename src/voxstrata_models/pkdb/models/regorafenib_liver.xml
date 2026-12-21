@@ -15,7 +15,8 @@
 its glucuronide M-7. M-2 is demethylated to M-5 (N-oxide and N-desmethyl)
 and glucuronidated by UGT1A9 to M-8; M-5 is eliminated as the oxidative
 metabolites M-3, M-4 and M-6 (mox), which are excreted with the bile into
-the feces. The glucuronides M-7 and M-8 are exported into the plasma and
+the feces (<code>*EXBI</code> into the bile, <code>*BILU</code> from the bile into the gut
+lumen). The glucuronides M-7 and M-8 are exported into the plasma and
 excreted in the urine; M-7 is excreted in the bile as well. M-2 is excreted
 with the bile and reduced to regorafenib in the gut, which is reabsorbed
 (enterohepatic circulation, Gerisch2018).</p>
@@ -70,10 +71,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-15T22:51:48Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:54Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-15T22:51:48Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:54Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:hasTaxon>
             <rdf:Bag>
@@ -209,15 +210,16 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vmem" sboTerm="SBO:0000290" id="Vmem" name="membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+      <compartment metaid="meta_Vbaso" sboTerm="SBO:0000290" id="Vbaso" name="basolateral membrane" spatialDimensions="2" size="1" units="m2" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Reference surface area; transport rates do not scale with this area.</p>
+            <p>Basolateral (sinusoidal) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vmem">
+            <rdf:Description rdf:about="#meta_Vbaso">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/FMA:84669"/>
@@ -228,14 +230,34 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vlumen" sboTerm="SBO:0000290" id="Vlumen" name="gut lumen" size="1" units="litre" constant="true">
+      <compartment metaid="meta_Vapical" sboTerm="SBO:0000290" id="Vapical" name="apical membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Apical (canalicular) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vlumen">
+            <rdf:Description rdf:about="#meta_Vapical">
               <bqbiol:is>
                 <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:14586"/>
-                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0018543"/>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:84666"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0016324"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+      <compartment metaid="meta_Vbi" sboTerm="SBO:0000290" id="Vbi" name="bile" size="1" units="litre" constant="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vbi">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:62971"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C13192"/>
                 </rdf:Bag>
               </bqbiol:is>
             </rdf:Description>
@@ -363,26 +385,24 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       <species sboTerm="SBO:0000247" id="m8_ext" name="M-8 (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
       <species sboTerm="SBO:0000247" id="m8" name="M-8 (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
       <species sboTerm="SBO:0000247" id="mox" name="M-3, M-4, M-6 (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species metaid="meta_reg_lumen" sboTerm="SBO:0000247" id="reg_lumen" name="regorafenib (gut lumen)" compartment="Vlumen" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_m2_bi" sboTerm="SBO:0000247" id="m2_bi" name="M-2 (bile)" compartment="Vbi" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_reg_lumen">
+            <rdf:Description rdf:about="#meta_m2_bi">
               <bqbiol:is>
                 <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:11167602"/>
-                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:68647"/>
-                  <rdf:li rdf:resource="https://identifiers.org/ncit:C184955"/>
-                  <rdf:li rdf:resource="https://identifiers.org/inchikey:FNHKPVJBJVTLMP-UHFFFAOYSA-N"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:53491674"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:NUCXNEKIESREQY-UHFFFAOYSA-N"/>
                 </rdf:Bag>
               </bqbiol:is>
             </rdf:Description>
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_m7_lumen" sboTerm="SBO:0000247" id="m7_lumen" name="M-7 (gut lumen)" compartment="Vlumen" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_m7_bi" sboTerm="SBO:0000247" id="m7_bi" name="M-7 (bile)" compartment="Vbi" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_m7_lumen">
+            <rdf:Description rdf:about="#meta_m7_bi">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:145996739"/>
@@ -393,7 +413,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </species>
-      <species sboTerm="SBO:0000247" id="mox_lumen" name="M-3, M-4, M-6 (gut lumen)" compartment="Vlumen" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species sboTerm="SBO:0000247" id="mox_bi" name="M-3, M-4, M-6 (bile)" compartment="Vbi" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
     </listOfSpecies>
     <listOfParameters>
       <parameter sboTerm="SBO:0000009" id="f_cyp3a4" name="CYP3A4 activity of the liver" value="1" units="dimensionless" constant="true">
@@ -658,7 +678,7 @@ glucuronides do not re-enter the liver.</p>
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter sboTerm="SBO:0000009" id="M2EXBI_k" name="rate M-2 bile excretion and reduction to regorafenib" value="0.00057" units="per_min" constant="true"/>
+      <parameter sboTerm="SBO:0000009" id="M2EXBI_k" name="rate M-2 bile excretion" value="0.00057" units="per_min" constant="true"/>
       <parameter sboTerm="SBO:0000009" id="M7EXBI_k" name="rate M-7 bile excretion" value="0.177466536578967" units="per_min" constant="true">
         <distrib:listOfUncertainties>
           <distrib:uncertainty name="fit PK_20261215_112234__571d4">
@@ -703,7 +723,7 @@ glucuronides do not re-enter the liver.</p>
       <parameter sboTerm="SBO:0000009" id="MOXEXBI_k" name="rate M-3, M-4, M-6 bile excretion" value="0.1" units="per_min" constant="true"/>
     </listOfParameters>
     <listOfReactions>
-      <reaction sboTerm="SBO:0000655" id="REGIM" name="regorafenib import (REGIM)" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="REGIM" name="regorafenib import (REGIM)" reversible="true" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="reg_ext" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -725,7 +745,7 @@ glucuronides do not re-enter the liver.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M2IM" name="M-2 import (M2IM)" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="M2IM" name="M-2 import (M2IM)" reversible="true" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="m2_ext" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -747,7 +767,7 @@ glucuronides do not re-enter the liver.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M5IM" name="M-5 import (M5IM)" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="M5IM" name="M-5 import (M5IM)" reversible="true" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="m5_ext" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -769,7 +789,7 @@ glucuronides do not re-enter the liver.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M7EX" name="M-7 export (M7EX)" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="M7EX" name="M-7 export (M7EX)" reversible="false" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="m7" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -787,7 +807,7 @@ glucuronides do not re-enter the liver.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M8EX" name="M-8 export (M8EX)" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="M8EX" name="M-8 export (M8EX)" reversible="false" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="m8" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -924,7 +944,7 @@ glucuronides do not re-enter the liver.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M2EXBI" name="M-2 bile excretion and reduction to regorafenib" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="M2EXBI" name="M-2 bile excretion" reversible="false" compartment="Vapical">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>M-2 is excreted with the bile and reduced to regorafenib by the gut flora (M-2 is reduced quantitatively in feces within 24 hr, M-2 and M-5 are not found in the feces, Gerisch2018); the regorafenib is reabsorbed (enterohepatic circulation).</p>
@@ -934,7 +954,7 @@ glucuronides do not re-enter the liver.</p>
           <speciesReference species="m2" stoichiometry="1" constant="true"/>
         </listOfReactants>
         <listOfProducts>
-          <speciesReference species="reg_lumen" stoichiometry="1" constant="true"/>
+          <speciesReference species="m2_bi" stoichiometry="1" constant="true"/>
         </listOfProducts>
         <kineticLaw>
           <math xmlns="http://www.w3.org/1998/Math/MathML">
@@ -947,7 +967,7 @@ glucuronides do not re-enter the liver.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M7EXBI" name="M-7 bile excretion" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="M7EXBI" name="M-7 bile excretion" reversible="false" compartment="Vapical">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Biliary excretion of the glucuronide M-7, its share of the hepatic M-7 is M7EXBI_k/(M7EX_k + M7EXBI_k).</p>
@@ -957,7 +977,7 @@ glucuronides do not re-enter the liver.</p>
           <speciesReference species="m7" stoichiometry="1" constant="true"/>
         </listOfReactants>
         <listOfProducts>
-          <speciesReference species="m7_lumen" stoichiometry="1" constant="true"/>
+          <speciesReference species="m7_bi" stoichiometry="1" constant="true"/>
         </listOfProducts>
         <kineticLaw>
           <math xmlns="http://www.w3.org/1998/Math/MathML">
@@ -970,7 +990,7 @@ glucuronides do not re-enter the liver.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="MOXEXBI" name="M-3, M-4, M-6 bile excretion" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="MOXEXBI" name="M-3, M-4, M-6 bile excretion" reversible="false" compartment="Vapical">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The oxidative metabolites leave the liver with the bile, fast, fixed.</p>
@@ -980,7 +1000,7 @@ glucuronides do not re-enter the liver.</p>
           <speciesReference species="mox" stoichiometry="1" constant="true"/>
         </listOfReactants>
         <listOfProducts>
-          <speciesReference species="mox_lumen" stoichiometry="1" constant="true"/>
+          <speciesReference species="mox_bi" stoichiometry="1" constant="true"/>
         </listOfProducts>
         <kineticLaw>
           <math xmlns="http://www.w3.org/1998/Math/MathML">
@@ -999,16 +1019,12 @@ glucuronides do not re-enter the liver.</p>
       <comp:port metaid="f_ugt1a9_port" sboTerm="SBO:0000599" id="f_ugt1a9_port" name="Port of f_ugt1a9" comp:idRef="f_ugt1a9"/>
       <comp:port metaid="Vext_port" sboTerm="SBO:0000599" id="Vext_port" name="Port of Vext" comp:idRef="Vext"/>
       <comp:port metaid="Vli_port" sboTerm="SBO:0000599" id="Vli_port" name="Port of Vli" comp:idRef="Vli"/>
-      <comp:port metaid="Vmem_port" sboTerm="SBO:0000599" id="Vmem_port" name="Port of Vmem" comp:idRef="Vmem"/>
-      <comp:port metaid="Vlumen_port" sboTerm="SBO:0000599" id="Vlumen_port" name="Port of Vlumen" comp:idRef="Vlumen"/>
+      <comp:port metaid="Vbi_port" sboTerm="SBO:0000599" id="Vbi_port" name="Port of Vbi" comp:idRef="Vbi"/>
       <comp:port metaid="reg_ext_port" sboTerm="SBO:0000599" id="reg_ext_port" name="Port of reg_ext" comp:idRef="reg_ext"/>
       <comp:port metaid="m2_ext_port" sboTerm="SBO:0000599" id="m2_ext_port" name="Port of m2_ext" comp:idRef="m2_ext"/>
       <comp:port metaid="m5_ext_port" sboTerm="SBO:0000599" id="m5_ext_port" name="Port of m5_ext" comp:idRef="m5_ext"/>
       <comp:port metaid="m7_ext_port" sboTerm="SBO:0000599" id="m7_ext_port" name="Port of m7_ext" comp:idRef="m7_ext"/>
       <comp:port metaid="m8_ext_port" sboTerm="SBO:0000599" id="m8_ext_port" name="Port of m8_ext" comp:idRef="m8_ext"/>
-      <comp:port metaid="reg_lumen_port" sboTerm="SBO:0000599" id="reg_lumen_port" name="Port of reg_lumen" comp:idRef="reg_lumen"/>
-      <comp:port metaid="m7_lumen_port" sboTerm="SBO:0000599" id="m7_lumen_port" name="Port of m7_lumen" comp:idRef="m7_lumen"/>
-      <comp:port metaid="mox_lumen_port" sboTerm="SBO:0000599" id="mox_lumen_port" name="Port of mox_lumen" comp:idRef="mox_lumen"/>
     </comp:listOfPorts>
   </model>
 </sbml>

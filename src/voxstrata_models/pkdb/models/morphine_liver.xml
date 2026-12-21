@@ -19,7 +19,8 @@ urine, Hasselstrom1993).</p>
 the liver, the exchange does not limit their metabolism. The glucuronides
 formed in the liver are exported into the plasma (MRP3) and are not taken
 up again; the fraction <code>f_bile_glu</code> of them is excreted into the bile
-(MRP2) and reaches the intestinal lumen (enterohepatic circulation).</p>
+(MRP2, <code>*BIEX</code>) and reaches the intestinal lumen (<code>*BILU</code>, enterohepatic
+circulation).</p>
         <p>The metabolic rates are Michaelis-Menten kinetics. The hepatic
 concentrations after therapeutic doses are far below every Km, so the
 kinetics are linear and the data identify the intrinsic clearance
@@ -69,10 +70,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-11T21:18:13Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:50Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-11T21:18:13Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:50Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:occursIn>
             <rdf:Bag>
@@ -198,22 +199,33 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vmem" sboTerm="SBO:0000290" id="Vmem" name="plasma membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+      <compartment metaid="meta_Vbaso" sboTerm="SBO:0000290" id="Vbaso" name="basolateral membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Basolateral (sinusoidal) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vmem">
+            <rdf:Description rdf:about="#meta_Vbaso">
               <bqbiol:is>
                 <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/ncit:C13735"/>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:63841"/>
-                  <rdf:li rdf:resource="https://identifiers.org/GO:0005886"/>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:84669"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0016323"/>
                 </rdf:Bag>
               </bqbiol:is>
             </rdf:Description>
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vapical" sboTerm="SBO:0000290" id="Vapical" name="apical membrane (canalicular membrane of the hepatocytes)" spatialDimensions="2" size="1" units="m2" constant="true">
+      <compartment metaid="meta_Vapical" sboTerm="SBO:0000290" id="Vapical" name="apical membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Apical (canalicular) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_Vapical">
@@ -227,14 +239,14 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vlumen" sboTerm="SBO:0000290" id="Vlumen" name="intestinal lumen" size="1.15425" units="litre" constant="false">
+      <compartment metaid="meta_Vbi" sboTerm="SBO:0000290" id="Vbi" name="bile" size="1" units="litre" constant="true">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vlumen">
+            <rdf:Description rdf:about="#meta_Vbi">
               <bqbiol:is>
                 <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:14586"/>
-                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0018543"/>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:62971"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C13192"/>
                 </rdf:Bag>
               </bqbiol:is>
             </rdf:Description>
@@ -365,10 +377,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_m3g_lumen" sboTerm="SBO:0000247" id="m3g_lumen" name="morphine-3-glucuronide (intestinal lumen)" compartment="Vlumen" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_m3g_bi" sboTerm="SBO:0000247" id="m3g_bi" name="morphine-3-glucuronide (bile)" compartment="Vbi" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_m3g_lumen">
+            <rdf:Description rdf:about="#meta_m3g_bi">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/CHEBI:80631"/>
@@ -380,10 +392,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_m6g_lumen" sboTerm="SBO:0000247" id="m6g_lumen" name="morphine-6-glucuronide (intestinal lumen)" compartment="Vlumen" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_m6g_bi" sboTerm="SBO:0000247" id="m6g_bi" name="morphine-6-glucuronide (bile)" compartment="Vbi" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_m6g_lumen">
+            <rdf:Description rdf:about="#meta_m6g_bi">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/CHEBI:80581"/>
@@ -640,7 +652,7 @@ is exported into the plasma. From the adopted fit.</p>
       </parameter>
     </listOfParameters>
     <listOfReactions>
-      <reaction sboTerm="SBO:0000655" id="MORIM" name="morphine exchange" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="MORIM" name="morphine exchange" reversible="true" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="mor_ext" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -662,7 +674,7 @@ is exported into the plasma. From the adopted fit.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="NMORIM" name="normorphine exchange" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="NMORIM" name="normorphine exchange" reversible="true" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="nmor_ext" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -684,7 +696,7 @@ is exported into the plasma. From the adopted fit.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M3GEX" name="morphine-3-glucuronide export" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="M3GEX" name="morphine-3-glucuronide export" reversible="false" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="m3g" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -710,14 +722,14 @@ is exported into the plasma. From the adopted fit.</p>
       <reaction sboTerm="SBO:0000655" id="M3GBIEX" name="morphine-3-glucuronide biliary excretion" reversible="false" compartment="Vapical">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Biliary excretion into the intestinal lumen (MRP2).</p>
+            <p>Biliary excretion (MRP2).</p>
           </body>
         </notes>
         <listOfReactants>
           <speciesReference species="m3g" stoichiometry="1" constant="true"/>
         </listOfReactants>
         <listOfProducts>
-          <speciesReference species="m3g_lumen" stoichiometry="1" constant="true"/>
+          <speciesReference species="m3g_bi" stoichiometry="1" constant="true"/>
         </listOfProducts>
         <kineticLaw>
           <math xmlns="http://www.w3.org/1998/Math/MathML">
@@ -731,7 +743,7 @@ is exported into the plasma. From the adopted fit.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M6GEX" name="morphine-6-glucuronide export" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="M6GEX" name="morphine-6-glucuronide export" reversible="false" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="m6g" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -757,14 +769,14 @@ is exported into the plasma. From the adopted fit.</p>
       <reaction sboTerm="SBO:0000655" id="M6GBIEX" name="morphine-6-glucuronide biliary excretion" reversible="false" compartment="Vapical">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Biliary excretion into the intestinal lumen (MRP2).</p>
+            <p>Biliary excretion (MRP2).</p>
           </body>
         </notes>
         <listOfReactants>
           <speciesReference species="m6g" stoichiometry="1" constant="true"/>
         </listOfReactants>
         <listOfProducts>
-          <speciesReference species="m6g_lumen" stoichiometry="1" constant="true"/>
+          <speciesReference species="m6g_bi" stoichiometry="1" constant="true"/>
         </listOfProducts>
         <kineticLaw>
           <math xmlns="http://www.w3.org/1998/Math/MathML">
@@ -922,13 +934,11 @@ human liver microsomes [Projean2003a].</p>
     <comp:listOfPorts>
       <comp:port metaid="Vext_port" sboTerm="SBO:0000599" id="Vext_port" name="Port of Vext" comp:idRef="Vext"/>
       <comp:port metaid="Vli_port" sboTerm="SBO:0000599" id="Vli_port" name="Port of Vli" comp:idRef="Vli"/>
-      <comp:port metaid="Vlumen_port" sboTerm="SBO:0000599" id="Vlumen_port" name="Port of Vlumen" comp:idRef="Vlumen"/>
+      <comp:port metaid="Vbi_port" sboTerm="SBO:0000599" id="Vbi_port" name="Port of Vbi" comp:idRef="Vbi"/>
       <comp:port metaid="mor_ext_port" sboTerm="SBO:0000599" id="mor_ext_port" name="Port of mor_ext" comp:idRef="mor_ext"/>
       <comp:port metaid="m3g_ext_port" sboTerm="SBO:0000599" id="m3g_ext_port" name="Port of m3g_ext" comp:idRef="m3g_ext"/>
       <comp:port metaid="m6g_ext_port" sboTerm="SBO:0000599" id="m6g_ext_port" name="Port of m6g_ext" comp:idRef="m6g_ext"/>
       <comp:port metaid="nmor_ext_port" sboTerm="SBO:0000599" id="nmor_ext_port" name="Port of nmor_ext" comp:idRef="nmor_ext"/>
-      <comp:port metaid="m3g_lumen_port" sboTerm="SBO:0000599" id="m3g_lumen_port" name="Port of m3g_lumen" comp:idRef="m3g_lumen"/>
-      <comp:port metaid="m6g_lumen_port" sboTerm="SBO:0000599" id="m6g_lumen_port" name="Port of m6g_lumen" comp:idRef="m6g_lumen"/>
     </comp:listOfPorts>
   </model>
 </sbml>

@@ -64,10 +64,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-06T21:32:55Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:36Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-06T21:32:55Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:36Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:occursIn>
             <rdf:Bag>
@@ -193,15 +193,40 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vmem" sboTerm="SBO:0000290" id="Vmem" name="plasma membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+      <compartment metaid="meta_Vbaso" sboTerm="SBO:0000290" id="Vbaso" name="basolateral membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Basolateral (sinusoidal) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vmem">
+            <rdf:Description rdf:about="#meta_Vbaso">
               <bqbiol:is>
                 <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/ncit:C13735"/>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:63841"/>
-                  <rdf:li rdf:resource="https://identifiers.org/GO:0005886"/>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:84669"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0016323"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+      <compartment metaid="meta_Vapical" sboTerm="SBO:0000290" id="Vapical" name="apical membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Apical (canalicular) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vapical">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:84666"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0016324"/>
                 </rdf:Bag>
               </bqbiol:is>
             </rdf:Description>
@@ -810,7 +835,7 @@ from norcodeine).</p>
       </parameter>
     </listOfParameters>
     <listOfReactions>
-      <reaction sboTerm="SBO:0000655" id="CODIM" name="codeine exchange" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="CODIM" name="codeine exchange" reversible="true" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="cod_ext" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -832,7 +857,7 @@ from norcodeine).</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="NCODIM" name="norcodeine exchange" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="NCODIM" name="norcodeine exchange" reversible="true" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="ncod_ext" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -854,7 +879,7 @@ from norcodeine).</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="MORIM" name="morphine exchange" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="MORIM" name="morphine exchange" reversible="true" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="mor_ext" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -876,7 +901,7 @@ from norcodeine).</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="NMORIM" name="normorphine exchange" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="NMORIM" name="normorphine exchange" reversible="true" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="nmor_ext" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -898,7 +923,7 @@ from norcodeine).</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="C6GEX" name="codeine-6-glucuronide export" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="C6GEX" name="codeine-6-glucuronide export" reversible="false" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="c6g" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -916,7 +941,7 @@ from norcodeine).</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="NCGEX" name="norcodeine glucuronide export" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="NCGEX" name="norcodeine glucuronide export" reversible="false" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="ncg" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -934,7 +959,7 @@ from norcodeine).</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M3GEX" name="morphine-3-glucuronide export" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="M3GEX" name="morphine-3-glucuronide export" reversible="false" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="m3g" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -952,7 +977,7 @@ from norcodeine).</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M6GEX" name="morphine-6-glucuronide export" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="M6GEX" name="morphine-6-glucuronide export" reversible="false" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="m6g" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -970,7 +995,7 @@ from norcodeine).</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="NMGEX" name="normorphine glucuronides export" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="NMGEX" name="normorphine glucuronides export" reversible="false" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="nmg" stoichiometry="1" constant="true"/>
         </listOfReactants>

@@ -20,7 +20,8 @@ and the lactones are hydrolyzed back into the acids (<code>*HYD</code>, paraoxon
 and esterases). CYP3A4 hydroxylates atorvastatin acid and atorvastatin
 lactone to the 2-hydroxy (ortho) and 4-hydroxy (para) metabolites, the
 lactone with a much higher intrinsic clearance than the acid (Jacobsen2000).
-The acids are excreted into the bile (<code>*BEX</code>), which reaches the feces; an
+The acids are excreted into the bile (<code>*BEX</code>), which reaches the feces
+(<code>*BIFE</code>); an
 enterohepatic circulation is not relevant (Lipitor label).</p>
         <p>The hepatic clearance of atorvastatin is high: the plasma clearance is
 about 625 ml/min after an intravenous dose (Lennernäs2003), a hepatic
@@ -59,10 +60,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-11T21:10:16Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:31Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-11T21:10:16Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:31Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:hasTaxon>
             <rdf:Bag>
@@ -208,15 +209,20 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vmem" sboTerm="SBO:0000290" id="Vmem" name="plasma membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+      <compartment metaid="meta_Vbaso" sboTerm="SBO:0000290" id="Vbaso" name="basolateral membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Basolateral (sinusoidal) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vmem">
+            <rdf:Description rdf:about="#meta_Vbaso">
               <bqbiol:is>
                 <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/ncit:C13735"/>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:63841"/>
-                  <rdf:li rdf:resource="https://identifiers.org/GO:0005886"/>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:84669"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0016323"/>
                 </rdf:Bag>
               </bqbiol:is>
             </rdf:Description>
@@ -224,6 +230,12 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         </annotation>
       </compartment>
       <compartment metaid="meta_Vapical" sboTerm="SBO:0000290" id="Vapical" name="apical membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Apical (canalicular) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_Vapical">
@@ -231,6 +243,20 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/FMA:84666"/>
                   <rdf:li rdf:resource="https://identifiers.org/GO:0016324"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+      <compartment metaid="meta_Vbi" sboTerm="SBO:0000290" id="Vbi" name="bile" size="1" units="litre" constant="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vbi">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:62971"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C13192"/>
                 </rdf:Bag>
               </bqbiol:is>
             </rdf:Description>
@@ -277,6 +303,22 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       <species sboTerm="SBO:0000247" id="Hyd2AtoLac" name="2-hydroxyatorvastatin lactone (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
       <species sboTerm="SBO:0000247" id="Hyd4AtoLac_ext" name="4-hydroxyatorvastatin lactone (blood)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
       <species sboTerm="SBO:0000247" id="Hyd4AtoLac" name="4-hydroxyatorvastatin lactone (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
+      <species metaid="meta_ato_bi" sboTerm="SBO:0000247" id="ato_bi" name="atorvastatin (bile)" compartment="Vbi" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_ato_bi">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:39548"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:60823"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species sboTerm="SBO:0000247" id="Hyd2AtoAcid_bi" name="2-hydroxyatorvastatin acid (bile)" compartment="Vbi" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
+      <species sboTerm="SBO:0000247" id="Hyd4AtoAcid_bi" name="4-hydroxyatorvastatin acid (bile)" compartment="Vbi" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
     </listOfSpecies>
     <listOfParameters>
       <parameter sboTerm="SBO:0000002" id="fup" name="fraction unbound in plasma" value="0.02" units="dimensionless" constant="true"/>
@@ -595,9 +637,146 @@ f_cyp3a4 &gt; 1: increased activity, induction of CYP3A4.</p>
           </body>
         </notes>
       </parameter>
+      <parameter sboTerm="SBO:0000009" id="ATOBEX_k" name="rate of the biliary excretion of atorvastatin acid" value="1.00147042590301e-06" units="per_min" constant="true">
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261211_210046__60002">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__ATOBEX_k</code> is the result of the fit <code>PK_20261211_210046__60002</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261211_210046__60002</code> |
+| record | <code>PK_20261211_210046__60002/</code> |
+| cost | -1497.22 |
+| data points | 131 |
+| value | 1.00147e-06 1/min |
+| bounds | [1e-06, 10] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | non_identifiable_lower |
+| 95 % confidence interval | [1e-06, 0.00502286] (open sides at the bounds) |
+| Fisher confidence interval | [0, inf] |
+| distribution of the draws | <code>lognormal(-13.814041212078843, 4.347164405546043, 1e-06, 10.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="1e-06" distrib:valueUpper="0.0050228612258708"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.0122776159123279" distrib:units="per_min" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 13.8140412120788 </cn>
+                  </apply>
+                  <cn> 4.34716440554604 </cn>
+                  <cn type="e-notation"> 1 <sep/> -6 </cn>
+                  <cn> 10 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="MBEX2_k" name="rate of the biliary excretion of 2-hydroxyatorvastatin acid" value="0.0233790987160818" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The hydroxy acids are excreted into the bile, the main route of the
+elimination of atorvastatin (less than 2 % of a dose is recovered in
+the urine, Lennernäs2003).</p>
+          </body>
+        </notes>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261211_210046__60002">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__MBEX2_k</code> is the result of the fit <code>PK_20261211_210046__60002</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261211_210046__60002</code> |
+| record | <code>PK_20261211_210046__60002/</code> |
+| cost | -1497.22 |
+| data points | 131 |
+| value | 0.0233791 1/min |
+| bounds | [0.001, 100] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.0112046, 0.0563008] |
+| Fisher confidence interval | [0.00367641, 0.148673] |
+| distribution of the draws | <code>lognormal(-3.7559128730361895, 0.41184092408842243, 0.001, 100.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="0.0112045692938143" distrib:valueUpper="0.0563007819992107"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.0220662733455299" distrib:units="per_min" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 3.75591287303619 </cn>
+                  </apply>
+                  <cn> 0.411840924088422 </cn>
+                  <cn> 0.001 </cn>
+                  <cn> 100 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="MBEX4_k" name="rate of the biliary excretion of 4-hydroxyatorvastatin acid" value="0.00135076527867824" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The 4-hydroxy acid peaks late and has a longer half-life than the
+2-hydroxy acid (tmax 8 hr, t1/2 19.5 hr, Partani2013): its
+elimination is slower than the one of the 2-hydroxy acid.</p>
+          </body>
+        </notes>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261211_210046__60002">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__MBEX4_k</code> is the result of the fit <code>PK_20261211_210046__60002</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261211_210046__60002</code> |
+| record | <code>PK_20261211_210046__60002/</code> |
+| cost | -1497.22 |
+| data points | 131 |
+| value | 0.00135077 1/min |
+| bounds | [0.0001, 100] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.000803579, 0.00259884] |
+| Fisher confidence interval | [0.000425347, 0.00428959] |
+| distribution of the draws | <code>lognormal(-6.607083974048663, 0.2994303716959006, 0.0001, 100.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="0.000803579004593374" distrib:valueUpper="0.00259884136207038"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.000796360186317766" distrib:units="per_min" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 6.60708397404866 </cn>
+                  </apply>
+                  <cn> 0.299430371695901 </cn>
+                  <cn> 0.0001 </cn>
+                  <cn> 100 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
     </listOfParameters>
     <listOfReactions>
-      <reaction sboTerm="SBO:0000655" id="atoIM" name="atorvastatin import (OATP1B1)" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="atoIM" name="atorvastatin import (OATP1B1)" reversible="false" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="ato_ext" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -621,7 +800,7 @@ f_cyp3a4 &gt; 1: increased activity, induction of CYP3A4.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="atoEX" name="atorvastatin efflux" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="atoEX" name="atorvastatin efflux" reversible="false" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="ato" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -657,7 +836,25 @@ f_cyp3a4 &gt; 1: increased activity, induction of CYP3A4.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="Hyd2AtoAcidIM" name="2-hydroxyatorvastatin acid import (OATP1B1)" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="atoBEX" name="atorvastatin biliary excretion" reversible="false" compartment="Vapical">
+        <listOfReactants>
+          <speciesReference species="ato" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="ato_bi" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> ATOBEX_k </ci>
+              <ci> Vli </ci>
+              <ci> ato </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="Hyd2AtoAcidIM" name="2-hydroxyatorvastatin acid import (OATP1B1)" reversible="false" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="Hyd2AtoAcid_ext" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -681,7 +878,7 @@ f_cyp3a4 &gt; 1: increased activity, induction of CYP3A4.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="Hyd2AtoAcidEX" name="2-hydroxyatorvastatin acid efflux" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="Hyd2AtoAcidEX" name="2-hydroxyatorvastatin acid efflux" reversible="false" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="Hyd2AtoAcid" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -717,7 +914,25 @@ f_cyp3a4 &gt; 1: increased activity, induction of CYP3A4.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="Hyd4AtoAcidIM" name="4-hydroxyatorvastatin acid import (OATP1B1)" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="Hyd2AtoAcidBEX" name="2-hydroxyatorvastatin acid biliary excretion" reversible="false" compartment="Vapical">
+        <listOfReactants>
+          <speciesReference species="Hyd2AtoAcid" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="Hyd2AtoAcid_bi" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> MBEX2_k </ci>
+              <ci> Vli </ci>
+              <ci> Hyd2AtoAcid </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="Hyd4AtoAcidIM" name="4-hydroxyatorvastatin acid import (OATP1B1)" reversible="false" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="Hyd4AtoAcid_ext" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -741,7 +956,7 @@ f_cyp3a4 &gt; 1: increased activity, induction of CYP3A4.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="Hyd4AtoAcidEX" name="4-hydroxyatorvastatin acid efflux" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="Hyd4AtoAcidEX" name="4-hydroxyatorvastatin acid efflux" reversible="false" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="Hyd4AtoAcid" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -777,7 +992,25 @@ f_cyp3a4 &gt; 1: increased activity, induction of CYP3A4.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="ato_lactoneDIF" name="atorvastatin lactone diffusion" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="Hyd4AtoAcidBEX" name="4-hydroxyatorvastatin acid biliary excretion" reversible="false" compartment="Vapical">
+        <listOfReactants>
+          <speciesReference species="Hyd4AtoAcid" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="Hyd4AtoAcid_bi" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> MBEX4_k </ci>
+              <ci> Vli </ci>
+              <ci> Hyd4AtoAcid </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="ato_lactoneDIF" name="atorvastatin lactone diffusion" reversible="true" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="ato_lactone_ext" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -822,7 +1055,7 @@ f_cyp3a4 &gt; 1: increased activity, induction of CYP3A4.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="Hyd2AtoLacDIF" name="2-hydroxyatorvastatin lactone diffusion" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="Hyd2AtoLacDIF" name="2-hydroxyatorvastatin lactone diffusion" reversible="true" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="Hyd2AtoLac_ext" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -867,7 +1100,7 @@ f_cyp3a4 &gt; 1: increased activity, induction of CYP3A4.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="Hyd4AtoLacDIF" name="4-hydroxyatorvastatin lactone diffusion" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="Hyd4AtoLacDIF" name="4-hydroxyatorvastatin lactone diffusion" reversible="true" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="Hyd4AtoLac_ext" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -1009,6 +1242,7 @@ f_cyp3a4 &gt; 1: increased activity, induction of CYP3A4.</p>
       <comp:port metaid="f_ortho_port" sboTerm="SBO:0000599" id="f_ortho_port" name="Port of f_ortho" comp:idRef="f_ortho"/>
       <comp:port metaid="Vext_port" sboTerm="SBO:0000599" id="Vext_port" name="Port of Vext" comp:idRef="Vext"/>
       <comp:port metaid="Vli_port" sboTerm="SBO:0000599" id="Vli_port" name="Port of Vli" comp:idRef="Vli"/>
+      <comp:port metaid="Vbi_port" sboTerm="SBO:0000599" id="Vbi_port" name="Port of Vbi" comp:idRef="Vbi"/>
       <comp:port metaid="ato_ext_port" sboTerm="SBO:0000599" id="ato_ext_port" name="Port of ato_ext" comp:idRef="ato_ext"/>
       <comp:port metaid="Hyd2AtoAcid_ext_port" sboTerm="SBO:0000599" id="Hyd2AtoAcid_ext_port" name="Port of Hyd2AtoAcid_ext" comp:idRef="Hyd2AtoAcid_ext"/>
       <comp:port metaid="Hyd4AtoAcid_ext_port" sboTerm="SBO:0000599" id="Hyd4AtoAcid_ext_port" name="Port of Hyd4AtoAcid_ext" comp:idRef="Hyd4AtoAcid_ext"/>

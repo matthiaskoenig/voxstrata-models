@@ -60,10 +60,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-06T21:33:09Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:44Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-06T21:33:09Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:44Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>
@@ -222,15 +222,40 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vmem" sboTerm="SBO:0000290" id="Vmem" name="liver tissue plasma membrane" size="1" units="m2" constant="true">
+      <compartment metaid="meta_Vbaso" sboTerm="SBO:0000290" id="Vbaso" name="basolateral membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Basolateral (sinusoidal) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vmem">
+            <rdf:Description rdf:about="#meta_Vbaso">
               <bqbiol:is>
                 <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/ncit:C13735"/>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:63841"/>
-                  <rdf:li rdf:resource="https://identifiers.org/GO:0005886"/>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:84669"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0016323"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+      <compartment metaid="meta_Vapical" sboTerm="SBO:0000290" id="Vapical" name="apical membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Apical (canalicular) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vapical">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:84666"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0016324"/>
                 </rdf:Bag>
               </bqbiol:is>
             </rdf:Description>
@@ -1658,7 +1683,7 @@ subject: hepatic extraction of intact GLP-1, degradation by DPP-4 of the hepatoc
       </assignmentRule>
     </listOfRules>
     <listOfReactions>
-      <reaction sboTerm="SBO:0000176" id="INSCL" name="hepatic insulin clearance (INSCL)" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000176" id="INSCL" name="hepatic insulin clearance (INSCL)" reversible="false" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="ins_ext" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -1673,7 +1698,7 @@ subject: hepatic extraction of intact GLP-1, degradation by DPP-4 of the hepatoc
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000176" id="GLUCL" name="hepatic glucagon clearance (GLUCL)" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000176" id="GLUCL" name="hepatic glucagon clearance (GLUCL)" reversible="false" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="glu_ext" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -1688,7 +1713,7 @@ subject: hepatic extraction of intact GLP-1, degradation by DPP-4 of the hepatoc
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000176" id="GIPCL" name="hepatic GIP clearance (GIPCL)" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000176" id="GIPCL" name="hepatic GIP clearance (GIPCL)" reversible="false" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="gip_ext" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -1703,7 +1728,7 @@ subject: hepatic extraction of intact GLP-1, degradation by DPP-4 of the hepatoc
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000176" id="GLP1CL" name="hepatic GLP-1 clearance (GLP1CL)" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000176" id="GLP1CL" name="hepatic GLP-1 clearance (GLP1CL)" reversible="false" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="glp1_ext" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -1718,7 +1743,7 @@ subject: hepatic extraction of intact GLP-1, degradation by DPP-4 of the hepatoc
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="GLUT2" name="GLUT2 glucose transporter" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="GLUT2" name="GLUT2 glucose transporter" reversible="true" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="glc_ext" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -3491,7 +3516,7 @@ subject: hepatic extraction of intact GLP-1, degradation by DPP-4 of the hepatoc
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="LACT" name="Lactate transport (import)" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="LACT" name="Lactate transport (import)" reversible="true" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="lac_ext" stoichiometry="1" constant="true"/>
         </listOfReactants>

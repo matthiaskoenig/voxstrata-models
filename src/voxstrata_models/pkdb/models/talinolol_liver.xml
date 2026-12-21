@@ -63,10 +63,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-12T15:41:34Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:57Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-12T15:41:34Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:57Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>
@@ -180,7 +180,13 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vbaso" sboTerm="SBO:0000290" id="Vbaso" name="basolateral membrane" size="1" units="m2" constant="true">
+      <compartment metaid="meta_Vbaso" sboTerm="SBO:0000290" id="Vbaso" name="basolateral membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Basolateral (sinusoidal) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_Vbaso">
@@ -194,7 +200,13 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vapical" sboTerm="SBO:0000290" id="Vapical" name="apical membrane" size="1" units="m2" constant="true">
+      <compartment metaid="meta_Vapical" sboTerm="SBO:0000290" id="Vapical" name="apical membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Apical (canalicular) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_Vapical">
@@ -216,20 +228,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/FMA:62971"/>
                   <rdf:li rdf:resource="https://identifiers.org/ncit:C13192"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </compartment>
-      <compartment metaid="meta_Vduodenum" sboTerm="SBO:0000290" id="Vduodenum" name="intestinal lumen (duodenum)" size="0.1" units="litre" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vduodenum">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:14586"/>
-                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0018543"/>
                 </rdf:Bag>
               </bqbiol:is>
             </rdf:Description>
@@ -275,20 +273,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_tal_bi">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:68770"/>
-                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:135533"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </species>
-      <species metaid="meta_tal_duodenum" sboTerm="SBO:0000247" id="tal_duodenum" name="talinolol (duodenum)" compartment="Vduodenum" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_tal_duodenum">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:68770"/>
@@ -419,7 +403,6 @@ Bile flow from Terhaag1989 as mean median bile flow: 46 [ml/hr].</p>
       <parameter sboTerm="SBO:0000002" id="f_oatp1b1" name="activity of OATP1B1" value="1" units="dimensionless" constant="true"/>
       <parameter sboTerm="SBO:0000009" id="TALEX_k" name="rate for talinolol export in bile" value="0.15" units="per_min" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="f_pgp" name="activity of P-glycoprotein (liver)" value="1" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="f_EHC" name="factor for modifying EHC" value="1" units="dimensionless" constant="true"/>
     </listOfParameters>
     <listOfRules>
       <assignmentRule variable="Cbile_tal">
@@ -523,40 +506,13 @@ Using trick to track total amount of talinolol excreted in bile.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="TALEHC" name="talinolol enterohepatic circulation" reversible="false" compartment="Vduodenum">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Transport of talinolol via bile to the intestinal lumen (duodenum). This is the
-enterohepatic circulation of talinolol.</p>
-            <p>Irreversible transport of talinolol via Mass-Action-Kinetics.</p>
-            <p>This is a dummy process which allows to simulate cholocystectomy.</p>
-          </body>
-        </notes>
-        <listOfReactants>
-          <speciesReference species="tal_bi" stoichiometry="1" constant="true"/>
-        </listOfReactants>
-        <listOfProducts>
-          <speciesReference species="tal_duodenum" stoichiometry="1" constant="true"/>
-        </listOfProducts>
-        <kineticLaw>
-          <math xmlns="http://www.w3.org/1998/Math/MathML">
-            <apply>
-              <times/>
-              <ci> f_EHC </ci>
-              <ci> TALEX </ci>
-            </apply>
-          </math>
-        </kineticLaw>
-      </reaction>
     </listOfReactions>
     <comp:listOfPorts>
       <comp:port metaid="fup_tal_port" sboTerm="SBO:0000599" id="fup_tal_port" name="Port of fup_tal" comp:idRef="fup_tal"/>
       <comp:port metaid="Vext_port" sboTerm="SBO:0000599" id="Vext_port" name="Port of Vext" comp:idRef="Vext"/>
       <comp:port metaid="Vli_port" sboTerm="SBO:0000599" id="Vli_port" name="Port of Vli" comp:idRef="Vli"/>
       <comp:port metaid="Vbi_port" sboTerm="SBO:0000599" id="Vbi_port" name="Port of Vbi" comp:idRef="Vbi"/>
-      <comp:port metaid="Vduodenum_port" sboTerm="SBO:0000599" id="Vduodenum_port" name="Port of Vduodenum" comp:idRef="Vduodenum"/>
       <comp:port metaid="tal_ext_port" sboTerm="SBO:0000599" id="tal_ext_port" name="Port of tal_ext" comp:idRef="tal_ext"/>
-      <comp:port metaid="tal_duodenum_port" sboTerm="SBO:0000599" id="tal_duodenum_port" name="Port of tal_duodenum" comp:idRef="tal_duodenum"/>
     </comp:listOfPorts>
   </model>
 </sbml>

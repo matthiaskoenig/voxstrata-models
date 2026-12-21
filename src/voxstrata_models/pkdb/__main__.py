@@ -53,7 +53,8 @@ def _list() -> int:
     print(f"pkdb_models at {content['revision']}")
     for entry in content["models"]:
         removed = entry["removed"]
-        note = f"  without {', '.join(removed['reactions'])}" if removed else ""
+        reactions = removed.get("reactions", [])
+        note = f"  without {', '.join(reactions)}" if reactions else ""
         print(f"pkdb.{entry['id']}{note}")
     return 0
 

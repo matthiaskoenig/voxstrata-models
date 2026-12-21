@@ -11,34 +11,29 @@ them under metabolism, with their information and equations.
 ## Translation
 
 A liver submodel is taken as it is, in the units of the package (`min`,
-`mmole`, `litre`), with two changes:
+`mmole`, `litre`), with one change: what is outside of the liver is no part
+of the tissue. The compartments of the feces (`Vfeces`) and of the intestinal
+lumen (`Vlumen`, `Vduodenum`), their species and the reactions with one of
+them are removed, and with them what only they use: parameters, rules and
+ports. The bile (`Vbi`) stays a phase of the model: what the cell exports
+into the bile stays in it, and there is no enterohepatic circulation.
 
-- **No feces.** The compartment `Vfeces`, its species and the reactions with
-  one of them are removed, and with them what only they use: parameters,
-  rules and ports. The bile (`Vbi`) stays a phase of the model, what reaches
-  it stays in it.
-- **Membrane areas.** A liver submodel leaves the area of its membranes open,
-  the PBPK model sets it. A membrane without an area gets 1 m2, as `Vmem` of
-  the cell models, so that the model simulates on its own. No rate depends on
-  the area.
+The translation relies on two conventions of the liver models of
+pkdb_models, checks them, and does not import a model which breaks one:
 
-A model which still depends on the feces after the removal, e.g. a kept
-reaction whose rate names a species of the feces, is not imported: the
-importer reports it and keeps its last import. The zonated livers are no
+- **Through the bile.** The cell exports into the bile, and only the bile
+  into the feces or the lumen (`<x>` to `<x>_bi`, then `<x>_bi` to
+  `<x>_feces` or `<x>_lumen`). A reaction from the cell straight out of the
+  liver would take its elimination out of the cell when it is removed, so
+  the importer refuses it: route it through the bile in pkdb_models.
+- **Membranes.** Every liver model has the basolateral membrane `Vbaso` and
+  the apical membrane `Vapical`, each with an area of 1 m2. No rate depends
+  on the area.
+
+A model which still depends on a removed element, e.g. a kept reaction whose
+rate names a species of the feces, is not imported either. The importer
+reports such a model and keeps its last import. The zonated livers are no
 models of a single cell and are not imported.
-
-The reactions into the feces of some models take their substrate from the
-cell and not from the bile. Their removal takes this elimination out of the
-tissue model, the manifest lists them as `clearance`:
-
-| Model | Removed reactions | From the cell |
-| --- | --- | --- |
-| `aliskiren_liver` | `ALM` | `ALM` |
-| `atorvastatin_liver` | `atoBEX`, `Hyd2AtoAcidBEX`, `Hyd4AtoAcidBEX` | all |
-| `diazepam_liver` | `OXAZGLUBI` | `OXAZGLUBI` |
-| `edoxaban_liver` | `EDOEXBI` | `EDOEXBI` |
-| `ee_lng_liver` | `EEMBEX`, `LNGMBEX` | all |
-| `icg_liver` | `ICGLI2BI` | none, from the bile |
 
 ## Synchronization
 
@@ -56,7 +51,7 @@ uv run python -m voxstrata_models.pkdb list            # the imported models and
 A synchronization is repeatable: a second run changes nothing. It writes
 `<model>.xml` and `manifest.json`, which holds the commit of pkdb_models and,
 for every model, the path and the hash of its source, what the translation
-removed and the membranes it sized. Commit the changes of a synchronization.
+removed. Commit the changes of a synchronization.
 
 `tests/pkdb` tests the translation and the synchronization on small models,
 and that every imported model composes. If the checkout of pkdb_models is at

@@ -18,7 +18,8 @@ about 25 % of the radioactivity of urine and feces is not edoxaban, M4 is
 3.49 %, M6 2.11 % and M1 1.85 % of the dose (Bathala2012). Edoxaban is excreted into the bile by P-glycoprotein
 (<code>f_pgp</code>): of an oral dose 49.1 % is recovered as edoxaban in the feces
 (Bathala2012), more than the unabsorbed fraction with an absolute
-bioavailability of 62 % (Matsushima2013). The metabolites are excreted into
+bioavailability of 62 % (Matsushima2013). The edoxaban of the bile reaches
+the feces (<code>EDOEXBI</code>, <code>EDOBIFE</code>). The metabolites are excreted into
 the bile and reach the gut lumen; the passage of the bile through the
 intestine is not modelled, there is no reabsorption.</p>
         <p>The content of this model has been carefully created in a manual research effort.</p>
@@ -63,10 +64,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-12T15:41:29Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:38Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-12T15:41:29Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:38Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:occursIn>
             <rdf:Bag>
@@ -213,14 +214,40 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vmem" sboTerm="SBO:0000290" id="Vmem" name="membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+      <compartment metaid="meta_Vbaso" sboTerm="SBO:0000290" id="Vbaso" name="basolateral membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Basolateral (sinusoidal) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vmem">
+            <rdf:Description rdf:about="#meta_Vbaso">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/FMA:84669"/>
                   <rdf:li rdf:resource="https://identifiers.org/GO:0016323"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+      <compartment metaid="meta_Vapical" sboTerm="SBO:0000290" id="Vapical" name="apical membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Apical (canalicular) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vapical">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:84666"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0016324"/>
                 </rdf:Bag>
               </bqbiol:is>
             </rdf:Description>
@@ -235,20 +262,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/FMA:62971"/>
                   <rdf:li rdf:resource="https://identifiers.org/ncit:C13192"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </compartment>
-      <compartment metaid="meta_Vlumen" sboTerm="SBO:0000290" id="Vlumen" name="gut lumen" size="1" units="litre" constant="true">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vlumen">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:14586"/>
-                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0018543"/>
                 </rdf:Bag>
               </bqbiol:is>
             </rdf:Description>
@@ -278,6 +291,23 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_edo">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:85973"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:10280735"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:HGVDHZBSSITLCT-JLJPHGGASA-N"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C96539"/>
+                  <rdf:li rdf:resource="https://identifiers.org/snomedct:712778008"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_edo_bi" sboTerm="SBO:0000247" id="edo_bi" name="edoxaban (bile)" compartment="Vbi" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_edo_bi">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/CHEBI:85973"/>
@@ -333,20 +363,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_m4_lumen" sboTerm="SBO:0000247" id="m4_lumen" name="M4 (gut lumen)" compartment="Vlumen" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_m4_lumen">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:59676899"/>
-                  <rdf:li rdf:resource="https://identifiers.org/inchikey:QPYMJNYAASVNAP-CORIIIEPSA-N"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </species>
       <species metaid="meta_m6_ext" sboTerm="SBO:0000247" id="m6_ext" name="M6 (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
@@ -389,24 +405,9 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_m6_lumen" sboTerm="SBO:0000247" id="m6_lumen" name="M6 (gut lumen)" compartment="Vlumen" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_m6_lumen">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:16661115"/>
-                  <rdf:li rdf:resource="https://identifiers.org/inchikey:GMRJAYKIRXDGFT-DUVNUKRYSA-N"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </species>
       <species sboTerm="SBO:0000247" id="mx_ext" name="MX (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
       <species sboTerm="SBO:0000247" id="mx" name="MX (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
       <species sboTerm="SBO:0000247" id="mx_bi" name="MX (bile)" compartment="Vbi" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
-      <species sboTerm="SBO:0000247" id="mx_lumen" name="MX (gut lumen)" compartment="Vlumen" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
     </listOfSpecies>
     <listOfParameters>
       <parameter sboTerm="SBO:0000002" id="f_cyp3a4" name="activity of CYP3A4" value="1" units="dimensionless" constant="true">
@@ -414,6 +415,15 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Activity of hepatic CYP3A4 relative to the healthy reference:
 1 normal, &lt;1 inhibition, &gt;1 induction by a coadministered drug.</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000002" id="f_pgp" name="activity of P-glycoprotein" value="1" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Activity of P-glycoprotein (ABCB1) relative to the healthy
+reference: 1 normal, &lt;1 inhibition, &gt;1 induction by a
+coadministered drug.</p>
           </body>
         </notes>
       </parameter>
@@ -698,12 +708,61 @@ rest is not identified.</p>
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
+      <parameter sboTerm="SBO:0000009" id="EDOEXBI_k" name="rate of the biliary excretion of edoxaban" value="0.00532823943756933" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Biliary excretion of edoxaban by P-glycoprotein (<code>f_pgp</code>): of
+the non-renal clearance of 11.1 l/hr after an intravenous dose
+(Matsushima2013) about 7 l/hr is metabolism, the rest is the
+excretion of unchanged edoxaban into the bile.</p>
+          </body>
+        </notes>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261212_152314__a4dec">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__EDOEXBI_k</code> is the result of the fit <code>PK_20261212_152314__a4dec</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261212_152314__a4dec</code> |
+| record | <code>PK_20261212_152314__a4dec/</code> |
+| cost | -6905.58 |
+| data points | 766 |
+| value | 0.00532824 1/min |
+| bounds | [0.0001, 1] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | non_identifiable_lower |
+| 95 % confidence interval | [0.0001, 0.046615] (open sides at the bounds) |
+| Fisher confidence interval | [6.6541e-06, 4.26656] |
+| distribution of the draws | <code>lognormal(-5.2347344072700634, 1.1066031611142173, 0.0001, 1.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="0.0001" distrib:valueUpper="0.0466150389200664"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.0181749113890222" distrib:units="per_min" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 5.23473440727006 </cn>
+                  </apply>
+                  <cn> 1.10660316111422 </cn>
+                  <cn> 0.0001 </cn>
+                  <cn> 1 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
       <parameter sboTerm="SBO:0000186" id="M4EX_Vmax" name="Vmax M4 export" value="1000" units="per_min" constant="true"/>
       <parameter sboTerm="SBO:0000186" id="M6EX_Vmax" name="Vmax M6 export" value="1000" units="per_min" constant="true"/>
       <parameter sboTerm="SBO:0000186" id="MXEX_Vmax" name="Vmax Mx export" value="1000" units="per_min" constant="true"/>
     </listOfParameters>
     <listOfReactions>
-      <reaction sboTerm="SBO:0000655" id="EDOIM" name="edoxaban import (EDOIM)" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="EDOIM" name="edoxaban import (EDOIM)" reversible="true" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Assuming fast equilibration.</p>
@@ -787,7 +846,26 @@ rest is not identified.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M4EX" name="M4 export (M4EX)" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="EDOEXBI" name="edoxaban biliary excretion (EDOEXBI)" reversible="false" compartment="Vapical">
+        <listOfReactants>
+          <speciesReference species="edo" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="edo_bi" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> f_pgp </ci>
+              <ci> EDOEXBI_k </ci>
+              <ci> Vli </ci>
+              <ci> edo </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000655" id="M4EX" name="M4 export (M4EX)" reversible="true" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Assuming fast equilibration.</p>
@@ -814,7 +892,7 @@ rest is not identified.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M6EX" name="M6 export (M6EX)" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="M6EX" name="M6 export (M6EX)" reversible="true" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Assuming fast equilibration.</p>
@@ -841,7 +919,7 @@ rest is not identified.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="MXEX" name="Mx export (MXEX)" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="MXEX" name="Mx export (MXEX)" reversible="true" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Assuming fast equilibration.</p>
@@ -868,7 +946,7 @@ rest is not identified.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M4EXBI" name="M4 biliary excretion" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="M4EXBI" name="M4 biliary excretion" reversible="false" compartment="Vapical">
         <listOfReactants>
           <speciesReference species="m4" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -886,20 +964,7 @@ rest is not identified.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M4BILU" name="M4 bile to gut lumen" reversible="false" compartment="Vlumen">
-        <listOfReactants>
-          <speciesReference species="m4_bi" stoichiometry="1" constant="true"/>
-        </listOfReactants>
-        <listOfProducts>
-          <speciesReference species="m4_lumen" stoichiometry="1" constant="true"/>
-        </listOfProducts>
-        <kineticLaw>
-          <math xmlns="http://www.w3.org/1998/Math/MathML">
-            <ci> M4EXBI </ci>
-          </math>
-        </kineticLaw>
-      </reaction>
-      <reaction sboTerm="SBO:0000655" id="M6EXBI" name="M6 biliary excretion" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="M6EXBI" name="M6 biliary excretion" reversible="false" compartment="Vapical">
         <listOfReactants>
           <speciesReference species="m6" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -917,20 +982,7 @@ rest is not identified.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="M6BILU" name="M6 bile to gut lumen" reversible="false" compartment="Vlumen">
-        <listOfReactants>
-          <speciesReference species="m6_bi" stoichiometry="1" constant="true"/>
-        </listOfReactants>
-        <listOfProducts>
-          <speciesReference species="m6_lumen" stoichiometry="1" constant="true"/>
-        </listOfProducts>
-        <kineticLaw>
-          <math xmlns="http://www.w3.org/1998/Math/MathML">
-            <ci> M6EXBI </ci>
-          </math>
-        </kineticLaw>
-      </reaction>
-      <reaction sboTerm="SBO:0000655" id="MXEXBI" name="MX biliary excretion" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="MXEXBI" name="MX biliary excretion" reversible="false" compartment="Vapical">
         <listOfReactants>
           <speciesReference species="mx" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -948,34 +1000,17 @@ rest is not identified.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="MXBILU" name="MX bile to gut lumen" reversible="false" compartment="Vlumen">
-        <listOfReactants>
-          <speciesReference species="mx_bi" stoichiometry="1" constant="true"/>
-        </listOfReactants>
-        <listOfProducts>
-          <speciesReference species="mx_lumen" stoichiometry="1" constant="true"/>
-        </listOfProducts>
-        <kineticLaw>
-          <math xmlns="http://www.w3.org/1998/Math/MathML">
-            <ci> MXEXBI </ci>
-          </math>
-        </kineticLaw>
-      </reaction>
     </listOfReactions>
     <comp:listOfPorts>
       <comp:port metaid="f_cyp3a4_port" sboTerm="SBO:0000599" id="f_cyp3a4_port" name="Port of f_cyp3a4" comp:idRef="f_cyp3a4"/>
+      <comp:port metaid="f_pgp_port" sboTerm="SBO:0000599" id="f_pgp_port" name="Port of f_pgp" comp:idRef="f_pgp"/>
       <comp:port metaid="Vext_port" sboTerm="SBO:0000599" id="Vext_port" name="Port of Vext" comp:idRef="Vext"/>
       <comp:port metaid="Vli_port" sboTerm="SBO:0000599" id="Vli_port" name="Port of Vli" comp:idRef="Vli"/>
-      <comp:port metaid="Vmem_port" sboTerm="SBO:0000599" id="Vmem_port" name="Port of Vmem" comp:idRef="Vmem"/>
       <comp:port metaid="Vbi_port" sboTerm="SBO:0000599" id="Vbi_port" name="Port of Vbi" comp:idRef="Vbi"/>
-      <comp:port metaid="Vlumen_port" sboTerm="SBO:0000599" id="Vlumen_port" name="Port of Vlumen" comp:idRef="Vlumen"/>
       <comp:port metaid="edo_ext_port" sboTerm="SBO:0000599" id="edo_ext_port" name="Port of edo_ext" comp:idRef="edo_ext"/>
       <comp:port metaid="m4_ext_port" sboTerm="SBO:0000599" id="m4_ext_port" name="Port of m4_ext" comp:idRef="m4_ext"/>
-      <comp:port metaid="m4_lumen_port" sboTerm="SBO:0000599" id="m4_lumen_port" name="Port of m4_lumen" comp:idRef="m4_lumen"/>
       <comp:port metaid="m6_ext_port" sboTerm="SBO:0000599" id="m6_ext_port" name="Port of m6_ext" comp:idRef="m6_ext"/>
-      <comp:port metaid="m6_lumen_port" sboTerm="SBO:0000599" id="m6_lumen_port" name="Port of m6_lumen" comp:idRef="m6_lumen"/>
       <comp:port metaid="mx_ext_port" sboTerm="SBO:0000599" id="mx_ext_port" name="Port of mx_ext" comp:idRef="mx_ext"/>
-      <comp:port metaid="mx_lumen_port" sboTerm="SBO:0000599" id="mx_lumen_port" name="Port of mx_lumen" comp:idRef="mx_lumen"/>
     </comp:listOfPorts>
   </model>
 </sbml>

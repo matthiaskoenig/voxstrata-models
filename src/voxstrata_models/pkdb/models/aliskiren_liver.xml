@@ -14,8 +14,9 @@
         <p>Aliskiren equilibrates passively between the plasma and the liver
 (<code>ALIIM</code>). It is excreted unchanged into the bile by P-glycoprotein
 (<code>ALIEX</code>), the main route of its elimination, and oxidized by CYP3A4
-(<code>ALM</code>), a minor route. The aliskiren of the bile enters the lumen of the
-intestine (<code>ALIEHC</code>), where a small part is absorbed again.</p>
+(<code>ALM</code>), a minor route, whose metabolites are excreted into the bile and
+reach the feces (<code>ALMBIFE</code>). The aliskiren of the bile enters the lumen of
+the intestine (<code>ALIEHC</code>), where a small part is absorbed again.</p>
         <ul>
           <li>intravenous clearance about 9 l/hr, 7.5 % of an intravenous dose in the
 urine (Rasilez SmPC, Vaidyanathan2007a); the rest is excreted with the
@@ -68,10 +69,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-12T15:41:29Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:31Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-12T15:41:29Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:40:31Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:occursIn>
             <rdf:Bag>
@@ -219,15 +220,20 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vmem" sboTerm="SBO:0000290" id="Vmem" name="plasma membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+      <compartment metaid="meta_Vbaso" sboTerm="SBO:0000290" id="Vbaso" name="basolateral membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Basolateral (sinusoidal) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vmem">
+            <rdf:Description rdf:about="#meta_Vbaso">
               <bqbiol:is>
                 <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/ncit:C13735"/>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:63841"/>
-                  <rdf:li rdf:resource="https://identifiers.org/GO:0005886"/>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:84669"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0016323"/>
                 </rdf:Bag>
               </bqbiol:is>
             </rdf:Description>
@@ -235,6 +241,12 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         </annotation>
       </compartment>
       <compartment metaid="meta_Vapical" sboTerm="SBO:0000290" id="Vapical" name="apical membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Apical (canalicular) membrane of the hepatocytes, a reference area: the
+rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_Vapical">
@@ -256,20 +268,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/FMA:62971"/>
                   <rdf:li rdf:resource="https://identifiers.org/ncit:C13192"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </compartment>
-      <compartment metaid="meta_Vlumen" sboTerm="SBO:0000290" id="Vlumen" name="intestinal lumen (inner part of intestine)" size="1.15425" units="litre" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vlumen">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:14586"/>
-                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0018543"/>
                 </rdf:Bag>
               </bqbiol:is>
             </rdf:Description>
@@ -312,6 +310,14 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </species>
+      <species sboTerm="SBO:0000247" id="alm_bi" name="aliskiren metabolites (bile)" compartment="Vbi" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The metabolites formed by the liver in the bile, in amount; they pass
+into the feces at the rate of their formation.</p>
+          </body>
+        </notes>
+      </species>
       <species metaid="meta_ali_bi" sboTerm="SBO:0000247" id="ali_bi" name="aliskiren (bile)" compartment="Vbi" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
@@ -321,23 +327,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_ali_bi">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:601027"/>
-                  <rdf:li rdf:resource="https://identifiers.org/snomedct:426725002"/>
-                  <rdf:li rdf:resource="https://identifiers.org/ncit:C65222"/>
-                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:5493444"/>
-                  <rdf:li rdf:resource="https://identifiers.org/inchikey:UXOWGYHJODZGMF-QORCZRPOSA-N"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </species>
-      <species metaid="meta_ali_lumen" sboTerm="SBO:0000247" id="ali_lumen" name="aliskiren (lumen)" compartment="Vlumen" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_ali_lumen">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/CHEBI:601027"/>
@@ -383,9 +372,31 @@ f_pg &gt; 1: increased activity, induction of the biliary excretion.</p>
           </body>
         </notes>
       </parameter>
+      <parameter sboTerm="SBO:0000009" id="ALM_k" name="rate of aliskiren metabolism by CYP3A4 (liver)" value="0.008" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Intrinsic clearance of CYP3A4 per volume of the liver, linear (in
+vitro Km 24.3 µM, Vaidyanathan2008a, far above the hepatic
+concentrations). Fixed at about 10 % of the hepatic clearance: together
+with the gut wall about 1.4 % of an oral dose is oxidized
+(Waldmeier2007).</p>
+          </body>
+        </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000002" id="f_cyp3a4" name="CYP3A4 activity (liver)" value="1" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Activity of CYP3A4 relative to the reference, changed by inhibitors
+and inducers:
+f_cyp3a4 = 1: normal activity;
+f_cyp3a4 &lt; 1: reduced activity, inhibition of CYP3A4;
+f_cyp3a4 &gt; 1: increased activity, induction of CYP3A4.</p>
+          </body>
+        </notes>
+      </parameter>
     </listOfParameters>
     <listOfReactions>
-      <reaction sboTerm="SBO:0000655" id="ALIIM" name="aliskiren exchange plasma and liver (ALIIM)" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="ALIIM" name="aliskiren exchange plasma and liver (ALIIM)" reversible="true" compartment="Vbaso">
         <listOfReactants>
           <speciesReference species="ali_ext" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -403,6 +414,31 @@ f_pg &gt; 1: increased activity, induction of the biliary excretion.</p>
                 <ci> ali_ext </ci>
                 <ci> ali </ci>
               </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="ALM" name="aliskiren metabolism via CYP3A4" reversible="false" compartment="Vapical">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The oxidation by CYP3A4 and the excretion of the metabolites into the
+bile, lumped.</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="ali" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="alm_bi" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> f_cyp3a4 </ci>
+              <ci> ALM_k </ci>
+              <ci> Vli </ci>
+              <ci> ali </ci>
             </apply>
           </math>
         </kineticLaw>
@@ -426,27 +462,12 @@ f_pg &gt; 1: increased activity, induction of the biliary excretion.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="ALIEHC" name="aliskiren enterohepatic circulation" reversible="false" compartment="Vlumen">
-        <listOfReactants>
-          <speciesReference species="ali_bi" stoichiometry="1" constant="true"/>
-        </listOfReactants>
-        <listOfProducts>
-          <speciesReference species="ali_lumen" stoichiometry="1" constant="true"/>
-        </listOfProducts>
-        <kineticLaw>
-          <math xmlns="http://www.w3.org/1998/Math/MathML">
-            <ci> ALIEX </ci>
-          </math>
-        </kineticLaw>
-      </reaction>
     </listOfReactions>
     <comp:listOfPorts>
       <comp:port metaid="Vext_port" sboTerm="SBO:0000599" id="Vext_port" name="Port of Vext" comp:idRef="Vext"/>
       <comp:port metaid="Vli_port" sboTerm="SBO:0000599" id="Vli_port" name="Port of Vli" comp:idRef="Vli"/>
       <comp:port metaid="Vbi_port" sboTerm="SBO:0000599" id="Vbi_port" name="Port of Vbi" comp:idRef="Vbi"/>
-      <comp:port metaid="Vlumen_port" sboTerm="SBO:0000599" id="Vlumen_port" name="Port of Vlumen" comp:idRef="Vlumen"/>
       <comp:port metaid="ali_ext_port" sboTerm="SBO:0000599" id="ali_ext_port" name="Port of ali_ext" comp:idRef="ali_ext"/>
-      <comp:port metaid="ali_lumen_port" sboTerm="SBO:0000599" id="ali_lumen_port" name="Port of ali_lumen" comp:idRef="ali_lumen"/>
     </comp:listOfPorts>
   </model>
 </sbml>
