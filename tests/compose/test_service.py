@@ -92,6 +92,22 @@ def test_inventory_has_ports(root: Path) -> None:
     assert "necrosis_trigger" in {p["id"] for p in glue["ports"]}
 
 
+def test_responses_are_strict_json(root: Path) -> None:
+    """A value which SBML leaves unset (NaN) is null in strict JSON."""
+    response = Service(root).handle_json(
+        json.dumps(
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "library.inventory",
+                "params": {"model": "spt.spt_liver"},
+            }
+        ).encode()
+    )
+    assert response is not None
+    json.loads(response, parse_constant=lambda name: pytest.fail(f"no JSON: {name}"))
+
+
 def test_unknown_method_and_model(root: Path) -> None:
     """Unknown methods and models are errors of the protocol."""
     service = Service(root)

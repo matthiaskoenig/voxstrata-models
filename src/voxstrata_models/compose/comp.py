@@ -238,7 +238,7 @@ def plan(
         for sid in index[instance]:
             if (instance, sid) not in claimed:
                 shared.setdefault(sid, []).append(instance)
-    differing = []
+    differing: list[tuple[str, list[str]]] = []
     for sid, holders in shared.items():
         if sid in targets:
             messages.append(
@@ -255,24 +255,28 @@ def plan(
         keep = next((h for h in holders if h not in glue), holders[0])
         if composition.auto_join == AutoJoin.EQUAL:
             reference = definition(index[keep][sid], documents[keep].getModel())
-            if any(
-                definition(index[h][sid], documents[h].getModel()) != reference
+            others = [
+                h
                 for h in holders
-                if h not in glue and h != keep
-            ):
-                differing.append(sid)
+                if h not in glue
+                and h != keep
+                and definition(index[h][sid], documents[h].getModel()) != reference
+            ]
+            if others:
+                differing.append((sid, [keep, *others]))
                 continue
         joins.append(
             ResolvedJoin(sid, dict.fromkeys(holders, sid), keep, automatic=True)
         )
-    if differing:
-        messages.append(
-            error(
-                "differs",
-                f"The definitions of {', '.join(sorted(differing))} differ between the instances: "
-                "join them with a kept instance or use auto_join 'first'.",
-            )
+    messages.extend(
+        error(
+            "differs",
+            f"The definitions of '{sid}' differ between {' and '.join(instances)}: join "
+            "them with a kept instance, rename one, or use auto_join 'first'.",
+            sid,
         )
+        for sid, instances in sorted(differing)
+    )
     if messages:
         raise CompositionError(messages)
 

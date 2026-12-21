@@ -219,8 +219,8 @@ def test_constant_against_rule_and_kind_conflict_are_errors() -> None:
     second.rules = [AssignmentRule("p", "2 dimensionless", U.dimensionless)]
     with pytest.raises(CompositionError) as err:
         plan(composition("a", "b"), library(first, second))
-    assert "'p'" not in str(err.value)
-    assert "p, x" in str(err.value)
+    assert codes(err) == ["differs", "differs"]
+    assert [m.target for m in err.value.messages] == ["p", "x"]
 
 
 def test_conflicting_initial_assignments_are_errors() -> None:

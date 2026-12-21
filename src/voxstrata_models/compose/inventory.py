@@ -7,12 +7,18 @@ of the element (its controlled vocabulary terms), so that the editor suggests a
 join between ports which are the same substance.
 """
 
+import math
 import re
 from typing import Any
 
 import libsbml
 
 from voxstrata_models.compose.library import LIBRARY, LibraryModel, instance_document
+
+
+def _number(value: float) -> float | None:
+    """Get a number, None for NaN or infinity, which an unset SBML value is."""
+    return value if math.isfinite(value) else None
 
 
 def _formula(math: libsbml.ASTNode | None) -> str | None:
@@ -76,7 +82,7 @@ def model_inventory(model: libsbml.Model) -> dict[str, Any]:
     for c in model.getListOfCompartments():
         data = _common(c)
         data.update(
-            size=c.getSize() if c.isSetSize() else None,
+            size=_number(c.getSize()) if c.isSetSize() else None,
             units=c.getUnits() or None,
             constant=c.getConstant(),
             spatial_dimensions=(
@@ -97,9 +103,9 @@ def model_inventory(model: libsbml.Model) -> dict[str, Any]:
             boundary=s.getBoundaryCondition(),
         )
         if s.isSetInitialConcentration():
-            data["initial_concentration"] = s.getInitialConcentration()
+            data["initial_concentration"] = _number(s.getInitialConcentration())
         elif s.isSetInitialAmount():
-            data["initial_amount"] = s.getInitialAmount()
+            data["initial_amount"] = _number(s.getInitialAmount())
         if s.getId() in changed:
             data["calculated"] = changed[s.getId()]
         species.append(data)
@@ -108,7 +114,7 @@ def model_inventory(model: libsbml.Model) -> dict[str, Any]:
     for p in model.getListOfParameters():
         data = _common(p)
         data.update(
-            value=p.getValue() if p.isSetValue() else None,
+            value=_number(p.getValue()) if p.isSetValue() else None,
             units=p.getUnits() or None,
             constant=p.getConstant(),
             role="output" if p.getId() in changed or not p.getConstant() else "input",

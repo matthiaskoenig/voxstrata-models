@@ -14,10 +14,12 @@ Methods:
 - `composition.validate {composition, path?}`: the messages of a composition.
 - `composition.build {composition, path?}`: the inventory of the flat model and the
   messages.
-- `composition.save {path, composition}`: write a composition file.
+- `composition.save {path, composition}`: write a composition file; the result has
+  the composition as it is written.
 """
 
 import json
+import math
 import traceback
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -172,7 +174,7 @@ class Service:
         composition, _ = self._composition(params)
         path.parent.mkdir(parents=True, exist_ok=True)
         save(composition, path)
-        return {"path": params["path"]}
+        return {"path": params["path"], "composition": composition.to_json()}
 
     # --- dispatch ------------------------------------------------------------
 
@@ -241,6 +243,19 @@ def _error(rid: object, code: int, message: str, data: object = None) -> dict[st
     return {"jsonrpc": "2.0", "id": rid, "error": err}
 
 
+def _finite(value: object) -> object:
+    """Get a value with null for every float which is not finite, which JSON lacks."""
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if isinstance(value, dict):
+        return {k: _finite(v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return [_finite(v) for v in value]
+    return value
+
+
 def _dump(value: object) -> bytes:
-    """Get the JSON of a response."""
-    return json.dumps(value, ensure_ascii=False).encode("utf-8")
+    """Get the JSON of a response: strict JSON, a NaN of SBML is null."""
+    return json.dumps(_finite(value), ensure_ascii=False, allow_nan=False).encode(
+        "utf-8"
+    )
