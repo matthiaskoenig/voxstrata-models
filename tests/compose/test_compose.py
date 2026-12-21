@@ -6,6 +6,7 @@ from typing import Any
 
 import libsbml
 import pytest
+from sbmlsim_core import sbml
 from sbmlutils.factory import (
     AssignmentRule,
     Compartment,
@@ -15,6 +16,7 @@ from sbmlutils.factory import (
     Species,
     UnitDefinition,
 )
+from sbmlutils.metadata import BQB
 
 from voxstrata_models.common import cell, simulation, templates
 from voxstrata_models.common.factory import write_document
@@ -27,8 +29,9 @@ from voxstrata_models.compose import (
     build,
     load,
 )
-from voxstrata_models.compose.comp import comp_document, plan
+from voxstrata_models.compose.comp import comp_document, flatten, plan
 from voxstrata_models.compose.format import SCHEMA
+from voxstrata_models.compose.library import instance_document
 
 TPM = Path(__file__).parents[2] / "src" / "voxstrata_models"
 COMPOSITIONS = sorted(TPM.glob("*/models/*.composition.json"))
@@ -498,22 +501,122 @@ def test_package_composition_is_valid_comp(path: Path) -> None:
     built = build(c, path.parent)
     assert not built.messages, built.messages
     doc = comp_document(plan(c))
-    doc.setConsistencyChecks(libsbml.LIBSBML_CAT_UNITS_CONSISTENCY, False)
-    doc.setConsistencyChecks(libsbml.LIBSBML_CAT_MODELING_PRACTICE, False)
-    doc.checkConsistency()
-    errors = [
-        doc.getError(k).getMessage()
-        for k in range(doc.getNumErrors())
-        if doc.getError(k).getSeverity() >= libsbml.LIBSBML_SEV_ERROR
+    assert doc.check() == []
+    report = sbml.validate(
+        doc.to_xml(),
+        options={"units_consistency": False, "modeling_practice": False},
+    )
+    assert not [f for f in report["findings"] if f["severity"] == "error"]
+    assert len(built.comp.submodels()) == len(c.instances)
+    assert set(built.comp.model_definitions()) == {
+        f"{instance.id}__model" for instance in c.instances
+    }
+
+
+def test_comp_document_joins_equal_members() -> None:
+    """A join is an element of the top model which replaces the one of every member."""
+    first = part("a", mmole_species("x", "Vli"))
+    first.rules = [AssignmentRule("Vother", "2 litre", U.liter)]
+    first.compartments[2] = Compartment(
+        "Vother", value=None, unit=U.liter, constant=False
+    )
+    second = part("b", mmole_species("x", "Vli"))
+    second.rules = [AssignmentRule("Vother", "3 litre", U.liter)]
+    second.compartments[2] = Compartment(
+        "Vother", value=None, unit=U.liter, constant=False
+    )
+    doc = comp_document(
+        plan(
+            composition("a", "b", joins=[{"id": "Vother", "keep": "b"}]),
+            library(first, second),
+        )
+    )
+    assert [(s.id, s.model_ref) for s in doc.submodels()] == [
+        ("a", "a__model"),
+        ("b", "b__model"),
     ]
-    assert not errors
-    assert built.comp.getModel().getPlugin("comp").getNumSubmodels() == len(c.instances)
+    for sid in ("Vother", "Vli", "x"):
+        assert doc.attribute(sid, "metaid") == f"join__{sid}"
+        assert [r.submodel_ref for r in doc.replaced_elements(sid)] == ["a", "b"]
+    # a member is named by its port if it has one, else by its id
+    ports = {p.id_ref: p.id for p in doc.ports(model="a__model")}
+    assert "Vli" in ports
+    assert [r.port_ref for r in doc.replaced_elements("Vli")] == [ports["Vli"]] * 2
+    assert [r.id_ref for r in doc.replaced_elements("x")] == ["x", "x"]
+    assert doc.attribute("x", "compartment") == "Vli"
+    # the rule of the member which is not kept is deleted, by the metaid it gets
+    deletions = {s.id: [d.meta_id_ref for d in s.deletions] for s in doc.submodels()}
+    assert deletions == {"a": ["a__deleted_1"], "b": []}
+    rule = doc.element("Vother", by="rule", model="a__model")
+    assert rule is not None
+    assert rule.meta_id == "a__deleted_1"
+
+
+def test_comp_document_which_cannot_be_assembled_is_an_error() -> None:
+    """An edit the comp document refuses is an error of the composition."""
+    models = library(part("a", mmole_species("x", "Vli")), part("b"))
+    resolved = plan(composition("a", "b"), models)
+    resolved.submodels["b"] = resolved.submodels["a"]
+    with pytest.raises(CompositionError, match="cannot be assembled") as err:
+        comp_document(resolved)
+    assert codes(err) == ["flatten"]
+
+
+def test_comp_document_which_cannot_be_flattened_is_an_error() -> None:
+    """A reference which does not resolve and an invalid replacement are errors."""
+    models = library(part("a", mmole_species("x", "Vli")), part("b"))
+    resolved = plan(composition("a", "b"), models)
+    instances = list(resolved.submodels.values())
+
+    unresolved = comp_document(resolved)
+    unresolved.remove_element("Vother", model="b__model")
+    with pytest.raises(
+        CompositionError, match="no element with the id 'Vother'"
+    ) as err:
+        flatten(unresolved, instances)
+    assert codes(err) == ["flatten"]
+
+    invalid = comp_document(resolved)
+    invalid.add_replaced_element("Vli", sbml.ReplacedElement("a", id_ref="x"))
+    with pytest.raises(CompositionError, match="replacement") as err:
+        flatten(invalid, instances)
+    assert codes(err) == ["flatten"]
+
+
+def test_flat_model_keeps_math_and_annotations() -> None:
+    """The flat model has the nested products and the annotations of its members."""
+    first = part(
+        "a",
+        mmole_species("x", "Vli", annotations=[(BQB.IS, "chebi/CHEBI:17234")]),
+    )
+    first.parameters = [
+        Parameter("k", 2.0, U.dimensionless),
+        Parameter("p", None, U.dimensionless, constant=False),
+        Parameter("q", None, U.dimensionless, constant=False),
+    ]
+    first.rules = [
+        AssignmentRule("p", "k * k * (k * k)", U.dimensionless),
+        AssignmentRule("q", "k + k + (k + k) + (k * k) * k", U.dimensionless),
+    ]
+    built = build(
+        composition("a", "b", mapping={"Vext": None, "Vli": None, "Vother": None}),
+        library=library(first, part("b")),
+    )
+    source = instance_document(library(first)["a"]).getModel()
+    flat = built.flat.getModel()
+    for sid in ("p", "q"):
+        assert libsbml.writeMathMLToString(
+            flat.getRule(sid).getMath()
+        ) == libsbml.writeMathMLToString(source.getRule(sid).getMath())
+    species = flat.getSpecies("x")
+    assert species.getNumCVTerms() == 1
+    assert species.getCVTerm(0).getResourceURI(0).endswith("CHEBI:17234")
+    assert f'rdf:about="#{species.getMetaId()}"' in species.getAnnotationString()
+    assert flat.isSetModelHistory() == source.isSetModelHistory()
 
 
 def test_library_models_build() -> None:
     """Every library model without arguments builds its document."""
-    from voxstrata_models.compose.library import instance_document
-
     for entry in LIBRARY.values():
         args = {"causes": ["a", "b"]} if entry.id == "blocks.necrosis_combine" else None
         assert instance_document(entry, args).getModel() is not None, entry.id

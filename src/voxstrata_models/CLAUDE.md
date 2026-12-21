@@ -11,8 +11,8 @@ which creates the models and a COMBINE archive, and `simulations/` with scripts
 which run the models on the engine core of sbmlsim, but no experiments or fits.
 What the cell models share is `src/voxstrata_models/common/` (factory, units and
 annotations, the cell scaffold, the perfusion and the simulations of a point); combined models are compositions
-of `src/voxstrata_models/compose/` (`*.composition.json`, SBML comp flattened by
-libsbml). A point is a `CellModel` of `common/simulation.py`, which
+of `src/voxstrata_models/compose/` (`*.composition.json`, SBML comp assembled and
+flattened by the `CompDocument` of sbmlsim-core, without the comp package of libsbml). A point is a `CellModel` of `common/simulation.py`, which
 holds a state: a simulation of a point is one continuous integration of the
 core from that state (`simulate`), a step of a point which a tissue simulation
 couples is one advance of the stepper of sbmlsim-core (`step`, the integrator

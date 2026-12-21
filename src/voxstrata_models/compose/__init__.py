@@ -4,7 +4,7 @@ A composition (`voxstrata.model-composition/1`, `format`) names instances of lib
 models (`library`), joins of their elements and the mapping of the compartments of
 the flat model onto the phases of a voxel, and its fields, external values which set
 inputs of the flat model (`fields`). `comp` assembles the comp document and
-flattens it with libsbml, `build` applies the voxel reference and checks the phase
+flattens it with the `CompDocument` of sbmlsim-core, `build` applies the voxel reference and checks the phase
 mapping. `python -m voxstrata_models.compose` builds compositions and serves the
 editor (`server`). See `docs/reference/model-composition.md`.
 """

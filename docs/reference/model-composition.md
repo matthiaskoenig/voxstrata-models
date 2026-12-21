@@ -12,14 +12,21 @@ their biology.
 `voxstrata_models.compose` builds a composition in four steps:
 
 1. Build each instance's model from the library, before voxel scaling.
-2. Assemble a comp document: one `ModelDefinition` and one `Submodel` per
+2. Assemble a comp document: one model definition and one submodel per
    instance, and one element of the top model per join. The submodels are
    equal members of the top model: no submodel is joined to another one.
-3. Flatten it with libsbml and restore the ids. An element of an instance
+3. Check and flatten it and restore the ids. An element of an instance
    keeps its id, and a joined element gets the id of its join. Two
    elements which flatten to one id are an error.
 4. Apply the [voxel reference](voxel-volume.md) to the flat model and check
    the phase mapping and the fields.
+
+The comp document is a `CompDocument` of
+[sbmlsim-core](https://github.com/matthiaskoenig/sbmlsim-core)
+(`sbmlsim_core.sbml`), which assembles, checks, validates and flattens it. The
+comp package of libsbml is not used. `Built.comp` is the `CompDocument` and
+`Built.flat` the flat model as a libsbml document of SBML core: libsbml reads
+the models of the instances and renames the ids of the flat model.
 
 ## Library and ports
 
@@ -135,7 +142,7 @@ same rules and reports each problem as a message with a `level` (`error` or
 | `phase-value` | The parts of a phase take more than its value (an error), several compartments are mapped onto a phase with a value, or only some of the phases have a value (warnings). |
 | `phase-fraction` | The fraction symbol of a phase is not in the flat model (a warning). |
 | `phase-source` | The phase source cannot be read. |
-| `flatten` | libsbml cannot flatten the comp document. |
+| `flatten` | The comp document cannot be assembled, has a reference which does not resolve, is not valid or cannot be flattened. |
 | `field`, `field-id`, `duplicate-field` | A field is malformed, its id is no SBML id, or two fields have one id. |
 | `unknown-target` | A field sets an id which is not in the flat model. |
 | `field-target` | A field sets an element which is no constant parameter or species, or which a rule or an initial assignment sets. |

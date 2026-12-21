@@ -4,16 +4,20 @@ import json
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
-from textwrap import dedent
 from typing import Any
 
 import libsbml
-from pkpdsim.templates import terms_of_use
-from sbmlutils.notes import Notes
+from sbmlsim_core import sbml
 
 from voxstrata_models.common.factory import write_document
 from voxstrata_models.common.voxel import add_voxel_reference
-from voxstrata_models.compose.comp import Plan, comp_document, flatten, plan
+from voxstrata_models.compose.comp import (
+    Plan,
+    comp_document,
+    describe,
+    flatten,
+    plan,
+)
 from voxstrata_models.compose.fields import check_fields
 from voxstrata_models.compose.format import (
     Composition,
@@ -45,7 +49,7 @@ class Built:
 
     composition: Composition
     plan: Plan
-    comp: libsbml.SBMLDocument
+    comp: sbml.CompDocument
     flat: libsbml.SBMLDocument
     messages: list[Message] = field(default_factory=list)
 
@@ -71,15 +75,14 @@ def build(
         library: the models the instances name, the package library by default.
 
     Raises:
-        CompositionError: for a composition which cannot be flattened.
+        CompositionError: for a composition which cannot be assembled or flattened.
     """
     resolved = plan(composition, library)
     comp = comp_document(resolved)
     flat = flatten(comp, list(resolved.submodels.values()))
     model = flat.getModel()
     first = next(iter(resolved.documents.values())).getModel()
-    for described in (comp.getModel(), model):
-        describe(described, composition, first)
+    describe(model, composition, first)
     sized = size_phases(composition, model)
     add_voxel_reference(model)
     messages = [
@@ -89,21 +92,6 @@ def build(
         *check_fields(composition, model),
     ]
     return Built(composition, resolved, comp, flat, messages)
-
-
-def describe(
-    model: libsbml.Model, composition: Composition, first: libsbml.Model
-) -> None:
-    """Give a model the notes of a composition, the terms of use and a model history.
-
-    Args:
-        model: the comp or the flat model, changed in place.
-        composition: the composition.
-        first: the model of the first instance, whose history the model takes.
-    """
-    model.setNotes(Notes(f"{composition.notes or ''}\n\n{dedent(terms_of_use)}").xml)
-    if first.isSetModelHistory():
-        model.setModelHistory(first.getModelHistory())
 
 
 def phases(
@@ -326,7 +314,9 @@ def write(built: Built, output_dir: Path, comp: bool = False) -> Path:
     sid = built.composition.id
     flat = write_document(built.flat, output_dir / f"{sid}.xml")
     if comp:
-        libsbml.writeSBMLToFile(built.comp, str(output_dir / f"{sid}_comp.xml"))
+        (output_dir / f"{sid}_comp.xml").write_text(
+            built.comp.to_xml(), encoding="utf-8"
+        )
     return flat
 
 
