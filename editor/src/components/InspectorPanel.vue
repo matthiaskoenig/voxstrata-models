@@ -1,0 +1,628 @@
+<script setup lang="ts">
+import { PhLinkBreak, PhPlus, PhTrash } from "@phosphor-icons/vue";
+import { computed, ref, watch } from "vue";
+
+import type { Composition } from "../api/types";
+import {
+  addPhase,
+  connect,
+  disconnect,
+  formatMember,
+  isId,
+  makeExplicit,
+  removeInstance,
+  removeJoin,
+  removePhase,
+  renameJoin,
+  setArgs,
+  setKeep,
+  setMapping,
+  updatePhase,
+} from "../model/composition";
+import { KIND_COLOR } from "../model/ui";
+import { useEditor } from "../store/editor";
+
+const editor = useEditor();
+const doc = computed(() => editor.doc);
+const selection = computed(() => editor.selection);
+
+// --- composition ---------------------------------------------------------------
+
+function setField(field: "id" | "name" | "notes", value: string): void {
+  if (field === "id" && !isId(value)) return;
+  editor.apply((c) => {
+    const next: Composition = { ...c };
+    if (value || field === "id") next[field] = value;
+    else delete next[field];
+    return next;
+  });
+}
+
+const newPhaseKey = ref("");
+function addOwnPhase(): void {
+  const key = newPhaseKey.value || editor.catalog[0]?.key;
+  if (!key) return;
+  let id = "";
+  editor.apply((c) => {
+    const result = addPhase(
+      c,
+      key,
+      editor.phases.map((p) => p.id),
+    );
+    id = result.id;
+    return result.composition;
+  });
+  editor.select({ type: "phase", id });
+  newPhaseKey.value = "";
+}
+
+// --- instance --------------------------------------------------------------------
+
+const instance = computed(() =>
+  selection.value?.type === "instance"
+    ? doc.value?.instances.find((i) => i.id === selection.value?.id)
+    : undefined,
+);
+const entry = computed(() => editor.library.find((m) => m.id === instance.value?.model));
+const inventory = computed(() =>
+  instance.value ? editor.inventories[instance.value.id] : undefined,
+);
+const portCounts = computed(() => {
+  const counts: Record<string, number> = {};
+  for (const p of inventory.value?.ports ?? []) counts[p.kind] = (counts[p.kind] ?? 0) + 1;
+  return counts;
+});
+const instanceSuggestions = computed(() =>
+  editor.suggested.filter(
+    (s) => s.a.instance === instance.value?.id || s.b.instance === instance.value?.id,
+  ),
+);
+const argsText = ref("");
+const argsInvalid = ref(false);
+watch(
+  instance,
+  (i) => {
+    argsText.value = i?.args ? JSON.stringify(i.args, null, 2) : "{}";
+    argsInvalid.value = false;
+  },
+  { immediate: true },
+);
+
+function applyArgs(): void {
+  const i = instance.value;
+  if (!i) return;
+  try {
+    const parsed = JSON.parse(argsText.value || "{}") as unknown;
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new Error();
+    argsInvalid.value = false;
+    editor.apply((c) => setArgs(c, i.id, parsed as Record<string, unknown>));
+  } catch {
+    argsInvalid.value = true;
+  }
+}
+
+function removeSelectedInstance(): void {
+  const i = instance.value;
+  if (!i) return;
+  editor.apply((c) => removeInstance(c, i.id));
+  editor.select(null);
+}
+
+function acceptSuggestion(k: number): void {
+  const s = instanceSuggestions.value[k];
+  if (!s || !doc.value) return;
+  const result = connect(doc.value, editor.inventories, editor.kinds, s.a, s.b);
+  if (result.ok) editor.apply(() => result.composition);
+}
+
+// --- join ------------------------------------------------------------------------
+
+const join = computed(() =>
+  selection.value?.type === "join"
+    ? editor.joins.find((j) => j.id === selection.value?.id)
+    : undefined,
+);
+const joinName = ref("");
+watch(join, (j) => (joinName.value = j?.id ?? ""), { immediate: true });
+
+function renameSelectedJoin(): void {
+  const j = join.value;
+  if (!j || j.index === null || !isId(joinName.value) || joinName.value === j.id) return;
+  const id = joinName.value;
+  editor.apply((c) => renameJoin(c, j.index as number, id));
+  editor.select({ type: "join", id });
+}
+
+function setJoinKeep(value: string): void {
+  const j = join.value;
+  if (!j) return;
+  if (j.index === null) {
+    editor.apply((c) => {
+      const next = makeExplicit(c, editor.inventories, editor.kinds, j.id);
+      return setKeep(next, (next.joins?.length ?? 1) - 1, value || null);
+    });
+  } else {
+    editor.apply((c) => setKeep(c, j.index as number, value || null));
+  }
+}
+
+function removeMember(k: number): void {
+  const j = join.value;
+  const member = j?.members[k];
+  if (!member) return;
+  editor.apply((c) => disconnect(c, editor.inventories, editor.kinds, member));
+  if (j && j.members.length <= 2) editor.select(null);
+}
+
+function removeSelectedJoin(): void {
+  const j = join.value;
+  if (!j || j.index === null) return;
+  editor.apply((c) => removeJoin(c, j.index as number));
+  editor.select(null);
+}
+
+// --- compartment -----------------------------------------------------------------
+
+const compartment = computed(() =>
+  selection.value?.type === "compartment"
+    ? editor.volumes.find((v) => v.id === selection.value?.id)
+    : undefined,
+);
+const compartmentInfo = computed(() =>
+  editor.flat?.compartments.find((c) => c.id === compartment.value?.id),
+);
+const sizeText = computed(() => {
+  const info = compartmentInfo.value;
+  if (!info || info.size === null) return "calculated";
+  return `${Number(info.size.toPrecision(4))} ${info.units ?? ""}`;
+});
+const mappedTo = computed({
+  get: () => {
+    const value = doc.value?.mapping?.[compartment.value?.id ?? ""];
+    return value === undefined ? "__unmapped" : value === null ? "__none" : value;
+  },
+  set: (value: string) => {
+    const c = compartment.value;
+    if (!c) return;
+    const phase = value === "__unmapped" ? undefined : value === "__none" ? null : value;
+    editor.apply((d) => setMapping(d, c.id, phase));
+  },
+});
+
+// --- phase -----------------------------------------------------------------------
+
+const phase = computed(() =>
+  selection.value?.type === "phase"
+    ? editor.phases.find((p) => p.id === selection.value?.id)
+    : undefined,
+);
+const ownPhase = computed(() => doc.value?.phases?.find((p) => p.id === phase.value?.id));
+const phaseMapped = computed(() =>
+  Object.entries(doc.value?.mapping ?? {})
+    .filter(([, p]) => p === phase.value?.id)
+    .map(([c]) => c),
+);
+
+function patchPhase(patch: {
+  id?: string;
+  phase_key?: string;
+  fraction?: string;
+  name?: string;
+}): void {
+  const p = ownPhase.value;
+  if (!p) return;
+  if (patch.id !== undefined && (!isId(patch.id) || editor.phases.some((x) => x.id === patch.id)))
+    return;
+  editor.apply((c) => updatePhase(c, p.id, patch));
+  if (patch.id) editor.select({ type: "phase", id: patch.id });
+}
+
+function removeSelectedPhase(): void {
+  const p = ownPhase.value;
+  if (!p) return;
+  editor.apply((c) => removePhase(c, p.id));
+  editor.select(null);
+}
+
+const counts = computed(() => ({
+  instances: doc.value?.instances.length ?? 0,
+  joins: editor.joins.filter((j) => !j.automatic).length,
+  automatic: editor.joins.filter((j) => j.automatic).length,
+  volumes: editor.volumes.length,
+  unmapped: editor.volumes.filter((v) => doc.value?.mapping?.[v.id] === undefined).length,
+}));
+</script>
+
+<template>
+  <aside class="insp">
+    <!-- instance -->
+    <template v-if="instance">
+      <h5 class="section-title">Instance</h5>
+      <div class="head">
+        <span class="dot" :style="{ background: KIND_COLOR[entry?.kind ?? ''] }" />
+        <b class="mono">{{ instance.id }}</b>
+        <span class="badge">{{ entry?.kind ?? "unknown" }}</span>
+      </div>
+      <p class="desc muted">{{ entry?.description ?? "The model is not in the library." }}</p>
+      <div class="kv">
+        <span>Model</span><span class="mono">{{ instance.model }}</span>
+      </div>
+      <div class="kv">
+        <span>Compartments</span><span class="mono">{{ portCounts.compartment ?? 0 }}</span>
+      </div>
+      <div class="kv">
+        <span>Species</span><span class="mono">{{ portCounts.species ?? 0 }}</span>
+      </div>
+      <div class="kv">
+        <span>Inputs</span><span class="mono">{{ portCounts.input ?? 0 }}</span>
+      </div>
+      <div class="kv">
+        <span>Outputs</span><span class="mono">{{ portCounts.output ?? 0 }}</span>
+      </div>
+      <p v-if="editor.instanceErrors[instance.id]" class="warn-text">
+        {{ editor.instanceErrors[instance.id]?.message }}
+      </p>
+      <template v-if="entry && Object.keys(entry.parameters).length > 0">
+        <h5 class="section-title">Arguments</h5>
+        <p v-for="(text, name) in entry.parameters" :key="name" class="desc muted">
+          <span class="mono">{{ name }}</span>: {{ text }}
+        </p>
+        <textarea
+          v-model="argsText"
+          class="field mono"
+          :class="{ invalid: argsInvalid }"
+          spellcheck="false"
+          aria-label="Arguments as JSON"
+          @blur="applyArgs"
+        />
+      </template>
+      <template v-if="instanceSuggestions.length > 0">
+        <h5 class="section-title">Suggested joins</h5>
+        <div v-for="(s, k) in instanceSuggestions" :key="k" class="suggestion">
+          <span class="mono">{{ formatMember(s.a) }} = {{ formatMember(s.b) }}</span>
+          <button class="btn icon ghost" title="Join" @click="acceptSuggestion(k)">
+            <PhPlus :size="12" />
+          </button>
+        </div>
+      </template>
+      <h5 class="section-title">Comp</h5>
+      <p class="desc muted">
+        A <span class="mono">ModelDefinition {{ instance.id }}__model</span> and a
+        <span class="mono">Submodel {{ instance.id }}</span
+        >; the elements it does not join keep their ids in the flat model.
+      </p>
+      <button class="btn danger wide" @click="removeSelectedInstance">
+        <PhTrash :size="13" /> Remove the instance
+      </button>
+    </template>
+
+    <!-- join -->
+    <template v-else-if="join">
+      <h5 class="section-title">{{ join.automatic ? "Automatic join" : "Join" }}</h5>
+      <label class="row">
+        <span class="muted">Id in the flat model</span>
+        <input
+          v-model="joinName"
+          class="field mono"
+          :class="{ invalid: !isId(joinName) }"
+          :disabled="join.automatic"
+          @change="renameSelectedJoin"
+        />
+      </label>
+      <label class="row">
+        <span class="muted">Kept definition</span>
+        <select
+          class="field mono"
+          :value="join.keep ?? ''"
+          @change="setJoinKeep(($event.target as HTMLSelectElement).value)"
+        >
+          <option value="">first instance</option>
+          <option v-for="m in join.members" :key="m.instance" :value="m.instance">
+            {{ m.instance }}
+          </option>
+        </select>
+      </label>
+      <h5 class="section-title">Members</h5>
+      <div v-for="(m, k) in join.members" :key="formatMember(m)" class="member">
+        <span class="dot" :style="{ background: KIND_COLOR[editor.kinds[m.instance] ?? ''] }" />
+        <span class="mono">{{ formatMember(m) }}</span>
+        <span v-if="m.instance === join.keep" class="badge">kept</span>
+        <span class="fill" />
+        <button class="btn icon ghost" title="Take out of the join" @click="removeMember(k)">
+          <PhLinkBreak :size="12" />
+        </button>
+      </div>
+      <h5 class="section-title">Comp</h5>
+      <p class="desc muted">
+        An element <span class="mono">{{ join.id }}</span> of the composed model,
+        <span class="mono">replacedBy {{ join.keep ?? join.members[0]?.instance }}</span
+        >; <span class="mono">replacedElement</span> of the other members, whose rules and initial
+        assignments of the element are <span class="mono">deletion</span>s.
+      </p>
+      <p v-if="join.automatic" class="desc muted">
+        No join of the composition names it: the instances share the id. Changing the kept
+        definition makes it explicit.
+      </p>
+      <button v-else class="btn danger wide" @click="removeSelectedJoin">
+        <PhTrash :size="13" /> Remove the join
+      </button>
+    </template>
+
+    <!-- compartment -->
+    <template v-else-if="compartment">
+      <h5 class="section-title">Compartment</h5>
+      <div class="head">
+        <b class="mono">{{ compartment.id }}</b>
+      </div>
+      <div class="kv">
+        <span>Size</span><span class="mono">{{ sizeText }}</span>
+      </div>
+      <div v-if="compartmentInfo?.calculated" class="kv">
+        <span>Set by</span><span class="mono">{{ compartmentInfo.calculated }}</span>
+      </div>
+      <label class="row">
+        <span class="muted">Phase</span>
+        <select v-model="mappedTo" class="field mono">
+          <option value="__unmapped">unmapped</option>
+          <option value="__none">no phase volume (null)</option>
+          <option v-for="p in editor.phases" :key="p.id" :value="p.id">
+            {{ p.id }} ({{ p.phase_key ?? "group" }})
+          </option>
+        </select>
+      </label>
+      <h5 class="section-title">From</h5>
+      <div v-for="m in compartment.members" :key="formatMember(m)" class="member">
+        <span class="dot" :style="{ background: KIND_COLOR[editor.kinds[m.instance] ?? ''] }" />
+        <span class="mono">{{ formatMember(m) }}</span>
+      </div>
+    </template>
+
+    <!-- phase -->
+    <template v-else-if="phase">
+      <h5 class="section-title">Phase</h5>
+      <div class="head">
+        <span class="swatch" :style="{ background: editor.colorOf(phase.phase_key) }" />
+        <b class="mono">{{ phase.id }}</b>
+        <span v-if="!ownPhase" class="badge">from the source</span>
+      </div>
+      <template v-if="ownPhase">
+        <label class="row">
+          <span class="muted">Id</span>
+          <input
+            class="field mono"
+            :value="ownPhase.id"
+            @change="patchPhase({ id: ($event.target as HTMLInputElement).value })"
+          />
+        </label>
+        <label class="row">
+          <span class="muted">Phase key</span>
+          <select
+            class="field mono"
+            :value="ownPhase.phase_key"
+            @change="patchPhase({ phase_key: ($event.target as HTMLSelectElement).value })"
+          >
+            <option v-for="k in editor.catalog" :key="k.key" :value="k.key">{{ k.key }}</option>
+            <option
+              v-if="!editor.catalog.some((k) => k.key === ownPhase?.phase_key)"
+              :value="ownPhase.phase_key"
+            >
+              {{ ownPhase.phase_key }}
+            </option>
+          </select>
+        </label>
+        <label class="row">
+          <span class="muted">Fraction symbol</span>
+          <input
+            class="field mono"
+            :value="ownPhase.fraction ?? ''"
+            placeholder="f_voxel_..."
+            @change="patchPhase({ fraction: ($event.target as HTMLInputElement).value })"
+          />
+        </label>
+        <label class="row">
+          <span class="muted">Name</span>
+          <input
+            class="field"
+            :value="ownPhase.name ?? ''"
+            @change="patchPhase({ name: ($event.target as HTMLInputElement).value })"
+          />
+        </label>
+      </template>
+      <template v-else>
+        <div class="kv">
+          <span>Phase key</span><span class="mono">{{ phase.phase_key ?? "group" }}</span>
+        </div>
+        <div class="kv">
+          <span>Fraction</span><span class="mono">{{ phase.fraction ?? "-" }}</span>
+        </div>
+        <div v-if="phase.parent" class="kv">
+          <span>In</span><span class="mono">{{ phase.parent }}</span>
+        </div>
+        <p class="desc muted">
+          A pool of <span class="mono">{{ doc?.phase_source }}</span>.
+        </p>
+      </template>
+      <p class="desc muted">
+        {{ editor.catalog.find((k) => k.key === phase?.phase_key)?.description }}
+      </p>
+      <h5 class="section-title">Compartments</h5>
+      <p v-if="phaseMapped.length === 0" class="desc muted">No compartment is mapped onto it.</p>
+      <div v-for="c in phaseMapped" :key="c" class="member">
+        <span class="mono">{{ c }}</span>
+      </div>
+      <button v-if="ownPhase" class="btn danger wide" @click="removeSelectedPhase">
+        <PhTrash :size="13" /> Remove the phase
+      </button>
+    </template>
+
+    <!-- composition -->
+    <template v-else-if="doc">
+      <h5 class="section-title">Composition</h5>
+      <label class="row">
+        <span class="muted">Id</span>
+        <input
+          class="field mono"
+          :value="doc.id"
+          @change="setField('id', ($event.target as HTMLInputElement).value)"
+        />
+      </label>
+      <label class="row">
+        <span class="muted">Name</span>
+        <input
+          class="field"
+          :value="doc.name ?? ''"
+          @change="setField('name', ($event.target as HTMLInputElement).value)"
+        />
+      </label>
+      <label class="row">
+        <span class="muted">Automatic joins</span>
+        <select
+          class="field"
+          :value="doc.auto_join ?? 'equal'"
+          @change="
+            editor.apply((c) => ({
+              ...c,
+              auto_join: ($event.target as HTMLSelectElement).value as 'equal' | 'first',
+            }))
+          "
+        >
+          <option value="equal">equal definitions only</option>
+          <option value="first">keep the first definition</option>
+        </select>
+      </label>
+      <div class="kv">
+        <span>Instances</span><span class="mono">{{ counts.instances }}</span>
+      </div>
+      <div class="kv">
+        <span>Joins</span
+        ><span class="mono">{{ counts.joins }} + {{ counts.automatic }} automatic</span>
+      </div>
+      <div class="kv">
+        <span>Volumes</span><span class="mono">{{ counts.volumes }}</span>
+      </div>
+      <div class="kv">
+        <span>Unmapped</span
+        ><span class="mono" :class="{ 'warn-text': counts.unmapped }">{{ counts.unmapped }}</span>
+      </div>
+      <div v-if="doc.phase_source" class="kv">
+        <span>Phase source</span><span class="mono">{{ doc.phase_source }}</span>
+      </div>
+      <h5 class="section-title">Phases</h5>
+      <div
+        v-for="p in editor.phases"
+        :key="p.id"
+        class="member clickable"
+        @click="editor.select({ type: 'phase', id: p.id })"
+      >
+        <span class="swatch" :style="{ background: editor.colorOf(p.phase_key) }" />
+        <span class="mono">{{ p.id }}</span>
+        <span class="fill" />
+        <span class="muted mono">{{ p.phase_key ?? "group" }}</span>
+      </div>
+      <div class="add-phase">
+        <select v-model="newPhaseKey" class="field mono" aria-label="Phase key">
+          <option value="" disabled>phase key</option>
+          <option v-for="k in editor.catalog" :key="k.key" :value="k.key">{{ k.key }}</option>
+        </select>
+        <button class="btn" :disabled="!newPhaseKey" @click="addOwnPhase">
+          <PhPlus :size="12" /> Phase
+        </button>
+      </div>
+      <h5 class="section-title">Notes</h5>
+      <textarea
+        class="field notes"
+        :value="doc.notes ?? ''"
+        @change="setField('notes', ($event.target as HTMLTextAreaElement).value)"
+      />
+    </template>
+  </aside>
+</template>
+
+<style scoped>
+.insp {
+  width: 300px;
+  padding: 0 10px 12px;
+  overflow-y: auto;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 2px 6px;
+}
+
+.head b {
+  font-size: 13px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.desc {
+  margin: 4px 2px 8px;
+  font-size: 11px;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 2px;
+}
+
+.member,
+.suggestion {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 26px;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.member.clickable {
+  cursor: pointer;
+}
+
+.member.clickable:hover {
+  background: var(--raised);
+}
+
+.suggestion span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fill {
+  flex: 1;
+}
+
+.wide {
+  width: 100%;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.warn-text {
+  color: var(--warn);
+}
+
+.add-phase {
+  display: flex;
+  gap: 6px;
+  margin: 8px 2px;
+}
+
+.notes {
+  min-height: 140px;
+}
+</style>

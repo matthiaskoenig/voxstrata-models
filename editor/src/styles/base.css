@@ -1,0 +1,259 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--control-hover);
+}
+
+.btn:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.btn.primary:disabled {
+  background: var(--control);
+  border-color: var(--line);
+  color: var(--faint);
+}
+
+.btn.icon {
+  width: 24px;
+  padding: 0;
+  justify-content: center;
+}
+
+.btn.ghost {
+  background: transparent;
+  border-color: transparent;
+}
+
+.btn.ghost:hover:not(:disabled) {
+  background: var(--raised);
+}
+
+.btn.danger:hover:not(:disabled) {
+  color: var(--error);
+}
+
+.field {
+  width: 100%;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--control);
+  outline: none;
+}
+
+.field:focus {
+  border-color: var(--line-strong);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
+textarea.field {
+  height: auto;
+  min-height: 64px;
+  padding: 6px 8px;
+  resize: vertical;
+}
+
+.field.invalid {
+  border-color: var(--error);
+}
+
+.section-title {
+  margin: 10px 2px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.kv > :first-child {
+  color: var(--muted);
+  flex: none;
+}
+
+.kv > :last-child {
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: var(--control);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  flex: none;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--control);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Vue Flow on the Graphite tokens */
+.vue-flow {
+  background: var(--view);
+}
+
+.vue-flow__edge-path {
+  stroke: var(--line-strong);
+}
+
+.vue-flow__edge.selected .vue-flow__edge-path {
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 3px rgb(210 70 42 / 60%));
+}
+
+.vue-flow__connection-path {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.vue-flow__controls {
+  box-shadow: var(--shadow);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.vue-flow__controls-button {
+  background: var(--raised);
+  border-bottom: 1px solid var(--line);
+  fill: var(--text);
+}
+
+.vue-flow__controls-button:hover {
+  background: var(--control-hover);
+}
+
+.vue-flow__controls-button svg {
+  fill: var(--text);
+}
+
+.vue-flow__minimap {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.vue-flow__node {
+  font-family: var(--font-sans);
+}
+
+.vue-flow__handle {
+  width: 9px;
+  height: 9px;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--view);
+  background: var(--port-compartment);
+}
+
+.vue-flow__edge-textbg {
+  fill: var(--panel);
+}
+
+.vue-flow__edge-text {
+  fill: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}

@@ -1,0 +1,34 @@
+/* Graphite tokens of the voxstrata Studio design. */
+:root {
+  --bg: #141518;
+  --panel: #1b1d21;
+  --raised: #22252a;
+  --line: #2c3036;
+  --line-strong: #3a3f47;
+  --text: #e6e8eb;
+  --muted: #8b929b;
+  --faint: #5d636c;
+  --view: #0b0c0e;
+  --grid: #23262b;
+  --control: #2a2e34;
+  --control-hover: #333840;
+  --accent: #d2462a;
+  --accent-hover: #e0553a;
+  --ok: #5fb37a;
+  --warn: #e0a43a;
+  --error: #e5534b;
+
+  --kind-cell: #3766ac;
+  --kind-tissue: #2f8f83;
+  --kind-glue: #9b7bd4;
+  --port-compartment: #c9ced6;
+  --port-species: #75b9e6;
+  --port-input: #e0a43a;
+  --port-output: #5fb37a;
+
+  --font-sans: "Public Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --radius: 4px;
+  --shadow: 0 4px 14px rgb(0 0 0 / 45%);
+  --bar: 36px;
+}

@@ -1,0 +1,285 @@
+<script setup lang="ts">
+import { PhCaretDown, PhCaretRight, PhWarning } from "@phosphor-icons/vue";
+import { Handle, Position, useVueFlow } from "@vue-flow/core";
+import { computed, nextTick, watch } from "vue";
+
+import type { Port, PortKind } from "../../api/types";
+import { joinOf } from "../../model/composition";
+import { KIND_COLOR, PORT_LABEL, portHandle } from "../../model/ui";
+import { useEditor } from "../../store/editor";
+import PortShape from "./PortShape.vue";
+
+const props = defineProps<{
+  id: string;
+  data: { instance: string; expanded: boolean; toggle: () => void };
+}>();
+
+const editor = useEditor();
+const { updateNodeInternals } = useVueFlow();
+
+const instance = computed(() => editor.doc?.instances.find((i) => i.id === props.data.instance));
+const kind = computed(() => editor.kinds[props.data.instance]);
+const inventory = computed(() => editor.inventories[props.data.instance]);
+const failure = computed(() => editor.instanceErrors[props.data.instance]);
+
+const suggestedPorts = computed(() => {
+  const ids = new Set<string>();
+  for (const s of editor.suggested) {
+    if (s.a.instance === props.data.instance) ids.add(s.a.element);
+    if (s.b.instance === props.data.instance) ids.add(s.b.element);
+  }
+  return ids;
+});
+
+function joinedAs(port: Port): string | null {
+  return joinOf(editor.joins, { instance: props.data.instance, element: port.id })?.id ?? null;
+}
+
+const groups = computed(() => {
+  const kinds: PortKind[] = ["compartment", "species", "input", "output"];
+  const ports = inventory.value?.ports ?? [];
+  return kinds
+    .map((k) => {
+      const all = ports.filter((p) => p.kind === k);
+      const shown = props.data.expanded
+        ? all
+        : all.filter(
+            (p) => k === "compartment" || joinedAs(p) !== null || suggestedPorts.value.has(p.id),
+          );
+      return { kind: k, label: PORT_LABEL[k], all, shown };
+    })
+    .filter((g) => g.all.length > 0);
+});
+
+const hidden = computed(() => groups.value.reduce((n, g) => n + g.all.length - g.shown.length, 0));
+
+function phaseOf(port: Port): string | null | undefined {
+  if (port.kind !== "compartment") return undefined;
+  const flat = joinedAs(port) ?? port.id;
+  return editor.doc?.mapping?.[flat];
+}
+
+function phaseColor(phase: string): string {
+  return editor.colorOf(editor.phases.find((p) => p.id === phase)?.phase_key);
+}
+
+const selected = computed(
+  () => editor.selection?.type === "instance" && editor.selection.id === props.data.instance,
+);
+
+watch(
+  () => [groups.value.map((g) => g.shown.length).join(","), props.data.expanded],
+  async () => {
+    await nextTick();
+    updateNodeInternals([props.id]);
+  },
+);
+</script>
+
+<template>
+  <div
+    class="node"
+    :class="{ selected }"
+    :style="{ '--kind': KIND_COLOR[kind ?? ''] ?? 'var(--muted)' }"
+  >
+    <header class="hd">
+      <span class="kind" />
+      <span class="title mono">{{ data.instance }}</span>
+      <span class="model mono muted">{{ instance?.model }}</span>
+    </header>
+    <div v-if="failure" class="failure">
+      <PhWarning :size="13" /> <span>{{ failure.message }}</span>
+    </div>
+    <div v-else-if="!inventory" class="loading muted">Loading the inventory</div>
+    <template v-else>
+      <section v-for="group in groups" :key="group.kind" class="group">
+        <h6 v-if="group.shown.length > 0">{{ group.label }}</h6>
+        <div
+          v-for="port in group.shown"
+          :key="port.id"
+          class="port"
+          :class="{ joined: joinedAs(port), suggested: suggestedPorts.has(port.id) }"
+          :title="port.units ? `${port.id} [${port.units}]` : port.id"
+        >
+          <Handle
+            :id="portHandle(data.instance, port.id, 'l')"
+            type="source"
+            :position="Position.Left"
+            :class="`h-${port.kind}`"
+          />
+          <PortShape :kind="port.kind" />
+          <span class="pid mono">{{ port.id }}</span>
+          <span v-if="joinedAs(port) && joinedAs(port) !== port.id" class="as mono muted">
+            as {{ joinedAs(port) }}
+          </span>
+          <span class="fill" />
+          <span
+            v-if="phaseOf(port)"
+            class="swatch"
+            :style="{ background: phaseColor(phaseOf(port) as string) }"
+            :title="`on the phase ${phaseOf(port)}`"
+          />
+          <span v-else-if="phaseOf(port) === null" class="swatch none" title="no phase volume" />
+          <Handle
+            :id="portHandle(data.instance, port.id, 'r')"
+            type="source"
+            :position="Position.Right"
+            :class="`h-${port.kind}`"
+          />
+        </div>
+      </section>
+      <button v-if="data.expanded || hidden > 0" class="more nodrag" @click.stop="data.toggle()">
+        <component :is="data.expanded ? PhCaretDown : PhCaretRight" :size="11" />
+        {{ data.expanded ? "Show the joined ports" : `Show all ports (${hidden} more)` }}
+      </button>
+    </template>
+  </div>
+</template>
+
+<style scoped>
+.node {
+  width: 260px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--raised);
+  box-shadow: var(--shadow);
+}
+
+.node.selected {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.hd {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 9px;
+  border-bottom: 1px solid var(--line);
+  border-top: 2px solid var(--kind);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.kind {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--kind);
+  flex: none;
+}
+
+.title {
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.model {
+  margin-left: auto;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.group h6 {
+  margin: 6px 10px 2px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.port {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 20px;
+  padding: 0 12px;
+}
+
+.port:hover {
+  background: var(--control);
+}
+
+.pid {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.port.suggested .pid {
+  text-decoration: underline dotted var(--port-species);
+  text-underline-offset: 3px;
+}
+
+.as {
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.fill {
+  flex: 1;
+}
+
+.swatch.none {
+  border: 1px solid var(--faint);
+}
+
+.more {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 22px;
+  margin-top: 4px;
+  padding: 0 10px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.more:hover {
+  color: var(--text);
+}
+
+.failure,
+.loading {
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px;
+  font-size: 11px;
+}
+
+.failure {
+  color: var(--warn);
+}
+
+.port :deep(.vue-flow__handle) {
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+
+.port:hover :deep(.vue-flow__handle),
+.port.joined :deep(.vue-flow__handle),
+:global(.vue-flow__container.connecting) .port :deep(.vue-flow__handle) {
+  opacity: 1;
+}
+
+.port :deep(.h-species) {
+  background: var(--port-species);
+}
+
+.port :deep(.h-input) {
+  background: var(--port-input);
+}
+
+.port :deep(.h-output) {
+  background: var(--port-output);
+}
+</style>
