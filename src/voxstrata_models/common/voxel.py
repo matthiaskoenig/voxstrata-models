@@ -9,7 +9,7 @@ of sbmlsim-core (`sbmlsim_core.sbml`).
 from sbmlsim_core import sbml
 from sbmlutils.metadata import SBO
 
-from voxstrata_models.common.document import flag, ids, real
+from voxstrata_models.common.document import add_math, flag, ids, real
 from voxstrata_models.common.templates import U
 
 #: the id of the compartment of the reference voxel
@@ -19,6 +19,10 @@ LITRE = "litre"
 DIMENSIONLESS = "dimensionless"
 #: the units of the extensive rates which scale with the voxel
 EXTENSIVE_RATE_UNITS = frozenset({U.mmole_per_min.sid, U.l_per_min.sid})
+#: the volumes of a liver of the PBPK library of pkpdsim, as `voxstrata_models.pkdb`
+#: imports it: plasma, erythrocytes, interstitium, cells, merged tissue, flow limited
+#: organ and bile
+LIBRARY_VOLUMES = ("Vpl", "Vbc", "Vis", "Vic", "Vti", "Vor", "Vbile")
 #: the volumes with a share of the voxel, with the label of the share
 SHARES = (("Vext", "ext"), ("Vli", "tissue"), ("Vbi", "bile"))
 #: the notes of the reference voxel
@@ -65,36 +69,11 @@ def _size(doc: sbml.CompDocument, sid: str) -> float:
     return size
 
 
-def _add_math(
-    doc: sbml.CompDocument, rules: dict[str, tuple[str, str]], initial: dict[str, str]
-) -> None:
-    """Add assignment rules and initial assignments to a model, in place.
-
-    A `CompDocument` adds no rule and no initial assignment of its own
-    (`add_element`), it copies them from a document: the one built here of the
-    formulas, which state the units of their numbers.
-
-    Args:
-        doc: the model.
-        rules: the name and the formula of the assignment rule of a variable.
-        initial: the formula of the initial assignment of a symbol.
-    """
-    source = sbml.build(
-        {
-            "level3_formulas": True,
-            "rules": [
-                {"kind": "assignment", "variable": sid, "name": name, "math": formula}
-                for sid, (name, formula) in rules.items()
-            ],
-            "assignments": [
-                {"symbol": sid, "math": formula} for sid, formula in initial.items()
-            ],
-        }
+def _is_input(doc: sbml.CompDocument, sid: str) -> bool:
+    """Whether a quantity is constant and no initial assignment calculates it."""
+    return (
+        flag(doc, sid, "constant") and doc.element(sid, by="initial_assignment") is None
     )
-    for sid in rules:
-        doc.copy_element(sid, source=source, by="rule")
-    for sid in initial:
-        doc.copy_element(sid, source=source, by="initial_assignment")
 
 
 def add_voxel_reference(doc: sbml.CompDocument, reference: float | None = None) -> None:
@@ -129,24 +108,33 @@ def add_voxel_reference(doc: sbml.CompDocument, reference: float | None = None) 
         leaves.append("Vbi")
     # a model without a plasma or a cell volume has the reference of what it has
     leaves = [sid for sid in leaves if sid in volumes]
+    # a liver of the PBPK library: its volumes which nothing calculates
+    leaves += [sid for sid in LIBRARY_VOLUMES if sid in volumes and _is_input(doc, sid)]
     if not leaves:
-        raise ValueError("No volume of the voxel reference: Vext, Vli or Vcell.")
+        raise ValueError(
+            "No volume of the voxel reference: Vext, Vli or Vcell, or a volume of "
+            f"the PBPK library ({', '.join(LIBRARY_VOLUMES)})."
+        )
     if reference is None:
         reference = sum(_size(doc, sid) for sid in leaves)
     scale = f"({VOXEL} / ({_literal(reference)} {LITRE}))"
 
     rules: dict[str, tuple[str, str]] = {}
     initial: dict[str, str] = {}
-    # Includes auxiliary reservoirs but excludes membrane area and compartments
-    # such as Vfat whose assignment rules already scale.
+    # Includes auxiliary reservoirs but excludes membrane area and what follows
+    # another volume: compartments such as Vfat whose assignment rules already
+    # scale, and the volumes and rates an initial assignment calculates.
     for sid in volumes:
-        if flag(doc, sid, "constant") and doc.attribute(sid, "units") == LITRE:
+        if _is_input(doc, sid) and doc.attribute(sid, "units") == LITRE:
             initial[sid] = f"{_literal(_size(doc, sid))} {LITRE} * {scale}"
+    parameters = [sid for sid in ids(doc, "parameter") if _is_input(doc, sid)]
+    # a volume which is a parameter, e.g. a reference volume of a PBPK model
+    for sid in parameters:
+        value = real(doc, sid, "value")
+        if doc.attribute(sid, "units") == LITRE and value is not None:
+            initial[sid] = f"{_literal(value)} {LITRE} * {scale}"
     rates = [
-        sid
-        for sid in ids(doc, "parameter")
-        if flag(doc, sid, "constant")
-        and doc.attribute(sid, "units") in EXTENSIVE_RATE_UNITS
+        sid for sid in parameters if doc.attribute(sid, "units") in EXTENSIVE_RATE_UNITS
     ]
 
     doc.add_element(
@@ -187,4 +175,4 @@ def add_voxel_reference(doc: sbml.CompDocument, reference: float | None = None) 
         attributes["constant"] = "true"
         doc.add_element("parameter", f"{sid}_ref", attributes=attributes)
         initial[sid] = f"{sid}_ref * {scale}"
-    _add_math(doc, rules, initial)
+    add_math(doc, rules, initial)

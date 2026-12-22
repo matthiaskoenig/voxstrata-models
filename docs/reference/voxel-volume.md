@@ -70,8 +70,17 @@ coupling. Their additional `*_ref` parameters hold reference-size values.
 Auxiliary inflow and collection compartments scale with the model but do not
 count as material occupying the voxel.
 
+The liver of the PBPK library, as the [import](pkdb-import.md) of the liver
+models of pkdb_models writes it, has other volumes: plasma `Vpl`,
+erythrocytes `Vbc`, interstitium `Vis`, cells `Vic`, merged tissue `Vti`,
+flow limited organ `Vor` and bile `Vbile`. Its reference is the sum of those
+which are constants. A constant parameter which is a volume scales like a
+compartment. A volume or a rate which an initial assignment calculates is
+not scaled: it follows what it is calculated from, as the liver volume `Vli`
+follows the cells.
+
 `f_voxel_ext`, `f_voxel_tissue` and, where present, `f_voxel_bile` expose
-the corresponding ratios. Tissue is an aggregate in these legacy models,
+the corresponding ratios of the volumes `Vext`, `Vli` and `Vbi`. Tissue is an aggregate in these legacy models,
 rather than an extra leaf beside its resolved constituents.
 
 ```python
