@@ -1,6 +1,6 @@
 # Simple tumor growth model
 
-Model `spt_liver_tumor`, SBML Level 3 Version 2, read from spt\_liver\_tumor.xml, written by sbmlsim-core 0.92.1.
+Model `spt_liver_tumor`, SBML Level 3 Version 2, read from spt\_liver\_tumor.xml, written by sbmlsim-core 0.104.0.
 
 Model for simple tumor growth.
 

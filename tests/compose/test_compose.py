@@ -563,7 +563,7 @@ def test_comp_document_which_cannot_be_assembled_is_an_error() -> None:
 
 
 def test_comp_document_which_cannot_be_flattened_is_an_error() -> None:
-    """A reference which does not resolve and an invalid replacement are errors."""
+    """A reference which does not resolve is an error of the flattening."""
     models = library(part("a", mmole_species("x", "Vli")), part("b"))
     resolved = plan(composition("a", "b"), models)
     instances = list(resolved.submodels.values())
@@ -576,10 +576,29 @@ def test_comp_document_which_cannot_be_flattened_is_an_error() -> None:
         flatten(unresolved, instances)
     assert codes(err) == ["flatten"]
 
-    invalid = comp_document(resolved)
-    invalid.add_replaced_element("Vli", sbml.ReplacedElement("a", id_ref="x"))
-    with pytest.raises(CompositionError, match="replacement") as err:
-        flatten(invalid, instances)
+
+def test_replacement_of_another_class_is_refused_as_it_is_added() -> None:
+    """A replacement of another class is no edit of the comp document.
+
+    The comp document refuses it as it is added, so that no document with it gets
+    to the flattening; the composition reports it as it assembles the document.
+    """
+    models = library(
+        part("a", mmole_species("x", "Vli")), part("b", mmole_species("y", "Vother"))
+    )
+    resolved = plan(composition("a", "b"), models)
+
+    document = comp_document(resolved)
+    with pytest.raises(ValueError, match="cannot replace the species 'y'"):
+        document.add_replaced_element("Vli", sbml.ReplacedElement("b", id_ref="y"))
+
+    join = next(j for j in resolved.joins if j.id == "Vli")
+    assert join.keep == "a"
+    join.members["b"] = "y"
+    with pytest.raises(
+        CompositionError, match=r"cannot be assembled.*cannot replace the species 'y'"
+    ) as err:
+        comp_document(resolved)
     assert codes(err) == ["flatten"]
 
 

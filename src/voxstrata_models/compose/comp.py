@@ -11,24 +11,22 @@ member replaces its placeholder (`comp:replacedBy`).
 
 The document is a `CompDocument` of sbmlsim-core (`sbmlsim_core.sbml`), which
 assembles, checks, validates and flattens it; the comp package of libsbml is not
-used. libsbml core is used where `CompDocument` has no equivalent yet:
+used. libsbml core is used without the package:
 
 - the models of the instances are libsbml documents (`library`), whose classes,
   attributes and math `plan` reads;
-- the notes and the model history of the top model (`_top_document`);
-- the flat model is read by libsbml to rename its ids, without the prefixes
-  `<instance>__` of the flattening (`_restore_ids`). Reading it needs three
-  repairs, of the prefixes of the packages (`_flat_document`), of the RDF
-  annotations (`_read_annotations`) and of nested sums and products (`_keep_math`),
-  which go with the renaming once `CompDocument` renames ids.
+- the notes and the model history of the top model and of the flat model
+  (`describe`);
+- the flat model, without the prefixes `<instance>__` of the flattening, is a
+  libsbml document (`flatten`), which the phases, the fields and the voxel reference
+  read and change. libsbml reads `a * b * (c * d)` as a binary tree and writes it as
+  `a * b * c * d`: `_keep_math` keeps the math as the members state it.
 """
 
-import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from textwrap import dedent
 from typing import Literal
-from xml.etree import ElementTree
 
 import libsbml
 from pkpdsim.templates import terms_of_use
@@ -68,16 +66,6 @@ MATH = (
     libsbml.Priority,
     libsbml.EventAssignment,
 )
-#: the prefixes of the namespaces of an RDF annotation, as libsbml reads them
-for _prefix, _uri in {
-    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
-    "dcterms": "http://purl.org/dc/terms/",
-    "vCard": "http://www.w3.org/2001/vcard-rdf/3.0#",
-    "vCard4": "http://www.w3.org/2006/vcard/ns#",
-    "bqbiol": "http://biomodels.net/biology-qualifiers/",
-    "bqmodel": "http://biomodels.net/model-qualifiers/",
-}.items():
-    ElementTree.register_namespace(_prefix, _uri)
 #: what sets a joined element in a member, deleted in all but the kept member
 DELETED: tuple[Literal["rule", "initial_assignment"], ...] = (
     "rule",
@@ -460,8 +448,13 @@ def _top_element(
 def comp_document(plan: Plan) -> sbml.CompDocument:
     """Assemble the comp document of a resolved composition.
 
+    `CompDocument` refuses an edit as it is made, e.g. a submodel whose id is taken
+    or a replacement of a class which cannot replace the element (a compartment for
+    a species), so that no such document gets to the flattening.
+
     Raises:
-        CompositionError: for a comp document which cannot be assembled.
+        CompositionError: for a comp document which cannot be assembled (code
+            `flatten`).
     """
     try:
         return _comp_document(plan)
@@ -488,20 +481,11 @@ def _comp_document(plan: Plan) -> sbml.CompDocument:
         doc.add_model_definition(
             sources[instance.id], definition, meta_id_prefix=f"{instance.id}__"
         )
-        for element in doc.elements(model=definition):
-            # a joinable element without a metaid gets one, which the element of the
-            # flat model keeps if it replaces a placeholder of the top model
-            if (
-                element.kind in JOINABLE_KINDS
-                and element.id is not None
-                and element.meta_id is None
-            ):
-                doc.set_attribute(
-                    element.id,
-                    "metaid",
-                    f"{instance.id}__meta_{element.id}",
-                    model=definition,
-                )
+        # a joinable element without a metaid gets one, which the element of the
+        # flat model keeps if it replaces a placeholder of the top model
+        doc.add_meta_ids(
+            f"{instance.id}__meta_", kinds=sorted(JOINABLE_KINDS), model=definition
+        )
         doc.add_submodel(sbml.Submodel(plan.submodels[instance.id], definition))
         definitions[instance.id] = definition
 
@@ -585,11 +569,19 @@ def flatten(comp: sbml.CompDocument, instances: list[str]) -> libsbml.SBMLDocume
     """Flatten a comp document and give its elements the ids of the submodels back.
 
     The flattening is the one of sbmlsim-core, which gives the ids of the elements
-    of a submodel the prefix `<submodel>__`.
+    of a submodel the prefix `<submodel>__`. `CompDocument.remove_id_prefix` removes
+    the prefixes from the ids, the unit definitions and the metaids with their
+    references. The flat model has no package `comp` and is read by libsbml core,
+    whose reading nests the sums and products of a math anew (`_keep_math`).
+
+    Args:
+        comp: the comp document.
+        instances: the ids of the submodels, whose prefixes are removed.
 
     Raises:
-        CompositionError: for a comp document which cannot be flattened, and for
-            elements of different instances which get one id.
+        CompositionError: for a comp document which cannot be flattened (code
+            `flatten`), and for elements of different instances which get one id
+            (code `id-collision`).
     """
     problems = _problems(comp)
     text = ""
@@ -605,44 +597,22 @@ def flatten(comp: sbml.CompDocument, instances: list[str]) -> libsbml.SBMLDocume
                 for problem in problems
             ]
         )
-    flat = _flat_document(text, comp)
-    model = flat.getModel()
-    _read_annotations(model)
-    _keep_math(model)
-    _restore_ids(model, instances)
-    return flat
-
-
-def _flat_document(text: str, comp: sbml.CompDocument) -> libsbml.SBMLDocument:
-    """Read a flattened model into a document with the packages of the comp document.
-
-    The flattening declares the namespace of a package with a prefix of its own
-    (`a0`), which libsbml keeps and writes. The model is set in a new document, which
-    declares the packages with the prefixes of the comp document.
-    """
-    read = libsbml.readSBMLFromString(text)
-    flat = libsbml.SBMLDocument(read.getLevel(), read.getVersion())
-    for prefix, uri, required in comp.packages():
-        if read.getNamespaces().hasURI(uri):
-            flat.enablePackage(uri, prefix, True)
-            flat.setPackageRequired(prefix, required)
-    flat.setModel(read.getModel())
-    return flat
-
-
-def _read_annotations(model: libsbml.Model) -> None:
-    """Make libsbml read the RDF annotations of a flattened model.
-
-    The flattening writes an annotation without the prefixes of its namespaces (an
-    `RDF` element in a default namespace), in which libsbml finds no terms and no
-    model history. The annotation is set again with the prefixes libsbml expects.
-    """
-    for element in [model, *model.getListOfAllElements()]:
-        if element.isSetAnnotation():
-            root = ElementTree.fromstring(element.getAnnotationString())
-            element.setAnnotation(
-                "".join(ElementTree.tostring(c, encoding="unicode") for c in root)
-            )
+    flat = sbml.CompDocument(text)
+    try:
+        flat.remove_id_prefix([f"{instance}__" for instance in instances])
+    except ValueError as err:
+        raise CompositionError(
+            [
+                error(
+                    "id-collision",
+                    f"The elements of the instances do not get their ids back: {err}. "
+                    "Join the elements or rename one with a join of one member.",
+                )
+            ]
+        ) from err
+    document = libsbml.readSBMLFromString(flat.to_xml())
+    _keep_math(document.getModel())
+    return document
 
 
 def _nary(node: libsbml.ASTNode) -> None:
@@ -668,116 +638,13 @@ def _nary(node: libsbml.ASTNode) -> None:
 
 
 def _keep_math(model: libsbml.Model) -> None:
-    """Keep the sums and products of the math of a model which libsbml has read."""
+    """Keep the nested sums and products of the math of a model libsbml has read.
+
+    This repairs the reading of libsbml core, not the flattening: the flattened
+    text has the math of the members as it is.
+    """
     for element in model.getListOfAllElements():
         if isinstance(element, MATH) and element.isSetMath():
             math = element.getMath().deepCopy()
             _nary(math)
             element.setMath(math)
-
-
-def _restore_ids(model: libsbml.Model, instances: list[str]) -> None:
-    """Remove the prefixes `<instance>__` the flattening gives the ids and metaids.
-
-    The ids are renamed with libsbml core, which renames their references in math
-    and attributes with them: `CompDocument` cannot rename an id yet.
-    """
-    prefix = re.compile(rf"^(?:(?:{'|'.join(map(re.escape, instances))})__)+")
-    all_elements = [model, *model.getListOfAllElements()]
-
-    units = {u.getId(): u for u in model.getListOfUnitDefinitions()}
-    unit_renames: dict[str, str] = {}
-    duplicates: list[str] = []
-    for sid, unit in units.items():
-        stripped = prefix.sub("", sid)
-        if stripped == sid:
-            continue
-        existing = units.get(stripped)
-        if existing is None and stripped not in unit_renames.values():
-            unit_renames[sid] = stripped
-        elif existing is not None and libsbml.UnitDefinition.areIdentical(
-            existing, unit
-        ):
-            unit_renames[sid] = stripped
-            duplicates.append(sid)
-        elif existing is None:
-            first = next(old for old, new in unit_renames.items() if new == stripped)
-            if not libsbml.UnitDefinition.areIdentical(units[first], unit):
-                raise CompositionError(
-                    [
-                        error(
-                            "id-collision",
-                            f"The units '{first}' and '{sid}' differ but get one id.",
-                        )
-                    ]
-                )
-            unit_renames[sid] = stripped
-            duplicates.append(sid)
-        else:
-            raise CompositionError(
-                [
-                    error(
-                        "id-collision",
-                        f"The units '{sid}' and '{stripped}' differ but get one id.",
-                    )
-                ]
-            )
-    for old, new in unit_renames.items():
-        for element in all_elements:
-            element.renameUnitSIdRefs(old, new)
-    for sid in duplicates:
-        model.removeUnitDefinition(sid)
-    for old, new in unit_renames.items():
-        if old not in duplicates:
-            model.getUnitDefinition(old).setId(new)
-
-    all_elements = [model, *model.getListOfAllElements()]
-    ids: dict[str, libsbml.SBase] = {}
-    renames: dict[str, str] = {}
-    for element in all_elements:
-        if isinstance(element, libsbml.UnitDefinition) or not element.isSetId():
-            continue
-        if isinstance(element, (libsbml.SpeciesReference, libsbml.Unit)):
-            continue
-        sid = element.getId()
-        stripped = prefix.sub("", sid)
-        if stripped != sid:
-            renames[sid] = stripped
-        else:
-            ids[sid] = element
-    collisions = [
-        f"'{old}' and '{new}'" if new in ids else f"'{old}'"
-        for old, new in renames.items()
-        if new in ids or list(renames.values()).count(new) > 1
-    ]
-    if collisions:
-        raise CompositionError(
-            [
-                error(
-                    "id-collision",
-                    f"Elements of different instances get one id: {', '.join(sorted(collisions))}. "
-                    "Join them or rename one with a join of one member.",
-                )
-            ]
-        )
-    for old, new in renames.items():
-        for element in all_elements:
-            element.renameSIdRefs(old, new)
-    for element in all_elements:
-        if element.isSetId() and element.getId() in renames:
-            element.setId(renames[element.getId()])
-
-    metaids = {e.getMetaId() for e in all_elements if e.isSetMetaId()}
-    for element in all_elements:
-        if not element.isSetMetaId():
-            continue
-        old = element.getMetaId()
-        new = prefix.sub("", old)
-        if new == old or new in metaids:
-            continue
-        annotation = element.getAnnotationString() if element.isSetAnnotation() else ""
-        element.setMetaId(new)
-        metaids.discard(old)
-        metaids.add(new)
-        if annotation:
-            element.setAnnotation(annotation.replace(f'"#{old}"', f'"#{new}"'))

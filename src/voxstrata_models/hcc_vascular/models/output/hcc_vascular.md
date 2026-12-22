@@ -1,6 +1,6 @@
 # Exclusive HCC patch under fixed vascular lenvatinib exposure
 
-Model `hcc_vascular`, SBML Level 3 Version 2, read from hcc\_vascular.xml, written by sbmlsim-core 0.92.1.
+Model `hcc_vascular`, SBML Level 3 Version 2, read from hcc\_vascular.xml, written by sbmlsim-core 0.104.0.
 
 The host supplies free drug in porous blood (mM) and selects competing events from the integrated hazards. State codes 0 to 4 indicate liver, sensitive tumor, resistant tumor, retained debris and vacancy. Clearance replaces debris with interstitial fluid. This fluid has no modeled transport or exchange. Porous blood and resolved vessel lumen remain fixed. The host sets compartment sizes from local geometry. The transferred thyroid cancer fit TUMOR\_20261212\_054625\_\_c7ce7 (run 0) is illustrative for HCC. The content of this model has been carefully created in a manual research effort. ## Terms of use Copyright © 2026 Matthias König.
 

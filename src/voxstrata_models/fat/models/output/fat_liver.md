@@ -1,6 +1,6 @@
 # Model for hepatic fat accumulation
 
-Model `fat_liver`, SBML Level 3 Version 2, read from fat\_liver.xml, written by sbmlsim-core 0.92.1.
+Model `fat_liver`, SBML Level 3 Version 2, read from fat\_liver.xml, written by sbmlsim-core 0.104.0.
 
 Phenomenological model for hepatic fat accumulation SBML format.
 

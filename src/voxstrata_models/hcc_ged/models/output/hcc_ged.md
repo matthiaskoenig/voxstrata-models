@@ -1,6 +1,6 @@
 # Exclusive HCC patch imaged with gadoxetate under vascular lenvatinib
 
-Model `hcc_ged`, SBML Level 3 Version 2, read from hcc\_ged.xml, written by sbmlsim-core 0.92.1.
+Model `hcc_ged`, SBML Level 3 Version 2, read from hcc\_ged.xml, written by sbmlsim-core 0.104.0.
 
 Exclusive HCC patch imaged with gadoxetate
 

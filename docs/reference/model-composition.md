@@ -23,10 +23,12 @@ their biology.
 
 The comp document is a `CompDocument` of
 [sbmlsim-core](https://github.com/matthiaskoenig/sbmlsim-core)
-(`sbmlsim_core.sbml`), which assembles, checks, validates and flattens it. The
-comp package of libsbml is not used. `Built.comp` is the `CompDocument` and
-`Built.flat` the flat model as a libsbml document of SBML core: libsbml reads
-the models of the instances and renames the ids of the flat model.
+(`sbmlsim_core.sbml`), which assembles, checks, validates and flattens it and
+removes the prefixes `<instance>__` of the flattening from the ids of the flat
+model. The comp package of libsbml is not used. `Built.comp` is the
+`CompDocument` and `Built.flat` the flat model as a libsbml document of SBML
+core: libsbml reads the models of the instances and the flat model, on which
+the phases, the fields and the voxel reference work.
 
 ## Library and ports
 
@@ -133,7 +135,7 @@ same rules and reports each problem as a message with a `level` (`error` or
 | `empty-join` | No instance has an element of the join. |
 | `joined-twice`, `member-twice` | An element is a member of two joins, or two members of a join are of one instance. |
 | `differs` | The instances define a shared id differently. |
-| `id-collision` | An element of an instance has the id of a join. |
+| `id-collision` | An element of an instance has the id of a join, or elements of different instances which are not joined get one id in the flat model. |
 | `unmapped` | A volume is not in the mapping. |
 | `unknown-phase` | The mapping names a phase which does not exist. |
 | `unknown-compartment` | The mapping names a compartment which is not in the flat model. |
@@ -142,7 +144,7 @@ same rules and reports each problem as a message with a `level` (`error` or
 | `phase-value` | The parts of a phase take more than its value (an error), several compartments are mapped onto a phase with a value, or only some of the phases have a value (warnings). |
 | `phase-fraction` | The fraction symbol of a phase is not in the flat model (a warning). |
 | `phase-source` | The phase source cannot be read. |
-| `flatten` | The comp document cannot be assembled, has a reference which does not resolve, is not valid or cannot be flattened. |
+| `flatten` | The comp document cannot be assembled (e.g. a join whose members are of classes which cannot replace each other, which the document refuses as the replacement is added), has a reference which does not resolve, is not valid or cannot be flattened. |
 | `field`, `field-id`, `duplicate-field` | A field is malformed, its id is no SBML id, or two fields have one id. |
 | `unknown-target` | A field sets an id which is not in the flat model. |
 | `field-target` | A field sets an element which is no constant parameter or species, or which a rule or an initial assignment sets. |
