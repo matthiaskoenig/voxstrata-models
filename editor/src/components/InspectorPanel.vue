@@ -843,7 +843,6 @@ const counts = computed(() => ({
   padding: 0 10px 12px;
   overflow-y: auto;
   background: var(--panel);
-  border-left: 1px solid var(--line);
 }
 
 .head {

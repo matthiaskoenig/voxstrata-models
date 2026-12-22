@@ -409,6 +409,36 @@ export function setArgs(
   return next;
 }
 
+/** an element of the top model: a join, or the volume of one instance */
+export interface TopElement extends ResolvedJoin {
+  /** the volume of a single instance, which no join names: it is its own element */
+  own: boolean;
+}
+
+/**
+ * Get the elements of the top model: the joins, and the volumes no join names,
+ * so that every instance with a volume is a member of the top model.
+ */
+export function topElements(
+  joins: ResolvedJoin[],
+  volumes: { id: string; members: Member[] }[],
+): TopElement[] {
+  const joined = new Set(joins.map((j) => j.id));
+  return [
+    ...joins.map((j) => ({ ...j, own: false })),
+    ...volumes
+      .filter((v) => !joined.has(v.id))
+      .map((v) => ({
+        id: v.id,
+        members: v.members,
+        keep: null,
+        automatic: false,
+        index: null,
+        own: true,
+      })),
+  ];
+}
+
 // --- phases and mapping ----------------------------------------------------
 
 /** Get the litre compartments of the flat model, by their flat ids. */

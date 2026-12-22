@@ -17,6 +17,7 @@ import {
   makeExplicit,
   placed,
   removeInstance,
+  topElements,
   removePhase,
   renameJoin,
   resolveJoins,
@@ -385,5 +386,26 @@ describe("fields", () => {
     const targets = fieldTargets(c, shared, resolveJoins(c, shared, kinds));
     expect(targets.a?.map((t) => t.id)).toEqual(["glc", "n"]);
     expect(targets.b?.map((t) => t.id)).toEqual(["pos"]);
+  });
+
+  it("makes the volumes no join names elements of the top model", () => {
+    const joins = [
+      {
+        id: "Vext",
+        members: [{ instance: "a", element: "Vext" }],
+        keep: null,
+        automatic: true,
+        index: null,
+      },
+    ];
+    const volumes = [
+      { id: "Vext", members: [{ instance: "a", element: "Vext" }] },
+      { id: "Vli", members: [{ instance: "a", element: "Vli" }] },
+    ];
+    expect(topElements(joins, volumes).map((e) => [e.id, e.own])).toEqual([
+      ["Vext", false],
+      ["Vli", true],
+    ]);
+    expect(topElements([], volumes).every((e) => e.own)).toBe(true);
   });
 });

@@ -104,7 +104,6 @@ function add(key: CatalogPhase): void {
   padding: 0 8px 8px;
   overflow-y: auto;
   background: var(--panel);
-  border-right: 1px solid var(--line);
 }
 
 .list {

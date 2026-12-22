@@ -230,8 +230,6 @@ class Composition:
                 )
                 args = {}
             instances.append(Instance(item["id"], item["model"], dict(args)))
-        if not instances:
-            messages.append(error("instances", "A composition needs an instance."))
 
         joins = []
         for k, item in enumerate(_list(data, "joins", messages)):

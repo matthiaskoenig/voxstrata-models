@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted } from "vue";
+import { onBeforeUnmount, onMounted, reactive, watch } from "vue";
 
 import { defaultTransport } from "./api/transport";
 import InspectorPanel from "./components/InspectorPanel.vue";
 import LibraryPanel from "./components/LibraryPanel.vue";
+import SidePanel from "./components/SidePanel.vue";
+import { loadPanels, savePanels } from "./model/panels";
 import TopBar from "./components/TopBar.vue";
 import EquationsOverlay from "./components/EquationsOverlay.vue";
 import ValidationBar from "./components/ValidationBar.vue";
@@ -15,6 +17,8 @@ import FieldsView from "./views/FieldsView.vue";
 import WiringView from "./views/WiringView.vue";
 
 const editor = useEditor();
+const panels = reactive(loadPanels());
+watch(panels, (value) => savePanels({ ...value }));
 
 function onKey(event: KeyboardEvent): void {
   const target = event.target as HTMLElement | null;
@@ -66,9 +70,24 @@ onBeforeUnmount(() => {
   <div class="shell">
     <TopBar />
     <div class="body">
-      <PhasesPanel v-if="editor.view === 'containment'" />
-      <FieldsPanel v-else-if="editor.view === 'fields'" />
-      <LibraryPanel v-else />
+      <SidePanel
+        v-model:width="panels.tools"
+        v-model:folded="panels.toolsFolded"
+        :side="panels.swapped ? 'right' : 'left'"
+        :style="{ order: panels.swapped ? 3 : 1 }"
+        :label="
+          editor.view === 'containment'
+            ? 'phases'
+            : editor.view === 'fields'
+              ? 'fields'
+              : 'model library'
+        "
+        @swap="panels.swapped = !panels.swapped"
+      >
+        <PhasesPanel v-if="editor.view === 'containment'" />
+        <FieldsPanel v-else-if="editor.view === 'fields'" />
+        <LibraryPanel v-else />
+      </SidePanel>
       <main class="canvas">
         <template v-if="editor.doc">
           <ContainmentView v-if="editor.view === 'containment'" :key="`c-${editor.path}`" />
@@ -77,10 +96,19 @@ onBeforeUnmount(() => {
         </template>
         <div v-else class="empty">
           <p v-if="editor.problem" class="problem">{{ editor.problem.message }}</p>
-          <p v-else class="muted">Open a composition.</p>
+          <p v-else class="muted">Open a composition, or start a new one in the top bar.</p>
         </div>
       </main>
-      <InspectorPanel />
+      <SidePanel
+        v-model:width="panels.inspector"
+        v-model:folded="panels.inspectorFolded"
+        :side="panels.swapped ? 'left' : 'right'"
+        :style="{ order: panels.swapped ? 1 : 3 }"
+        label="inspector"
+        @swap="panels.swapped = !panels.swapped"
+      >
+        <InspectorPanel />
+      </SidePanel>
       <EquationsOverlay v-if="editor.inspected" />
     </div>
     <ValidationBar />
@@ -102,6 +130,7 @@ onBeforeUnmount(() => {
 
 .canvas {
   position: relative;
+  order: 2;
   flex: 1;
   min-width: 0;
   background: var(--view);

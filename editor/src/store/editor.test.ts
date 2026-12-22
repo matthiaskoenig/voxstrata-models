@@ -112,6 +112,25 @@ describe("editor store", () => {
     return editor;
   }
 
+  it("starts a composition from scratch, which the first save writes", async () => {
+    const editor = await opened();
+    editor.create("fresh", "new/fresh.composition.json");
+    expect(editor.doc).toEqual({
+      schema: "voxstrata.model-composition/1",
+      id: "fresh",
+      instances: [],
+    });
+    expect(editor.path).toBe("new/fresh.composition.json");
+    expect(editor.dirty).toBe(true);
+    expect(editor.canUndo).toBe(false);
+    expect(Object.keys(service.files)).toEqual(["x.composition.json"]);
+
+    expect(await editor.save()).toBe(true);
+    expect(editor.dirty).toBe(false);
+    expect(service.files["new/fresh.composition.json"]?.id).toBe("fresh");
+    expect(editor.files.map((f) => f.path)).toContain("new/fresh.composition.json");
+  });
+
   it("opens a composition with its inventories and its build", async () => {
     const editor = await opened();
     expect(editor.files.map((f) => f.path)).toEqual(["x.composition.json"]);

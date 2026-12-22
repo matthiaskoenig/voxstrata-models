@@ -342,3 +342,31 @@ def test_cli_validates_and_builds(
     broken.write_text(json.dumps(data))
     assert main(["validate", str(broken)]) == 1
     assert "unmapped" in capsys.readouterr().err
+
+
+def test_composition_from_scratch_is_a_draft(root: Path) -> None:
+    """A composition without an instance saves and reads; it does not build yet."""
+    service = Service(root)
+    draft = {
+        "schema": "voxstrata.model-composition/1",
+        "id": "fresh",
+        "phases": [{"id": "plasma", "phase_key": "plasma"}],
+        "instances": [],
+    }
+    jsonschema.validate(draft, SCHEMA)
+    path = "new/fresh.composition.json"
+    saved = call(service, "composition.save", path=path, composition=draft)["result"]
+    assert saved["composition"]["instances"] == []
+    assert not load(root / path).instances
+    listed = call(service, "composition.list")["result"]
+    assert path in [entry["path"] for entry in listed]
+
+    built = call(service, "composition.build", path=path, composition=draft)["result"]
+    assert [m["code"] for m in built["messages"]] == ["instances"]
+    assert [p["id"] for p in built["phases"]] == ["plasma"]
+    assert "flat" not in built
+
+    draft["instances"] = [{"id": "spt", "model": "spt.spt_liver"}]
+    built = call(service, "composition.build", path=path, composition=draft)["result"]
+    assert "instances" not in [m["code"] for m in built["messages"]]
+    assert built["flat"]["compartments"]

@@ -135,3 +135,27 @@ export interface RegionData {
   height: number;
   active?: boolean;
 }
+
+/** where a library model comes from */
+export type Source = "package" | "pkdb";
+
+export const SOURCES: { id: Source; label: string; badge: string; description: string }[] = [
+  {
+    id: "package",
+    label: "Tissue models",
+    badge: "TPM",
+    description: "The models of the package: the cell, tissue and coupling models.",
+  },
+  {
+    id: "pkdb",
+    label: "PBPK liver models",
+    badge: "PBPK",
+    description:
+      "The liver submodels of the PBPK models of pkdb_models: the metabolism and the " +
+      "transporters of a substance, without the feces and the intestinal lumen.",
+  },
+];
+
+export function sourceOf(model: { package: string }): Source {
+  return model.package === "pkdb" ? "pkdb" : "package";
+}

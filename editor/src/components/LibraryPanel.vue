@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { PhMagnifyingGlass, PhPlus } from "@phosphor-icons/vue";
+import { PhCaretDown, PhCaretRight, PhMagnifyingGlass, PhPlus } from "@phosphor-icons/vue";
 import { computed, ref } from "vue";
 
 import type { Kind, LibraryModel } from "../api/types";
 import { addInstance } from "../model/composition";
-import { KINDS, KIND_COLOR, MODEL_MIME } from "../model/ui";
+import { KINDS, KIND_COLOR, MODEL_MIME, SOURCES, sourceOf } from "../model/ui";
 import { useEditor } from "../store/editor";
 
 const editor = useEditor();
@@ -19,9 +19,29 @@ const groups = computed(() => {
     m.name.toLowerCase().includes(q) ||
     m.description.toLowerCase().includes(q);
   return KINDS.filter((k) => kind.value === "all" || kind.value === k.id)
-    .map((k) => ({ ...k, models: editor.library.filter((m) => m.kind === k.id && matches(m)) }))
-    .filter((g) => g.models.length > 0);
+    .map((k) => {
+      const models = editor.library.filter((m) => m.kind === k.id && matches(m));
+      // the models of a class by where they come from, the package models first
+      const sources = SOURCES.map((s) => ({
+        ...s,
+        models: models.filter((m) => sourceOf(m) === s.id),
+      })).filter((s) => s.models.length > 0);
+      return { ...k, count: models.length, sources };
+    })
+    .filter((g) => g.count > 0);
 });
+
+const folded = ref<Set<string>>(new Set());
+function fold(key: string): void {
+  const next = new Set(folded.value);
+  if (next.has(key)) next.delete(key);
+  else next.add(key);
+  folded.value = next;
+}
+/** a search opens every folder, so that no match is hidden */
+function isFolded(key: string): boolean {
+  return query.value.trim() === "" && folded.value.has(key);
+}
 
 const used = computed(() => {
   const counts: Record<string, number> = {};
@@ -88,40 +108,57 @@ function drag(event: DragEvent, model: LibraryModel): void {
       >
         <h6 class="group-title" :title="g.description">
           <i class="bar" />{{ g.label }}
-          <span class="muted mono">{{ g.models.length }}</span>
+          <span class="muted mono">{{ g.count }}</span>
         </h6>
         <p class="group-desc muted">{{ g.description }}</p>
-        <ul>
-          <li
-            v-for="model in g.models"
-            :key="model.id"
-            class="item"
-            :class="{
-              on: editor.selection?.type === 'library' && editor.selection.id === model.id,
-            }"
-            draggable="true"
-            :title="model.description"
-            @click="select(model)"
-            @dragstart="drag($event, model)"
-            @dblclick="add(model)"
+        <div v-for="s in g.sources" :key="s.id" class="source">
+          <button
+            v-if="g.sources.length > 1 || s.id !== 'package'"
+            class="folder"
+            :title="s.description"
+            :aria-expanded="!isFolded(`${g.id}:${s.id}`)"
+            @click="fold(`${g.id}:${s.id}`)"
           >
-            <span class="name">
-              <span class="title">{{ model.name }}</span>
-              <span class="mono muted sub">{{ model.id }}</span>
-            </span>
-            <span v-if="used[model.id]" class="count mono" title="Instances in the composition">{{
-              used[model.id]
-            }}</span>
-            <button
-              class="btn icon ghost add"
-              :title="`Add ${model.id}`"
-              :disabled="!editor.doc"
-              @click.stop="add(model)"
+            <component :is="isFolded(`${g.id}:${s.id}`) ? PhCaretRight : PhCaretDown" :size="10" />
+            <span class="src" :class="s.id">{{ s.badge }}</span>
+            {{ s.label }}
+            <span class="muted mono n">{{ s.models.length }}</span>
+          </button>
+          <ul v-show="!isFolded(`${g.id}:${s.id}`)">
+            <li
+              v-for="model in s.models"
+              :key="model.id"
+              class="item"
+              :class="{
+                on: editor.selection?.type === 'library' && editor.selection.id === model.id,
+              }"
+              draggable="true"
+              :title="model.description"
+              @click="select(model)"
+              @dragstart="drag($event, model)"
+              @dblclick="add(model)"
             >
-              <PhPlus :size="12" />
-            </button>
-          </li>
-        </ul>
+              <span class="name">
+                <span class="title"
+                  ><span v-if="s.id !== 'package'" class="src" :class="s.id">{{ s.badge }}</span
+                  >{{ model.name }}</span
+                >
+                <span class="mono muted sub">{{ model.id }}</span>
+              </span>
+              <span v-if="used[model.id]" class="count mono" title="Instances in the composition">{{
+                used[model.id]
+              }}</span>
+              <button
+                class="btn icon ghost add"
+                :title="`Add ${model.id}`"
+                :disabled="!editor.doc"
+                @click.stop="add(model)"
+              >
+                <PhPlus :size="12" />
+              </button>
+            </li>
+          </ul>
+        </div>
       </section>
       <p v-if="groups.length === 0" class="none muted">No model matches.</p>
     </div>
@@ -139,7 +176,6 @@ function drag(event: DragEvent, model: LibraryModel): void {
   min-height: 0;
   padding: 0 8px 8px;
   background: var(--panel);
-  border-right: 1px solid var(--line);
 }
 
 .search {
@@ -229,6 +265,53 @@ function drag(event: DragEvent, model: LibraryModel): void {
 .group-desc {
   margin: 1px 2px 4px 12px;
   font-size: 10px;
+}
+
+.folder {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 4px;
+  padding: 4px 4px 4px 6px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.folder:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.folder .n {
+  margin-left: auto;
+  font-weight: 400;
+}
+
+.src {
+  display: inline-block;
+  margin-right: 5px;
+  padding: 0 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 13px;
+  letter-spacing: 0.04em;
+  vertical-align: 1px;
+}
+
+.src.pkdb {
+  border-color: color-mix(in srgb, var(--source-pkdb) 60%, transparent);
+  color: var(--source-pkdb);
 }
 
 ul {

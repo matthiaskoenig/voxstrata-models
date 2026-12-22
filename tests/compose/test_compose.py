@@ -111,7 +111,6 @@ def test_composition_round_trip(path: Path) -> None:
             {"schema": "other", "id": "a", "instances": [{"id": "a", "model": "m"}]},
             "schema",
         ),
-        ({"schema": SCHEMA, "id": "a", "instances": []}, "instances"),
         ({"schema": SCHEMA, "id": "a", "instances": [{"id": "a"}]}, "instance"),
         (
             {

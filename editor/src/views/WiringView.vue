@@ -18,7 +18,14 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import type { Position } from "../api/types";
 import InstanceNode from "../components/nodes/InstanceNode.vue";
 import TopNode from "../components/nodes/TopNode.vue";
-import { type Member, addInstance, connect, disconnect, placed } from "../model/composition";
+import {
+  type Member,
+  type TopElement,
+  addInstance,
+  connect,
+  disconnect,
+  placed,
+} from "../model/composition";
 import { MODEL_MIME, couples, joinable, parseHandle, portHandle, topHandle } from "../model/ui";
 import { useEditor } from "../store/editor";
 
@@ -54,7 +61,7 @@ function estimatedHeight(instance: string): number {
       p.kind === "compartment" ||
       editor.joins.some(
         (j) =>
-          (automatic.value || !j.automatic) &&
+          showsElement({ ...j, own: false }) &&
           j.members.some((m) => m.instance === instance && m.element === p.id),
       ),
   );
@@ -134,8 +141,9 @@ watch(
   { flush: "post" },
 );
 // fit the view to the composition once it is loaded and built, when its nodes have
-// their ports and the top model its joins, not to every instance added later
-let fitted: string | null = null;
+// their ports and the top model its elements, and again when a model is added, so
+// that a new model is in view; not when one is moved or removed
+let fitted: { key: string; count: number } | null = null;
 const ready = computed(
   () =>
     editor.doc !== null &&
@@ -143,12 +151,21 @@ const ready = computed(
     editor.doc.instances.every((i) => editor.inventories[i.id] !== undefined),
 );
 async function fit(): Promise<void> {
-  const key = editor.path ?? editor.doc?.id ?? "";
-  if (!ready.value || fitted === key) return;
-  fitted = key;
+  if (!ready.value || !editor.doc) return;
+  const key = editor.path ?? editor.doc.id;
+  const count = editor.doc.instances.length;
+  const grown = fitted !== null && fitted.key === key && count > fitted.count;
+  if (fitted?.key === key && !grown) {
+    fitted.count = count;
+    return;
+  }
+  fitted = { key, count };
   await nextTick();
   flow.updateNodeInternals();
-  setTimeout(() => void flow.fitView({ padding: 0.12, maxZoom: 1.1 }), 60);
+  setTimeout(
+    () => void flow.fitView({ padding: 0.12, maxZoom: 1.1, duration: grown ? 200 : 0 }),
+    60,
+  );
 }
 watch(ready, fit, { flush: "post" });
 flow.onNodesInitialized(() => {
@@ -156,12 +173,25 @@ flow.onNodesInitialized(() => {
   flow.updateNodeInternals();
 });
 
+flow.onError((error) => console.warn(`wiring: ${error.message}`));
+
+/**
+ * Whether the view shows an element of the top model: the volumes always, so that
+ * every model is seen as a member of the top model, the other automatic joins on
+ * demand.
+ */
+function showsElement(element: TopElement): boolean {
+  if (!element.automatic || automatic.value) return true;
+  const m = element.members[0];
+  return m !== undefined && portKind(m.instance, m.element) === "compartment";
+}
+
 const edges = computed<Edge[]>(() => {
   const result: Edge[] = [];
   const selectedJoin = editor.selection?.type === "join" ? editor.selection.id : null;
   // every member is joined to the element of the top model, none to another member
-  for (const join of editor.joins) {
-    if (join.automatic && !automatic.value) continue;
+  for (const join of editor.top) {
+    if (!showsElement(join)) continue;
     const source = join.keep ?? join.members[0]?.instance;
     for (const m of join.members) {
       const [sm, st] = sides(m.instance);
@@ -182,7 +212,7 @@ const edges = computed<Edge[]>(() => {
             : join.automatic
               ? "var(--faint)"
               : "var(--port-compartment)",
-          strokeWidth: active ? 2.2 : definition ? 1.8 : 1.2,
+          strokeWidth: active ? 2.2 : definition && !join.own ? 1.8 : 1.2,
           strokeDasharray: join.automatic ? "4 4" : undefined,
         },
       });
@@ -207,7 +237,7 @@ function ends(connection: Connection): [Member, Member] | null {
   const member = (h: typeof a): Member | null => {
     if (h.type === "port") return { instance: h.instance, element: h.element };
     if (h.type === "top") {
-      const join = editor.joins.find((j) => j.id === h.join);
+      const join = editor.top.find((j) => j.id === h.join);
       return join?.members.find((m) => m.instance !== port?.instance) ?? null;
     }
     return null;
@@ -217,7 +247,23 @@ function ends(connection: Connection): [Member, Member] | null {
   return x && y ? [x, y] : null;
 }
 
+/** whether a connection is a port and the element of the top model it is a member of */
+function isMembership(connection: Connection): boolean {
+  const a = parseHandle(connection.sourceHandle);
+  const b = parseHandle(connection.targetHandle);
+  const port = a?.type === "port" ? a : b?.type === "port" ? b : null;
+  const element = a?.type === "top" ? a : b?.type === "top" ? b : null;
+  if (!port || !element) return false;
+  return (
+    editor.top
+      .find((e) => e.id === element.join)
+      ?.members.some((m) => m.instance === port.instance && m.element === port.element) ?? false
+  );
+}
+
 function isValidConnection(connection: Connection): boolean {
+  // Vue Flow validates the edges it is given too: a membership is one of them
+  if (isMembership(connection)) return true;
   const found = ends(connection);
   if (!found) return false;
   const [a, b] = found;
@@ -228,6 +274,7 @@ function isValidConnection(connection: Connection): boolean {
 }
 
 function onConnect(connection: Connection): void {
+  if (isMembership(connection)) return;
   const found = ends(connection);
   if (!found || !isValidConnection(connection)) return;
   const [a, b] = found;
@@ -247,8 +294,14 @@ function onNodeClick(event: NodeMouseEvent): void {
 }
 
 function onEdgeClick(event: EdgeMouseEvent): void {
+  const data = event.edge.data as { join: string; member: Member };
+  // the edge of a volume of one instance is no join: it selects the instance
+  if (!editor.joins.some((j) => j.id === data.join)) {
+    selectedEdge.value = null;
+    editor.select({ type: "instance", id: data.member.instance });
+    return;
+  }
   selectedEdge.value = event.edge.id;
-  const data = event.edge.data as { join: string };
   editor.select({ type: "join", id: data.join });
 }
 

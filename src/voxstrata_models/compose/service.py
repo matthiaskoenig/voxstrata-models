@@ -187,7 +187,11 @@ class Service:
             built = build(composition, base)
         except CompositionError as err:
             result["messages"] = [m.to_json() for m in err.messages]
-            result["phases"] = []
+            # the phases of a composition which does not build yet, e.g. of a draft
+            try:
+                result["phases"] = list(phases(composition, base).values())
+            except CompositionError:
+                result["phases"] = []
             return result
         result["messages"] = [m.to_json() for m in built.messages]
         result["phases"] = list(phases(composition, base).values())

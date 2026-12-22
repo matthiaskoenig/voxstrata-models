@@ -132,6 +132,11 @@ def plan(
         CompositionError: for unknown models, instances, members or kept instances,
             joins which overlap and automatic joins of differing definitions.
     """
+    if not composition.instances:
+        # a composition without an instance is a draft: it reads, it does not build
+        raise CompositionError(
+            [error("instances", "A composition needs an instance: add a model.")]
+        )
     messages: list[Message] = []
     documents: dict[str, libsbml.SBMLDocument] = {}
     seen: set[str] = set()

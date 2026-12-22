@@ -5,6 +5,7 @@ import { defineStore } from "pinia";
 import { computed, ref, shallowRef } from "vue";
 
 import { type Transport, RpcError } from "../api/transport";
+import { SCHEMA } from "../api/types";
 import type {
   BuildResult,
   CatalogPhase,
@@ -24,6 +25,7 @@ import {
   type ResolvedJoin,
   type Target,
   fieldTargets,
+  topElements,
   flatVolumes,
   removeField,
   removeInstance,
@@ -157,6 +159,7 @@ export const useEditor = defineStore("editor", () => {
   const volumes = computed(() =>
     doc.value ? flatVolumes(doc.value, inventories.value, joins.value) : [],
   );
+  const top = computed(() => topElements(joins.value, volumes.value));
   const suggested = computed(() =>
     doc.value ? suggestions(doc.value, inventories.value, kinds.value) : [],
   );
@@ -178,7 +181,9 @@ export const useEditor = defineStore("editor", () => {
   const dirty = computed(
     () =>
       doc.value !== null &&
-      serialize(withoutView(doc.value)) !== serialize(withoutView(JSON.parse(saved.value))),
+      // a new composition has no saved state yet
+      (saved.value === "" ||
+        serialize(withoutView(doc.value)) !== serialize(withoutView(JSON.parse(saved.value)))),
   );
   const errors = computed(() => messages.value.filter((m) => m.level === "error"));
   const warnings = computed(() => messages.value.filter((m) => m.level === "warning"));
@@ -260,6 +265,23 @@ export const useEditor = defineStore("editor", () => {
       await build();
     } catch (error) {
       problem.value = messageOf(error);
+    }
+  }
+
+  /** Start a composition without instances at a path, which the first save writes. */
+  function create(id: string, at: string): void {
+    load({ schema: SCHEMA, id, instances: [] }, at);
+    // a new composition is not saved yet
+    saved.value = "";
+    problem.value = null;
+    void build();
+  }
+
+  async function refreshFiles(): Promise<void> {
+    try {
+      files.value = await rpc().call<CompositionFile[]>("composition.list");
+    } catch {
+      // the list is a convenience, the saved file is there
     }
   }
 
@@ -471,6 +493,7 @@ export const useEditor = defineStore("editor", () => {
       }
       saved.value = serialize(result.composition);
       problem.value = null;
+      if (!files.value.some((f) => f.path === path.value)) await refreshFiles();
       return true;
     } catch (error) {
       problem.value = messageOf(error);
@@ -479,6 +502,8 @@ export const useEditor = defineStore("editor", () => {
   }
 
   return {
+    create,
+    top,
     // state
     library,
     catalog,

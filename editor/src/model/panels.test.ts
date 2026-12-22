@@ -1,0 +1,22 @@
+import { describe, expect, it } from "vitest";
+
+import { DEFAULT_PANELS, MAX_WIDTH, MIN_WIDTH, clampWidth, parsePanels } from "./panels";
+
+describe("panels", () => {
+  it("keeps a width between the limits", () => {
+    expect(clampWidth(10)).toBe(MIN_WIDTH);
+    expect(clampWidth(5000)).toBe(MAX_WIDTH);
+    expect(clampWidth(333.4)).toBe(333);
+  });
+
+  it("reads a stored layout and falls back to the defaults", () => {
+    expect(parsePanels(null)).toEqual(DEFAULT_PANELS);
+    expect(parsePanels("not json")).toEqual(DEFAULT_PANELS);
+    expect(parsePanels('{"tools": 400, "swapped": true, "inspector": "wide"}')).toEqual({
+      ...DEFAULT_PANELS,
+      tools: 400,
+      swapped: true,
+    });
+    expect(parsePanels('{"tools": 9999}').tools).toBe(MAX_WIDTH);
+  });
+});

@@ -8,6 +8,7 @@ import {
   PhDrop,
   PhFloppyDisk,
   PhFunction,
+  PhPlus,
   PhWaveform,
 } from "@phosphor-icons/vue";
 import { type Component, computed, onBeforeUnmount, onMounted, ref } from "vue";
@@ -18,6 +19,44 @@ import { useEditor } from "../store/editor";
 const editor = useEditor();
 const historyOpen = ref(false);
 const menu = ref<HTMLElement | null>(null);
+
+// --- a new composition ---------------------------------------------------------
+const SUFFIX = ".composition.json";
+const newOpen = ref(false);
+const newMenu = ref<HTMLElement | null>(null);
+const newId = ref("");
+const newFolder = ref("compositions");
+const newPath = computed(() => {
+  const folder = newFolder.value.trim().replace(/^\/+|\/+$/g, "");
+  return `${folder ? `${folder}/` : ""}${newId.value.trim()}${SUFFIX}`;
+});
+const newProblem = computed(() => {
+  const id = newId.value.trim();
+  if (!id) return "Give the composition an id.";
+  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(id))
+    return "The id starts with a letter or '_' and has letters, digits and '_' only.";
+  if (newFolder.value.split("/").includes("..")) return "The folder stays under the root.";
+  if (editor.files.some((f) => f.path === newPath.value))
+    return "There is a composition at this path already.";
+  return null;
+});
+
+function openNew(): void {
+  newOpen.value = !newOpen.value;
+  if (newOpen.value) newId.value = "";
+}
+
+function createNew(): void {
+  if (newProblem.value) return;
+  editor.create(newId.value.trim(), newPath.value);
+  newOpen.value = false;
+}
+
+/** the files and the path of a new composition, which is no file yet */
+const fileOptions = computed(() => {
+  const paths = editor.files.map((f) => f.path);
+  return editor.path && !paths.includes(editor.path) ? [editor.path, ...paths] : paths;
+});
 
 const views = computed<{ id: View; label: string; icon: Component; count: number }[]>(() => [
   { id: "wiring", label: "Models", icon: PhCube, count: editor.doc?.instances.length ?? 0 },
@@ -41,6 +80,7 @@ function travel(count: number): void {
 
 function onDocumentClick(event: MouseEvent): void {
   if (menu.value && !menu.value.contains(event.target as Node)) historyOpen.value = false;
+  if (newMenu.value && !newMenu.value.contains(event.target as Node)) newOpen.value = false;
 }
 
 onMounted(() => document.addEventListener("mousedown", onDocumentClick));
@@ -51,10 +91,49 @@ onBeforeUnmount(() => document.removeEventListener("mousedown", onDocumentClick)
   <header class="top">
     <span class="brand">Model composition</span>
     <select v-model="current" class="field file mono" aria-label="Composition file">
-      <option v-for="file in editor.files" :key="file.path" :value="file.path">
-        {{ file.path }}
+      <option v-for="file in fileOptions" :key="file" :value="file">
+        {{ file }}
       </option>
     </select>
+    <div ref="newMenu" class="history">
+      <button
+        class="btn ghost"
+        :class="{ on: newOpen }"
+        title="Start a new composition"
+        @click="openNew"
+      >
+        <PhPlus :size="13" weight="bold" /> New
+      </button>
+      <form v-if="newOpen" class="menu new" @submit.prevent="createNew">
+        <h5 class="section-title">New composition</h5>
+        <label class="row">
+          <span>Id</span>
+          <input
+            v-model="newId"
+            class="field mono"
+            placeholder="my_liver"
+            aria-label="Id of the composition"
+            autofocus
+          />
+        </label>
+        <label class="row">
+          <span>Folder</span>
+          <input v-model="newFolder" class="field mono" aria-label="Folder of the file" />
+        </label>
+        <p class="path mono muted">{{ newPath }}</p>
+        <p v-if="newId && newProblem" class="warn">{{ newProblem }}</p>
+        <p class="muted hint">
+          The composition starts empty: add models from the library, then phases and fields. The
+          first save writes the file.
+        </p>
+        <p v-if="editor.dirty" class="warn">
+          The open composition has unsaved changes, which a new one discards.
+        </p>
+        <button class="btn primary" type="submit" :disabled="newProblem !== null">
+          {{ editor.dirty ? "Discard the changes and create" : "Create" }}
+        </button>
+      </form>
+    </div>
     <span v-if="editor.doc" class="title">
       <b class="mono">{{ editor.doc.id }}</b>
       <span v-if="editor.dirty" class="dirty" title="Unsaved changes">edited</span>
@@ -264,6 +343,45 @@ onBeforeUnmount(() => document.removeEventListener("mousedown", onDocumentClick)
   border-radius: var(--radius);
   background: var(--panel);
   box-shadow: var(--shadow);
+}
+
+.menu.new {
+  right: auto;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 320px;
+  padding: 0 10px 10px;
+}
+
+.menu.new .row {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+
+.menu.new .path {
+  margin: 0;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.menu.new .warn {
+  margin: 0;
+  color: var(--warn);
+  font-size: 11px;
+}
+
+.menu.new .hint {
+  margin: 0;
+  font-size: 11px;
+}
+
+.menu.new .btn {
+  justify-content: center;
 }
 
 .menu ol {

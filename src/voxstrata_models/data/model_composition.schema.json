@@ -17,7 +17,6 @@
     "notes": {"type": "string", "description": "Markdown notes of the flat model."},
     "instances": {
       "type": "array",
-      "minItems": 1,
       "description": "Submodels, in precedence order.",
       "items": {
         "type": "object",

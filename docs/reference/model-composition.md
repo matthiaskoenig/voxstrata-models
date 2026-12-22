@@ -238,12 +238,14 @@ write(built, Path("out"), comp=True)
 workspaces of one document. Each workspace has its own panel on the left:
 
 - **Models** shows the top model and the instances with their ports. The top
-  model lists its elements, one per join, and every edge links a port of an
-  instance to the element of the top model it is a member of: the instances
-  are equal members, none is joined to another. Drag between two ports, or
-  from a port to an element of the top model, to join. The top model hides its
-  automatic joins until asked, their edges are dashed. Add a model from the
-  library panel, by a drag onto the canvas or with its button.
+  model lists its elements: one per join, and one per volume of an instance
+  which no join names, so that a single model is a member of the top model
+  too. Every edge links a port of an instance to the element of the top model
+  it is a member of: the instances are equal members, none is joined to
+  another. Drag between two ports, or from a port to an element of the top
+  model, to join. The top model shows the volumes always and hides its other
+  automatic joins until asked, the edges of automatic joins are dashed. Add a
+  model from the library panel, by a drag onto the canvas or with its button.
 - **Phases** shows the phases as rounded regions of a voxel, tinted in the
   color of their phase key, apart from the model cards. The compartments of
   the flat model are chips on their phase, on "No phase volume" or on
@@ -256,8 +258,17 @@ workspaces of one document. Each workspace has its own panel on the left:
   Add a field from a preset in the panel. Drag from a field to an input to let
   the field set it.
 
+**New** in the top bar starts a composition from scratch: give it an id and a
+folder, then add models, phases and fields and connect them. A composition
+without an instance is a draft, which is saved and read but not built: the
+build reports `instances` until a model is added. The first save writes the
+file.
+
 The library panel lists the models by class: metabolism, tissue, adaptors
-and building blocks. A click on a model shows its preview in the inspector:
+and building blocks. Within a class the models are grouped by their source,
+in folders which fold: the tissue models of the package, and the PBPK liver
+models imported from pkdb_models, which carry a `PBPK` badge in the library
+and on their instances. A click on a model shows its preview in the inspector:
 the name and description, the SBML id, level, creators and units, the counts
 of its elements, its arguments and its notes.
 
@@ -272,6 +283,12 @@ Select a model, a join, a phase, a field or an edge and press Delete to
 remove it. Delete takes a member out of its join, unmaps a compartment and
 unsets an input. The inspector edits the selection and names the comp
 construct it produces. The validation bar lists the messages of the service.
+
+The side panels are movable: drag the edge of a panel towards the canvas to
+change its width (or focus it and use the arrow keys), double-click the edge
+or use its fold button to fold the panel away, and use the swap button on the
+edge to move the library to the right and the inspector to the left. The
+layout is kept in the browser.
 
 Every change is an action of the history: Ctrl+Z and Ctrl+Shift+Z undo and
 redo it, and the history menu next to them lists the actions and goes back or

@@ -38,7 +38,10 @@ function joinedAs(port: Port): string | null {
 /** whether a port is in a join the view shows: an automatic one only if it shows them */
 function shownJoin(port: Port): boolean {
   const join = joinOf(editor.joins, { instance: props.data.instance, element: port.id });
-  return join !== undefined && (props.data.automatic !== false || !join.automatic);
+  return (
+    join !== undefined &&
+    (props.data.automatic !== false || !join.automatic || port.kind === "compartment")
+  );
 }
 
 const groups = computed(() => {
@@ -89,6 +92,12 @@ watch(
     <header class="hd">
       <span class="kind" />
       <span class="title mono">{{ data.instance }}</span>
+      <span
+        v-if="instance?.model.startsWith('pkdb.')"
+        class="src"
+        title="A liver submodel of a PBPK model of pkdb_models"
+        >PBPK</span
+      >
       <span class="model mono muted">{{ instance?.model }}</span>
     </header>
     <div v-if="failure" class="failure">
@@ -102,7 +111,10 @@ watch(
           v-for="port in group.shown"
           :key="port.id"
           class="port"
-          :class="{ joined: joinedAs(port), suggested: suggestedPorts.has(port.id) }"
+          :class="{
+            joined: joinedAs(port) || port.kind === 'compartment',
+            suggested: suggestedPorts.has(port.id),
+          }"
           :title="port.units ? `${port.id} [${port.units}]` : port.id"
         >
           <Handle
@@ -177,6 +189,19 @@ watch(
   font-weight: 600;
   font-size: 12px;
   color: var(--text);
+}
+
+.src {
+  padding: 0 4px;
+  border: 1px solid color-mix(in srgb, var(--source-pkdb) 60%, transparent);
+  border-radius: 3px;
+  color: var(--source-pkdb);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 13px;
+  letter-spacing: 0.04em;
+  flex: none;
 }
 
 .model {

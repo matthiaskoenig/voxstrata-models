@@ -16,7 +16,7 @@ const editor = useEditor();
 const { updateNodeInternals } = useVueFlow();
 
 /** the kind of port of a join, from its first member */
-function kindOf(join: (typeof editor.joins)[number]): PortKind {
+function kindOf(join: (typeof editor.top)[number]): PortKind {
   const m = join.members[0];
   const port = m
     ? editor.inventories[m.instance]?.ports.find((p) => p.id === m.element)
@@ -24,11 +24,13 @@ function kindOf(join: (typeof editor.joins)[number]): PortKind {
   return port?.kind ?? "input";
 }
 
-const automaticCount = computed(() => editor.joins.filter((j) => j.automatic).length);
+// the volumes are always shown, the other automatic joins on demand
+const folded = computed(() => editor.top.filter((j) => j.automatic && kindOf(j) !== "compartment"));
+const automaticCount = computed(() => folded.value.length);
 const rows = computed(() =>
-  editor.joins
-    .filter((j) => props.data.automatic || !j.automatic)
+  editor.top
     .map((j) => ({ join: j, kind: kindOf(j) }))
+    .filter((r) => props.data.automatic || !r.join.automatic || r.kind === "compartment")
     .sort(
       (a, b) =>
         ["compartment", "species", "input", "output"].indexOf(a.kind) -
@@ -59,16 +61,22 @@ watch(
     <p class="sub muted">
       Its elements join the elements of the submodels, which are equal members.
     </p>
-    <p v-if="editor.joins.length === 0" class="empty muted">
-      No join yet. Drag between ports of two submodels.
+    <p v-if="editor.top.length === 0" class="empty muted">
+      No element yet. Add a model from the library.
     </p>
     <div
       v-for="r in rows"
       :key="r.join.id"
       class="row"
-      :class="{ on: selectedJoin === r.join.id, auto: r.join.automatic }"
+      :class="{ on: selectedJoin === r.join.id, auto: r.join.automatic, own: r.join.own }"
       :title="`${r.join.id}: ${r.join.members.map((m) => `${m.instance}.${m.element}`).join(', ')}`"
-      @click.stop="editor.select({ type: 'join', id: r.join.id })"
+      @click.stop="
+        editor.select(
+          r.join.own
+            ? { type: 'instance', id: r.join.members[0]?.instance ?? '' }
+            : { type: 'join', id: r.join.id },
+        )
+      "
     >
       <Handle
         :id="topHandle(r.join.id, 'l')"
@@ -169,6 +177,10 @@ watch(
 
 .jid {
   font-weight: 600;
+}
+
+.row.own .jid {
+  font-weight: 400;
 }
 
 .row.auto .jid {

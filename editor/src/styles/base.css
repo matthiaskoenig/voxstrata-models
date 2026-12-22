@@ -257,3 +257,9 @@ textarea.field {
   font-family: var(--font-mono);
   font-size: 10px;
 }
+
+/* while a side panel is resized */
+body.resizing {
+  cursor: col-resize;
+  user-select: none;
+}
