@@ -25,10 +25,13 @@ The comp document is a `CompDocument` of
 [sbmlsim-core](https://github.com/matthiaskoenig/sbmlsim-core)
 (`sbmlsim_core.sbml`), which assembles, checks, validates and flattens it and
 removes the prefixes `<instance>__` of the flattening from the ids of the flat
-model. The comp package of libsbml is not used. `Built.comp` is the
-`CompDocument` and `Built.flat` the flat model as a libsbml document of SBML
-core: libsbml reads the models of the instances and the flat model, on which
-the phases, the fields and the voxel reference work.
+model. The models of the instances and the flat model are `CompDocument`s as
+well, on which the joins, the phases, the fields and the voxel reference
+work: `Built.comp` is the comp document and `Built.flat` the flat model of
+SBML core. libsbml is not used, so the flat model has the math of its members
+as they state it, for example the nested product `a * b * (c * d)` of a
+kinetic law. The flat model is written as the flattening states it, without
+the indentation of a model a factory writes.
 
 ## Library and ports
 
@@ -224,15 +227,13 @@ its own. `min` and `max` bound the values. `droplets_spt_liver` has the fields
 values of a voxel:
 
 ```python
-from libsbml import writeSBMLToString
-
 from voxstrata_models.common import simulation
 from voxstrata_models.compose import build, field_changes, load
 
 composition = load(path)
 built = build(composition, path.parent)
-point = simulation.load_sbml(writeSBMLToString(built.flat))
-changes = field_changes(composition, built.flat.getModel(), {"position": 0.2})
+point = simulation.load_sbml(built.flat.to_xml())
+changes = field_changes(composition, built.flat, {"position": 0.2})
 simulation.set_values(point, changes)  # {"position": 0.2, "protein_ext": 0.5}
 ```
 
