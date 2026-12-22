@@ -210,11 +210,9 @@ class Service:
         result["messages"] = [m.to_json() for m in built.messages]
         known = phases(composition, base)
         result["phases"] = list(known.values())
-        result["suggestions"] = suggest_mapping(
-            composition, built.flat.getModel(), known
-        )
+        result["suggestions"] = suggest_mapping(composition, built.flat, known)
         if flat:
-            result["flat"] = model_inventory(built.flat.getModel())
+            result["flat"] = model_inventory(built.flat)
         return result
 
     def composition_equations(self, params: dict[str, Any]) -> dict[str, Any]:

@@ -2,33 +2,102 @@
 
 The reference is applied once to a written model, after its compartment definitions
 are chosen: to the SBML of a single model, of merged models and of the flat model
-of a composition (`voxstrata_models.compose`) alike.
+of a composition (`voxstrata_models.compose`) alike. The model is a `CompDocument`
+of sbmlsim-core (`sbmlsim_core.sbml`).
 """
 
-import libsbml
-from sbmlutils.factory import (
-    AssignmentRule,
-    Compartment,
-    InitialAssignment,
-    Parameter,
-)
-from sbmlutils.metadata import BQB, SBO
+from sbmlsim_core import sbml
+from sbmlutils.metadata import SBO
 
+from voxstrata_models.common.document import flag, ids, real
 from voxstrata_models.common.templates import U
 
+#: the id of the compartment of the reference voxel
+VOXEL = "Vvoxel"
+#: the units of a volume and of a share of the voxel
+LITRE = "litre"
+DIMENSIONLESS = "dimensionless"
 #: the units of the extensive rates which scale with the voxel
 EXTENSIVE_RATE_UNITS = frozenset({U.mmole_per_min.sid, U.l_per_min.sid})
+#: the volumes with a share of the voxel, with the label of the share
+SHARES = (("Vext", "ext"), ("Vli", "tissue"), ("Vbi", "bile"))
+#: the notes of the reference voxel
+VOXEL_NOTES = (
+    '<body xmlns="http://www.w3.org/1999/xhtml">'
+    "<p>Reference plasma, cell and optional bile volume. Growing lipid\n"
+    "adds volume beyond this reference. Inflow and collection compartments\n"
+    "scale with the model but do not contribute to the tissue budget.</p>"
+    "</body>"
+)
+#: the annotation of the reference voxel: a part of the liver
+VOXEL_ANNOTATION = {
+    "cv_terms": [
+        {
+            "qualifier": "bqbiol:isPartOf",
+            "resources": ["https://identifiers.org/UBERON:0002107"],
+        }
+    ],
+    "key_value_pairs": [],
+}
 
 
-def _volume(model: libsbml.Model, sid: str) -> float:
+def number(value: float) -> str:
+    """Get a number as an attribute states it: with 15 significant digits."""
+    return f"{value:.15g}"
+
+
+def _literal(value: float) -> str:
+    """Get a number as a formula states it: a real, also for a whole number."""
+    text = number(value)
+    return text if any(c in text for c in ".en") else f"{text}.0"
+
+
+def _sbo(term: SBO) -> str:
+    """Get an SBO term as an attribute states it, `SBO:0000290`."""
+    return term.name.replace("_", ":")
+
+
+def _size(doc: sbml.CompDocument, sid: str) -> float:
     """Get the size of a compartment, which must be set."""
-    compartment = model.getCompartment(sid)
-    if not compartment.isSetSize():
+    size = real(doc, sid, "size")
+    if size is None:
         raise ValueError(f"Missing reference volume for {sid}")
-    return compartment.getSize()
+    return size
 
 
-def add_voxel_reference(model: libsbml.Model) -> None:
+def _add_math(
+    doc: sbml.CompDocument, rules: dict[str, tuple[str, str]], initial: dict[str, str]
+) -> None:
+    """Add assignment rules and initial assignments to a model, in place.
+
+    A `CompDocument` adds no rule and no initial assignment of its own
+    (`add_element`), it copies them from a document: the one built here of the
+    formulas, which state the units of their numbers.
+
+    Args:
+        doc: the model.
+        rules: the name and the formula of the assignment rule of a variable.
+        initial: the formula of the initial assignment of a symbol.
+    """
+    source = sbml.build(
+        {
+            "level3_formulas": True,
+            "rules": [
+                {"kind": "assignment", "variable": sid, "name": name, "math": formula}
+                for sid, (name, formula) in rules.items()
+            ],
+            "assignments": [
+                {"symbol": sid, "math": formula} for sid, formula in initial.items()
+            ],
+        }
+    )
+    for sid in rules:
+        doc.copy_element(sid, source=source, by="rule")
+    for sid in initial:
+        doc.copy_element(sid, source=source, by="initial_assignment")
+
+
+def add_voxel_reference(doc: sbml.CompDocument) -> None:
     """Scale a model to the reference voxel volume `Vvoxel`, in place.
 
     Voxel size is an initialization input. Existing volume and rate ids remain
@@ -37,20 +106,20 @@ def add_voxel_reference(model: libsbml.Model) -> None:
     has `Vvoxel` already defines its own voxel and is not changed.
 
     Args:
-        model: the SBML model, changed in place.
+        doc: the SBML model, changed in place.
 
     Raises:
         ValueError: if a leaf volume of the reference has no size, or the model has
             no leaf volume.
     """
-    if model.getCompartment("Vvoxel") is not None:
+    volumes = ids(doc, "compartment")
+    if VOXEL in volumes:
         return
-    volumes = {c.getId(): c for c in model.getListOfCompartments()}
 
     # Count the cell once. Fat models calculate Vli from the cytosol and
     # growing lipid, whereas APAP has a separately specified lipid volume.
     leaves = ["Vext", "Vcell" if "Vcell" in volumes else "Vli"]
-    if "Vfat" in volumes and volumes["Vfat"].getConstant():
+    if "Vfat" in volumes and flag(doc, "Vfat", "constant"):
         leaves.append("Vfat")
     if "Vbi" in volumes:
         leaves.append("Vbi")
@@ -58,69 +127,60 @@ def add_voxel_reference(model: libsbml.Model) -> None:
     leaves = [sid for sid in leaves if sid in volumes]
     if not leaves:
         raise ValueError("No volume of the voxel reference: Vext, Vli or Vcell.")
-    reference = sum(_volume(model, sid) for sid in leaves)
-    scale = f"(Vvoxel / ({reference} litre))"
+    reference = sum(_size(doc, sid) for sid in leaves)
+    scale = f"({VOXEL} / ({_literal(reference)} {LITRE}))"
 
-    elements: list[Compartment | Parameter | AssignmentRule | InitialAssignment] = [
-        Compartment(
-            "Vvoxel",
-            reference,
-            U.liter,
-            constant=True,
-            name="reference liver voxel volume",
-            sboTerm=SBO.PHYSICAL_COMPARTMENT,
-            annotations=[(BQB.IS_PART_OF, "uberon/UBERON:0002107")],
-            notes="""Reference plasma, cell and optional bile volume. Growing lipid
-            adds volume beyond this reference. Inflow and collection compartments
-            scale with the model but do not contribute to the tissue budget.""",
-        )
-    ]
-    for sid, label in (("Vext", "ext"), ("Vli", "tissue"), ("Vbi", "bile")):
-        if sid in volumes:
-            name = f"{sid} relative to reference voxel volume"
-            elements.append(
-                Parameter(
-                    f"f_voxel_{label}",
-                    value=None,
-                    unit=U.dimensionless,
-                    constant=False,
-                    name=name,
-                    sboTerm=SBO.QUANTITATIVE_SYSTEMS_DESCRIPTION_PARAMETER,
-                )
-            )
-            elements.append(
-                AssignmentRule(
-                    f"f_voxel_{label}", f"{sid} / Vvoxel", U.dimensionless, name=name
-                )
-            )
-
+    rules: dict[str, tuple[str, str]] = {}
+    initial: dict[str, str] = {}
     # Includes auxiliary reservoirs but excludes membrane area and compartments
     # such as Vfat whose assignment rules already scale.
-    elements.extend(
-        InitialAssignment(
-            volume.getId(), f"{volume.getSize()} litre * {scale}", U.liter
-        )
-        for volume in volumes.values()
-        if volume.getConstant() and volume.getUnits() == U.liter.sid
+    for sid in volumes:
+        if flag(doc, sid, "constant") and doc.attribute(sid, "units") == LITRE:
+            initial[sid] = f"{_literal(_size(doc, sid))} {LITRE} * {scale}"
+    rates = [
+        sid
+        for sid in ids(doc, "parameter")
+        if flag(doc, sid, "constant")
+        and doc.attribute(sid, "units") in EXTENSIVE_RATE_UNITS
+    ]
+
+    doc.add_element(
+        "compartment",
+        VOXEL,
+        attributes={
+            "metaid": f"meta_{VOXEL}",
+            "sboTerm": _sbo(SBO.PHYSICAL_COMPARTMENT),
+            "name": "reference liver voxel volume",
+            "size": number(reference),
+            "units": LITRE,
+            "constant": "true",
+        },
     )
-
-    for rate in list(model.getListOfParameters()):
-        if not rate.getConstant() or rate.getUnits() not in EXTENSIVE_RATE_UNITS:
-            continue
-        reference_id = f"{rate.getId()}_ref"
-        unit = getattr(U, rate.getUnits())
-        elements.append(
-            Parameter(
-                reference_id,
-                rate.getValue(),
-                unit,
-                name=f"{rate.getName() or None} at reference voxel size",
-                sboTerm=rate.getSBOTermID() or None,
+    doc.set_notes(VOXEL_NOTES, VOXEL)
+    doc.set_annotation(VOXEL_ANNOTATION, VOXEL)
+    for sid, label in SHARES:
+        if sid in volumes:
+            name = f"{sid} relative to reference voxel volume"
+            doc.add_element(
+                "parameter",
+                f"f_voxel_{label}",
+                attributes={
+                    "sboTerm": _sbo(SBO.QUANTITATIVE_SYSTEMS_DESCRIPTION_PARAMETER),
+                    "name": name,
+                    "units": DIMENSIONLESS,
+                    "constant": "false",
+                },
             )
-        )
-        elements.append(
-            InitialAssignment(rate.getId(), f"{reference_id} * {scale}", unit)
-        )
-
-    for element in elements:
-        element.create_sbml(model)
+            rules[f"f_voxel_{label}"] = (name, f"{sid} / {VOXEL}")
+    for sid in rates:
+        attributes = {
+            name: value
+            for name in ("sboTerm", "name", "value", "units")
+            if (value := doc.attribute(sid, name)) is not None
+        }
+        # a rate without a name is named after none, as the factories did
+        attributes["name"] = f"{attributes.get('name')} at reference voxel size"
+        attributes["constant"] = "true"
+        doc.add_element("parameter", f"{sid}_ref", attributes=attributes)
+        initial[sid] = f"{sid}_ref * {scale}"
+    _add_math(doc, rules, initial)

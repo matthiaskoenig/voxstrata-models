@@ -8,155 +8,156 @@ join between ports which are the same substance.
 """
 
 import math
-import re
 from typing import Any
 
-import libsbml
+from sbmlsim_core import sbml
+from sbmlutils.notes import Notes, NotesFormat
 
 from voxstrata_models.compose.library import LIBRARY, LibraryModel, instance_document
 
+#: the prefixes of the qualifiers of an annotation, as the terms state them
+QUALIFIERS = {"bqbiol": "BQB", "bqmodel": "BQM"}
+#: the kinds of the rules which set a variable
+RULES = {"assignment": "assignment_rule", "rate": "rate_rule"}
 
-def number(value: float) -> float | None:
-    """Get a number, None for NaN or infinity, which an unset SBML value is."""
-    return value if math.isfinite(value) else None
 
+def number(value: object) -> float | None:
+    """Get a number, None for an unset value, NaN or infinity.
 
-def _formula(math: libsbml.ASTNode | None) -> str | None:
-    """Get the infix formula of a math element."""
-    return libsbml.formulaToL3String(math) if math is not None else None
+    `sbml.inspect` states a value which is not finite as text, e.g. `NaN`.
+    """
+    if isinstance(value, (int, float)) and math.isfinite(value):
+        return float(value)
+    return None
 
 
 def _snake(name: str) -> str:
     """Get the upper snake case of a camel case qualifier, `isPartOf` as `IS_PART_OF`."""
-    return re.sub(r"(?<!^)(?=[A-Z])", "_", name).upper()
+    return "".join(f"_{c}" if c.isupper() else c.upper() for c in name)
 
 
-def annotations(element: libsbml.SBase) -> list[dict[str, str]]:
-    """Get the controlled vocabulary terms of an element, one per resource."""
-    terms = []
-    for k in range(element.getNumCVTerms()):
-        term = element.getCVTerm(k)
-        if term.getQualifierType() == libsbml.BIOLOGICAL_QUALIFIER:
-            name = libsbml.BiolQualifierType_toString(term.getBiologicalQualifierType())
-            qualifier = f"BQB_{_snake(name)}"
-        else:
-            name = libsbml.ModelQualifierType_toString(term.getModelQualifierType())
-            qualifier = f"BQM_{_snake(name)}"
-        terms.extend(
-            {"qualifier": qualifier, "resource": term.getResourceURI(r)}
-            for r in range(term.getNumResources())
+def terms(annotation: dict[str, Any] | None) -> list[dict[str, str]]:
+    """Get the controlled vocabulary terms of an annotation, one per resource.
+
+    Args:
+        annotation: the annotation of an element as `CompDocument.annotation` reads
+            it, None for an element without one.
+    """
+    found = []
+    for term in (annotation or {}).get("cv_terms", []):
+        prefix, _, name = term["qualifier"].partition(":")
+        qualifier = f"{QUALIFIERS[prefix]}_{_snake(name)}"
+        found.extend(
+            {"qualifier": qualifier, "resource": resource}
+            for resource in term["resources"]
         )
-    return terms
+    return found
 
 
-def _common(element: libsbml.SBase) -> dict[str, Any]:
+def annotations(doc: sbml.CompDocument, sid: str) -> list[dict[str, str]]:
+    """Get the controlled vocabulary terms of an element, one per resource."""
+    return terms(doc.annotation(sid))
+
+
+def _common(doc: sbml.CompDocument, element: dict[str, Any]) -> dict[str, Any]:
     """Get the fields every element of the inventory has."""
-    data: dict[str, Any] = {"id": element.getId()}
-    if element.isSetName():
-        data["name"] = element.getName()
-    if element.isSetSBOTerm():
-        data["sbo"] = element.getSBOTermID()
-    terms = annotations(element)
-    if terms:
-        data["annotations"] = terms
+    data: dict[str, Any] = {"id": element["id"]}
+    if element.get("name") is not None:
+        data["name"] = element["name"]
+    if element.get("sbo_term") is not None:
+        data["sbo"] = element["sbo_term"]
+    found = annotations(doc, element["id"])
+    if found:
+        data["annotations"] = found
     return data
 
 
-def _changed(model: libsbml.Model) -> dict[str, str]:
+def _changed(model: dict[str, Any]) -> dict[str, str]:
     """Get the symbols a rule, an initial assignment or a reaction changes."""
     changed: dict[str, str] = {}
-    for assignment in model.getListOfInitialAssignments():
-        changed[assignment.getSymbol()] = "initial_assignment"
-    for rule in model.getListOfRules():
-        if rule.isAssignment():
-            changed[rule.getVariable()] = "assignment_rule"
-        elif rule.isRate():
-            changed[rule.getVariable()] = "rate_rule"
+    for assignment in model["assignments"]:
+        changed[assignment["symbol"]] = "initial_assignment"
+    for rule in model["rules"]:
+        if rule["kind"] in RULES:
+            changed[rule["variable"]] = RULES[rule["kind"]]
     return changed
 
 
-def model_inventory(model: libsbml.Model) -> dict[str, Any]:
+def model_inventory(doc: sbml.CompDocument) -> dict[str, Any]:
     """Get the inventory of an SBML model: its elements, rules and ports."""
+    model = sbml.inspect(doc.to_xml())
     changed = _changed(model)
     compartments = []
-    for c in model.getListOfCompartments():
-        data = _common(c)
+    for c in model["compartments"]:
+        data = _common(doc, c)
         data.update(
-            size=number(c.getSize()) if c.isSetSize() else None,
-            units=c.getUnits() or None,
-            constant=c.getConstant(),
-            spatial_dimensions=(
-                c.getSpatialDimensionsAsDouble() if c.isSetSpatialDimensions() else None
-            ),
+            size=number(c.get("size")),
+            units=c.get("units"),
+            constant=c.get("constant"),
+            spatial_dimensions=c.get("spatial_dimensions"),
         )
-        if c.getId() in changed:
-            data["calculated"] = changed[c.getId()]
+        if c["id"] in changed:
+            data["calculated"] = changed[c["id"]]
         compartments.append(data)
 
     species = []
-    for s in model.getListOfSpecies():
-        data = _common(s)
+    for s in model["species"]:
+        data = _common(doc, s)
         data.update(
-            compartment=s.getCompartment(),
-            units=s.getSubstanceUnits() or None,
-            only_substance=s.getHasOnlySubstanceUnits(),
-            boundary=s.getBoundaryCondition(),
+            compartment=s.get("compartment"),
+            units=s.get("substance_units"),
+            only_substance=s.get("has_only_substance_units"),
+            boundary=s.get("boundary_condition"),
         )
-        if s.isSetInitialConcentration():
-            data["initial_concentration"] = number(s.getInitialConcentration())
-        elif s.isSetInitialAmount():
-            data["initial_amount"] = number(s.getInitialAmount())
-        if s.getId() in changed:
-            data["calculated"] = changed[s.getId()]
+        if s.get("initial_concentration") is not None:
+            data["initial_concentration"] = number(s.get("initial_concentration"))
+        elif s.get("initial_amount") is not None:
+            data["initial_amount"] = number(s.get("initial_amount"))
+        if s["id"] in changed:
+            data["calculated"] = changed[s["id"]]
         species.append(data)
 
     parameters = []
-    for p in model.getListOfParameters():
-        data = _common(p)
+    for p in model["parameters"]:
+        data = _common(doc, p)
         data.update(
-            value=number(p.getValue()) if p.isSetValue() else None,
-            units=p.getUnits() or None,
-            constant=p.getConstant(),
-            role="output" if p.getId() in changed or not p.getConstant() else "input",
+            value=number(p.get("value")),
+            units=p.get("units"),
+            constant=p.get("constant"),
+            role="output" if p["id"] in changed or not p.get("constant") else "input",
         )
-        if p.getId() in changed:
-            data["calculated"] = changed[p.getId()]
+        if p["id"] in changed:
+            data["calculated"] = changed[p["id"]]
         parameters.append(data)
 
     reactions = []
-    for r in model.getListOfReactions():
-        data = _common(r)
+    for r in model["reactions"]:
+        data = _common(doc, r)
         data.update(
-            compartment=r.getCompartment() or None,
-            reactants=[x.getSpecies() for x in r.getListOfReactants()],
-            products=[x.getSpecies() for x in r.getListOfProducts()],
-            modifiers=[x.getSpecies() for x in r.getListOfModifiers()],
-            formula=_formula(r.getKineticLaw().getMath())
-            if r.isSetKineticLaw()
-            else None,
+            compartment=r.get("compartment"),
+            reactants=[x["species"] for x in r["reactants"]],
+            products=[x["species"] for x in r["products"]],
+            modifiers=[x["species"] for x in r["modifiers"]],
+            formula=r.get("math"),
         )
         reactions.append(data)
 
     rules = [
         {
-            "variable": rule.getVariable(),
-            "kind": "rate" if rule.isRate() else "assignment",
-            "formula": _formula(rule.getMath()),
+            "variable": rule["variable"],
+            "kind": rule["kind"],
+            "formula": rule.get("math"),
         }
-        for rule in model.getListOfRules()
-        if rule.isAssignment() or rule.isRate()
+        for rule in model["rules"]
+        if rule["kind"] in RULES
     ]
     rules.extend(
-        {
-            "variable": a.getSymbol(),
-            "kind": "initial",
-            "formula": _formula(a.getMath()),
-        }
-        for a in model.getListOfInitialAssignments()
+        {"variable": a["symbol"], "kind": "initial", "formula": a.get("math")}
+        for a in model["assignments"]
     )
 
     ports = [
-        {"id": c["id"], "kind": "compartment", "units": c["units"]}
+        {"id": c["id"], "kind": "compartment", "units": c.get("units")}
         | ({"annotations": c["annotations"]} if "annotations" in c else {})
         for c in compartments
     ]
@@ -164,20 +165,20 @@ def model_inventory(model: libsbml.Model) -> dict[str, Any]:
         {
             "id": s["id"],
             "kind": "species",
-            "compartment": s["compartment"],
-            "units": s["units"],
+            "compartment": s.get("compartment"),
+            "units": s.get("units"),
         }
         | ({"annotations": s["annotations"]} if "annotations" in s else {})
         for s in species
     )
     ports.extend(
-        {"id": p["id"], "kind": p["role"], "units": p["units"]}
+        {"id": p["id"], "kind": p["role"], "units": p.get("units")}
         | ({"annotations": p["annotations"]} if "annotations" in p else {})
         for p in parameters
     )
     return {
-        "id": model.getId(),
-        "name": model.getName() or None,
+        "id": model["id"],
+        "name": model.get("name"),
         "compartments": compartments,
         "species": species,
         "parameters": parameters,
@@ -200,49 +201,34 @@ def inventory(
         KeyError: for a model id which is not in the library.
     """
     entry = LIBRARY[model] if isinstance(model, str) else model
-    data = model_inventory(instance_document(entry, args).getModel())
+    data = model_inventory(instance_document(entry, args))
     data["model"] = entry.id
     data["kind"] = str(entry.kind)
     return data
 
 
-def _notes(element: libsbml.SBase) -> str | None:
-    """Get the XHTML body of the notes of an element."""
-    if not element.isSetNotes():
-        return None
-    notes = element.getNotes()
-    body = next(
-        (
-            notes.getChild(k)
-            for k in range(notes.getNumChildren())
-            if notes.getChild(k).getName() in ("body", "html")
-        ),
-        None,
-    )
-    return body.toXMLString() if body is not None else notes.toXMLString()
+def _notes(doc: sbml.CompDocument) -> str | None:
+    """Get the XHTML body of the notes of a model."""
+    notes = doc.notes()
+    return None if notes is None else str(Notes(notes, NotesFormat.HTML))
 
 
-def _history(model: libsbml.Model) -> dict[str, Any]:
+def _history(doc: sbml.CompDocument) -> dict[str, Any]:
     """Get the creators, the creation and the modification dates of a model."""
-    history = model.getModelHistory() if model.isSetModelHistory() else None
+    history = doc.history()
     if history is None:
         return {"creators": [], "created": None, "modified": []}
     return {
         "creators": [
             {
-                "given": c.getGivenName() or None,
-                "family": c.getFamilyName() or None,
-                "organization": c.getOrganization() or None,
+                "given": c.get("given_name") or None,
+                "family": c.get("family_name") or None,
+                "organization": c.get("organization") or None,
             }
-            for c in (history.getCreator(k) for k in range(history.getNumCreators()))
+            for c in history.get("creators", [])
         ],
-        "created": history.getCreatedDate().getDateAsString()
-        if history.isSetCreatedDate()
-        else None,
-        "modified": [
-            history.getModifiedDate(k).getDateAsString()
-            for k in range(history.getNumModifiedDates())
-        ],
+        "created": history.get("created"),
+        "modified": history.get("modified", []),
     }
 
 
@@ -263,7 +249,8 @@ def info(
     """
     entry = LIBRARY[model] if isinstance(model, str) else model
     document = instance_document(entry, args)
-    sbml = document.getModel()
+    text = document.to_xml()
+    counts = sbml.summary(text)
     return {
         "id": entry.id,
         "package": entry.package,
@@ -273,28 +260,28 @@ def info(
         "description": entry.description,
         "parameters": entry.parameters,
         "sbml": {
-            "id": sbml.getId(),
-            "name": sbml.getName() or None,
-            "level": document.getLevel(),
-            "version": document.getVersion(),
-            "sbo": sbml.getSBOTermID() if sbml.isSetSBOTerm() else None,
-            "notes": _notes(sbml),
+            "id": counts.get("id"),
+            "name": counts.get("name"),
+            "level": counts["level"],
+            "version": counts["version"],
+            "sbo": document.model_attribute("sboTerm"),
+            "notes": _notes(document),
         }
-        | _history(sbml),
+        | _history(document),
         "counts": {
-            "compartments": sbml.getNumCompartments(),
-            "species": sbml.getNumSpecies(),
-            "parameters": sbml.getNumParameters(),
-            "reactions": sbml.getNumReactions(),
-            "rules": sbml.getNumRules(),
-            "initial_assignments": sbml.getNumInitialAssignments(),
-            "events": sbml.getNumEvents(),
-            "functions": sbml.getNumFunctionDefinitions(),
+            "compartments": counts["compartments"],
+            "species": counts["species"],
+            "parameters": counts["parameters"],
+            "reactions": counts["reactions"],
+            "rules": counts["rules"],
+            "initial_assignments": counts["assignments"],
+            "events": counts["events"],
+            "functions": counts["functions"],
         },
         "units": {
-            "time": sbml.getTimeUnits() or None,
-            "substance": sbml.getSubstanceUnits() or None,
-            "extent": sbml.getExtentUnits() or None,
-            "volume": sbml.getVolumeUnits() or None,
+            "time": document.model_attribute("timeUnits"),
+            "substance": document.model_attribute("substanceUnits"),
+            "extent": document.model_attribute("extentUnits"),
+            "volume": document.model_attribute("volumeUnits"),
         },
     }

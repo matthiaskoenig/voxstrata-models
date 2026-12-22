@@ -7,6 +7,7 @@ from typing import Any
 import jsonschema
 import pytest
 
+from voxstrata_models.common.document import real
 from voxstrata_models.compose.build import build, phase_values
 from voxstrata_models.compose.format import Composition, CompositionError
 from voxstrata_models.compose.matching import parts, suggest_mapping
@@ -68,7 +69,7 @@ def test_a_pbpk_liver_maps_onto_the_liver_template() -> None:
     )
     built = build(draft)
     known = {p["id"]: p for p in LIVER}
-    suggested = suggest_mapping(draft, built.flat.getModel(), known)
+    suggested = suggest_mapping(draft, built.flat, known)
     assert suggested["Vext"] == "plasma"
     assert suggested["Vli"] == "hepatocyte"
     assert suggested["Vbi"] == "bile"
@@ -78,13 +79,13 @@ def test_a_pbpk_liver_maps_onto_the_liver_template() -> None:
         phases=LIVER,
         mapping={k: v for k, v in suggested.items() if k in ("Vext", "Vli", "Vbi")},
     )
-    model = build(mapped).flat.getModel()
+    model = build(mapped).flat
     assert suggest_mapping(mapped, model, known).keys().isdisjoint(mapped.mapping)
     # the fractions of the template are the sizes of the compartments
-    assert model.getCompartment("Vext").getSize() == pytest.approx(0.21)
-    assert model.getCompartment("Vli").getSize() == pytest.approx(0.78)
-    assert model.getCompartment("Vbi").getSize() == pytest.approx(0.01)
-    assert model.getCompartment("Vvoxel").getSize() == pytest.approx(1.0)
+    assert real(model, "Vext", "size") == pytest.approx(0.21)
+    assert real(model, "Vli", "size") == pytest.approx(0.78)
+    assert real(model, "Vbi", "size") == pytest.approx(0.01)
+    assert real(model, "Vvoxel", "size") == pytest.approx(1.0)
 
 
 def test_the_liver_volume_is_subdivided_into_cell_and_fat() -> None:
@@ -93,7 +94,7 @@ def test_the_liver_volume_is_subdivided_into_cell_and_fat() -> None:
     draft = composition(
         instances=[{"id": "fat", "model": "fat.fat_liver"}], phases=phases
     )
-    model = build(draft).flat.getModel()
+    model = build(draft).flat
     # without a lipid phase the lipid is not suggested for the hepatocytes
     liver = suggest_mapping(
         composition(instances=[{"id": "fat", "model": "fat.fat_liver"}], phases=LIVER),
@@ -117,9 +118,7 @@ def test_the_liver_volume_is_subdivided_into_cell_and_fat() -> None:
     built = build(mapped)
     assert "unmapped" not in [m.code for m in built.errors]
     assert Composition.from_json(mapped.to_json()).mapping["Vli"] == ("Vcell", "Vfat")
-    assert built.flat.getModel().getCompartment("Vcell").getSize() == pytest.approx(
-        0.78
-    )
+    assert real(built.flat, "Vcell", "size") == pytest.approx(0.78)
 
 
 def test_a_part_takes_its_volume_from_its_phase() -> None:
@@ -145,9 +144,9 @@ def test_a_part_takes_its_volume_from_its_phase() -> None:
         },
     )
     built = build(mapped)
-    model = built.flat.getModel()
-    assert model.getCompartment("Vcell").getSize() == pytest.approx(0.70)
-    assert model.getCompartment("Vfat").getSize() == pytest.approx(0.08)
+    model = built.flat
+    assert real(model, "Vcell", "size") == pytest.approx(0.70)
+    assert real(model, "Vfat", "size") == pytest.approx(0.08)
 
 
 @pytest.mark.parametrize(

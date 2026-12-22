@@ -9,8 +9,7 @@ the editor links a symbol of an equation to its element.
 
 from typing import Any
 
-import libsbml
-from sbmlsim_core import OdeSystem
+from sbmlsim_core import OdeSystem, sbml
 
 from voxstrata_models.compose.inventory import number
 
@@ -26,52 +25,52 @@ SECTIONS = (
 )
 
 
-def _symbol(element: libsbml.SBase, kind: str) -> dict[str, Any]:
+#: the lists of the elements with a symbol in what `sbml.inspect` reads of a model
+SYMBOLS = (
+    ("compartment", "compartments"),
+    ("species", "species"),
+    ("parameter", "parameters"),
+    ("reaction", "reactions"),
+)
+
+
+def _symbol(element: dict[str, Any], kind: str) -> dict[str, Any]:
     """Get the symbol of an element: its id, name, kind, units, value and constant."""
     units: str | None = None
     value: float | None = None
-    constant = False
-    if isinstance(element, libsbml.Compartment):
-        units = element.getUnits() or None
-        value = number(element.getSize()) if element.isSetSize() else None
-        constant = element.getConstant()
-    elif isinstance(element, libsbml.Species):
-        units = element.getSubstanceUnits() or None
-        if element.isSetInitialConcentration():
-            value = number(element.getInitialConcentration())
-        elif element.isSetInitialAmount():
-            value = number(element.getInitialAmount())
-        constant = element.getConstant()
-    elif isinstance(element, libsbml.Parameter):
-        units = element.getUnits() or None
-        value = number(element.getValue()) if element.isSetValue() else None
-        constant = element.getConstant()
+    if kind == "compartment":
+        units = element.get("units")
+        value = number(element.get("size"))
+    elif kind == "species":
+        units = element.get("substance_units")
+        if element.get("initial_concentration") is not None:
+            value = number(element.get("initial_concentration"))
+        else:
+            value = number(element.get("initial_amount"))
+    elif kind == "parameter":
+        units = element.get("units")
+        value = number(element.get("value"))
     return {
-        "id": element.getId(),
-        "name": element.getName() or None,
+        "id": element["id"],
+        "name": element.get("name"),
         "kind": kind,
         "units": units,
         "value": value,
-        "constant": constant,
+        "constant": kind != "reaction" and bool(element.get("constant")),
     }
 
 
-def symbols(model: libsbml.Model) -> dict[str, dict[str, Any]]:
+def symbols(document: sbml.CompDocument) -> dict[str, dict[str, Any]]:
     """Get the compartments, species, parameters and reactions of a model by id."""
-    lists = (
-        ("compartment", model.getListOfCompartments()),
-        ("species", model.getListOfSpecies()),
-        ("parameter", model.getListOfParameters()),
-        ("reaction", model.getListOfReactions()),
-    )
+    model = sbml.inspect(document.to_xml())
     return {
-        element.getId(): _symbol(element, kind)
-        for kind, elements in lists
-        for element in elements
+        element["id"]: _symbol(element, kind)
+        for kind, key in SYMBOLS
+        for element in model[key]
     }
 
 
-def equations(document: libsbml.SBMLDocument) -> dict[str, Any]:
+def equations(document: sbml.CompDocument) -> dict[str, Any]:
     """Get the equations of the model of a document, typeset in LaTeX.
 
     Returns:
@@ -80,9 +79,8 @@ def equations(document: libsbml.SBMLDocument) -> dict[str, Any]:
         elements which the ODEs leave out; `warnings`: the warnings of the export;
         `symbols`: the elements by their ids.
     """
-    model = document.getModel()
-    table = symbols(model)
-    system = OdeSystem.from_sbml(libsbml.writeSBMLToString(document).encode("utf-8"))
+    table = symbols(document)
+    system = OdeSystem.from_sbml(document.to_xml().encode("utf-8"))
     typeset = system.typeset({"symbols": {sid: sid for sid in table}})
     return {
         "sections": {section: typeset.get(section, []) for section in SECTIONS},
@@ -92,7 +90,6 @@ def equations(document: libsbml.SBMLDocument) -> dict[str, Any]:
     }
 
 
-def markdown(document: libsbml.SBMLDocument) -> str:
+def markdown(document: sbml.CompDocument) -> str:
     """Get the ODE system of the model of a document as markdown."""
-    sbml = libsbml.writeSBMLToString(document).encode("utf-8")
-    return OdeSystem.from_sbml(sbml).render("markdown")
+    return OdeSystem.from_sbml(document.to_xml().encode("utf-8")).render("markdown")

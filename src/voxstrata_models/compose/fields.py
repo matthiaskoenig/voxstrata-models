@@ -11,8 +11,9 @@ import math
 import re
 from collections.abc import Mapping
 
-import libsbml
+from sbmlsim_core import sbml
 
+from voxstrata_models.common.document import flag
 from voxstrata_models.compose.format import (
     ID_PATTERN,
     Composition,
@@ -25,29 +26,32 @@ from voxstrata_models.compose.format import (
 _ID = re.compile(ID_PATTERN)
 
 
-def _changed(model: libsbml.Model, sid: str) -> bool:
+def _changed(model: sbml.CompDocument, sid: str) -> bool:
     """Whether a rule or an initial assignment changes an element."""
-    return model.getRule(sid) is not None or model.getInitialAssignment(sid) is not None
+    return (
+        model.element(sid, by="rule") is not None
+        or model.element(sid, by="initial_assignment") is not None
+    )
 
 
-def target_problem(model: libsbml.Model, sid: str) -> tuple[str, str] | None:
+def target_problem(model: sbml.CompDocument, sid: str) -> tuple[str, str] | None:
     """Get the code and the text of what keeps a field from setting an element.
 
     Returns:
         None for a constant parameter or a species, which no rule and no initial
         assignment changes.
     """
-    element = model.getElementBySId(sid)
+    element = model.element(sid)
     if element is None:
         return "unknown-target", f"The flat model has no element '{sid}'."
-    if isinstance(element, libsbml.Parameter):
-        if not element.getConstant() or _changed(model, sid):
+    if element.kind == "parameter":
+        if not flag(model, sid, "constant") or _changed(model, sid):
             return (
                 "field-target",
                 f"'{sid}' is calculated; a field sets a constant parameter.",
             )
         return None
-    if isinstance(element, libsbml.Species):
+    if element.kind == "species":
         if _changed(model, sid):
             return (
                 "field-target",
@@ -55,7 +59,7 @@ def target_problem(model: libsbml.Model, sid: str) -> tuple[str, str] | None:
                 "initial value of a species no rule sets.",
             )
         return None
-    if isinstance(element, libsbml.Compartment):
+    if element.kind == "compartment":
         return (
             "field-target",
             f"'{sid}' is a compartment, whose volume its phase sets.",
@@ -84,7 +88,7 @@ def _in_range(f: Field, value: float) -> bool:
     return (f.min is None or value >= f.min) and (f.max is None or value <= f.max)
 
 
-def check_fields(composition: Composition, model: libsbml.Model) -> list[Message]:
+def check_fields(composition: Composition, model: sbml.CompDocument) -> list[Message]:
     """Check the fields of a composition against its flat model."""
     messages: list[Message] = []
     seen: set[str] = set()
@@ -117,18 +121,13 @@ def check_fields(composition: Composition, model: libsbml.Model) -> list[Message
             if (problem := target_problem(model, sid)) is not None:
                 messages.append(error(problem[0], problem[1], f.id))
                 continue
-            parameter = model.getParameter(sid)
-            if (
-                f.unit is not None
-                and parameter is not None
-                and parameter.isSetUnits()
-                and parameter.getUnits() != f.unit
-            ):
+            units = model.attribute(sid, "units")
+            if f.unit is not None and units is not None and units != f.unit:
                 messages.append(
                     warning(
                         "field-unit",
                         f"The field '{f.id}' is in '{f.unit}', its target '{sid}' "
-                        f"in '{parameter.getUnits()}'.",
+                        f"in '{units}'.",
                         f.id,
                     )
                 )
@@ -137,7 +136,7 @@ def check_fields(composition: Composition, model: libsbml.Model) -> list[Message
 
 def field_changes(
     composition: Composition,
-    model: libsbml.Model,
+    model: sbml.CompDocument,
     values: Mapping[str, float] | None = None,
 ) -> dict[str, float]:
     """Get the changes which the field values of a voxel make to its flat model.
@@ -173,9 +172,11 @@ def field_changes(
         for sid in f.targets:
             if (problem := target_problem(model, sid)) is not None:
                 raise ValueError(problem[1])
-            species = model.getSpecies(sid)
+            element = model.element(sid)
             concentration = (
-                species is not None and not species.getHasOnlySubstanceUnits()
+                element is not None
+                and element.kind == "species"
+                and not flag(model, sid, "hasOnlySubstanceUnits")
             )
             changes[f"[{sid}]" if concentration else sid] = value
     return changes

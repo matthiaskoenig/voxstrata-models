@@ -61,10 +61,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-22T01:15:01Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-22T07:35:53Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-22T01:15:01Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-22T07:35:53Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>
@@ -289,25 +289,11 @@ species of the cell are in this volume, the fat does not dilute them.</p>
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vvoxel" sboTerm="SBO:0000290" id="Vvoxel" name="reference liver voxel volume" size="1.6" units="litre" constant="true">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Reference plasma, cell and optional bile volume. Growing lipid
+      <compartment id="Vvoxel" metaid="meta_Vvoxel" sboTerm="SBO:0000290" name="reference liver voxel volume" size="1.6" units="litre" constant="true">
+        <notes><body xmlns="http://www.w3.org/1999/xhtml"><p>Reference plasma, cell and optional bile volume. Growing lipid
 adds volume beyond this reference. Inflow and collection compartments
-scale with the model but do not contribute to the tissue budget.</p>
-          </body>
-        </notes>
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vvoxel">
-              <bqbiol:isPartOf>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
-                </rdf:Bag>
-              </bqbiol:isPartOf>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
+scale with the model but do not contribute to the tissue budget.</p></body></notes>
+        <annotation><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/"><rdf:Description rdf:about="#meta_Vvoxel"><bqbiol:isPartOf><rdf:Bag><rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/></rdf:Bag></bqbiol:isPartOf></rdf:Description></rdf:RDF></annotation>
       </compartment>
     </listOfCompartments>
     <listOfSpecies>
@@ -833,8 +819,8 @@ half-life of ln(2)/0.61 = 1.1 h (Bellou 2013, PMID 23533676).</p>
         </notes>
       </parameter>
       <parameter sboTerm="SBO:0000186" id="TGDEG_Vmax" name="rate of the TG degradation" value="8e-05" units="per_min" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="f_voxel_ext" name="Vext relative to reference voxel volume" units="dimensionless" constant="false"/>
-      <parameter sboTerm="SBO:0000002" id="f_voxel_tissue" name="Vli relative to reference voxel volume" units="dimensionless" constant="false"/>
+      <parameter id="f_voxel_ext" sboTerm="SBO:0000002" name="Vext relative to reference voxel volume" units="dimensionless" constant="false"/>
+      <parameter id="f_voxel_tissue" sboTerm="SBO:0000002" name="Vli relative to reference voxel volume" units="dimensionless" constant="false"/>
     </listOfParameters>
     <listOfInitialAssignments>
       <initialAssignment symbol="Vext">

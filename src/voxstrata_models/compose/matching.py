@@ -7,38 +7,41 @@ parts, which carry the phases, e.g. the liver `Vli` onto the hepatocytes without
 lipid `Vcell` and their lipid `Vfat`.
 """
 
+import re
 from collections.abc import Mapping
 from typing import Any
 
-import libsbml
+from sbmlsim_core import sbml
 
 from voxstrata_models.compose.build import volumes
-from voxstrata_models.compose.format import Composition
+from voxstrata_models.compose.format import ID_PATTERN, Composition
 from voxstrata_models.compose.inventory import annotations
 from voxstrata_models.phases import match_phase_keys
 
+_ID = re.compile(ID_PATTERN)
 
-def parts(model: libsbml.Model, sid: str) -> tuple[str, ...] | None:
-    """Get the compartments a compartment is the sum of, by its assignment rule."""
-    rule = model.getAssignmentRuleByVariable(sid)
-    if rule is None or not rule.isSetMath():
+
+def parts(model: sbml.CompDocument, sid: str) -> tuple[str, ...] | None:
+    """Get the compartments a compartment is the sum of, by its assignment rule.
+
+    The rule is the sum `Vcell + Vfat` of compartments: every term of its formula is
+    the id of a compartment.
+    """
+    rule = model.element(sid, by="rule")
+    math = model.math(sid, by="rule") if rule is not None else None
+    if rule is None or rule.kind != "assignmentRule" or math is None:
         return None
-    found: list[str] = []
-    todo = [rule.getMath()]
-    while todo:
-        node = todo.pop()
-        if node.getType() == libsbml.AST_PLUS:
-            todo.extend(node.getChild(k) for k in range(node.getNumChildren()))
-        elif node.isName() and model.getCompartment(node.getName()) is not None:
-            found.append(node.getName())
-        else:
+    found = sbml.mathml_formula(math).split(" + ")
+    for term in found:
+        element = model.element(term) if _ID.fullmatch(term) else None
+        if element is None or element.kind != "compartment":
             return None
     return tuple(sorted(found)) if len(found) > 1 else None
 
 
 def suggest_mapping(
     composition: Composition,
-    model: libsbml.Model,
+    model: sbml.CompDocument,
     phases: Mapping[str, Mapping[str, Any]],
 ) -> dict[str, str | list[str]]:
     """Suggest a phase, or the parts, for the compartments which are not mapped yet.
@@ -64,15 +67,15 @@ def suggest_mapping(
         if subdivided is not None:
             suggestions[sid] = list(subdivided)
             continue
-        compartment = model.getCompartment(sid)
+        name = model.attribute(sid, "name") or ""
         # what the compartment is, not what it is a part of or located in
         terms = [
             a["resource"]
-            for a in annotations(compartment)
+            for a in annotations(model, sid)
             if a["qualifier"] in ("BQB_IS", "BQB_IS_VERSION_OF")
         ]
-        scores = match_phase_keys(compartment.getName(), terms)
-        specific = match_phase_keys(compartment.getName(), terms, broader=False)
+        scores = match_phase_keys(name, terms)
+        specific = match_phase_keys(name, terms, broader=False)
         top = max(scores.values(), default=0)
         # The keys the composition has a single phase of are candidates. Without a
         # phase of the best key a broader one stands in (the plasma for the blood),

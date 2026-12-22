@@ -4,7 +4,9 @@ from typing import Any
 
 import libsbml
 import pytest
+from sbmlsim_core import sbml
 
+from voxstrata_models.common.document import ids
 from voxstrata_models.compose import LIBRARY, Composition, Kind, build
 from voxstrata_models.compose.equations import equations
 from voxstrata_models.compose.format import SCHEMA
@@ -41,27 +43,23 @@ def test_blocks_are_listed() -> None:
 @pytest.mark.parametrize("block", [b for b in BLOCKS if b != "blocks.necrosis_combine"])
 def test_block_builds_with_defaults(block: str) -> None:
     """A block builds without arguments, its parameters prefixed by its reaction."""
-    model = instance_document(LIBRARY[block]).getModel()
-    reaction = model.getReaction(0)
-    assert model.getNumReactions() == 1
-    assert all(
-        p.getId().startswith(f"{reaction.getId()}_")
-        for p in model.getListOfParameters()
-    )
+    model = instance_document(LIBRARY[block])
+    (reaction,) = ids(model, "reaction")
+    assert all(p.startswith(f"{reaction}_") for p in ids(model, "parameter"))
 
 
 @pytest.mark.parametrize("block", BLOCKS)
 def test_block_builds_with_custom_args(block: str) -> None:
     """A block builds on the ids of its arguments."""
     args = CUSTOM[block]
-    model = instance_document(LIBRARY[block], args).getModel()
-    ids = {e.getId() for e in model.getListOfAllElements() if e.isSetId()}
+    model = instance_document(LIBRARY[block], args)
+    found = {e.id for e in model.elements() if e.id}
     expected = (
         {f"necrosis_cause_{c}" for c in args["causes"]}
         if "causes" in args
         else set(args.values())
     )
-    assert expected <= ids
+    assert expected <= found
 
 
 @pytest.mark.parametrize(
@@ -97,11 +95,12 @@ def spt_with(*blocks: tuple[str, str, dict[str, Any]]) -> Composition:
     )
 
 
-def species_of(reaction: libsbml.Reaction) -> tuple[set[str], set[str]]:
+def species_of(model: sbml.CompDocument, reaction: str) -> tuple[set[str], set[str]]:
     """Get the reactants and the products of a reaction."""
+    participants = model.participants(reaction)
     return (
-        {r.getSpecies() for r in reaction.getListOfReactants()},
-        {r.getSpecies() for r in reaction.getListOfProducts()},
+        {p.species for p in participants if p.role == "reactant"},
+        {p.species for p in participants if p.role == "product"},
     )
 
 
@@ -111,15 +110,14 @@ def test_decay_composes_with_spt() -> None:
         spt_with(("decay", "blocks.decay", {"species": "T", "compartment": "Vli"}))
     )
     assert built.messages == []
-    flat = built.flat.getModel()
-    assert (
-        flat.getNumSpecies()
-        == instance_document(LIBRARY["spt.spt_liver"]).getModel().getNumSpecies()
+    flat = built.flat
+    assert len(ids(flat, "species")) == len(
+        ids(instance_document(LIBRARY["spt.spt_liver"]), "species")
     )
-    assert species_of(flat.getReaction("DECAY")) == ({"T"}, set())
-    assert species_of(flat.getReaction("S2PT"))[1] >= {"T"}
-    assert flat.getParameter("DECAY_k") is not None
-    assert flat.getSpecies("T").getName() != "T, placeholder"
+    assert species_of(flat, "DECAY") == ({"T"}, set())
+    assert species_of(flat, "S2PT")[1] >= {"T"}
+    assert "DECAY_k" in ids(flat, "parameter")
+    assert flat.attribute("T", "name") != "T, placeholder"
     ode = next(
         e for e in equations(built.flat)["sections"]["odes"] if e["variable"] == "T"
     )
@@ -138,18 +136,20 @@ def test_two_instances_of_a_block_do_not_collide() -> None:
         )
     )
     assert built.messages == []
-    flat = built.flat.getModel()
-    assert species_of(flat.getReaction("DECAY_T")) == ({"T"}, set())
-    assert species_of(flat.getReaction("DECAY_P")) == ({"P"}, set())
-    assert species_of(flat.getReaction("TRANSPORT")) == ({"S_ext"}, {"S"})
-    assert species_of(flat.getReaction("P2T")) == ({"P"}, {"T"})
-    assert {"DECAY_T_k", "DECAY_P_k", "TRANSPORT_k", "P2T_Vmax", "P2T_Km"} <= {
-        p.getId() for p in flat.getListOfParameters()
-    }
-    built.flat.setConsistencyChecks(libsbml.LIBSBML_CAT_MODELING_PRACTICE, False)
-    built.flat.checkConsistency()
+    flat = built.flat
+    assert species_of(flat, "DECAY_T") == ({"T"}, set())
+    assert species_of(flat, "DECAY_P") == ({"P"}, set())
+    assert species_of(flat, "TRANSPORT") == ({"S_ext"}, {"S"})
+    assert species_of(flat, "P2T") == ({"P"}, {"T"})
+    assert {"DECAY_T_k", "DECAY_P_k", "TRANSPORT_k", "P2T_Vmax", "P2T_Km"} <= set(
+        ids(flat, "parameter")
+    )
+    # libsbml reads the flat model as an independent check of its consistency
+    read = libsbml.readSBMLFromString(flat.to_xml())
+    read.setConsistencyChecks(libsbml.LIBSBML_CAT_MODELING_PRACTICE, False)
+    read.checkConsistency()
     assert [
-        built.flat.getError(k).getMessage()
-        for k in range(built.flat.getNumErrors())
-        if built.flat.getError(k).getSeverity() >= libsbml.LIBSBML_SEV_ERROR
+        read.getError(k).getMessage()
+        for k in range(read.getNumErrors())
+        if read.getError(k).getSeverity() >= libsbml.LIBSBML_SEV_ERROR
     ] == []

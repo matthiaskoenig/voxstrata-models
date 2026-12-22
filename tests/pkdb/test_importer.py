@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from sbmlsim_core import sbml
 
+from voxstrata_models.common.document import real
 from voxstrata_models.compose.build import build
 from voxstrata_models.compose.format import SCHEMA, Composition
 from voxstrata_models.compose.library import LIBRARY, Kind
@@ -338,12 +339,12 @@ def test_imported_model_has_no_feces_and_composes(model: str) -> None:
         {"schema": SCHEMA, "id": "one", "instances": [{"id": "m", "model": model}]}
     )
     built = build(composition)
-    flat = built.flat.getModel()
-    assert not [sid for sid in importer.OUTSIDE if flat.getCompartment(sid)]
-    species = [s.getId() for s in flat.getListOfSpecies()]
+    flat = built.flat
+    assert not set(importer.OUTSIDE) & set(ids(flat, "compartment"))
+    species = [sid for sid in ids(flat, "species") if sid]
     assert not [sid for sid in species if sid.endswith(("_feces", "_lumen"))]
     for sid in importer.MEMBRANES:
-        assert flat.getCompartment(sid).getSize() == 1.0
+        assert real(flat, sid, "size") == 1.0
     # the composition maps no compartment onto a phase, which is its only finding
     assert {m.code for m in built.messages} <= {"unmapped"}
 

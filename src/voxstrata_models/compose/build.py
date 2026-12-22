@@ -6,15 +6,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import libsbml
 from sbmlsim_core import sbml
 
-from voxstrata_models.common.factory import write_document
-from voxstrata_models.common.voxel import add_voxel_reference
+from voxstrata_models.common.document import flag, ids, real
+from voxstrata_models.common.voxel import VOXEL, add_voxel_reference, number
 from voxstrata_models.compose.comp import (
     Plan,
     comp_document,
-    describe,
     flatten,
     plan,
 )
@@ -31,7 +29,7 @@ from voxstrata_models.compose.library import LIBRARY, LibraryModel
 from voxstrata_models.phases import is_valid_phase_key
 
 #: the compartment of the whole voxel, which is no phase
-VOXEL_COMPARTMENT = "Vvoxel"
+VOXEL_COMPARTMENT = VOXEL
 
 
 @dataclass
@@ -42,7 +40,7 @@ class Built:
         composition: the composition.
         plan: the resolved instances and joins.
         comp: the comp document.
-        flat: the flat SBML document, scaled to the voxel.
+        flat: the flat model, scaled to the voxel.
         messages: the warnings and errors of the joins, the phase mapping and the
             fields.
     """
@@ -50,7 +48,7 @@ class Built:
     composition: Composition
     plan: Plan
     comp: sbml.CompDocument
-    flat: libsbml.SBMLDocument
+    flat: sbml.CompDocument
     messages: list[Message] = field(default_factory=list)
 
     @property
@@ -66,8 +64,9 @@ def build(
 ) -> Built:
     """Build the comp document and the flat model of a composition and check its phases.
 
-    The flat model takes the model history of the first instance and the notes of the
-    composition with the terms of use of the package.
+    The flat model has the notes and the model history of the top model of the comp
+    document: the notes of the composition with the terms of use of the package and
+    the model history of the first instance.
 
     Args:
         composition: the composition.
@@ -80,16 +79,13 @@ def build(
     resolved = plan(composition, library)
     comp = comp_document(resolved)
     flat = flatten(comp, list(resolved.submodels.values()))
-    model = flat.getModel()
-    first = next(iter(resolved.documents.values())).getModel()
-    describe(model, composition, first)
-    sized = size_phases(composition, model)
-    add_voxel_reference(model)
+    sized = size_phases(composition, flat)
+    add_voxel_reference(flat)
     messages = [
         *resolved.messages,
         *sized,
-        *check_phases(composition, model, base),
-        *check_fields(composition, model),
+        *check_phases(composition, flat, base),
+        *check_fields(composition, flat),
     ]
     return Built(composition, resolved, comp, flat, messages)
 
@@ -152,7 +148,7 @@ def phase_values(composition: Composition) -> dict[str, float]:
     return own
 
 
-def size_phases(composition: Composition, model: libsbml.Model) -> list[Message]:
+def size_phases(composition: Composition, model: sbml.CompDocument) -> list[Message]:
     """Size the compartments of a flat model by the values of their phases, in place.
 
     The compartment mapped onto a phase with a value takes the voxel fraction of the
@@ -162,11 +158,11 @@ def size_phases(composition: Composition, model: libsbml.Model) -> list[Message]
     """
     messages: list[Message] = []
     values = phase_values(composition)
-    mapped: dict[str, list[libsbml.Compartment]] = {}
+    compartments = set(ids(model, "compartment"))
+    mapped: dict[str, list[str]] = {}
     for sid, phase in composition.mapping.items():
-        compartment = model.getCompartment(sid)
-        if isinstance(phase, str) and compartment is not None:
-            mapped.setdefault(phase, []).append(compartment)
+        if isinstance(phase, str) and sid in compartments:
+            mapped.setdefault(phase, []).append(sid)
     for phase, value in values.items():
         if value < 0:
             messages.append(
@@ -177,50 +173,50 @@ def size_phases(composition: Composition, model: libsbml.Model) -> list[Message]
                 )
             )
             continue
-        compartments = [
-            c
-            for c in mapped.get(phase, [])
-            if c.getConstant() and model.getInitialAssignment(c.getId()) is None
+        sized = [
+            sid
+            for sid in mapped.get(phase, [])
+            if flag(model, sid, "constant")
+            and model.element(sid, by="initial_assignment") is None
         ]
-        if len(compartments) > 1:
-            ids = ", ".join(c.getId() for c in compartments)
+        if len(sized) > 1:
             messages.append(
                 warning(
                     "phase-value",
                     f"The value of the phase '{phase}' sizes one compartment, "
-                    f"but {ids} are mapped onto it: their sizes are kept.",
+                    f"but {', '.join(sized)} are mapped onto it: their sizes are kept.",
                     phase,
                 )
             )
-        elif compartments:
-            compartments[0].setSize(value)
-    sized = {p for p in values if mapped.get(p)}
-    unsized = sorted(set(mapped) - sized)
-    if sized and unsized:
+        elif sized:
+            model.set_attribute(sized[0], "size", number(value))
+    with_value = {p for p in values if mapped.get(p)}
+    unsized = sorted(set(mapped) - with_value)
+    if with_value and unsized:
         messages.append(
             warning(
                 "phase-value",
                 "The phases " + ", ".join(unsized) + " have no value: their "
                 "compartments keep the sizes of the submodels, next to the "
-                "predefined fractions of " + ", ".join(sorted(sized)) + ".",
+                "predefined fractions of " + ", ".join(sorted(with_value)) + ".",
             )
         )
     return messages
 
 
-def volumes(model: libsbml.Model) -> list[str]:
+def volumes(model: sbml.CompDocument) -> list[str]:
     """Get the compartments of a flat model which hold a volume, but the voxel's."""
     return [
-        c.getId()
-        for c in model.getListOfCompartments()
-        if c.getId() != VOXEL_COMPARTMENT
-        and c.getUnits() == "litre"
-        and (not c.isSetSpatialDimensions() or c.getSpatialDimensionsAsDouble() == 3)
+        sid
+        for sid in ids(model, "compartment")
+        if sid != VOXEL_COMPARTMENT
+        and model.attribute(sid, "units") == "litre"
+        and real(model, sid, "spatialDimensions") in (None, 3.0)
     ]
 
 
 def check_phases(
-    composition: Composition, model: libsbml.Model, base: Path | None = None
+    composition: Composition, model: sbml.CompDocument, base: Path | None = None
 ) -> list[Message]:
     """Check the phases and the mapping of the compartments of a flat model."""
     messages: list[Message] = []
@@ -236,7 +232,7 @@ def check_phases(
                 )
             )
         fraction = phase.get("fraction")
-        if fraction and model.getElementBySId(fraction) is None:
+        if fraction and model.element(fraction) is None:
             messages.append(
                 warning(
                     "phase-fraction",
@@ -244,7 +240,9 @@ def check_phases(
                     phase["id"],
                 )
             )
-    for compartment in volumes(model):
+    compartments = set(ids(model, "compartment"))
+    held = volumes(model)
+    for compartment in held:
         if compartment not in composition.mapping:
             messages.append(
                 error(
@@ -265,7 +263,7 @@ def check_phases(
                 )
             )
     for compartment, phase in composition.mapping.items():
-        if model.getCompartment(compartment) is None:
+        if compartment not in compartments:
             messages.append(
                 error(
                     "unknown-compartment",
@@ -283,7 +281,7 @@ def check_phases(
                     compartment,
                 )
                 for part in phase
-                if part == compartment or part not in volumes(model)
+                if part == compartment or part not in held
             )
             continue
         if phase is not None and phase not in known:
@@ -295,6 +293,28 @@ def check_phases(
                 )
             )
     return messages
+
+
+def write_flat(doc: sbml.CompDocument, path: Path) -> Path:
+    """Write a flat model and validate what is written.
+
+    Raises:
+        ValueError: if the written model has validation errors.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = doc.to_xml()
+    path.write_text(text, encoding="utf-8")
+    errors = [
+        f"{finding['code']}: {' '.join(finding['message'].split())}"
+        for finding in sbml.validate(text)["findings"]
+        if finding["severity"] == "error"
+    ]
+    if errors:
+        raise ValueError(
+            f"The SBML written to '{path}' has {len(errors)} error(s): "
+            + "; ".join(errors)
+        )
+    return path
 
 
 def write(built: Built, output_dir: Path, comp: bool = False) -> Path:
@@ -312,7 +332,7 @@ def write(built: Built, output_dir: Path, comp: bool = False) -> Path:
     if built.errors:
         raise CompositionError(built.errors)
     sid = built.composition.id
-    flat = write_document(built.flat, output_dir / f"{sid}.xml")
+    flat = write_flat(built.flat, output_dir / f"{sid}.xml")
     if comp:
         (output_dir / f"{sid}_comp.xml").write_text(
             built.comp.to_xml(), encoding="utf-8"

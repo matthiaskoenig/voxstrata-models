@@ -7,10 +7,9 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
-import libsbml
 from pymetadata.omex import EntryFormat, ManifestEntry, Omex
 from sbmlsim.licenses import License, write_license
-from sbmlsim_core import OdeSystem
+from sbmlsim_core import OdeSystem, sbml
 from sbmlutils.factory import Document, Model
 from sbmlutils.io.sbml import validate_sbml, write_sbml
 
@@ -79,19 +78,20 @@ def create_sbml(model: Model | list[Model], output_dir: Path) -> Path:
         # sbmlutils joins the notes of the merged models, which states the terms of
         # use once per model: the merged model is described by its last model
         merged.notes = parts[-1].notes
-    doc = Document(model=merged, sbml_level=3, sbml_version=2).create_sbml()
-    add_voxel_reference(doc.getModel())
+    created = Document(model=merged, sbml_level=3, sbml_version=2).create_sbml()
+    doc = sbml.CompDocument(str(write_sbml(created)))
+    add_voxel_reference(doc)
     return write_document(doc, output_dir / f"{parts[-1].sid}.xml")
 
 
-def write_document(doc: libsbml.SBMLDocument, path: Path) -> Path:
+def write_document(doc: sbml.CompDocument, path: Path) -> Path:
     """Write an SBML document and validate the written file.
 
     Raises:
         ValueError: if the written file has validation errors.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
-    write_sbml(doc=doc, filepath=path)
+    path.write_text(doc.to_xml(), encoding="utf-8")
     validation = validate_sbml(path)
     if not validation.is_valid():
         raise ValueError(

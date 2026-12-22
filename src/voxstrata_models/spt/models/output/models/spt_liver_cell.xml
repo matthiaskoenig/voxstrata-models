@@ -144,10 +144,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p>
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T21:48:05Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-22T07:33:35Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T21:48:05Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-22T07:33:35Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>
@@ -270,25 +270,11 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p>
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vvoxel" sboTerm="SBO:0000290" id="Vvoxel" name="reference liver voxel volume" size="3" units="litre" constant="true">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Reference plasma, cell and optional bile volume. Growing lipid
+      <compartment id="Vvoxel" metaid="meta_Vvoxel" sboTerm="SBO:0000290" name="reference liver voxel volume" size="3" units="litre" constant="true">
+        <notes><body xmlns="http://www.w3.org/1999/xhtml"><p>Reference plasma, cell and optional bile volume. Growing lipid
 adds volume beyond this reference. Inflow and collection compartments
-scale with the model but do not contribute to the tissue budget.</p>
-          </body>
-        </notes>
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vvoxel">
-              <bqbiol:isPartOf>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
-                </rdf:Bag>
-              </bqbiol:isPartOf>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
+scale with the model but do not contribute to the tissue budget.</p></body></notes>
+        <annotation><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/"><rdf:Description rdf:about="#meta_Vvoxel"><bqbiol:isPartOf><rdf:Bag><rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/></rdf:Bag></bqbiol:isPartOf></rdf:Description></rdf:RDF></annotation>
       </compartment>
     </listOfCompartments>
     <listOfSpecies>
@@ -459,12 +445,12 @@ necrosis.</p>
       <parameter sboTerm="SBO:0000186" id="LIVER2BODY_S_flux" name="LIVER2BODY_S_flux" value="0" units="mmole_per_min" constant="true"/>
       <parameter sboTerm="SBO:0000186" id="BODY2LIVER_P_flux" name="BODY2LIVER_P_flux" value="0" units="mmole_per_min" constant="true"/>
       <parameter sboTerm="SBO:0000186" id="LIVER2BODY_P_flux" name="LIVER2BODY_P_flux" value="0" units="mmole_per_min" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="f_voxel_ext" name="Vext relative to reference voxel volume" units="dimensionless" constant="false"/>
-      <parameter sboTerm="SBO:0000002" id="f_voxel_tissue" name="Vli relative to reference voxel volume" units="dimensionless" constant="false"/>
-      <parameter sboTerm="SBO:0000186" id="BODY2LIVER_S_flux_ref" name="BODY2LIVER_S_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
-      <parameter sboTerm="SBO:0000186" id="LIVER2BODY_S_flux_ref" name="LIVER2BODY_S_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
-      <parameter sboTerm="SBO:0000186" id="BODY2LIVER_P_flux_ref" name="BODY2LIVER_P_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
-      <parameter sboTerm="SBO:0000186" id="LIVER2BODY_P_flux_ref" name="LIVER2BODY_P_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
+      <parameter id="f_voxel_ext" sboTerm="SBO:0000002" name="Vext relative to reference voxel volume" units="dimensionless" constant="false"/>
+      <parameter id="f_voxel_tissue" sboTerm="SBO:0000002" name="Vli relative to reference voxel volume" units="dimensionless" constant="false"/>
+      <parameter id="BODY2LIVER_S_flux_ref" sboTerm="SBO:0000186" name="BODY2LIVER_S_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
+      <parameter id="LIVER2BODY_S_flux_ref" sboTerm="SBO:0000186" name="LIVER2BODY_S_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
+      <parameter id="BODY2LIVER_P_flux_ref" sboTerm="SBO:0000186" name="BODY2LIVER_P_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
+      <parameter id="LIVER2BODY_P_flux_ref" sboTerm="SBO:0000186" name="LIVER2BODY_P_flux at reference voxel size" value="0" units="mmole_per_min" constant="true"/>
     </listOfParameters>
     <listOfInitialAssignments>
       <initialAssignment symbol="Vext">
@@ -475,7 +461,7 @@ necrosis.</p>
             <apply>
               <divide/>
               <ci> Vvoxel </ci>
-              <cn sbml:units="litre"> 3 </cn>
+              <cn sbml:units="litre"> 3.0 </cn>
             </apply>
           </apply>
         </math>
@@ -488,7 +474,7 @@ necrosis.</p>
             <apply>
               <divide/>
               <ci> Vvoxel </ci>
-              <cn sbml:units="litre"> 3 </cn>
+              <cn sbml:units="litre"> 3.0 </cn>
             </apply>
           </apply>
         </math>
@@ -501,7 +487,7 @@ necrosis.</p>
             <apply>
               <divide/>
               <ci> Vvoxel </ci>
-              <cn sbml:units="litre"> 3 </cn>
+              <cn sbml:units="litre"> 3.0 </cn>
             </apply>
           </apply>
         </math>
@@ -514,7 +500,7 @@ necrosis.</p>
             <apply>
               <divide/>
               <ci> Vvoxel </ci>
-              <cn sbml:units="litre"> 3 </cn>
+              <cn sbml:units="litre"> 3.0 </cn>
             </apply>
           </apply>
         </math>
@@ -527,7 +513,7 @@ necrosis.</p>
             <apply>
               <divide/>
               <ci> Vvoxel </ci>
-              <cn sbml:units="litre"> 3 </cn>
+              <cn sbml:units="litre"> 3.0 </cn>
             </apply>
           </apply>
         </math>
@@ -540,7 +526,7 @@ necrosis.</p>
             <apply>
               <divide/>
               <ci> Vvoxel </ci>
-              <cn sbml:units="litre"> 3 </cn>
+              <cn sbml:units="litre"> 3.0 </cn>
             </apply>
           </apply>
         </math>

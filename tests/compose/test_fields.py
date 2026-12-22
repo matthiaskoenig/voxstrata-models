@@ -4,7 +4,6 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from libsbml import writeSBMLToString
 
 from voxstrata_models.common import simulation
 from voxstrata_models.compose import (
@@ -138,7 +137,7 @@ def test_field_changes() -> None:
         Field("position", ("position",), default=0.5, min=0.0, max=1.0),
         Field("s", ("S_ext", "f_metabolism"), default=0.0),
     )
-    model = build(composition).flat.getModel()
+    model = build(composition).flat
     assert field_changes(composition, model) == {
         "position": 0.5,
         "[S_ext]": 0.0,
@@ -160,11 +159,9 @@ def test_field_values_set_the_cell_model() -> None:
     composition = load(DROPLETS_SPT)
     built = build(composition, DROPLETS_SPT.parent)
     point = simulation.load_sbml(
-        writeSBMLToString(built.flat), selections=["time", "position", "protein_ext"]
+        built.flat.to_xml(), selections=["time", "position", "protein_ext"]
     )
-    changes = field_changes(
-        composition, built.flat.getModel(), {"position": 0.2, "protein": 0.7}
-    )
+    changes = field_changes(composition, built.flat, {"position": 0.2, "protein": 0.7})
     simulation.set_values(point, changes)
     assert point.value("position") == pytest.approx(0.2)
     assert point.value("protein_ext") == pytest.approx(0.7)

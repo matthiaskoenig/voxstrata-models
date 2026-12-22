@@ -18,8 +18,9 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-import libsbml
+from sbmlsim_core import sbml
 from sbmlutils.factory import Document, Model
+from sbmlutils.io.sbml import write_sbml
 
 from voxstrata_models.common.cell import declare_calculated_parameters
 from voxstrata_models.pkdb import importer
@@ -302,25 +303,30 @@ LIBRARY: dict[str, LibraryModel] = {
 
 def instance_document(
     entry: LibraryModel, args: dict[str, Any] | None = None
-) -> libsbml.SBMLDocument:
+) -> sbml.CompDocument:
     """Get the SBML document of a library model before voxel scaling, a fresh copy."""
     if LIBRARY.get(entry.id) is entry:
-        return _document(entry.id, json.dumps(args or {}, sort_keys=True)).clone()
+        return _document(entry.id, json.dumps(args or {}, sort_keys=True)).copy()
     return _create(entry, args or {})
 
 
-def _create(entry: LibraryModel, args: dict[str, Any]) -> libsbml.SBMLDocument:
-    """Create the document of a model and its arguments."""
+def _create(entry: LibraryModel, args: dict[str, Any]) -> sbml.CompDocument:
+    """Create the document of a model and its arguments.
+
+    An imported model is read from its SBML as it is written. A factory model is
+    created by sbmlutils, whose SBML is handed on as a `CompDocument`.
+    """
     if isinstance(entry.target, Path):
         if args:
             raise TypeError(f"The model '{entry.id}' takes no arguments.")
-        return libsbml.readSBMLFromFile(str(entry.target))
+        return sbml.CompDocument(entry.target.read_bytes())
     model = entry.build(args)
     declare_calculated_parameters(model)
-    return Document(model=model, sbml_level=3, sbml_version=2).create_sbml()
+    created = Document(model=model, sbml_level=3, sbml_version=2).create_sbml()
+    return sbml.CompDocument(str(write_sbml(created)))
 
 
 @cache
-def _document(model_id: str, args: str) -> libsbml.SBMLDocument:
+def _document(model_id: str, args: str) -> sbml.CompDocument:
     """Get the document of a library model and its arguments as JSON, cached."""
     return _create(LIBRARY[model_id], json.loads(args))

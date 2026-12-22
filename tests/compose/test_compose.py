@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-import libsbml
 import pytest
 from sbmlsim_core import sbml
 from sbmlutils.factory import (
@@ -19,7 +18,7 @@ from sbmlutils.factory import (
 from sbmlutils.metadata import BQB
 
 from voxstrata_models.common import cell, simulation, templates
-from voxstrata_models.common.factory import write_document
+from voxstrata_models.common.document import flag, ids, real
 from voxstrata_models.compose import (
     LIBRARY,
     Composition,
@@ -29,6 +28,7 @@ from voxstrata_models.compose import (
     build,
     load,
 )
+from voxstrata_models.compose.build import write_flat
 from voxstrata_models.compose.comp import comp_document, flatten, plan
 from voxstrata_models.compose.format import SCHEMA
 from voxstrata_models.compose.library import instance_document
@@ -92,9 +92,9 @@ def codes(err: pytest.ExceptionInfo[CompositionError]) -> list[str]:
     return [m.code for m in err.value.messages]
 
 
-def flat_model(c: Composition, models: dict[str, LibraryModel]) -> libsbml.Model:
+def flat_model(c: Composition, models: dict[str, LibraryModel]) -> sbml.CompDocument:
     """Get the flat model of a composition."""
-    return build(c, library=models).flat.getModel()
+    return build(c, library=models).flat
 
 
 # --- format ------------------------------------------------------------------
@@ -152,7 +152,7 @@ def test_malformed_composition(data: dict[str, Any], code: str) -> None:
 
 
 def test_unknown_model_instance_member_and_keep() -> None:
-    """Unknown names are errors which name them, no traceback of libsbml."""
+    """Unknown names are errors which name them, no traceback."""
     models = library(part("a", mmole_species("x", "Vli")))
     with pytest.raises(CompositionError) as err:
         plan(composition("a", "b:nowhere"), models)
@@ -181,11 +181,11 @@ def test_equal_elements_are_joined_once() -> None:
         composition("a", "b", mapping={"Vext": None, "Vli": None, "Vother": None}),
         models,
     )
-    assert sorted(c.getId() for c in flat.getListOfCompartments()) == sorted(
+    assert sorted(ids(flat, "compartment")) == sorted(
         ["Vext", "Vli", "Vother", "Vvoxel"]
     )
-    assert sorted(s.getId() for s in flat.getListOfSpecies()) == ["x", "y"]
-    assert not [e.getId() for e in flat.getListOfAllElements() if "__" in e.getId()]
+    assert sorted(ids(flat, "species")) == ["x", "y"]
+    assert not [e.id for e in flat.elements() if e.id and "__" in e.id]
 
 
 @pytest.mark.parametrize(
@@ -245,8 +245,8 @@ def test_model_with_its_copy_has_each_element_once(model: str) -> None:
     """A model composed with its copy has each reaction and species once."""
     alone = flat_model(composition(f"a:{model}", mapping=MAPPED), LIBRARY)
     twice = flat_model(composition(f"a:{model}", f"b:{model}", mapping=MAPPED), LIBRARY)
-    assert twice.getNumReactions() == alone.getNumReactions()
-    assert twice.getNumSpecies() == alone.getNumSpecies()
+    assert ids(twice, "reaction") == ids(alone, "reaction")
+    assert ids(twice, "species") == ids(alone, "species")
 
 
 @pytest.mark.parametrize("fat", ["fat.fat_liver", "fat.droplets_liver"])
@@ -272,7 +272,7 @@ def test_auto_join_first_keeps_the_first_definition() -> None:
         ),
         models,
     )
-    assert flat.getSpecies("x").getInitialConcentration() == 1.0
+    assert real(flat, "x", "initialConcentration") == 1.0
 
 
 def test_kept_member_brings_its_rule_and_drops_the_others() -> None:
@@ -293,8 +293,8 @@ def test_kept_member_brings_its_rule_and_drops_the_others() -> None:
         ),
         library(first, second),
     )
-    assert flat.getCompartment("Vfat").getConstant() is False
-    assert flat.getRule("Vfat") is not None
+    assert not flag(flat, "Vfat", "constant")
+    assert flat.element("Vfat", by="rule") is not None
 
 
 def test_join_of_different_ids_moves_the_species() -> None:
@@ -315,8 +315,8 @@ def test_join_of_different_ids_moves_the_species() -> None:
         ),
         library(first, second),
     )
-    assert flat.getSpecies("x").getCompartment() == "Vother"
-    assert libsbml.formulaToL3String(flat.getRule("y").getMath()) == "Vother * 1 mM"
+    assert flat.attribute("x", "compartment") == "Vother"
+    assert sbml.mathml_formula(flat.math("y", by="rule") or "") == "Vother * 1 mM"
 
 
 def test_one_member_join_renames() -> None:
@@ -333,8 +333,8 @@ def test_one_member_join_renames() -> None:
         ),
         models,
     )
-    assert flat.getSpecies("x").getCompartment() == "Vli"
-    assert flat.getSpecies("x_b").getCompartment() == "Vother"
+    assert flat.attribute("x", "compartment") == "Vli"
+    assert flat.attribute("x_b", "compartment") == "Vother"
 
 
 def test_join_id_of_an_unjoined_element_is_an_error() -> None:
@@ -401,7 +401,7 @@ def test_necrosis_combines_three_causes(tmp_path: Path) -> None:
         **library(*(necrosis_part(f"m{k}", f"thr{k}") for k in (1, 2, 3))),
         "blocks.necrosis_combine": LIBRARY["blocks.necrosis_combine"],
     }
-    path = write_document(build(c, library=models).flat, tmp_path / "composed.xml")
+    path = write_flat(build(c, library=models).flat, tmp_path / "composed.xml")
     r = simulation.load_model(path)
     assert r.value("necrosis_trigger") == 0
     for k in (1, 2, 3):
@@ -463,7 +463,7 @@ def test_all_cell_models_compose(tmp_path: Path) -> None:
     )
     built = build(c)
     assert not built.errors, built.errors
-    path = write_document(built.flat, tmp_path / "all_cells.xml")
+    path = write_flat(built.flat, tmp_path / "all_cells.xml")
     s = simulation.load_model(path).simulate(0, 10, 10)
     assert len(s) == 11
 
@@ -621,21 +621,46 @@ def test_flat_model_keeps_math_and_annotations() -> None:
         composition("a", "b", mapping={"Vext": None, "Vli": None, "Vother": None}),
         library=library(first, part("b")),
     )
-    source = instance_document(library(first)["a"]).getModel()
-    flat = built.flat.getModel()
+    source = instance_document(library(first)["a"])
+    flat = built.flat
     for sid in ("p", "q"):
-        assert libsbml.writeMathMLToString(
-            flat.getRule(sid).getMath()
-        ) == libsbml.writeMathMLToString(source.getRule(sid).getMath())
-    species = flat.getSpecies("x")
-    assert species.getNumCVTerms() == 1
-    assert species.getCVTerm(0).getResourceURI(0).endswith("CHEBI:17234")
-    assert f'rdf:about="#{species.getMetaId()}"' in species.getAnnotationString()
-    assert flat.isSetModelHistory() == source.isSetModelHistory()
+        stated = source.math(sid, by="rule")
+        assert stated is not None
+        assert sbml.mathml_formula(flat.math(sid, by="rule") or "") == (
+            sbml.mathml_formula(stated)
+        )
+    annotation = flat.annotation("x")
+    assert annotation is not None
+    (term,) = annotation["cv_terms"]
+    assert term["resources"][0].endswith("CHEBI:17234")
+    assert f'rdf:about="#{flat.attribute("x", "metaid")}"' in (
+        flat.annotation_xml("x") or ""
+    )
+    assert (flat.history() is None) == (source.history() is None)
+
+
+def test_flat_model_keeps_the_nested_product_of_an_imported_model() -> None:
+    """The kinetic law of an imported model is in the flat model as its SBML states it."""
+    entry = LIBRARY["pkdb.gdeobdtpa_liver"]
+    stated = instance_document(entry).math("GEDIM_OATP1B1")
+    assert stated is not None
+    assert "* (fu_ged * ged_ext) /" in sbml.mathml_formula(stated)
+    built = build(
+        Composition.from_json(
+            {
+                "schema": SCHEMA,
+                "id": "one",
+                "instances": [{"id": "m", "model": entry.id}],
+            }
+        )
+    )
+    assert sbml.mathml_formula(built.flat.math("GEDIM_OATP1B1") or "") == (
+        sbml.mathml_formula(stated)
+    )
 
 
 def test_library_models_build() -> None:
     """Every library model without arguments builds its document."""
     for entry in LIBRARY.values():
         args = {"causes": ["a", "b"]} if entry.id == "blocks.necrosis_combine" else None
-        assert instance_document(entry, args).getModel() is not None, entry.id
+        assert instance_document(entry, args).model_attribute("id"), entry.id

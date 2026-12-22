@@ -9,26 +9,19 @@ deleted (`comp:deletion`) in every member but the one with the definition. A rea
 or a function definition cannot be copied into the top model, the element of the
 member replaces its placeholder (`comp:replacedBy`).
 
-The document is a `CompDocument` of sbmlsim-core (`sbmlsim_core.sbml`), which
-assembles, checks, validates and flattens it; the comp package of libsbml is not
-used. libsbml core is used without the package:
-
-- the models of the instances are libsbml documents (`library`), whose classes,
-  attributes and math `plan` reads;
-- the notes and the model history of the top model and of the flat model
-  (`describe`);
-- the flat model, without the prefixes `<instance>__` of the flattening, is a
-  libsbml document (`flatten`), which the phases, the fields and the voxel reference
-  read and change. libsbml reads `a * b * (c * d)` as a binary tree and writes it as
-  `a * b * c * d`: `_keep_math` keeps the math as the members state it.
+The models of the instances, the comp document and the flat model are `CompDocument`s
+of sbmlsim-core (`sbmlsim_core.sbml`), which reads, assembles, checks, validates and
+flattens them, and no other SBML library reads or writes them. The flat model has the
+math of the members as they state it, e.g. the nested product `a * b * (c * d)` of a
+kinetic law.
 """
 
+import json
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from textwrap import dedent
 from typing import Literal
 
-import libsbml
 from pkpdsim.templates import terms_of_use
 from sbmlsim_core import CompileError, sbml
 from sbmlutils.notes import Notes
@@ -46,43 +39,31 @@ from voxstrata_models.compose.library import (
     instance_document,
 )
 
-#: the classes of the elements an instance shares with others
-JOINABLE = (
-    libsbml.Compartment,
-    libsbml.Species,
-    libsbml.Parameter,
-    libsbml.Reaction,
-    libsbml.FunctionDefinition,
-)
-#: the classes of the elements with a math
-MATH = (
-    libsbml.FunctionDefinition,
-    libsbml.InitialAssignment,
-    libsbml.Rule,
-    libsbml.Constraint,
-    libsbml.KineticLaw,
-    libsbml.Trigger,
-    libsbml.Delay,
-    libsbml.Priority,
-    libsbml.EventAssignment,
-)
+#: the kinds of the elements an instance shares with others, in the order of a model,
+#: with their lists in what `sbml.inspect` reads of a model
+JOINABLE_LISTS = {
+    "compartment": "compartments",
+    "species": "species",
+    "parameter": "parameters",
+    "reaction": "reactions",
+    "functionDefinition": "functions",
+}
+JOINABLE = tuple(JOINABLE_LISTS)
+#: what does not define an element: its description
+DESCRIPTION = ("notes", "annotation", "meta_id", "sbo_term")
 #: what sets a joined element in a member, deleted in all but the kept member
 DELETED: tuple[Literal["rule", "initial_assignment"], ...] = (
     "rule",
     "initial_assignment",
 )
-#: the kinds of these elements in a `CompDocument`
-JOINABLE_KINDS = frozenset(
-    {"compartment", "species", "parameter", "reaction", "functionDefinition"}
-)
 #: the unit attributes the top model takes from the model of the first instance
 UNIT_ATTRIBUTES = (
-    "TimeUnits",
-    "SubstanceUnits",
-    "ExtentUnits",
-    "VolumeUnits",
-    "AreaUnits",
-    "LengthUnits",
+    "substanceUnits",
+    "timeUnits",
+    "volumeUnits",
+    "areaUnits",
+    "lengthUnits",
+    "extentUnits",
 )
 
 
@@ -115,53 +96,52 @@ class Plan:
     """
 
     composition: Composition
-    documents: dict[str, libsbml.SBMLDocument]
+    documents: dict[str, sbml.CompDocument]
     joins: list[ResolvedJoin] = field(default_factory=list)
     messages: list[Message] = field(default_factory=list)
     submodels: dict[str, str] = field(default_factory=dict)
 
 
-def elements(document: libsbml.SBMLDocument) -> dict[str, libsbml.SBase]:
-    """Get the joinable elements of a model by their ids."""
-    model = document.getModel()
-    return {
-        element.getId(): element
-        for elements in (
-            model.getListOfCompartments(),
-            model.getListOfSpecies(),
-            model.getListOfParameters(),
-            model.getListOfReactions(),
-            model.getListOfFunctionDefinitions(),
-        )
-        for element in elements
-    }
+def elements(document: sbml.CompDocument) -> dict[str, str]:
+    """Get the kinds of the joinable elements of a model by their ids.
 
-
-def definition(element: libsbml.SBase, model: libsbml.Model) -> str:
-    """Get what defines an element: its attributes and the math which sets it.
-
-    Notes, annotations, metaids and SBO terms do not count, names only for species,
-    which say what substance they are.
+    The elements are in the order of the kinds (`JOINABLE`), which is the order the
+    automatic joins are made in.
     """
-    copy = element.clone()
-    copy.unsetNotes()
-    copy.unsetAnnotation()
-    copy.unsetMetaId()
-    copy.unsetSBOTerm()
-    if not isinstance(copy, libsbml.Species):
-        copy.unsetName()
-    sid = element.getId()
-    math = [
-        f"{rule.getElementName()}: {libsbml.formulaToL3String(rule.getMath())}"
-        for rule in model.getListOfRules()
-        if rule.getVariable() == sid
-    ]
-    math.extend(
-        f"initialAssignment: {libsbml.formulaToL3String(a.getMath())}"
-        for a in model.getListOfInitialAssignments()
-        if a.getSymbol() == sid
-    )
-    return "\n".join([copy.toSBML(), *math])
+    found = [e for e in document.elements() if e.kind in JOINABLE and e.id]
+    found.sort(key=lambda e: JOINABLE.index(e.kind))
+    return {e.id: e.kind for e in found if e.id}
+
+
+def element_definitions(document: sbml.CompDocument) -> dict[str, str]:
+    """Get what defines the joinable elements of a model, by their ids.
+
+    An element is defined by its attributes and the math which sets it: its rule
+    and its initial assignment. Notes, annotations, metaids and SBO terms do not
+    count, names only for species, which say what substance they are.
+    """
+    model = sbml.inspect(document.to_xml())
+    math: dict[str, list[str]] = {}
+    for rule in model["rules"]:
+        math.setdefault(rule["variable"], []).append(
+            f"{rule['kind']}: {rule.get('math')}"
+        )
+    for assignment in model["assignments"]:
+        math.setdefault(assignment["symbol"], []).append(
+            f"initial: {assignment.get('math')}"
+        )
+    defined: dict[str, str] = {}
+    for kind, key in JOINABLE_LISTS.items():
+        for element in model[key]:
+            attributes = {
+                name: value
+                for name, value in element.items()
+                if name not in DESCRIPTION and (name != "name" or kind == "species")
+            }
+            defined[element["id"]] = json.dumps(
+                [kind, attributes, math.get(element["id"], [])], sort_keys=True
+            )
+    return defined
 
 
 def plan(
@@ -183,7 +163,7 @@ def plan(
             [error("instances", "A composition needs an instance: add a model.")]
         )
     messages: list[Message] = []
-    documents: dict[str, libsbml.SBMLDocument] = {}
+    documents: dict[str, sbml.CompDocument] = {}
     seen: set[str] = set()
     for instance in composition.instances:
         if instance.id in seen:
@@ -292,6 +272,11 @@ def plan(
             if (instance, sid) not in claimed:
                 shared.setdefault(sid, []).append(instance)
     differing: list[tuple[str, list[str]]] = []
+    defined = (
+        {sid: element_definitions(doc) for sid, doc in documents.items()}
+        if composition.auto_join == AutoJoin.EQUAL
+        else {}
+    )
     for sid, holders in shared.items():
         if sid in targets:
             messages.append(
@@ -307,13 +292,12 @@ def plan(
             continue
         keep = next((h for h in holders if h not in coupling), holders[0])
         if composition.auto_join == AutoJoin.EQUAL:
-            reference = definition(index[keep][sid], documents[keep].getModel())
             others = [
                 h
                 for h in holders
                 if h not in coupling
                 and h != keep
-                and definition(index[h][sid], documents[h].getModel()) != reference
+                and defined[h][sid] != defined[keep][sid]
             ]
             if others:
                 differing.append((sid, [keep, *others]))
@@ -337,10 +321,10 @@ def plan(
     # compartment into a join of its own if no join holds it.
     by_member = {(i, sid): join for join in joins for i, sid in join.members.items()}
     for join in list(joins):
-        element = index[join.keep][join.members[join.keep]]
-        if isinstance(element, libsbml.Species):
-            compartment = element.getCompartment()
-            if (join.keep, compartment) not in by_member:
+        kept = join.members[join.keep]
+        if index[join.keep][kept] == "species":
+            compartment = documents[join.keep].attribute(kept, "compartment")
+            if compartment and (join.keep, compartment) not in by_member:
                 pulled = ResolvedJoin(
                     compartment, {join.keep: compartment}, join.keep, True
                 )
@@ -355,43 +339,36 @@ def plan(
     return Plan(composition, documents, joins, messages, submodels)
 
 
-def describe(
-    model: libsbml.Model, composition: Composition, first: libsbml.Model
+def _describe(
+    doc: sbml.CompDocument, composition: Composition, first: sbml.CompDocument
 ) -> None:
     """Give a model the notes of a composition, the terms of use and a model history.
 
     Args:
-        model: the top model or the flat model, changed in place.
+        doc: the document of the top model, changed in place.
         composition: the composition.
         first: the model of the first instance, whose history the model takes.
     """
-    model.setNotes(Notes(f"{composition.notes or ''}\n\n{dedent(terms_of_use)}").xml)
-    if first.isSetModelHistory():
-        model.setModelHistory(first.getModelHistory())
+    doc.set_notes(str(Notes(f"{composition.notes or ''}\n\n{dedent(terms_of_use)}")))
+    history = first.history()
+    if history is not None:
+        doc.set_history(history)
 
 
 def _top_document(plan: Plan) -> sbml.CompDocument:
-    """Get the document of a composition with its top model, without its members.
-
-    The notes and the model history of the top model are written with libsbml core:
-    `CompDocument` sets attributes, but no notes and no model history.
-    """
+    """Get the document of a composition with its top model, without its members."""
     composition = plan.composition
-    first = next(iter(plan.documents.values())).getModel()
-    described = libsbml.SBMLDocument(3, 2)
-    top = described.createModel()
-    top.setMetaId(f"meta_{composition.id}")
-    describe(top, composition, first)
-    doc = sbml.CompDocument(libsbml.writeSBMLToString(described))
+    first = next(iter(plan.documents.values()))
+    doc = sbml.CompDocument.new()
+    doc.set_model_attribute("metaid", f"meta_{composition.id}")
     doc.set_model_attribute("id", composition.id)
     if composition.name:
         doc.set_model_attribute("name", composition.name)
+    _describe(doc, composition, first)
     for attribute in UNIT_ATTRIBUTES:
-        if getattr(first, f"isSet{attribute}")():
-            doc.set_model_attribute(
-                f"{attribute[0].lower()}{attribute[1:]}",
-                getattr(first, f"get{attribute}")(),
-            )
+        units = first.model_attribute(attribute)
+        if units is not None:
+            doc.set_model_attribute(attribute, units)
     return doc
 
 
@@ -405,7 +382,8 @@ def _reference(doc: sbml.CompDocument, definition: str, sid: str) -> sbml.SBaseR
 
 def _top_element(
     doc: sbml.CompDocument,
-    element: libsbml.SBase,
+    kind: str,
+    source: str,
     definition: str,
     sid: str,
     compartment: str | None,
@@ -422,27 +400,24 @@ def _top_element(
 
     Args:
         doc: the comp document, changed in place.
-        element: the element of the member the join takes the definition from.
+        kind: the kind of the element of the member the join takes the definition
+            from.
+        source: the id of that element.
         definition: the model definition of that member.
         sid: the id of the element of the top model.
         compartment: the compartment of the top model of a species.
     """
     metaid = f"join__{sid}"
-    if isinstance(element, (libsbml.Compartment, libsbml.Species, libsbml.Parameter)):
+    if kind in ("compartment", "species", "parameter"):
         # the copy gets its id as it is added: the id of the member may be taken
-        doc.copy_element(
-            element.getId(), source_model=definition, id=sid, meta_id=metaid
-        )
-        if isinstance(element, libsbml.Species):
+        doc.copy_element(source, source_model=definition, id=sid, meta_id=metaid)
+        if kind == "species":
             doc.set_attribute(sid, "compartment", compartment)
         return True
-    if isinstance(element, libsbml.Reaction):
-        doc.add_element("reaction", sid, attributes={"metaid": metaid})
-    elif isinstance(element, libsbml.FunctionDefinition):
-        doc.add_element("functionDefinition", sid, attributes={"metaid": metaid})
-    else:
-        raise TypeError(f"An element of {type(element).__name__} cannot be joined.")
-    return False
+    if kind in ("reaction", "functionDefinition"):
+        doc.add_element(kind, sid, attributes={"metaid": metaid})
+        return False
+    raise TypeError(f"An element of the kind '{kind}' cannot be joined.")
 
 
 def comp_document(plan: Plan) -> sbml.CompDocument:
@@ -467,11 +442,7 @@ def comp_document(plan: Plan) -> sbml.CompDocument:
 def _comp_document(plan: Plan) -> sbml.CompDocument:
     """Assemble the comp document of a resolved composition."""
     doc = _top_document(plan)
-    sources = {
-        instance: libsbml.writeSBMLToString(source)
-        for instance, source in plan.documents.items()
-    }
-    for source in sources.values():
+    for source in plan.documents.values():
         doc.copy_unit_definitions(source=source)
 
     definitions: dict[str, str] = {}
@@ -479,35 +450,33 @@ def _comp_document(plan: Plan) -> sbml.CompDocument:
         definition = f"{instance.id}__model"
         # the metaids of a model definition get a prefix, they are unique in the document
         doc.add_model_definition(
-            sources[instance.id], definition, meta_id_prefix=f"{instance.id}__"
+            plan.documents[instance.id], definition, meta_id_prefix=f"{instance.id}__"
         )
         # a joinable element without a metaid gets one, which the element of the
         # flat model keeps if it replaces a placeholder of the top model
         doc.add_meta_ids(
-            f"{instance.id}__meta_", kinds=sorted(JOINABLE_KINDS), model=definition
+            f"{instance.id}__meta_", kinds=sorted(JOINABLE), model=definition
         )
         doc.add_submodel(sbml.Submodel(plan.submodels[instance.id], definition))
         definitions[instance.id] = definition
 
-    kept_compartment = {
+    kept_compartment: dict[tuple[str, str | None], str] = {
         (i, sid): join.id for join in plan.joins for i, sid in join.members.items()
     }
-    ordered = sorted(
-        plan.joins,
-        key=lambda j: (
-            not isinstance(
-                elements(plan.documents[j.keep])[j.members[j.keep]], libsbml.Compartment
-            )
-        ),
-    )
+    index = {instance: elements(source) for instance, source in plan.documents.items()}
+    kinds = {join.id: index[join.keep][join.members[join.keep]] for join in plan.joins}
+    # the compartments first: a species of the top model names its compartment
+    ordered = sorted(plan.joins, key=lambda j: kinds[j.id] != "compartment")
     deletion = 0
     for join in ordered:
-        kept = elements(plan.documents[join.keep])[join.members[join.keep]]
+        kept = join.members[join.keep]
         compartment = None
-        if isinstance(kept, libsbml.Species):
-            compartment = kept_compartment[join.keep, kept.getCompartment()]
+        if kinds[join.id] == "species":
+            compartment = kept_compartment[
+                join.keep, plan.documents[join.keep].attribute(kept, "compartment")
+            ]
         is_definition = _top_element(
-            doc, kept, definitions[join.keep], join.id, compartment
+            doc, kinds[join.id], kept, definitions[join.keep], join.id, compartment
         )
         if not is_definition:
             doc.set_replaced_by(
@@ -565,14 +534,14 @@ def _problems(comp: sbml.CompDocument) -> list[str]:
     ]
 
 
-def flatten(comp: sbml.CompDocument, instances: list[str]) -> libsbml.SBMLDocument:
+def flatten(comp: sbml.CompDocument, instances: list[str]) -> sbml.CompDocument:
     """Flatten a comp document and give its elements the ids of the submodels back.
 
     The flattening is the one of sbmlsim-core, which gives the ids of the elements
     of a submodel the prefix `<submodel>__`. `CompDocument.remove_id_prefix` removes
     the prefixes from the ids, the unit definitions and the metaids with their
-    references. The flat model has no package `comp` and is read by libsbml core,
-    whose reading nests the sums and products of a math anew (`_keep_math`).
+    references. The flat model has no package `comp` and the math of the members as
+    it is.
 
     Args:
         comp: the comp document.
@@ -610,41 +579,4 @@ def flatten(comp: sbml.CompDocument, instances: list[str]) -> libsbml.SBMLDocume
                 )
             ]
         ) from err
-    document = libsbml.readSBMLFromString(flat.to_xml())
-    _keep_math(document.getModel())
-    return document
-
-
-def _nary(node: libsbml.ASTNode) -> None:
-    """Make the sums and products of a math n-ary again, in place.
-
-    libsbml reads `a * b * (c * d)` as the binary tree `((a * b) * (c * d))` and
-    writes a nested sum or product as a single one, `a * b * c * d`, which is
-    evaluated in another order. The left operand of a sum or a product which is one
-    itself is the part libsbml nested: its operands are lifted, so that the math is
-    written as it was read.
-    """
-    for k in range(node.getNumChildren()):
-        _nary(node.getChild(k))
-    if node.getType() not in (libsbml.AST_PLUS, libsbml.AST_TIMES):
-        return
-    left = node.getChild(0)
-    if left is None or left.getType() != node.getType():
-        return
-    operands = [left.getChild(k).deepCopy() for k in range(left.getNumChildren())]
-    node.removeChild(0, True)
-    for k, operand in enumerate(operands):
-        node.insertChild(k, operand)
-
-
-def _keep_math(model: libsbml.Model) -> None:
-    """Keep the nested sums and products of the math of a model libsbml has read.
-
-    This repairs the reading of libsbml core, not the flattening: the flattened
-    text has the math of the members as it is.
-    """
-    for element in model.getListOfAllElements():
-        if isinstance(element, MATH) and element.isSetMath():
-            math = element.getMath().deepCopy()
-            _nary(math)
-            element.setMath(math)
+    return flat

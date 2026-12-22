@@ -8,10 +8,10 @@ instances of a block with different reaction ids do not collide. The units are t
 of the cell models: mmole, litre and min.
 """
 
+import re
 from collections.abc import Iterable
 from textwrap import dedent
 
-import libsbml
 from pkpdsim.templates import creators, terms_of_use
 from sbmlutils.factory import (
     AssignmentRule,
@@ -25,6 +25,9 @@ from sbmlutils.metadata import SBO
 
 from voxstrata_models.common import templates
 from voxstrata_models.common.templates import U
+from voxstrata_models.compose.format import ID_PATTERN
+
+_ID = re.compile(ID_PATTERN)
 
 
 def _check_ids(**ids: str) -> None:
@@ -34,7 +37,7 @@ def _check_ids(**ids: str) -> None:
         ValueError: for an argument which is no SBML id, or a repeated id.
     """
     for name, sid in ids.items():
-        if not isinstance(sid, str) or not libsbml.SyntaxChecker.isValidSBMLSId(sid):
+        if not isinstance(sid, str) or not _ID.fullmatch(sid):
             raise ValueError(f"The argument '{name}' is no SBML id: {sid!r}.")
     values = list(ids.values())
     if len(set(values)) != len(values):
