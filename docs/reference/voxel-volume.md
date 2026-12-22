@@ -41,7 +41,7 @@ phase volumes. `J_growth_sensitive`, `J_growth_resistant`,
 transfer rates in L/min. Fraction derivatives retain their per-minute units.
 
 ```python
-from voxstrata_models.hcc import run_timecourse
+from voxstrata_models.liver.hcc import run_timecourse
 
 small = run_timecourse(4e-6, voxel_liters=1e-9)
 large = run_timecourse(4e-6, voxel_liters=8e-9)

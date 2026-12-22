@@ -8,4 +8,3 @@
 
 # Preserve the formatting of migrated generated artifacts and license texts.
 src/voxstrata_models/**/models/output/** -whitespace
-src/voxstrata_models/deprecated/**/output/** -whitespace

@@ -16,8 +16,8 @@ from voxstrata_models.compose import (
 )
 from voxstrata_models.compose.format import SCHEMA
 
-TPM = Path(__file__).parents[2] / "src" / "voxstrata_models"
-DROPLETS_SPT = TPM / "fat" / "models" / "droplets_spt_liver.composition.json"
+FIXTURES = Path(__file__).parents[1] / "data" / "compose"
+DROPLETS_SPT = FIXTURES / "fat" / "models" / "droplets_spt_liver.composition.json"
 
 
 def spt(*fields: Field) -> Composition:

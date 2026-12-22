@@ -3,7 +3,7 @@
 A PBPK model of pkdb_models has a liver with the metabolism and the
 transporters of its substances. `voxstrata_models.pkdb` imports every liver
 as a metabolism model of the tissue. The imported models are tracked in
-`src/voxstrata_models/pkdb/models` and are models of the
+`src/voxstrata_models/liver/pkpd` and are models of the
 [composition library](model-composition.md), `pkdb.<model>_liver`: the editor
 lists them under metabolism, with their information and equations.
 

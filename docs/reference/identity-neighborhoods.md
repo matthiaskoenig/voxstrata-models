@@ -71,7 +71,7 @@ solver states.
 For a well-mixed run at 4 nM, select a cohort by intersecting attributes.
 
 ```python
-from voxstrata_models.hcc import COMPOSITION, run_timecourse
+from voxstrata_models.liver.hcc import COMPOSITION, run_timecourse
 
 trace = run_timecourse(4e-6, days=1, steps=1)  # mM
 state = COMPOSITION.evaluate(trace.to_dict("list"))

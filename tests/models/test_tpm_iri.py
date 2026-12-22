@@ -9,14 +9,11 @@ import numpy as np
 import pytest
 
 from voxstrata_models.common import simulation
-from voxstrata_models.fat import MODEL_BASE_PATH as FAT_MODEL_BASE_PATH
-from voxstrata_models.iri import MODEL_BASE_PATH
-from voxstrata_models.iri.simulations import simulate_model
+from voxstrata_models.liver.iri import MODEL_BASE_PATH
+from voxstrata_models.liver.iri.simulations import simulate_model
 
 IRI_LIVER = MODEL_BASE_PATH / "iri_liver.xml"
 IRI_PERFUSION = MODEL_BASE_PATH / "iri_perfusion.xml"
-DROPLETS_IRI_LIVER = FAT_MODEL_BASE_PATH / "droplets_iri_liver.xml"
-DROPLETS_SPT_LIVER = FAT_MODEL_BASE_PATH / "droplets_spt_liver.xml"
 # T above its threshold of 5 mM, S_ext in the plasma volume Vext
 SPT_NECROSIS = {"Vext": 0.02, "Vcell": 0.08, "[S_ext]": 50.0, "[T]": 6.0}
 TOLERANCES = {
@@ -55,12 +52,16 @@ def load_necrotic(
 
 @pytest.mark.parametrize("tolerances", TOLERANCES)
 @pytest.mark.parametrize(
-    "path", [IRI_LIVER, IRI_PERFUSION, DROPLETS_IRI_LIVER, DROPLETS_SPT_LIVER]
+    "name", ["iri_liver", "iri_perfusion", "droplets_iri_liver", "droplets_spt_liver"]
 )
-def test_iri_runs_with_a_reset_in_every_step(path: Path, tolerances: str) -> None:
+def test_iri_runs_with_a_reset_in_every_step(
+    name: str, tolerances: str, composed_models: dict[str, Path]
+) -> None:
     """A coupling starts the integrator again in every step, also through the necrosis."""
     r = load_necrotic(
-        path, tolerances, SPT_NECROSIS if path == DROPLETS_SPT_LIVER else None
+        composed_models.get(name, MODEL_BASE_PATH / f"{name}.xml"),
+        tolerances,
+        SPT_NECROSIS if name == "droplets_spt_liver" else None,
     )
     dt = 0.5
     for k in range(int(240 / dt)):

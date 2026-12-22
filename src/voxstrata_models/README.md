@@ -1,7 +1,7 @@
 # Tissue and perfusion models (TPM)
 
-The cell models which are coupled to perfusion and tissue mechanics. Whole-body and
-zonated models are in `deprecated`, what the cell models share is in `common`.
+The `liver` package contains cell models for perfusion and tissue mechanics.
+The `common` package provides shared model and simulation code.
 
 ## Simulating a point
 
@@ -63,10 +63,9 @@ two models means the same thing, and a composition joins it once.
 - Coupling with the fat model: compose the model with `fat.droplets_liver` and join
   its `Vli` onto `Vcell` of the droplets, so that its species move onto
   `Vcell` and their concentrations do not depend on the liver fat, see
-  `fat/README.md` (`droplets_iri_liver.composition.json`,
-  `droplets_spt_liver.composition.json`).
+  `liver/fat/README.md` and the test fixtures under `tests/data/compose/fat/`.
 - Adaptors and blocks: a flux or rule between two specific composed models is an
   adaptor of the package, whose placeholders the composition joins with the elements
-  of the other models (`fat.models.adaptor_beta_oxidation`,
-  `hcc_ged.models.adaptor_identity_transport`); a generic coupling is a block of
+  of the other models (`liver.fat.models.adaptor_beta_oxidation`,
+  `liver.hcc_vascular.models.adaptor_identity_transport`); a generic coupling is a block of
   `compose.blocks`, parametrized by the ids it joins.

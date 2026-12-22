@@ -8,17 +8,17 @@ import numpy as np
 import pytest
 from numpy.typing import ArrayLike
 
-from voxstrata_models.hcc import (
-    COMPOSITION,
-    COMPOSITION_PATH,
-    MODEL_PATH,
-    run_timecourse,
-)
 from voxstrata_models.identities import (
     CompositionDefinition,
     Identity,
     LabelPosterior,
     VolumePool,
+)
+from voxstrata_models.liver.hcc import (
+    COMPOSITION,
+    COMPOSITION_PATH,
+    MODEL_PATH,
+    run_timecourse,
 )
 from voxstrata_models.phases import PhaseDefinition
 

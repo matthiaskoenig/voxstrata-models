@@ -40,7 +40,7 @@ dev = [
 docs = ["zensical>=0.1.6"]
 
 [tool.hatch.build]
-# Keep the local outputs ignored by the model packages out of distributions.
+# Keep the local outputs ignored by Git out of distributions.
 exclude = [
     "**/__pycache__/**",
     "**/*.pyc",
@@ -56,16 +56,12 @@ exclude = [
 [tool.hatch.build.targets.wheel]
 packages = ["src/voxstrata_models"]
 
-# Preserve the archived results that were tracked in the migrated model tree.
+# Preserve the tumor growth figure linked from the model README.
 [tool.hatch.build.targets.wheel.force-include]
-"src/voxstrata_models/icg/results/body_coupled_model.png" = "voxstrata_models/icg/results/body_coupled_model.png"
-"src/voxstrata_models/icg/results/body_debug.tsv" = "voxstrata_models/icg/results/body_debug.tsv"
-"src/voxstrata_models/tumor_growth/results/tumor_growth_equation.svg" = "voxstrata_models/tumor_growth/results/tumor_growth_equation.svg"
+"src/voxstrata_models/liver/tumor_growth/results/tumor_growth_equation.svg" = "voxstrata_models/liver/tumor_growth/results/tumor_growth_equation.svg"
 
 [tool.hatch.build.targets.sdist.force-include]
-"src/voxstrata_models/icg/results/body_coupled_model.png" = "src/voxstrata_models/icg/results/body_coupled_model.png"
-"src/voxstrata_models/icg/results/body_debug.tsv" = "src/voxstrata_models/icg/results/body_debug.tsv"
-"src/voxstrata_models/tumor_growth/results/tumor_growth_equation.svg" = "src/voxstrata_models/tumor_growth/results/tumor_growth_equation.svg"
+"src/voxstrata_models/liver/tumor_growth/results/tumor_growth_equation.svg" = "src/voxstrata_models/liver/tumor_growth/results/tumor_growth_equation.svg"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

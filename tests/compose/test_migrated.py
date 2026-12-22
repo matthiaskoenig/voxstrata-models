@@ -25,12 +25,14 @@ CASES = [
 
 
 @pytest.mark.parametrize(("model", "scenario"), CASES)
-def test_composed_model_reproduces_hand_built(model: str, scenario: str) -> None:
-    """The tracked model of a composition reproduces the recorded trajectories."""
+def test_composed_model_reproduces_hand_built(
+    model: str, scenario: str, composed_models: dict[str, Path]
+) -> None:
+    """The rebuilt composition reproduces the recorded trajectories."""
     spec = SCENARIOS[model]
     case = spec["scenarios"][scenario]
     expected = pd.read_csv(DATA / f"{model}__{scenario}.tsv", sep="\t")
-    cell = load_model(ROOT / spec["sbml"])
+    cell = load_model(composed_models[model])
     cell.reset(case.get("reset") or None)
     actual = cell.simulate(0, case["end"], case["steps"], selections=spec["selections"])
     # The trajectories were recorded at the absolute tolerance of the integrator,

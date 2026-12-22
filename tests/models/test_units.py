@@ -8,7 +8,7 @@ import pint
 import pytest
 from sbmlutils.factory import Unit, UnitDefinition
 
-TPM = Path(__file__).parents[2] / "src" / "voxstrata_models"
+TPM = Path(__file__).parents[2] / "src" / "voxstrata_models" / "liver"
 SBML_PATHS = sorted(TPM.glob("*/models/output/**/*.xml"))
 
 #: the SBML unit kinds which pint names otherwise

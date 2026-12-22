@@ -10,11 +10,11 @@ import pandas as pd
 import pytest
 
 from voxstrata_models import reports
-from voxstrata_models.gdeobdtpa.simulations.pulse import run_pulse
+from voxstrata_models.liver.gdeobdtpa.simulations.pulse import run_pulse
 
 
 def test_reports_cover_packaged_models(tmp_path: Path) -> None:
-    families = {p.parents[1] for p in reports.PACKAGE.glob("*/models/factory.py")}
+    families = {p.parents[1] for p in reports.PACKAGE.glob("liver/*/models/factory.py")}
     assert {family.name for family in families} == set(reports.FAMILIES)
     sources = {
         Path(family.name) / p.name: p.read_bytes()

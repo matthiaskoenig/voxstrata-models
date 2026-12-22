@@ -22,7 +22,7 @@ fields. A closed point has no intestinal drainage.
 Run a 30-minute pulse starting at 0.1 mM in plasma.
 
 ```bash
-uv run python -m voxstrata_models.gdeobdtpa.simulations.pulse
+uv run python -m voxstrata_models.liver.gdeobdtpa.simulations.pulse
 ```
 
 Sum the three amounts at each time. The total should stay constant even
@@ -32,13 +32,13 @@ experiment and check that no new tracer enters bile.
 ## Reproduce the report
 
 [Open the report and SBML](../reports/gdeobdtpa/index.md) or rebuild from
-the [model source](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/gdeobdtpa) after [installation](../installation.md).
+the [model source](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/liver/gdeobdtpa) after [installation](../installation.md).
 
 ```bash
-uv run python -m voxstrata_models.gdeobdtpa.models.factory
+uv run python -m voxstrata_models.liver.gdeobdtpa.models.factory
 uv run python -m voxstrata_models.reports --models gdeobdtpa --output-dir build/reports
 ```
 
-See the [model files and equations](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/gdeobdtpa/models/output),
-[documentation license](https://github.com/matthiaskoenig/voxstrata-models/blob/main/src/voxstrata_models/gdeobdtpa/models/output/cc-by-sa-4.0.txt)
+See the [model files and equations](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/liver/gdeobdtpa/models/output),
+[documentation license](https://github.com/matthiaskoenig/voxstrata-models/blob/main/src/voxstrata_models/liver/gdeobdtpa/models/output/cc-by-sa-4.0.txt)
 and [provenance](../development.md#provenance-and-reuse).

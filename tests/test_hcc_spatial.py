@@ -11,7 +11,7 @@ import pandas as pd
 import pytest
 from numpy.typing import NDArray
 
-from voxstrata_models.hcc import COMPOSITION_PATH, MODEL_PATH, HCCParameters
+from voxstrata_models.liver.hcc import COMPOSITION_PATH, MODEL_PATH, HCCParameters
 from voxstrata_models.studies.hcc_lenvatinib import (
     DAY,
     DEFAULT_BATHS,

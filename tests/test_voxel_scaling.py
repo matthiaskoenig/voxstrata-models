@@ -10,7 +10,7 @@ from voxstrata_models.common.simulation import load_model
 
 MODELS = {
     path.stem: path
-    for path in (Path(__file__).parents[1] / "src/voxstrata_models").glob(
+    for path in (Path(__file__).parents[1] / "src/voxstrata_models/liver").glob(
         "*/models/output/**/*.xml"
     )
 }
@@ -24,10 +24,12 @@ MODELS = {
 BILE_INSIDE_THE_TISSUE = frozenset({"hcc_ged"})
 
 
-@pytest.mark.parametrize("name", sorted(MODELS))
-def test_voxel_scaling(name: str) -> None:
+@pytest.mark.parametrize(
+    "name", [*sorted(MODELS), "droplets_iri_liver", "droplets_spt_liver", "hcc_ged"]
+)
+def test_voxel_scaling(name: str, composed_models: dict[str, Path]) -> None:
     """Changing size scales amounts and rates but preserves composition over time."""
-    path = MODELS[name]
+    path = MODELS[name] if name in MODELS else composed_models[name]
     document = libsbml.readSBMLFromFile(str(path))
     model = document.getModel()
     voxel = model.getCompartment("Vvoxel")

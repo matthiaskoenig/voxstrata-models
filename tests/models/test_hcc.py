@@ -7,8 +7,8 @@ import libsbml
 import numpy as np
 import pytest
 
-from voxstrata_models.hcc import MODEL_PATH, HCCParameters, run_timecourse
-from voxstrata_models.hcc.parameters import TRANSFERS
+from voxstrata_models.liver.hcc import MODEL_PATH, HCCParameters, run_timecourse
+from voxstrata_models.liver.hcc.parameters import TRANSFERS
 
 P = HCCParameters()
 PHASES = ["f_sensitive", "f_resistant", "f_dead", "f_liver"]

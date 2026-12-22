@@ -2,12 +2,13 @@
 
 A composition combines library models into one SBML model through the SBML
 `comp` package, maps the compartments of that model onto the phases of a
-voxel and declares the fields which set its inputs. It is a JSON file next to the factory that builds it:
-`fat/models/droplets_iri_liver.composition.json`,
-`fat/models/droplets_spt_liver.composition.json` and
-`hcc_ged/models/hcc_ged.composition.json` are the combined models of the
-package. The models are abstract examples: the mechanism does not depend on
-their biology.
+voxel and declares the fields which set its inputs. The package provides the individual models and
+adaptors. The test suite builds three compositions from JSON fixtures under
+`tests/data/compose/` and compares their simulations with reference data.
+
+- `fat/models/droplets_iri_liver.composition.json`
+- `fat/models/droplets_spt_liver.composition.json`
+- `hcc_ged/models/hcc_ged.composition.json`
 
 `voxstrata_models.compose` builds a composition in four steps:
 
@@ -282,16 +283,15 @@ any of them.
 
 ## Building
 
-The factories of `fat` and `hcc_ged` build their compositions and write the
-flat models, which are tracked as before. The command line builds any
-composition:
+Use the command line to validate a composition and build its flat SBML
+model in an output directory of your choice.
 
 ```bash
 uv run python -m voxstrata_models.compose library
 uv run python -m voxstrata_models.compose inventory iri.iri_liver
 uv run python -m voxstrata_models.compose equations spt.spt_liver
-uv run python -m voxstrata_models.compose validate src/voxstrata_models/fat/models/droplets_spt_liver.composition.json
-uv run python -m voxstrata_models.compose build src/voxstrata_models/fat/models/droplets_spt_liver.composition.json -o out --comp
+uv run python -m voxstrata_models.compose validate tests/data/compose/fat/models/droplets_spt_liver.composition.json
+uv run python -m voxstrata_models.compose build tests/data/compose/fat/models/droplets_spt_liver.composition.json -o out --comp
 ```
 
 `--comp` also writes the comp document `<id>_comp.xml`, the hierarchical
@@ -305,7 +305,7 @@ from pathlib import Path
 
 from voxstrata_models.compose import build, load, write
 
-path = Path("src/voxstrata_models/fat/models/droplets_spt_liver.composition.json")
+path = Path("tests/data/compose/fat/models/droplets_spt_liver.composition.json")
 built = build(load(path), path.parent)
 assert not built.errors, built.errors
 write(built, Path("out"), comp=True)
@@ -386,11 +386,14 @@ redo it, and the history menu next to them lists the actions and goes back or
 forward to any of them. Moving a node is an action too. Switching the
 workspace is none, and undo keeps the workspace. Ctrl+S saves.
 
-Build the editor once, then serve it with the compositions of the package:
+To try the editor with the test compositions, copy them into a local
+workspace. Edits there leave the reference fixtures unchanged.
 
 ```bash
 cd editor && npm ci && npm run build && cd ..
-uv run python -m voxstrata_models.compose serve
+mkdir -p build/compositions
+cp -R tests/data/compose/fat tests/data/compose/hcc_ged build/compositions/
+uv run python -m voxstrata_models.compose serve --root build/compositions
 ```
 
 Open `http://127.0.0.1:8765/`; `?path=<composition>` opens a composition.

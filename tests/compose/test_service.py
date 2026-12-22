@@ -22,11 +22,14 @@ from voxstrata_models.compose.service import (
     Service,
 )
 
-TPM = Path(__file__).parents[2] / "src" / "voxstrata_models"
+ROOT = Path(__file__).parents[2]
+FIXTURES = ROOT / "tests" / "data" / "compose"
 SCHEMA = json.loads(
-    (TPM / "data" / "model_composition.schema.json").read_text(encoding="utf-8")
+    (
+        ROOT / "src" / "voxstrata_models" / "data" / "model_composition.schema.json"
+    ).read_text(encoding="utf-8")
 )
-COMPOSITIONS = sorted(TPM.glob("*/models/*.composition.json"))
+COMPOSITIONS = sorted(FIXTURES.glob("*/models/*.composition.json"))
 SPT = "fat/models/droplets_spt_liver.composition.json"
 
 
@@ -36,9 +39,9 @@ def root(tmp_path: Path) -> Path:
     for package in ("fat", "hcc_ged"):
         target = tmp_path / package / "models"
         target.mkdir(parents=True)
-        for path in (TPM / package / "models").glob("*.composition.json"):
+        for path in (FIXTURES / package / "models").glob("*.composition.json"):
             shutil.copy(path, target)
-    shutil.copy(TPM / "hcc_ged" / "composition.json", tmp_path / "hcc_ged")
+    shutil.copy(FIXTURES / "hcc_ged" / "composition.json", tmp_path / "hcc_ged")
     return tmp_path
 
 
@@ -53,13 +56,13 @@ def call(service: Service, method: str, **params: object) -> dict[str, Any]:
 
 @pytest.mark.parametrize("path", COMPOSITIONS, ids=lambda p: p.stem)
 def test_schema_accepts_the_compositions(path: Path) -> None:
-    """The JSON Schema of the format accepts the package compositions."""
+    """The JSON Schema of the format accepts the test compositions."""
     jsonschema.validate(json.loads(path.read_text(encoding="utf-8")), SCHEMA)
 
 
 def test_schema_and_python_reject_unknown_fields() -> None:
     """The schema and Python both reject an unknown field."""
-    data = json.loads((TPM / SPT).read_text(encoding="utf-8")) | {"extra": 1}
+    data = json.loads((FIXTURES / SPT).read_text(encoding="utf-8")) | {"extra": 1}
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate(data, SCHEMA)
     with pytest.raises(CompositionError, match="extra"):
@@ -323,7 +326,7 @@ def test_cli_validates_and_builds(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """The command line validates and builds a composition."""
-    path = TPM / SPT
+    path = FIXTURES / SPT
     assert main(["validate", str(path)]) == 0
     assert main(["build", str(path), "-o", str(tmp_path), "--comp"]) == 0
     assert (tmp_path / "droplets_spt_liver.xml").is_file()

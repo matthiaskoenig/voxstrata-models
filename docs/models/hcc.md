@@ -9,7 +9,7 @@ can be replaced for later sensitivity analysis and other treatments.
 Use the [individual report](../reports/hcc/index.md) for a well-mixed reference run,
 or the [30 × 30 × 30 spatial study](../studies/hcc-lenvatinib.md) for diffusive
 drug delivery from a constant bath. The
-[model source](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/hcc)
+[model source](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/liver/hcc)
 documents the fitted parameters, provenance and SBML equations.
 
 The second [pressure-driven convection study](../studies/hcc-convection.md)
@@ -95,7 +95,7 @@ Python API, uncertainty handling and spatial coupling contract.
 ## Configuring a point simulation
 
 ```python
-from voxstrata_models.hcc import HCCParameters, run_timecourse
+from voxstrata_models.liver.hcc import HCCParameters, run_timecourse
 
 parameters = HCCParameters(f_tumor_initial=0.2)
 frame = run_timecourse(4e-6, parameters, voxel_liters=1e-9, days=168, steps=168)

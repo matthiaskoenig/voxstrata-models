@@ -8,7 +8,7 @@ archive with the model and license texts. Review the changes to tracked
 files when changing a model.
 
 ```bash
-uv run python -m voxstrata_models.spt.models.factory
+uv run python -m voxstrata_models.liver.spt.models.factory
 uv run pytest -q -x
 uv run ruff check .
 uv run ruff format --check .
@@ -60,9 +60,7 @@ also publish the site to GitHub Pages.
 
 The original six families came from the
 [TPM collection](https://github.com/matthiaskoenig/pkdb_models/tree/750fbe733f/pkdb_models/tpm)
-at revision `750fbe733f`. Imports now use `voxstrata_models`.
-The [legacy models](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/deprecated)
-preserve whole-body and zonated examples outside the active test suite.
+at revision `750fbe733f`. Import liver models from `voxstrata_models.liver`.
 
 Python code uses the [MIT license](https://github.com/matthiaskoenig/voxstrata-models/blob/main/LICENSE).
 For scientific reuse, check each model's metadata, citations and the

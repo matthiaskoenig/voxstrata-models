@@ -8,9 +8,13 @@ import numpy as np
 import pytest
 
 from voxstrata_models.common.simulation import load_model
-from voxstrata_models.hcc_exclusive import STATES
-from voxstrata_models.hcc_vascular import COMPOSITION_PATH, MODEL_PATH, VOXEL_PHASES
 from voxstrata_models.identities import CompositionDefinition
+from voxstrata_models.liver.hcc_exclusive import STATES
+from voxstrata_models.liver.hcc_vascular import (
+    COMPOSITION_PATH,
+    MODEL_PATH,
+    VOXEL_PHASES,
+)
 from voxstrata_models.studies.hcc_vascular import VascularStudy, generate
 
 

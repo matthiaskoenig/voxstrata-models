@@ -14,14 +14,14 @@ import pandas as pd
 from numpy.typing import NDArray
 from sbmlsim.plot.chart import Chart, ChartAxis
 
-from voxstrata_models.hcc import (
+from voxstrata_models.identities import CompositionDefinition
+from voxstrata_models.liver.hcc import (
     COMPOSITION,
     COMPOSITION_PATH,
     MODEL_PATH,
     HCCParameters,
 )
-from voxstrata_models.hcc.parameters import TISSUE_PHASES
-from voxstrata_models.identities import CompositionDefinition
+from voxstrata_models.liver.hcc.parameters import TISSUE_PHASES
 
 DAY = 86400
 MM_TO_NM = 1e6

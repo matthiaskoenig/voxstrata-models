@@ -14,7 +14,7 @@ import pytest
 
 from voxstrata_models.common import simulation
 
-TPM = Path(__file__).parents[2] / "src" / "voxstrata_models"
+TPM = Path(__file__).parents[2] / "src" / "voxstrata_models" / "liver"
 INDEPENDENT: dict[str, Path] = {
     "apap": TPM / "acetaminophen/models/output/apap_liver_minimal_11.xml",
     "droplets": TPM / "fat/models/output/droplets_liver.xml",
@@ -200,7 +200,7 @@ def test_tumor_growth_same_course() -> None:
 
 def test_conventions_are_recorded() -> None:
     """The README of the package records the conventions for new cell models."""
-    text = (TPM / "README.md").read_text(encoding="utf-8")
+    text = (TPM.parent / "README.md").read_text(encoding="utf-8")
     for token in ("Vcell", "necrosis", "_Vmax", "mmole"):
         assert re.search(re.escape(token), text), token
 

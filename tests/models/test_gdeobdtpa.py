@@ -5,8 +5,8 @@ import numpy as np
 import pytest
 
 from voxstrata_models.common.simulation import load_model
-from voxstrata_models.gdeobdtpa import MODEL_PATH
-from voxstrata_models.gdeobdtpa.simulations.pulse import run_pulse
+from voxstrata_models.liver.gdeobdtpa import MODEL_PATH
+from voxstrata_models.liver.gdeobdtpa.simulations.pulse import run_pulse
 
 AMOUNTS = ["ged_ext", "ged", "ged_bi"]
 CONCENTRATIONS = ["[ged_ext]", "[ged]", "[ged_bi]"]

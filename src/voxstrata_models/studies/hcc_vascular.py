@@ -7,8 +7,8 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from voxstrata_models.hcc import HCCParameters
-from voxstrata_models.hcc_vascular import COMPOSITION_PATH, MODEL_PATH
+from voxstrata_models.liver.hcc import HCCParameters
+from voxstrata_models.liver.hcc_vascular import COMPOSITION_PATH, MODEL_PATH
 from voxstrata_models.studies.hcc_lenvatinib import DAY, MM_TO_NM, write_json
 from voxstrata_models.studies.hcc_pk import DailyPK
 

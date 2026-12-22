@@ -15,10 +15,10 @@ tracked SBML files directly without rebuilding them.
 ## Run a liver cell
 
 ```bash
-uv run python -m voxstrata_models.spt.simulations.spt_liver_core
+uv run python -m voxstrata_models.liver.spt.simulations.spt_liver_core
 ```
 
-Inspect the results in `src/voxstrata_models/spt/results/`. The
+Inspect the results in `src/voxstrata_models/liver/spt/results/`. The
 [SPT guide](models/spt.md) explains how the enzyme level affects conversion
 of substrate into products.
 

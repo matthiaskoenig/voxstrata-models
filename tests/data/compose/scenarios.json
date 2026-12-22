@@ -1,6 +1,5 @@
 {
   "droplets_iri_liver": {
-    "sbml": "src/voxstrata_models/fat/models/output/droplets_iri_liver.xml",
     "selections": ["ltx", "necrosis", "ffa", "tg", "tgd", "glc", "o2", "lac", "atp", "adp", "ros", "Vli", "Vfat", "f_o2", "f_adp", "necrosis_trigger"],
     "scenarios": {
       "default": {"end": 600, "steps": 60},
@@ -8,7 +7,6 @@
     }
   },
   "droplets_spt_liver": {
-    "sbml": "src/voxstrata_models/fat/models/output/droplets_spt_liver.xml",
     "selections": ["ltx", "necrosis", "ffa", "tg", "tgd", "S_ext", "S", "P", "T", "Vli", "Vfat", "necrosis_trigger"],
     "scenarios": {
       "default": {"end": 600, "steps": 60},
@@ -16,7 +14,6 @@
     }
   },
   "hcc_ged": {
-    "sbml": "src/voxstrata_models/hcc_ged/models/output/hcc_ged.xml",
     "selections": ["lvn_ext", "ged_ext", "ged", "ged_bi", "f_viable", "f_OATP1B1", "f_MRP2", "f_voxel_bile", "Vbi"],
     "scenarios": {
       "liver": {"end": 120, "steps": 60, "reset": {"ged_ext": 1.0}},

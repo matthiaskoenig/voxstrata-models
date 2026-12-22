@@ -1,14 +1,13 @@
 # TODO tissue and perfusion models
 
-Open issues of the cell models. A fixed item is deleted. The open issues of the whole-body and zonated
-models are in `deprecated/TODO.md`, the ones of the fat models also in `fat/TODO.md`.
+Open issues of the cell models. Delete fixed items. See also `liver/fat/TODO.md`.
 
 ## Shared
 
 - [ ] libsbml cannot infer the units of `uniform(...)`; the spt liver multiplies it by
   `1 dimensionless` (`1 dimensionless * uniform(...)` still fails). Keep the workaround or fix libsbml.
 - [ ] The tpm models are not isolated, unlike the models of `pkdb_models/models` and
-  `pkdb_models/misc`: they import `voxstrata_models.common` and `fat` imports `voxstrata_models.iri`.
+  `pkdb_models/misc`: they import `voxstrata_models.common` and `fat` imports `voxstrata_models.liver.iri`.
   Changes to shared code and coupled models must be validated against all model families.
 
 ## acetaminophen

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from voxstrata_models.hcc import MODEL_PATH
+from voxstrata_models.liver.hcc import MODEL_PATH
 from voxstrata_models.studies import benchmark_hcc
 from voxstrata_models.studies.benchmark_hcc import GRIDS, benchmark, measure, prepare
 from voxstrata_models.studies.hcc_lenvatinib import SCENE, VOXEL_PHASES, write_json

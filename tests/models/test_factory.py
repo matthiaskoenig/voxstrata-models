@@ -20,9 +20,9 @@ from pymetadata.omex import Omex
 from sbmlsim.licenses import License, license_text
 from sbmlutils.io.sbml import validate_sbml
 
-from voxstrata_models.spt.models import templates as spt_templates
+from voxstrata_models.liver.spt.models import templates as spt_templates
 
-PACKAGE_DIR = Path(__file__).parents[2] / "src" / "voxstrata_models"
+PACKAGE_DIR = Path(__file__).parents[2] / "src" / "voxstrata_models" / "liver"
 MODELS = sorted(
     path.parents[1].name for path in PACKAGE_DIR.glob("*/models/factory.py")
 )
@@ -48,7 +48,7 @@ MIT_COPYRIGHT = re.compile(
 
 def package_module(model: str) -> ModuleType:
     """Get the package of a model."""
-    return importlib.import_module(f"voxstrata_models.{model}")
+    return importlib.import_module(f"voxstrata_models.liver.{model}")
 
 
 def package_root(model: str) -> Path:

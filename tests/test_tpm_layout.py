@@ -8,18 +8,19 @@ import pytest
 from sbmlsim_core import sbml
 
 TPM = Path(__file__).parents[1] / "src" / "voxstrata_models"
-MODELS = sorted(path.parents[1].name for path in TPM.glob("*/models/factory.py"))
+LIVER = TPM / "liver"
+MODELS = sorted(path.parents[1].name for path in LIVER.glob("*/models/factory.py"))
 
 
 def test_tpm_models_exist() -> None:
     """Every supported tissue model family has a factory."""
+    assert not list(TPM.rglob("*.composition.json"))
     assert MODELS == [
         "acetaminophen",
         "fat",
         "gdeobdtpa",
         "hcc",
         "hcc_exclusive",
-        "hcc_ged",
         "hcc_vascular",
         "icg",
         "iri",
@@ -31,7 +32,7 @@ def test_tpm_models_exist() -> None:
 @pytest.mark.parametrize("model", MODELS)
 def test_tpm_models_are_cell_models(model: str) -> None:
     """No whole-body or zonated model and no composed model is in the output."""
-    paths = sorted((TPM / model / "models" / "output").rglob("*.xml"))
+    paths = sorted((LIVER / model / "models" / "output").rglob("*.xml"))
     assert paths
     for path in paths:
         assert "body" not in path.name, path.name
@@ -46,7 +47,7 @@ def test_tpm_models_are_cell_models(model: str) -> None:
     sorted(
         ".".join(path.relative_to(TPM.parent).with_suffix("").parts)
         for family in MODELS
-        for path in (TPM / family / "simulations").rglob("*.py")
+        for path in (LIVER / family / "simulations").rglob("*.py")
         if path.name != "__init__.py"
     ),
 )
@@ -56,7 +57,7 @@ def test_simulation_imports(module: str) -> None:
 
 
 def test_no_pkdb_models_imports() -> None:
-    """The package, including archived scripts, is independent of pkdb_models."""
+    """The package, including shared tools, is independent of pkdb_models."""
     for path in TPM.rglob("*.py"):
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         for node in ast.walk(tree):

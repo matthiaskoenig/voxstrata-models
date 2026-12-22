@@ -20,13 +20,13 @@ A run initialized at that limit should stay there.
 ## Reproduce the report
 
 [Open the report and SBML](../reports/tumor_growth/index.md) or rebuild from
-the [model source](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/tumor_growth) after [installation](../installation.md).
+the [model source](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/liver/tumor_growth) after [installation](../installation.md).
 
 ```bash
-uv run python -m voxstrata_models.tumor_growth.models.factory
+uv run python -m voxstrata_models.liver.tumor_growth.models.factory
 uv run python -m voxstrata_models.reports --models tumor_growth --output-dir build/reports
 ```
 
-See the [model files and equations](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/tumor_growth/models/output),
-[documentation license](https://github.com/matthiaskoenig/voxstrata-models/blob/main/src/voxstrata_models/tumor_growth/models/output/cc-by-sa-4.0.txt)
+See the [model files and equations](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/liver/tumor_growth/models/output),
+[documentation license](https://github.com/matthiaskoenig/voxstrata-models/blob/main/src/voxstrata_models/liver/tumor_growth/models/output/cc-by-sa-4.0.txt)
 and [provenance](../development.md#provenance-and-reuse).

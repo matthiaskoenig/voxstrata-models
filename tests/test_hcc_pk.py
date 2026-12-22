@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from voxstrata_models.hcc_vascular import MODEL_PATH
+from voxstrata_models.liver.hcc_vascular import MODEL_PATH
 from voxstrata_models.studies.hcc_pk import DailyPK
 from voxstrata_models.studies.hcc_roi import generate as generate_roi
 from voxstrata_models.studies.hcc_vascular import VascularStudy, generate

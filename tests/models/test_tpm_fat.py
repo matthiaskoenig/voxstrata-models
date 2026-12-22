@@ -10,11 +10,11 @@ import pandas as pd
 import pytest
 
 from voxstrata_models.common import simulation
-from voxstrata_models.fat import MODEL_BASE_PATH
-from voxstrata_models.fat.models.factory import create_fat_models
-from voxstrata_models.fat.models.model_fat import create_fat_model
-from voxstrata_models.iri import MODEL_BASE_PATH as IRI_MODEL_BASE_PATH
-from voxstrata_models.spt import MODEL_BASE_PATH as SPT_MODEL_BASE_PATH
+from voxstrata_models.liver.fat import MODEL_BASE_PATH
+from voxstrata_models.liver.fat.models.factory import create_fat_models
+from voxstrata_models.liver.fat.models.model_fat import create_fat_model
+from voxstrata_models.liver.iri import MODEL_BASE_PATH as IRI_MODEL_BASE_PATH
+from voxstrata_models.liver.spt import MODEL_BASE_PATH as SPT_MODEL_BASE_PATH
 
 MIN_PER_DAY = 24 * 60
 # the concentrations of the state of the droplet model (the proteins are amounts)
@@ -39,7 +39,7 @@ OVERLOAD_INSULIN = 8.3e-6
 UM3_PER_L = 1e15
 # the models which are created from the one definition
 FAT_MODELS = ("fat_liver", "fat_liver_fixed")
-DROPLET_MODELS = ("droplets_liver", "droplets_liver_fixed", "droplets_iri_liver")
+DROPLET_MODELS = ("droplets_liver", "droplets_liver_fixed")
 # a plasma volume which does not deplete in hours [l]
 PERFUSED_VOLUME = 1e6
 # the ids which every fat model has
@@ -176,9 +176,9 @@ def kill(r: simulation.CellModel) -> None:
     r.set_values({"necrosis": 1.0})
 
 
-def sbml_ids(name: str) -> set[str]:
+def sbml_ids(path: Path) -> set[str]:
     """Get the ids of the compartments, species, parameters and reactions of a model."""
-    document = libsbml.readSBMLFromFile(str(MODEL_BASE_PATH / f"{name}.xml"))
+    document = libsbml.readSBMLFromFile(str(path))
     model = document.getModel()
     return {
         element.getId()
@@ -194,7 +194,7 @@ def sbml_ids(name: str) -> set[str]:
 
 def test_fat_liver_has_no_droplets() -> None:
     """Without droplet classes there are no droplets and `Vfat` counts only `tg`."""
-    ids = sbml_ids("fat_liver")
+    ids = sbml_ids(MODEL_BASE_PATH / "fat_liver.xml")
     assert not ids & KEPT_DROPLET_IDS
     assert not {sid for sid in ids if sid.startswith(("TGLIP", "LIPOPH"))}
     r = load("fat_liver")
@@ -209,10 +209,9 @@ def test_create_fat_model_needs_known_classes() -> None:
 
 
 def test_all_files_created(tmp_path: Path) -> None:
-    """The factory creates the five models of the package."""
+    """The factory creates only the standalone models."""
     create_fat_models(tmp_path)
-    for name in (*FAT_MODELS, *DROPLET_MODELS):
-        assert (tmp_path / f"{name}.xml").exists(), name
+    assert {p.stem for p in tmp_path.glob("*.xml")} == set(FAT_MODELS + DROPLET_MODELS)
 
 
 @pytest.mark.parametrize("temperature", [37 + 273.15, 277.15])
@@ -249,12 +248,12 @@ def test_vldl_half_life() -> None:
     )
 
 
-@pytest.mark.parametrize("name", FAT_MODELS + DROPLET_MODELS)
-def test_kept_ids(name: str) -> None:
+@pytest.mark.parametrize("name", (*FAT_MODELS, *DROPLET_MODELS, "droplets_iri_liver"))
+def test_kept_ids(name: str, composed_models: dict[str, Path]) -> None:
     """The kept ids are in the models, the ids of the old `fat_liver` are gone."""
-    ids = sbml_ids(name)
+    ids = sbml_ids(composed_models.get(name, MODEL_BASE_PATH / f"{name}.xml"))
     assert ids >= KEPT_IDS
-    if name in DROPLET_MODELS:
+    if name.startswith("droplets_"):
         assert ids >= KEPT_DROPLET_IDS
     assert not ids & {
         "fat_fraction",
@@ -365,11 +364,11 @@ def test_stepwise_equals_single() -> None:
         assert stepwise.value(key) == pytest.approx(single.value(key), rel=1e-4), key
 
 
-def test_droplets_iri_is_on_the_cell_volume() -> None:
+def test_droplets_iri_is_on_the_cell_volume(composed_models: dict[str, Path]) -> None:
     """The merged model has the species of iri on `Vcell` and simulates."""
-    document = libsbml.readSBMLFromFile(str(MODEL_BASE_PATH / "droplets_iri_liver.xml"))
+    document = libsbml.readSBMLFromFile(str(composed_models["droplets_iri_liver"]))
     assert document.getModel().getSpecies("atp").getCompartment() == "Vcell"
-    r = load("droplets_iri_liver")
+    r = simulation.load_model(composed_models["droplets_iri_liver"])
     s = arrays(r.simulate(0, 60, 50, selections=["time", "Vli", "[atp]"]))
     assert s["Vli"][-1] > 0
 
@@ -627,9 +626,9 @@ def perfused(r: simulation.CellModel) -> None:
     simulation.set_values(r, {"Vext": PERFUSED_VOLUME, **plasma})
 
 
-def test_ischemia_stops_box() -> None:
+def test_ischemia_stops_box(composed_models: dict[str, Path]) -> None:
     """Without oxygen there is no beta-oxidation, half of it at the Km of oxygen."""
-    r = load("droplets_iri_liver")
+    r = simulation.load_model(composed_models["droplets_iri_liver"])
     assert r.value("f_o2") == pytest.approx(
         r.value("[o2]") / (r.value("[o2]") + r.value("BOX_Km_o2"))
     )
@@ -641,13 +640,13 @@ def test_ischemia_stops_box() -> None:
     assert r.value("BOX") == pytest.approx(0, abs=1e-12)
 
 
-def test_box_feeds_atp() -> None:
+def test_box_feeds_atp(composed_models: dict[str, Path]) -> None:
     """One palmitate gives 106 ATP and takes 23 O2, scaled by `BOXATP_f`.
 
     The factor is the phenomenological scale of the ATP of the ischemia-reperfusion
     model, which the physiological flux of the BOX exceeds.
     """
-    r = load("droplets_iri_liver")
+    r = simulation.load_model(composed_models["droplets_iri_liver"])
     assert 0 < r.value("BOXATP_f") < 1
     box = r.value("BOXATP_f") * r.value("BOX")
     assert r.value("BOXATP") == pytest.approx(box)
@@ -660,9 +659,9 @@ def test_box_feeds_atp() -> None:
     assert rates["o2"] - r.value("o2'") == pytest.approx(-23 * box)
 
 
-def test_box_needs_adp() -> None:
+def test_box_needs_adp(composed_models: dict[str, Path]) -> None:
     """Without ADP there is no beta-oxidation, half of it at the Km of ADP."""
-    r = load("droplets_iri_liver")
+    r = simulation.load_model(composed_models["droplets_iri_liver"])
     assert r.value("f_adp") == pytest.approx(
         r.value("[adp]") / (r.value("[adp]") + r.value("BOX_Km_adp"))
     )
@@ -684,9 +683,9 @@ def test_fat_models_have_no_adp_gate() -> None:
     assert r.value("BOX") == pytest.approx(box / 2)
 
 
-def test_adp_stays_positive_at_high_box() -> None:
+def test_adp_stays_positive_at_high_box(composed_models: dict[str, Path]) -> None:
     """At a high flux of the beta-oxidation ADP stays positive, OXPHOS forward."""
-    r = load("droplets_iri_liver")
+    r = simulation.load_model(composed_models["droplets_iri_liver"])
     perfused(r)
     # the ATP flux of a BOX_Vmax of 0.03 without the scale of the ATP of iri
     r.set_values({"BOXATP_f": 0.03 / r.value("BOX_Vmax")})
@@ -699,10 +698,12 @@ def test_adp_stays_positive_at_high_box() -> None:
 
 
 @pytest.mark.parametrize("insulin", [60e-9, 500e-9], ids=["60pM", "500pM"])
-def test_iri_baseline_atp_within_10_percent(insulin: float) -> None:
+def test_iri_baseline_atp_within_10_percent(
+    insulin: float, composed_models: dict[str, Path]
+) -> None:
     """With perfusion the ATP of the coupled model is the one of iri within 10%."""
     iri = simulation.load_model(IRI_MODEL_BASE_PATH / "iri_liver.xml")
-    coupled = load("droplets_iri_liver")
+    coupled = simulation.load_model(composed_models["droplets_iri_liver"])
     coupled.set_values({"[ins_ext]": insulin})
     for r in (iri, coupled):
         perfused(r)
@@ -775,13 +776,15 @@ def test_necrosis_is_latched(name: str) -> None:
     } == {}
 
 
-def test_droplets_iri_necrosis_has_both_triggers() -> None:
+def test_droplets_iri_necrosis_has_both_triggers(
+    composed_models: dict[str, Path],
+) -> None:
     """The cell of the coupled model dies from ATP depletion or from lipotoxicity."""
-    r = load("droplets_iri_liver")
+    r = simulation.load_model(composed_models["droplets_iri_liver"])
     assert r.value("necrosis_trigger") == 0
     r.set_values({"[atp]": 0.5 * r.value("necrosis_atp_threshold")})
     assert r.value("necrosis_trigger") == 1
-    r = load("droplets_iri_liver")
+    r = simulation.load_model(composed_models["droplets_iri_liver"])
     r.set_values({"ltx": 2 * r.value("ltx_threshold")})
     assert r.value("necrosis_trigger") == 1
 
@@ -1128,13 +1131,13 @@ def test_default_insulin_is_the_calibrated_state() -> None:
     assert r.value("necrosis") == 0
 
 
-def test_droplets_spt_merges_and_simulates() -> None:
+def test_droplets_spt_merges_and_simulates(composed_models: dict[str, Path]) -> None:
     """The merged model has the species of spt on `Vcell` and simulates."""
-    document = libsbml.readSBMLFromFile(str(MODEL_BASE_PATH / "droplets_spt_liver.xml"))
+    document = libsbml.readSBMLFromFile(str(composed_models["droplets_spt_liver"]))
     model = document.getModel()
     for sid in ("S", "P", "T", "protein"):
         assert model.getSpecies(sid).getCompartment() == "Vcell", sid
-    r = load("droplets_spt_liver")
+    r = simulation.load_model(composed_models["droplets_spt_liver"])
     for pattern in range(7):
         r.reset()
         r.set_values({"pattern": pattern})
@@ -1149,7 +1152,7 @@ def test_droplets_spt_merges_and_simulates() -> None:
         assert s["[P]"][-1] > s["[P]"][0], pattern
 
 
-def test_spt_species_on_the_cell_volume() -> None:
+def test_spt_species_on_the_cell_volume(composed_models: dict[str, Path]) -> None:
     """The concentrations of S, P and T do not depend on the liver fat.
 
     The volume of the cell of spt is `Vcell`, the fat changes `Vli` only.
@@ -1157,8 +1160,8 @@ def test_spt_species_on_the_cell_volume() -> None:
     selections = ["time", "[S]", "[P]", "[T]"]
     runs = []
     for fat in (0.0, 0.5):
-        r = load(
-            "droplets_spt_liver",
+        r = simulation.load_model(
+            composed_models["droplets_spt_liver"],
             absolute_tolerance=simulation.POINT_ABSOLUTE_TOLERANCE,
             relative_tolerance=simulation.POINT_RELATIVE_TOLERANCE,
         )
@@ -1168,8 +1171,8 @@ def test_spt_species_on_the_cell_volume() -> None:
         if fat:
             r.set_values({"[tg]": 50 * r.value("[tg]") + 1.0})
         runs.append(arrays(r.simulate(0, 120, 24, selections=selections)))
-    lean = load("droplets_spt_liver")
-    fatty = load("droplets_spt_liver")
+    lean = simulation.load_model(composed_models["droplets_spt_liver"])
+    fatty = simulation.load_model(composed_models["droplets_spt_liver"])
     fatty.set_values({"[tg]": 50 * fatty.value("[tg]") + 1.0})
     assert fatty.value("Vli") > 1.02 * lean.value("Vli")
     assert fatty.value("Vcell") == pytest.approx(lean.value("Vcell"))
@@ -1178,24 +1181,26 @@ def test_spt_species_on_the_cell_volume() -> None:
     assert runs[0]["[S]"][-1] != runs[0]["[S]"][0]
 
 
-def test_necrosis_triggers_of_spt_and_fat_combine() -> None:
+def test_necrosis_triggers_of_spt_and_fat_combine(
+    composed_models: dict[str, Path],
+) -> None:
     """The cell of the coupled model dies from T or from lipotoxicity."""
-    r = load("droplets_spt_liver")
+    r = simulation.load_model(composed_models["droplets_spt_liver"])
     assert r.value("necrosis_trigger") == 0
     r.set_values({"[T]": 2 * r.value("T_threshold")})
     assert r.value("necrosis_trigger") == 1
-    r = load("droplets_spt_liver")
+    r = simulation.load_model(composed_models["droplets_spt_liver"])
     r.set_values({"ltx": 2 * r.value("ltx_threshold")})
     assert r.value("necrosis_trigger") == 1
 
 
-def test_droplets_spt_vext_is_the_point_input() -> None:
+def test_droplets_spt_vext_is_the_point_input(composed_models: dict[str, Path]) -> None:
     """`Vext` of the merged model is the 0.1 l of the droplets, a point input.
 
     With `Vext` of the standalone `spt_liver`, 1.5 l, the course of `S_ext` is the
     one of `spt_liver` (before necrosis; the fat reactions do not touch S or P).
     """
-    merged = load("droplets_spt_liver")
+    merged = simulation.load_model(composed_models["droplets_spt_liver"])
     assert merged.value("Vext") == pytest.approx(0.1)
     alone = simulation.load_model(SPT_MODEL_BASE_PATH / "spt_liver.xml")
     assert alone.value("Vext") == pytest.approx(1.5)

@@ -23,13 +23,13 @@ them in `acetaminophen_model.omex`.
 ## Reproduce the report
 
 [Open the report and SBML](../reports/acetaminophen/index.md) or rebuild from
-the [model source](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/acetaminophen) after [installation](../installation.md).
+the [model source](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/liver/acetaminophen) after [installation](../installation.md).
 
 ```bash
-uv run python -m voxstrata_models.acetaminophen.models.factory
+uv run python -m voxstrata_models.liver.acetaminophen.models.factory
 uv run python -m voxstrata_models.reports --models acetaminophen --output-dir build/reports
 ```
 
-See the [model files](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/acetaminophen/models/output),
-[documentation license](https://github.com/matthiaskoenig/voxstrata-models/blob/main/src/voxstrata_models/acetaminophen/models/output/cc-by-sa-4.0.txt)
+See the [model files](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/liver/acetaminophen/models/output),
+[documentation license](https://github.com/matthiaskoenig/voxstrata-models/blob/main/src/voxstrata_models/liver/acetaminophen/models/output/cc-by-sa-4.0.txt)
 and [provenance](../development.md#provenance-and-reuse).

@@ -21,13 +21,13 @@ during recovery. Check necrosis separately from ATP recovery.
 ## Reproduce the report
 
 [Open the report and SBML](../reports/iri/index.md) or rebuild from
-the [model source](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/iri) after [installation](../installation.md).
+the [model source](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/liver/iri) after [installation](../installation.md).
 
 ```bash
-uv run python -m voxstrata_models.iri.models.factory
+uv run python -m voxstrata_models.liver.iri.models.factory
 uv run python -m voxstrata_models.reports --models iri --output-dir build/reports
 ```
 
-See the [model files and equations](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/iri/models/output),
-[documentation license](https://github.com/matthiaskoenig/voxstrata-models/blob/main/src/voxstrata_models/iri/models/output/cc-by-sa-4.0.txt)
+See the [model files and equations](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/liver/iri/models/output),
+[documentation license](https://github.com/matthiaskoenig/voxstrata-models/blob/main/src/voxstrata_models/liver/iri/models/output/cc-by-sa-4.0.txt)
 and [provenance](../development.md#provenance-and-reuse).

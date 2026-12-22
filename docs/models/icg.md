@@ -21,13 +21,13 @@ body exchange when accounting for the tracer.
 ## Reproduce the report
 
 [Open the report and SBML](../reports/icg/index.md) or rebuild from
-the [model source](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/icg) after [installation](../installation.md).
+the [model source](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/liver/icg) after [installation](../installation.md).
 
 ```bash
-uv run python -m voxstrata_models.icg.models.factory
+uv run python -m voxstrata_models.liver.icg.models.factory
 uv run python -m voxstrata_models.reports --models icg --output-dir build/reports
 ```
 
-See the [model files and equations](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/icg/models/output),
-[documentation license](https://github.com/matthiaskoenig/voxstrata-models/blob/main/src/voxstrata_models/icg/models/output/cc-by-sa-4.0.txt)
+See the [model files and equations](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/liver/icg/models/output),
+[documentation license](https://github.com/matthiaskoenig/voxstrata-models/blob/main/src/voxstrata_models/liver/icg/models/output/cc-by-sa-4.0.txt)
 and [provenance](../development.md#provenance-and-reuse).

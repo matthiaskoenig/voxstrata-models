@@ -33,8 +33,8 @@ from voxstrata_models.compose.comp import comp_document, flatten, plan
 from voxstrata_models.compose.format import SCHEMA
 from voxstrata_models.compose.library import instance_document
 
-TPM = Path(__file__).parents[2] / "src" / "voxstrata_models"
-COMPOSITIONS = sorted(TPM.glob("*/models/*.composition.json"))
+FIXTURES = Path(__file__).parents[1] / "data" / "compose"
+COMPOSITIONS = sorted(FIXTURES.glob("*/models/*.composition.json"))
 U = templates.U
 #: every volume of the library models, on no phase
 MAPPED = dict.fromkeys(
@@ -495,8 +495,8 @@ def test_unmapped_and_unknown_phases_are_errors() -> None:
 
 
 @pytest.mark.parametrize("path", COMPOSITIONS, ids=lambda p: p.stem)
-def test_package_composition_is_valid_comp(path: Path) -> None:
-    """The comp document of a package composition is valid and its phases are mapped."""
+def test_composition_is_valid_comp(path: Path) -> None:
+    """The comp document of a test composition is valid and its phases are mapped."""
     c = load(path)
     built = build(c, path.parent)
     assert not built.messages, built.messages

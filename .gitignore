@@ -14,3 +14,9 @@ build/
 /.cache/
 /docs/reports/
 node_modules/
+
+# Local model archives, simulation results and factory outputs
+/src/voxstrata_models/liver/**/*.omex
+/src/voxstrata_models/liver/**/results/
+/src/voxstrata_models/liver/acetaminophen/models/output/apap_liver_minimal_11.md
+/src/voxstrata_models/liver/spt/models/output/models/spt_liver_zonated__*

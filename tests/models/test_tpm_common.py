@@ -10,7 +10,6 @@ from pymetadata.omex import EntryFormat, Omex
 from sbmlsim.licenses import License
 from sbmlutils.factory import Event, Model, Parameter, create_model
 
-from voxstrata_models import iri, spt
 from voxstrata_models.common import annotations, cell, perfusion, simulation, templates
 from voxstrata_models.common.factory import (
     add_sbml,
@@ -19,8 +18,9 @@ from voxstrata_models.common.factory import (
     license_results,
     write_omex,
 )
-from voxstrata_models.iri.models.iri_liver import model_iri_liver
-from voxstrata_models.iri.simulations import simulate_model
+from voxstrata_models.liver import iri, spt
+from voxstrata_models.liver.iri.models.iri_liver import model_iri_liver
+from voxstrata_models.liver.iri.simulations import simulate_model
 
 
 def test_license_results_keys(tmp_path: Path) -> None:

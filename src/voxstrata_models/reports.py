@@ -18,9 +18,8 @@ import pandas as pd
 from sbmlsim.plot.chart import Chart, ChartAxis
 
 from voxstrata_models.common.simulation import load_model
-from voxstrata_models.hcc_exclusive import HAZARDS, VOXEL_PHASES
-from voxstrata_models.hcc_ged import VOXEL_PHASES as GED_PHASES
-from voxstrata_models.hcc_vascular import VOXEL_PHASES as VASCULAR_PHASES
+from voxstrata_models.liver.hcc_exclusive import HAZARDS, VOXEL_PHASES
+from voxstrata_models.liver.hcc_vascular import VOXEL_PHASES as VASCULAR_PHASES
 
 PACKAGE = Path(__file__).parent
 REPOSITORY = "https://github.com/matthiaskoenig/voxstrata-models"
@@ -149,19 +148,6 @@ FAMILIES["hcc_vascular"] = replace(
     "The host chooses applicable events. Clearance leaves interstitial fluid and preserves perfused blood volume. "
     "The transferred thyroid cancer kinetics are illustrative for HCC.",
 )
-FAMILIES["hcc_ged"] = replace(
-    FAMILIES["gdeobdtpa"],
-    title="Gadoxetate in an HCC patch under fixed vascular exposure",
-    # the identity of the patch, which scales the transporters, and both agents
-    changes={**FAMILIES["hcc_vascular"].changes, "[ged_ext]": 0.1},
-    state_sum=GED_PHASES,
-    notes="The patch sees lenvatinib and gadoxetate in the same porous blood, and is "
-    "reported here as sensitive tumor, which scales its sinusoidal uptake by "
-    "ged_tumor_uptake and its canalicular excretion by ged_tumor_excretion. The "
-    "lenvatinib hazards are reported under the vascular patch. The transferred thyroid "
-    "cancer kinetics are illustrative for HCC and the gadoxetate capacities are the "
-    "adopted pkdb_models liver fit; neither is an HCC calibration.",
-)
 VARIANTS = {
     "fat_liver": replace(FAMILIES["fat"], title="Hepatic fat accumulation"),
     "fat_liver_fixed": replace(
@@ -174,12 +160,6 @@ VARIANTS = {
         FAMILIES["fat"],
         title="Lipid droplets with fixed plasma inputs",
         species=("ffa", "tg", "tgd"),
-    ),
-    "droplets_iri_liver": replace(
-        FAMILIES["fat"],
-        title="Lipid droplets and ischemia-reperfusion injury",
-        species=("ffa", "tgd", "atp"),
-        rates=("FFAIM", "BOX", "OXPHOS"),
     ),
     "iri_perfusion": replace(
         FAMILIES["iri"], title="Ischemia-reperfusion injury with perfusion"
@@ -195,13 +175,6 @@ VARIANTS = {
         ("tfg_ext",),
         ("TFGSEC",),
         {"tumor_init": 1, "[sor_ext]": 1},
-    ),
-    "droplets_spt_liver": replace(
-        FAMILIES["fat"],
-        title="Lipid droplets and substrate transport",
-        species=("ffa", "tgd", "S", "P"),
-        rates=("FFAIM", "BOX", "S2PT"),
-        changes={"[S_ext]": 1},
     ),
 }
 
@@ -349,7 +322,7 @@ def _report(path: Path, family: str, scenario: Scenario, dest: Path) -> None:
             f"the CSV retains the native {units['time']} time unit.",
         )
     if family in {"hcc_exclusive", "hcc_vascular"}:
-        from voxstrata_models.hcc_exclusive.reference import isolated_patches
+        from voxstrata_models.liver.hcc_exclusive.reference import isolated_patches
 
         count, seed = 100_000, 42
         ensemble = isolated_patches(df, count=count, seed=seed)
@@ -464,7 +437,7 @@ def _report(path: Path, family: str, scenario: Scenario, dest: Path) -> None:
             "## Reproduction",
             f"Run `python -m voxstrata_models.reports --output-dir reports --models {family}`. "
             "The JSON file records package versions, the SBML checksum, random seed and solver settings.",
-            f"[Model source and references]({REPOSITORY}/tree/main/src/voxstrata_models/{family}) · "
+            f"[Model source and references]({REPOSITORY}/tree/main/src/voxstrata_models/liver/{family}) · "
             + (
                 "[MIT model](https://opensource.org/license/mit) · [CC BY 4.0 documentation](https://creativecommons.org/licenses/by/4.0/)"
                 if family == "spt"
@@ -497,7 +470,9 @@ def generate_reports(output_dir: Path, models: Sequence[str] = tuple(FAMILIES)) 
                 "Select a model to view the simulation, parameters and downloads.",
                 "",
             ]
-            paths = sorted((PACKAGE / family / "models" / "output").rglob("*.xml"))
+            paths = sorted(
+                (PACKAGE / "liver" / family / "models" / "output").rglob("*.xml")
+            )
             if not paths:
                 raise FileNotFoundError(f"No SBML for {family}")
             for path in paths:

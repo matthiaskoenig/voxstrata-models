@@ -29,8 +29,6 @@ nav = [
       { "Triglycerides, fixed inputs" = "reports/fat/fat_liver_fixed.md" },
       { "Lipid droplets" = "reports/fat/droplets_liver.md" },
       { "Droplets, fixed inputs" = "reports/fat/droplets_liver_fixed.md" },
-      { "Droplets with IRI" = "reports/fat/droplets_iri_liver.md" },
-      { "Droplets with SPT" = "reports/fat/droplets_spt_liver.md" },
     ] },
     { "Gd-EOB-DTPA" = "reports/gdeobdtpa/index.md" },
     { "HCC tissue fractions" = "reports/hcc/index.md" },

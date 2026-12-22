@@ -18,19 +18,19 @@ Set the same external protein level in both variants before comparing
 conversion rates. Keep body exchange disabled (`f_tpm = 0`) when a
 spatial host already supplies transport. Compare substrate depletion,
 product export and intracellular T. The
-[zonation data](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/spt/data)
+[zonation data](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/liver/spt/data)
 describe the measured CYP2E1 profile used for pattern 6.
 
 ## Reproduce the report
 
 [Open the report and SBML](../reports/spt/index.md) or rebuild from
-the [model source](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/spt) after [installation](../installation.md).
+the [model source](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/liver/spt) after [installation](../installation.md).
 
 ```bash
-uv run python -m voxstrata_models.spt.models.factory
+uv run python -m voxstrata_models.liver.spt.models.factory
 uv run python -m voxstrata_models.reports --models spt --output-dir build/reports
 ```
 
-See the [model files and equations](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/spt/models/output),
-[documentation license](https://github.com/matthiaskoenig/voxstrata-models/blob/main/src/voxstrata_models/spt/models/output/cc-by-4.0.txt)
+See the [model files and equations](https://github.com/matthiaskoenig/voxstrata-models/tree/main/src/voxstrata_models/liver/spt/models/output),
+[documentation license](https://github.com/matthiaskoenig/voxstrata-models/blob/main/src/voxstrata_models/liver/spt/models/output/cc-by-4.0.txt)
 and [provenance](../development.md#provenance-and-reuse).

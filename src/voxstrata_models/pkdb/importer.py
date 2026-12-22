@@ -2,7 +2,7 @@
 
 A PBPK model of pkdb_models has a liver with the metabolism and the transporters of
 its substances. The importer translates every liver into a metabolism model of the
-tissue and writes it to `pkdb/models` with a manifest, from which the library of
+tissue and writes it to `liver/pkpd` with a manifest, from which the library of
 `voxstrata_models.compose` lists the models as `pkdb.<model>_liver`.
 
 The liver comes in two layouts (`Layout`). A model built with the PBPK library of
@@ -23,7 +23,7 @@ and checks: the cell exports into the bile and only the bile into the feces or t
 lumen, so that the removal takes no elimination out of the cell; and every model has
 the basolateral and the apical membrane, `MEMBRANES`, with an area.
 
-`synchronize` brings `pkdb/models` in line with a checkout of pkdb_models: it writes
+`synchronize` brings `liver/pkpd` in line with a checkout of pkdb_models: it writes
 the models which are new or changed and removes the ones which are gone, so that a
 second run changes nothing.
 """
@@ -52,7 +52,7 @@ OUTSIDE = ("Vfeces", "Vlumen", "Vduodenum")
 #: the membranes of every liver model: basolateral (sinusoidal), apical (canalicular)
 MEMBRANES = ("Vbaso", "Vapical")
 #: the directory of the imported models
-MODELS = Path(__file__).parent / "models"
+MODELS = Path(__file__).parents[1] / "liver" / "pkpd"
 #: the manifest of the imported models
 MANIFEST = MODELS / "manifest.json"
 #: the format of the manifest

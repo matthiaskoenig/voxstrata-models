@@ -11,17 +11,17 @@ import pytest
 
 from voxstrata_models import reports
 from voxstrata_models.common.simulation import load_model
-from voxstrata_models.hcc import HCCParameters
-from voxstrata_models.hcc_exclusive import (
+from voxstrata_models.identities import CompositionDefinition
+from voxstrata_models.liver.hcc import HCCParameters
+from voxstrata_models.liver.hcc_exclusive import (
     COMPOSITION_PATH,
     HAZARDS,
     MODEL_PATH,
     STATES,
     VOXEL_PHASES,
 )
-from voxstrata_models.hcc_exclusive.reference import isolated_patches
-from voxstrata_models.hcc_vascular import MODEL_PATH as VASCULAR_PATH
-from voxstrata_models.identities import CompositionDefinition
+from voxstrata_models.liver.hcc_exclusive.reference import isolated_patches
+from voxstrata_models.liver.hcc_vascular import MODEL_PATH as VASCULAR_PATH
 from voxstrata_models.studies.hcc_exclusive import (
     OUTPUTS,
     ExclusiveChannel,

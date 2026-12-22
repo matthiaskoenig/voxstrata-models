@@ -16,7 +16,7 @@ from sbmlutils.io.sbml import validate_sbml
 from sbmlutils.metadata import SBO
 from sbmlutils.validation import ValidationOptions
 
-TPM = Path(__file__).parents[2] / "src" / "voxstrata_models"
+TPM = Path(__file__).parents[2] / "src" / "voxstrata_models" / "liver"
 SBML_PATHS = sorted(TPM.glob("*/models/output/**/*.xml"))
 IDS = [path.stem for path in SBML_PATHS]
 

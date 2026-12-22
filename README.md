@@ -7,10 +7,10 @@ simulation scripts, tests and supporting data. It runs independently of
 
 Read the [Zensical documentation and individual model reports](https://matthiaskoenig.github.io/voxstrata-models/).
 
-| Package | Models |
+| Package under `voxstrata_models.liver` | Models |
 | --- | --- |
 | `acetaminophen` | Acetaminophen metabolism in a hepatocyte |
-| `fat` | Liver fat and lipid droplets, including coupled IRI and SPT models |
+| `fat` | Liver fat and lipid droplets |
 | `gdeobdtpa` | Gadoxetate transport across plasma, hepatocytes and bile |
 | `hcc_exclusive` | [Exclusive HCC patches and event hazards](docs/reference/exclusive-hcc.md) |
 | `hcc_vascular` | [Exclusive HCC patches with fixed vessel-tree perfusion](docs/reference/vascular-hcc.md) |
@@ -21,8 +21,8 @@ Read the [Zensical documentation and individual model reports](https://matthiask
 | `tumor_growth` | Tumor growth in liver tissue |
 
 `common` holds shared units, annotations, model construction and simulation code.
-`deprecated` preserves the legacy whole-body and zonated models for reference;
-these remain outside the active model test suite.
+Model imports use the organ namespace, for example `from voxstrata_models.liver import spt`.
+Composition IDs such as `spt.spt_liver` stay unchanged.
 
 ## Development
 
@@ -39,13 +39,13 @@ uv run ty check --output-format concise
 Create a model and its COMBINE archive with its factory, for example:
 
 ```bash
-uv run python -m voxstrata_models.spt.models.factory
+uv run python -m voxstrata_models.liver.spt.models.factory
 ```
 
 Run a simulation with its module, for example:
 
 ```bash
-uv run python -m voxstrata_models.spt.simulations.spt_liver_core
+uv run python -m voxstrata_models.liver.spt.simulations.spt_liver_core
 ```
 
 See the [model conventions and coupling interface](src/voxstrata_models/README.md)
@@ -55,23 +55,24 @@ outputs, SBML quality, consistency between cell models and their simulations.
 
 ## Model composition
 
-Combined models are compositions: JSON files which compose library models
-through SBML comp (the `CompDocument` of sbmlsim-core), join their elements, map their compartments onto the
-phases of a voxel and declare the fields, external values of a voxel which set
-their inputs (`*.composition.json`, `voxstrata_models.compose`). Build,
-validate or edit them with:
+The package ships standalone models and reusable adaptors. Use
+`voxstrata_models.compose` to join models, map compartments to voxel phases
+and declare inputs in a `*.composition.json` file. The examples below use
+test fixtures from `tests/data/compose/`.
 
 ```bash
-uv run python -m voxstrata_models.compose validate src/voxstrata_models/fat/models/droplets_spt_liver.composition.json
+uv run python -m voxstrata_models.compose validate tests/data/compose/fat/models/droplets_spt_liver.composition.json
 cd editor && npm ci && npm run build && cd ..
-uv run python -m voxstrata_models.compose serve
+mkdir -p build/compositions
+cp -R tests/data/compose/fat tests/data/compose/hcc_ged build/compositions/
+uv run python -m voxstrata_models.compose serve --root build/compositions
 ```
 
 See the [model composition reference](docs/reference/model-composition.md).
 
-The liver submodels of the PBPK models of pkdb_models are metabolism models
-of the library. `uv run python -m voxstrata_models.pkdb sync` keeps them in
-line with a checkout of pkdb_models, see the
+Imported liver models live in `src/voxstrata_models/liver/pkpd/` and use
+`pkdb.*` IDs in the composition library. Run `uv run python -m voxstrata_models.pkdb sync`
+to synchronize them with a checkout of pkdb_models. See the
 [import reference](docs/reference/pkdb-import.md).
 
 ## Voxel model concept

@@ -5,12 +5,12 @@ import numpy as np
 import pytest
 
 from voxstrata_models.common import simulation
-from voxstrata_models.spt import MODEL_BASE_PATH
-from voxstrata_models.spt.models import zonation
+from voxstrata_models.liver.spt import MODEL_BASE_PATH
+from voxstrata_models.liver.spt.models import zonation
 
 CYP2E1_SID = 6
 # the Hill fitted to the measured CYP2E1 profile of the mouse liver, see
-# `src/voxstrata_models/spt/data/README.md`
+# `src/voxstrata_models/liver/spt/data/README.md`
 CYP2E1_K = 0.5847
 CYP2E1_N = 1.954
 # the patterns of a profile, normalized to a maximum of 1

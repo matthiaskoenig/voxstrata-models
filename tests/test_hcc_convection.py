@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from voxstrata_models.hcc import COMPOSITION_PATH, HCCParameters
+from voxstrata_models.liver.hcc import COMPOSITION_PATH, HCCParameters
 from voxstrata_models.studies.hcc_convection import (
     Channel,
     _settings,

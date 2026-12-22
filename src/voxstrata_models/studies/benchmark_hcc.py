@@ -13,7 +13,7 @@ from typing import Any
 import pandas as pd
 from sbmlsim.plot.chart import Chart, ChartAxis
 
-from voxstrata_models.hcc import MODEL_PATH
+from voxstrata_models.liver.hcc import MODEL_PATH
 from voxstrata_models.studies.hcc_lenvatinib import (
     DAY,
     SCENE,

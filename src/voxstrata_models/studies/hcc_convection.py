@@ -14,7 +14,7 @@ import pandas as pd
 from numpy.typing import ArrayLike, NDArray
 from sbmlsim.plot.chart import Chart, ChartAxis
 
-from voxstrata_models.hcc import COMPOSITION, COMPOSITION_PATH, HCCParameters
+from voxstrata_models.liver.hcc import COMPOSITION, COMPOSITION_PATH, HCCParameters
 from voxstrata_models.studies.hcc_lenvatinib import (
     DAY,
     DEFAULT_BATHS,
