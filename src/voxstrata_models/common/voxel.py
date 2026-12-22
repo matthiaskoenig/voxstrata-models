@@ -49,15 +49,15 @@ def add_voxel_reference(model: libsbml.Model) -> None:
 
     # Count the cell once. Fat models calculate Vli from the cytosol and
     # growing lipid, whereas APAP has a separately specified lipid volume.
-    leaves = ["Vext", "Vli_nofat" if "Vli_nofat" in volumes else "Vli"]
-    if "Vli_fat" in volumes and volumes["Vli_fat"].getConstant():
-        leaves.append("Vli_fat")
+    leaves = ["Vext", "Vcell" if "Vcell" in volumes else "Vli"]
+    if "Vfat" in volumes and volumes["Vfat"].getConstant():
+        leaves.append("Vfat")
     if "Vbi" in volumes:
         leaves.append("Vbi")
     # a model without a plasma or a cell volume has the reference of what it has
     leaves = [sid for sid in leaves if sid in volumes]
     if not leaves:
-        raise ValueError("No volume of the voxel reference: Vext, Vli or Vli_nofat.")
+        raise ValueError("No volume of the voxel reference: Vext, Vli or Vcell.")
     reference = sum(_volume(model, sid) for sid in leaves)
     scale = f"(Vvoxel / ({reference} litre))"
 
@@ -95,7 +95,7 @@ def add_voxel_reference(model: libsbml.Model) -> None:
             )
 
     # Includes auxiliary reservoirs but excludes membrane area and compartments
-    # such as Vli_fat whose assignment rules already scale.
+    # such as Vfat whose assignment rules already scale.
     elements.extend(
         InitialAssignment(
             volume.getId(), f"{volume.getSize()} litre * {scale}", U.liter

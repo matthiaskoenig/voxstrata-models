@@ -174,7 +174,14 @@ export interface Phase {
   phase_key: string;
   fraction?: string;
   name?: string;
+  /** the predefined voxel fraction, its parts included */
+  value?: number;
+  /** the phase this one takes its volume from */
+  part_of?: string;
 }
+
+/** what a compartment is mapped onto: a phase, its parts, or null for no phase volume */
+export type Mapped = string | string[] | null;
 
 /** external numerical information of a voxel which sets inputs of the flat model */
 export interface Field {
@@ -217,7 +224,7 @@ export interface Composition {
   joins?: Join[];
   phases?: Phase[];
   phase_source?: string | null;
-  mapping?: Record<string, string | null>;
+  mapping?: Record<string, Mapped>;
   fields?: Field[];
   layout?: Layout;
 }
@@ -228,13 +235,25 @@ export interface ResolvedPhase {
   phase_key: string | null;
   fraction: string | null;
   name: string | null;
+  value?: number | null;
+  part_of?: string | null;
   kind?: string;
   parent?: string | null;
+}
+
+/** the typical phases of a tissue, `phases.templates` */
+export interface PhaseTemplate {
+  id: string;
+  name: string;
+  description: string;
+  phases: { id: string; phase_key: string; name: string; value: number }[];
 }
 
 export interface BuildResult {
   messages: Message[];
   phases: ResolvedPhase[];
+  /** the mapping suggested for the compartments which are not mapped */
+  suggestions?: Record<string, string | string[]>;
   flat?: Inventory;
 }
 

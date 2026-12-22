@@ -20,7 +20,7 @@ to the sum.
 | Question | Representation | Example |
 | --- | --- | --- |
 | Where is it? | Organ, anatomical region or spatial mask | Liver, tumor margin |
-| What occupies space? | Local volume owner and [material key](phase-keys.md) where resolved | `cell`, `interstitial_fluid` |
+| What occupies space? | Local volume owner and [material key](phase-keys.md) where resolved | `hepatocyte`, `plasma` |
 | Which cells? | Population, cell type and lineage | Malignant hepatocyte population, clone A |
 | What is their current state? | Phenotype, viability or activity | Proliferating, injured |
 | What responds to treatment? | Response class or parameters tied to a named drug | Lenvatinib-sensitive |
@@ -78,7 +78,7 @@ state = COMPOSITION.evaluate(trace.to_dict("list"))
 print(state.fraction("viable_tumor")[0])  # 0.16 of voxel
 print(state.conditional("viable_tumor", "tissue")[0])  # 0.20 of tissue
 sensitive = state.select(
-    phase_key="cell",
+    phase_key="hepatocyte",
     population="hcc",
     viability="viable",
     response=("lenvatinib", "sensitive"),
@@ -86,7 +86,7 @@ sensitive = state.select(
 print(sensitive[0])  # about 0.10348 of voxel
 ```
 
-Both live cohorts use `cell`. A filter for sorafenib sensitivity matches
+Both live cohorts use `hepatocyte`. A filter for sorafenib sensitivity matches
 zero volume because that response is unspecified. This does not establish
 resistance. Only sensitive killing populates the retained
 dead pool, so its `source_identity` is `hcc_sensitive`. Clearance and

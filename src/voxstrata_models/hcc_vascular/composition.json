@@ -31,13 +31,13 @@
     {"id": "vascular", "kind": "group", "parent": "fluid"},
     {"id": "porous_blood", "kind": "material", "parent": "vascular", "phase_key": "blood", "fraction_symbol": "f_voxel_blood"},
     {"id": "vessel_lumen", "kind": "material", "parent": "vascular", "phase_key": "blood", "fraction_symbol": "f_voxel_lumen"},
-    {"id": "replacement_fluid", "kind": "material", "parent": "fluid", "phase_key": "interstitial_fluid", "fraction_symbol": "f_voxel_vacant"},
+    {"id": "replacement_fluid", "kind": "material", "parent": "fluid", "phase_key": "plasma", "fraction_symbol": "f_voxel_vacant"},
     {"id": "tissue", "kind": "group"},
-    {"id": "background_liver", "kind": "material", "parent": "tissue", "phase_key": "cell", "identity": "liver_background", "fraction_symbol": "f_voxel_liver"},
+    {"id": "background_liver", "kind": "material", "parent": "tissue", "phase_key": "hepatocyte", "identity": "liver_background", "fraction_symbol": "f_voxel_liver"},
     {"id": "tumor_derived", "kind": "group", "parent": "tissue"},
     {"id": "viable_tumor", "kind": "group", "parent": "tumor_derived"},
-    {"id": "sensitive", "kind": "material", "parent": "viable_tumor", "phase_key": "cell", "identity": "hcc_sensitive", "fraction_symbol": "f_voxel_sensitive"},
-    {"id": "resistant", "kind": "material", "parent": "viable_tumor", "phase_key": "cell", "identity": "hcc_resistant", "fraction_symbol": "f_voxel_resistant"},
+    {"id": "sensitive", "kind": "material", "parent": "viable_tumor", "phase_key": "hepatocyte", "identity": "hcc_sensitive", "fraction_symbol": "f_voxel_sensitive"},
+    {"id": "resistant", "kind": "material", "parent": "viable_tumor", "phase_key": "hepatocyte", "identity": "hcc_resistant", "fraction_symbol": "f_voxel_resistant"},
     {"id": "dead", "kind": "material", "parent": "tumor_derived", "phase_key": "necrotic_material", "identity": "hcc_retained_dead", "fraction_symbol": "f_voxel_dead"}
   ]
 }

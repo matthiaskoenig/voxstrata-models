@@ -44,8 +44,8 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | --- | --- | --- | --- | --- | :---: |
 | $\mathrm{Vext}$ | `Vext` | plasma | $0.1$ | l | ✓ |
 | $\mathrm{Vli}$ | `Vli` | liver |  | l |  |
-| $\mathrm{Vli}_{\mathrm{nofat}}$ | `Vli_nofat` | liver volume no fat | $1.5$ | l | ✓ |
-| $\mathrm{Vli}_{\mathrm{fat}}$ | `Vli_fat` | liver fat volume |  | l |  |
+| $\mathrm{Vcell}$ | `Vcell` | hepatocytes without lipid | $1.5$ | l | ✓ |
+| $\mathrm{Vfat}$ | `Vfat` | lipid of the hepatocytes |  | l |  |
 | $\mathrm{Vmem}$ | `Vmem` | plasma membrane | $1$ | m<sup>2</sup> | ✓ |
 | $\mathrm{Vvoxel}$ | `Vvoxel` | reference liver voxel volume | $1.6$ | l | ✓ |
 
@@ -55,12 +55,12 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | --- | --- | --- | --- | --- | --- | --- |
 | $\mathrm{ins}_{\mathrm{ext}}$ | `ins_ext` | insulin | $\mathrm{Vext}$ | $5 \times 10^{-7}$ | mmol/l | concentration |
 | $\mathrm{ffa}_{\mathrm{ext}}$ | `ffa_ext` | FFA (plasma) | $\mathrm{Vext}$ | $1$ | mmol/l | concentration |
-| $\mathrm{ffa}$ | `ffa` | FFA | $\mathrm{Vli}_{\mathrm{nofat}}$ | $1$ | mmol/l | concentration |
-| $\mathrm{acoa}$ | `acoa` | acetyl-CoA | $\mathrm{Vli}_{\mathrm{nofat}}$ | $0.1$ | mmol/l | concentration, boundary |
+| $\mathrm{ffa}$ | `ffa` | FFA | $\mathrm{Vcell}$ | $1$ | mmol/l | concentration |
+| $\mathrm{acoa}$ | `acoa` | acetyl-CoA | $\mathrm{Vcell}$ | $0.1$ | mmol/l | concentration, boundary |
 | $\mathrm{vldl}_{\mathrm{ext}}$ | `vldl_ext` | VLDL (plasma) | $\mathrm{Vext}$ | $0$ | mmol/l | concentration |
-| $\mathrm{dg}$ | `dg` | DG | $\mathrm{Vli}_{\mathrm{nofat}}$ | $0.8$ | mmol/l | concentration |
-| $\mathrm{tg}$ | `tg` | TG | $\mathrm{Vli}_{\mathrm{nofat}}$ | $0.8$ | mmol/l | concentration |
-| $\mathrm{protein}_{\mathrm{dgat2}}$ | `protein_dgat2` | protein DGAT2 | $\mathrm{Vli}_{\mathrm{nofat}}$ | $1$ | \- | amount |
+| $\mathrm{dg}$ | `dg` | DG | $\mathrm{Vcell}$ | $0.8$ | mmol/l | concentration |
+| $\mathrm{tg}$ | `tg` | TG | $\mathrm{Vcell}$ | $0.8$ | mmol/l | concentration |
+| $\mathrm{protein}_{\mathrm{dgat2}}$ | `protein_dgat2` | protein DGAT2 | $\mathrm{Vcell}$ | $1$ | \- | amount |
 
 ## Parameters
 
@@ -121,7 +121,7 @@ The model starts with these values at $t = 0$.
 $$
 \begin{aligned}
 \mathrm{Vext} &= 0.1 \cdot \frac{\mathrm{Vvoxel}}{1.6} \\[1ex]
-\mathrm{Vli}_{\mathrm{nofat}} &= 1.5 \cdot \frac{\mathrm{Vvoxel}}{1.6} \\[1ex]
+\mathrm{Vcell} &= 1.5 \cdot \frac{\mathrm{Vvoxel}}{1.6} \\[1ex]
 \mathrm{ins}_{\mathrm{ext}} &= 5 \times 10^{-7} \\[1ex]
 \mathrm{ffa}_{\mathrm{ext}} &= 1 \\[1ex]
 \mathrm{ffa} &= 1 \\[1ex]
@@ -141,9 +141,9 @@ f_{\mathrm{insulin}} &= \frac{\mathrm{ins}_{\mathrm{ext}}^{n_{\mathrm{ins}}}}{\m
 f_{\mathrm{dnl\_insulin}} &= \frac{\mathrm{ins}_{\mathrm{ext}}^{\mathrm{DNL}_{\mathrm{n\_ins}}}}{\mathrm{ins}_{\mathrm{ext}}^{\mathrm{DNL}_{\mathrm{n\_ins}}} + \mathrm{DNL}_{\mathrm{Ka\_ins}}^{\mathrm{DNL}_{\mathrm{n\_ins}}}} \\[1ex]
 f_{\mathrm{ins\_inhibition}} &= 1 - \mathopen{}\left(1 - f_{\mathrm{ir}}\right) \cdot f_{\mathrm{insulin}} \\[1ex]
 f_{\mathrm{temperature}} &= \frac{f_{\mathrm{scale}} \cdot \exp\mathopen{}\left(\frac{-f_{\mathrm{Ea}} \cdot R \cdot \mathrm{temperature}_{\mathrm{ref}}}{R \cdot \mathrm{temperature}}\right)}{\exp\mathopen{}\left(\frac{-f_{\mathrm{Ea}} \cdot R \cdot \mathrm{temperature}_{\mathrm{ref}}}{R \cdot \mathrm{temperature}_{\mathrm{ref}}}\right)} \\[1ex]
-\mathrm{Vli}_{\mathrm{fat}} &= \mathrm{tg}_{\mathrm{vbar}} \cdot \mathrm{tg} \cdot \mathrm{Vli}_{\mathrm{nofat}} \\[1ex]
-\mathrm{Vli} &= \mathrm{Vli}_{\mathrm{nofat}} + \mathrm{Vli}_{\mathrm{fat}} \\[1ex]
-f_{\mathrm{fat}} &= \frac{\mathrm{Vli}_{\mathrm{fat}}}{\mathrm{Vli}_{\mathrm{fat}} + \mathrm{Vli}_{\mathrm{nofat}}} \\[1ex]
+\mathrm{Vfat} &= \mathrm{tg}_{\mathrm{vbar}} \cdot \mathrm{tg} \cdot \mathrm{Vcell} \\[1ex]
+\mathrm{Vli} &= \mathrm{Vcell} + \mathrm{Vfat} \\[1ex]
+f_{\mathrm{fat}} &= \frac{\mathrm{Vfat}}{\mathrm{Vfat} + \mathrm{Vcell}} \\[1ex]
 \mathrm{necrosis}_{\mathrm{cause\_fat}} &= \begin{cases} 0 & \text{if } \mathrm{ltx} \leq \mathrm{ltx}_{\mathrm{threshold}} \\ 1 & \text{if } \mathrm{ltx} \geq \mathrm{ltx}_{\mathrm{threshold}} \cdot \mathopen{}\left(1 + \mathrm{necrosis}_{\mathrm{w}}\right) \\ \mathopen{}\left(\frac{\mathrm{ltx} - \mathrm{ltx}_{\mathrm{threshold}}}{\mathrm{necrosis}_{\mathrm{w}} \cdot \mathrm{ltx}_{\mathrm{threshold}}}\right)^{2} \cdot \mathopen{}\left(3 - 2 \cdot \frac{\mathrm{ltx} - \mathrm{ltx}_{\mathrm{threshold}}}{\mathrm{necrosis}_{\mathrm{w}} \cdot \mathrm{ltx}_{\mathrm{threshold}}}\right) & \text{otherwise} \end{cases} \\[1ex]
 \mathrm{necrosis}_{\mathrm{trigger}} &= \mathrm{necrosis}_{\mathrm{cause\_fat}} \\[1ex]
 f_{\mathrm{voxel\_ext}} &= \frac{\mathrm{Vext}}{\mathrm{Vvoxel}} \\[1ex]
@@ -169,15 +169,15 @@ The rates of the reactions are:
 
 $$
 \begin{aligned}
-v_{\mathrm{INSCL}} &= f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vli}_{\mathrm{nofat}} \cdot \mathrm{INSCL}_{\mathrm{k}} \cdot \mathrm{ins}_{\mathrm{ext}} \\[1ex]
-v_{\mathrm{FFAIM}} &= \frac{\frac{f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vli}_{\mathrm{nofat}} \cdot \mathrm{FFAIM}_{\mathrm{Vmax}}}{\mathrm{FFAIM}_{\mathrm{Km\_ffa}}} \cdot \mathopen{}\left(\mathrm{ffa}_{\mathrm{ext}} - \mathrm{ffa}\right)}{1 + \frac{\mathrm{ffa}_{\mathrm{ext}}}{\mathrm{FFAIM}_{\mathrm{Km\_ffa}}} + \frac{\mathrm{ffa}}{\mathrm{FFAIM}_{\mathrm{Km\_ffa}}}} \\[1ex]
-v_{\mathrm{DNL}} &= f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot f_{\mathrm{dnl\_insulin}} \cdot \mathrm{Vli}_{\mathrm{nofat}} \cdot \mathrm{DNL}_{\mathrm{Vmax}} \\[1ex]
-v_{\mathrm{BOX}} &= \frac{f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vli}_{\mathrm{nofat}} \cdot \mathrm{BOX}_{\mathrm{Vmax}} \cdot \mathrm{ffa}}{\mathrm{ffa} + \mathrm{BOX}_{\mathrm{Km}}} \cdot \mathopen{}\left(1 - \mathrm{BOX}_{\mathrm{ki}} \cdot \mathopen{}\left(1 - f_{\mathrm{ins\_inhibition}}\right)\right) \cdot f_{\mathrm{o2}} \cdot f_{\mathrm{adp}} \\[1ex]
-v_{\mathrm{DGSYN}} &= f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vli}_{\mathrm{nofat}} \cdot \mathrm{DGSYN}_{\mathrm{Vmax}} \cdot \mathrm{ffa} \cdot f_{\mathrm{insulin}} \\[1ex]
-v_{\mathrm{TGSYN}} &= f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vli}_{\mathrm{nofat}} \cdot \mathrm{protein}_{\mathrm{dgat2}} \cdot \mathrm{TGSYN}_{\mathrm{Vmax}} \cdot \mathrm{ffa} \cdot \mathrm{dg} \cdot \mathopen{}\left(1 - \frac{\mathrm{tg}}{\mathrm{TGSYN}_{\mathrm{tg\_max}}}\right) \\[1ex]
-v_{\mathrm{VLDLS}} &= \frac{f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vli}_{\mathrm{nofat}} \cdot \mathrm{VLDLS}_{\mathrm{Vmax}} \cdot f_{\mathrm{tg\_store}} \cdot \mathrm{tg}}{f_{\mathrm{tg\_store}} \cdot \mathrm{tg} + \mathrm{VLDLS}_{\mathrm{Km}}} \cdot \mathopen{}\left(1 - \mathrm{VLDLS}_{\mathrm{ki}} \cdot \mathopen{}\left(1 - f_{\mathrm{ins\_inhibition}}\right)\right) \\[1ex]
+v_{\mathrm{INSCL}} &= f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vcell} \cdot \mathrm{INSCL}_{\mathrm{k}} \cdot \mathrm{ins}_{\mathrm{ext}} \\[1ex]
+v_{\mathrm{FFAIM}} &= \frac{\frac{f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vcell} \cdot \mathrm{FFAIM}_{\mathrm{Vmax}}}{\mathrm{FFAIM}_{\mathrm{Km\_ffa}}} \cdot \mathopen{}\left(\mathrm{ffa}_{\mathrm{ext}} - \mathrm{ffa}\right)}{1 + \frac{\mathrm{ffa}_{\mathrm{ext}}}{\mathrm{FFAIM}_{\mathrm{Km\_ffa}}} + \frac{\mathrm{ffa}}{\mathrm{FFAIM}_{\mathrm{Km\_ffa}}}} \\[1ex]
+v_{\mathrm{DNL}} &= f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot f_{\mathrm{dnl\_insulin}} \cdot \mathrm{Vcell} \cdot \mathrm{DNL}_{\mathrm{Vmax}} \\[1ex]
+v_{\mathrm{BOX}} &= \frac{f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vcell} \cdot \mathrm{BOX}_{\mathrm{Vmax}} \cdot \mathrm{ffa}}{\mathrm{ffa} + \mathrm{BOX}_{\mathrm{Km}}} \cdot \mathopen{}\left(1 - \mathrm{BOX}_{\mathrm{ki}} \cdot \mathopen{}\left(1 - f_{\mathrm{ins\_inhibition}}\right)\right) \cdot f_{\mathrm{o2}} \cdot f_{\mathrm{adp}} \\[1ex]
+v_{\mathrm{DGSYN}} &= f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vcell} \cdot \mathrm{DGSYN}_{\mathrm{Vmax}} \cdot \mathrm{ffa} \cdot f_{\mathrm{insulin}} \\[1ex]
+v_{\mathrm{TGSYN}} &= f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vcell} \cdot \mathrm{protein}_{\mathrm{dgat2}} \cdot \mathrm{TGSYN}_{\mathrm{Vmax}} \cdot \mathrm{ffa} \cdot \mathrm{dg} \cdot \mathopen{}\left(1 - \frac{\mathrm{tg}}{\mathrm{TGSYN}_{\mathrm{tg\_max}}}\right) \\[1ex]
+v_{\mathrm{VLDLS}} &= \frac{f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vcell} \cdot \mathrm{VLDLS}_{\mathrm{Vmax}} \cdot f_{\mathrm{tg\_store}} \cdot \mathrm{tg}}{f_{\mathrm{tg\_store}} \cdot \mathrm{tg} + \mathrm{VLDLS}_{\mathrm{Km}}} \cdot \mathopen{}\left(1 - \mathrm{VLDLS}_{\mathrm{ki}} \cdot \mathopen{}\left(1 - f_{\mathrm{ins\_inhibition}}\right)\right) \\[1ex]
 v_{\mathrm{VLDLCL}} &= f_{\mathrm{temperature}} \cdot \mathrm{Vext} \cdot \mathrm{VLDLCL}_{\mathrm{k}} \cdot \mathrm{vldl}_{\mathrm{ext}} \\[1ex]
-v_{\mathrm{TGDEG}} &= f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vli}_{\mathrm{nofat}} \cdot \mathrm{TGDEG}_{\mathrm{Vmax}} \cdot f_{\mathrm{ins\_inhibition}} \cdot f_{\mathrm{tg\_store}} \cdot \mathrm{tg}
+v_{\mathrm{TGDEG}} &= f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vcell} \cdot \mathrm{TGDEG}_{\mathrm{Vmax}} \cdot f_{\mathrm{ins\_inhibition}} \cdot f_{\mathrm{tg\_store}} \cdot \mathrm{tg}
 \end{aligned}
 $$
 
@@ -189,11 +189,11 @@ $$
 \begin{aligned}
 \frac{\mathrm{d} \,\mathrm{ins}_{\mathrm{ext}}}{\mathrm{d} t} &= \frac{-v_{\mathrm{INSCL}}}{\mathrm{Vext}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{ffa}_{\mathrm{ext}}}{\mathrm{d} t} &= \frac{-v_{\mathrm{FFAIM}}}{\mathrm{Vext}} \\[1ex]
-\frac{\mathrm{d} \,\mathrm{ffa}}{\mathrm{d} t} &= \frac{1}{\mathrm{Vli}_{\mathrm{nofat}}} \Bigl( v_{\mathrm{FFAIM}} + v_{\mathrm{DNL}} - v_{\mathrm{BOX}} - 2 \cdot v_{\mathrm{DGSYN}} \\
+\frac{\mathrm{d} \,\mathrm{ffa}}{\mathrm{d} t} &= \frac{1}{\mathrm{Vcell}} \Bigl( v_{\mathrm{FFAIM}} + v_{\mathrm{DNL}} - v_{\mathrm{BOX}} - 2 \cdot v_{\mathrm{DGSYN}} \\
 &\quad {} - v_{\mathrm{TGSYN}} + 3 \cdot v_{\mathrm{TGDEG}} \Bigr) \\[1ex]
 \frac{\mathrm{d} \,\mathrm{vldl}_{\mathrm{ext}}}{\mathrm{d} t} &= \frac{v_{\mathrm{VLDLS}} - v_{\mathrm{VLDLCL}}}{\mathrm{Vext}} \\[1ex]
-\frac{\mathrm{d} \,\mathrm{dg}}{\mathrm{d} t} &= \frac{v_{\mathrm{DGSYN}} - v_{\mathrm{TGSYN}}}{\mathrm{Vli}_{\mathrm{nofat}}} \\[1ex]
-\frac{\mathrm{d} \,\mathrm{tg}}{\mathrm{d} t} &= \frac{v_{\mathrm{TGSYN}} - v_{\mathrm{VLDLS}} - v_{\mathrm{TGDEG}}}{\mathrm{Vli}_{\mathrm{nofat}}} \\[1ex]
+\frac{\mathrm{d} \,\mathrm{dg}}{\mathrm{d} t} &= \frac{v_{\mathrm{DGSYN}} - v_{\mathrm{TGSYN}}}{\mathrm{Vcell}} \\[1ex]
+\frac{\mathrm{d} \,\mathrm{tg}}{\mathrm{d} t} &= \frac{v_{\mathrm{TGSYN}} - v_{\mathrm{VLDLS}} - v_{\mathrm{TGDEG}}}{\mathrm{Vcell}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{ltx}}{\mathrm{d} t} &= f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathopen{}\left(\frac{\mathrm{LTX}_{\mathrm{k}} \cdot \mathrm{dg}}{\mathrm{dg} + \mathrm{LTX}_{\mathrm{Km}}} + \frac{\mathrm{LTX}_{\mathrm{k}} \cdot \mathrm{ffa}}{\mathrm{ffa} + \mathrm{LTX}_{\mathrm{Km}}} - \mathrm{LTX}_{\mathrm{kr}} \cdot \mathrm{ltx}\right) \qquad \text{(rate rule)} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{necrosis}}{\mathrm{d} t} &= \mathrm{necrosis}_{\mathrm{k}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{necrosis}_{\mathrm{trigger}} \qquad \text{(rate rule)}
 \end{aligned}

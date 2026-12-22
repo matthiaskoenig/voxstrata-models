@@ -61,6 +61,8 @@ class FakeService implements Transport {
           ];
         case "phases.catalog":
           return [{ key: "plasma", description: "", color: "#E88375" }];
+        case "phases.templates":
+          return [];
         case "composition.list":
           return Object.keys(this.files).map((path) => ({ path }));
         case "composition.open":
@@ -119,6 +121,7 @@ describe("editor store", () => {
       schema: "voxstrata.model-composition/1",
       id: "fresh",
       instances: [],
+      auto_join: "first",
     });
     expect(editor.path).toBe("new/fresh.composition.json");
     expect(editor.dirty).toBe(true);

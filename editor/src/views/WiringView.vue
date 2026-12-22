@@ -182,8 +182,7 @@ flow.onError((error) => console.warn(`wiring: ${error.message}`));
  */
 function showsElement(element: TopElement): boolean {
   if (!element.automatic || automatic.value) return true;
-  const m = element.members[0];
-  return m !== undefined && portKind(m.instance, m.element) === "compartment";
+  return editor.volumes.some((v) => v.id === element.id);
 }
 
 const edges = computed<Edge[]>(() => {

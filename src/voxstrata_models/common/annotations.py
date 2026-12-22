@@ -7,7 +7,20 @@ the same entry in every model.
 from pkpdsim.annotations import compartments
 from sbmlutils.metadata import BQB
 
-__all__ = ["compartments", "species"]
+__all__ = ["compartments", "parts", "species"]
+
+#: the parts of the liver volume `Vli`, which the phases are matched by
+parts: dict[str, list[tuple[BQB, str]]] = {
+    "hepatocyte": [
+        (BQB.IS, "cl/CL:0000182"),  # hepatocyte
+        (BQB.IS, "bto/BTO:0000575"),  # hepatocyte
+        (BQB.IS_PART_OF, "uberon/UBERON:0002107"),  # liver
+    ],
+    "lipid": [
+        (BQB.IS, "go/GO:0005811"),  # lipid droplet
+        (BQB.IS_PART_OF, "cl/CL:0000182"),  # hepatocyte
+    ],
+}
 
 species: dict[str, list[tuple[BQB, str]]] = {
     # generic species of the substrate models

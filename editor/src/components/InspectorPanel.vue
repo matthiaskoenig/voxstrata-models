@@ -23,6 +23,7 @@ import {
   renameJoin,
   setArgs,
   setKeep,
+  phaseValues,
   setMapping,
   unbindField,
   updateField,
@@ -227,16 +228,62 @@ const sizeText = computed(() => {
 const mappedTo = computed({
   get: () => {
     const value = doc.value?.mapping?.[compartment.value?.id ?? ""];
-    return value === undefined ? "__unmapped" : value === null ? "__none" : value;
+    return value === undefined
+      ? "__unmapped"
+      : value === null
+        ? "__none"
+        : Array.isArray(value)
+          ? "__parts"
+          : value;
   },
   set: (value: string) => {
     const c = compartment.value;
     if (!c) return;
+    if (value === "__parts") {
+      // the parts the service suggests, the sum of a rule, or none yet
+      const suggested = editor.mappingSuggestions[c.id];
+      setParts(Array.isArray(suggested) ? suggested : []);
+      return;
+    }
     const phase = value === "__unmapped" ? undefined : value === "__none" ? null : value;
     const where = phase === undefined ? "unmapped" : phase === null ? "no phase volume" : phase;
     editor.apply((d) => setMapping(d, c.id, phase), `Map ${c.id} to ${where}`);
   },
 });
+/** the compartments a subdivided volume consists of */
+const parts = computed(() => {
+  const value = doc.value?.mapping?.[compartment.value?.id ?? ""];
+  return Array.isArray(value) ? value : null;
+});
+const partChoices = computed(() =>
+  editor.volumes.map((v) => v.id).filter((id) => id !== compartment.value?.id),
+);
+function setParts(next: string[]): void {
+  const c = compartment.value;
+  if (!c) return;
+  // a volume without parts yet is subdivided once the first part is chosen
+  editor.apply(
+    (d) => setMapping(d, c.id, next),
+    next.length ? `Subdivide ${c.id} into ${next.join(" + ")}` : `Subdivide ${c.id}`,
+  );
+}
+function togglePart(part: string): void {
+  const current = parts.value ?? [];
+  setParts(current.includes(part) ? current.filter((p) => p !== part) : [...current, part]);
+}
+const compartmentSuggestion = computed(() => {
+  const c = compartment.value;
+  if (!c || doc.value?.mapping?.[c.id] !== undefined) return null;
+  return editor.mappingSuggestions[c.id] ?? null;
+});
+function acceptMapping(): void {
+  const c = compartment.value;
+  const target = compartmentSuggestion.value;
+  if (!c || target === null) return;
+  const where = Array.isArray(target) ? target.join(" + ") : target;
+  editor.apply((d) => setMapping(d, c.id, target), `Map ${c.id} to ${where}`);
+}
+const compartmentSpecies = computed(() => editor.species[compartment.value?.id ?? ""] ?? []);
 
 // --- phase -----------------------------------------------------------------------
 
@@ -257,6 +304,8 @@ function patchPhase(patch: {
   phase_key?: string;
   fraction?: string;
   name?: string;
+  value?: number;
+  part_of?: string;
 }): void {
   const p = ownPhase.value;
   if (!p) return;
@@ -265,6 +314,14 @@ function patchPhase(patch: {
   editor.apply((c) => updatePhase(c, p.id, patch), `Change phase ${p.id}`);
   if (patch.id) editor.select({ type: "phase", id: patch.id });
 }
+
+const phaseParts = computed(() =>
+  (doc.value?.phases ?? []).filter((p) => p.part_of === phase.value?.id).map((p) => p.id),
+);
+const phaseShare = computed(() => {
+  const share = phaseValues(doc.value?.phases ?? [])[phase.value?.id ?? ""];
+  return share === undefined ? null : `${Number((share * 100).toPrecision(3))} %`;
+});
 
 function removeSelectedPhase(): void {
   editor.removeSelection();
@@ -565,15 +622,52 @@ const counts = computed(() => ({
         <select v-model="mappedTo" class="field mono">
           <option value="__unmapped">unmapped</option>
           <option value="__none">no phase volume (null)</option>
+          <option value="__parts">subdivided into parts</option>
           <option v-for="p in editor.phases" :key="p.id" :value="p.id">
             {{ p.id }} ({{ p.phase_key ?? "group" }})
           </option>
         </select>
       </label>
+      <p v-if="compartmentSuggestion" class="desc muted">
+        Its name and annotations suggest
+        <span class="mono">{{
+          Array.isArray(compartmentSuggestion)
+            ? compartmentSuggestion.join(" + ")
+            : compartmentSuggestion
+        }}</span>.
+        <button class="btn ghost" @click="acceptMapping">Map</button>
+      </p>
+      <template v-if="parts">
+        <h5 class="section-title">Parts</h5>
+        <p class="desc muted">
+          The volume is the sum of its parts, which carry the phases: it is no phase volume itself.
+        </p>
+        <label v-for="id in partChoices" :key="id" class="check">
+          <input type="checkbox" :checked="parts.includes(id)" @change="togglePart(id)" />
+          <span class="mono">{{ id }}</span>
+        </label>
+      </template>
       <h5 class="section-title">From</h5>
       <div v-for="m in compartment.members" :key="formatMember(m)" class="member">
         <span class="dot" :style="{ background: KIND_COLOR[editor.kinds[m.instance] ?? ''] }" />
         <span class="mono">{{ formatMember(m) }}</span>
+      </div>
+      <h5 class="section-title">Species</h5>
+      <p v-if="compartmentSpecies.length === 0" class="desc muted">No species is in it.</p>
+      <div
+        v-for="s in compartmentSpecies"
+        :key="s.id"
+        class="member"
+        :title="`from ${s.instances.join(', ')}`"
+      >
+        <span
+          v-for="i in s.instances"
+          :key="i"
+          class="dot"
+          :style="{ background: KIND_COLOR[editor.kinds[i] ?? ''] }"
+        />
+        <span class="mono">{{ s.id }}</span>
+        <span v-if="s.name" class="muted sname">{{ s.name }}</span>
       </div>
     </template>
 
@@ -610,6 +704,50 @@ const counts = computed(() => ({
             </option>
           </select>
         </label>
+        <label class="row">
+          <span class="muted" title="The predefined fraction of the voxel, its parts included"
+            >Voxel fraction</span
+          >
+          <input
+            class="field mono"
+            type="number"
+            min="0"
+            max="1"
+            step="0.01"
+            :value="ownPhase.value ?? ''"
+            placeholder="from the model"
+            @change="
+              patchPhase({
+                value:
+                  ($event.target as HTMLInputElement).value === ''
+                    ? Number.NaN
+                    : Number(($event.target as HTMLInputElement).value),
+              })
+            "
+          />
+        </label>
+        <label class="row">
+          <span class="muted" title="The phase this one takes its volume from">Part of</span>
+          <select
+            class="field mono"
+            :value="ownPhase.part_of ?? ''"
+            @change="patchPhase({ part_of: ($event.target as HTMLSelectElement).value })"
+          >
+            <option value="">no other phase</option>
+            <option
+              v-for="p in (doc?.phases ?? []).filter((x) => x.id !== ownPhase?.id)"
+              :key="p.id"
+              :value="p.id"
+            >
+              {{ p.id }}
+            </option>
+          </select>
+        </label>
+        <p v-if="phaseShare !== null" class="desc muted">
+          {{ phaseShare }} of the voxel<template v-if="phaseParts.length">
+            without its parts {{ phaseParts.join(", ") }}</template
+          >.
+        </p>
         <label class="row">
           <span class="muted">Fraction symbol</span>
           <input
@@ -1024,5 +1162,20 @@ const counts = computed(() => ({
 
 .notes {
   min-height: 140px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  cursor: pointer;
+}
+
+.sname {
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

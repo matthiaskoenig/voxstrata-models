@@ -16,6 +16,7 @@ import type {
   LibraryInfo,
   LibraryModel,
   Message,
+  PhaseTemplate,
   ResolvedPhase,
   View,
 } from "../api/types";
@@ -25,6 +26,8 @@ import {
   type ResolvedJoin,
   type Target,
   fieldTargets,
+  addTemplate,
+  volumeSpecies,
   topElements,
   flatVolumes,
   removeField,
@@ -107,6 +110,11 @@ export const useEditor = defineStore("editor", () => {
   const cache = ref<Record<string, Inventory | Message>>({});
   const messages = ref<Message[]>([]);
   const resolvedPhases = ref<ResolvedPhase[]>([]);
+  /** the mapping the service suggests for the compartments which are not mapped */
+  const mappingSuggestions = ref<Record<string, string | string[]>>({});
+  const templates = ref<PhaseTemplate[]>([]);
+  /** the compartments of the phases view which list all their species */
+  const expandedVolumes = ref<Set<string>>(new Set());
   const flat = ref<Inventory | null>(null);
   const building = ref(false);
   const problem = ref<Message | null>(null);
@@ -159,6 +167,9 @@ export const useEditor = defineStore("editor", () => {
   const volumes = computed(() =>
     doc.value ? flatVolumes(doc.value, inventories.value, joins.value) : [],
   );
+  const species = computed(() =>
+    doc.value ? volumeSpecies(doc.value, inventories.value, joins.value) : {},
+  );
   const top = computed(() => topElements(joins.value, volumes.value));
   const suggested = computed(() =>
     doc.value ? suggestions(doc.value, inventories.value, kinds.value) : [],
@@ -169,6 +180,8 @@ export const useEditor = defineStore("editor", () => {
       phase_key: p.phase_key,
       fraction: p.fraction ?? null,
       name: p.name ?? null,
+      value: p.value ?? null,
+      part_of: p.part_of ?? null,
     }));
     const ids = new Set(own.map((p) => p.id));
     return [...own, ...resolvedPhases.value.filter((p) => !ids.has(p.id))];
@@ -206,13 +219,15 @@ export const useEditor = defineStore("editor", () => {
   async function connect(to: Transport): Promise<void> {
     transport.value = to;
     try {
-      const [models, keys, listed] = await Promise.all([
+      const [models, keys, typical, listed] = await Promise.all([
         rpc().call<LibraryModel[]>("library.list"),
         rpc().call<CatalogPhase[]>("phases.catalog"),
+        rpc().call<PhaseTemplate[]>("phases.templates"),
         rpc().call<CompositionFile[]>("composition.list"),
       ]);
       library.value = models;
       catalog.value = keys;
+      templates.value = typical;
       files.value = listed;
       problem.value = null;
     } catch (error) {
@@ -249,6 +264,8 @@ export const useEditor = defineStore("editor", () => {
     selection.value = null;
     messages.value = [];
     resolvedPhases.value = [];
+    mappingSuggestions.value = {};
+    expandedVolumes.value = new Set();
     flat.value = null;
     flatEquations.value = null;
     inspected.value = null;
@@ -268,9 +285,22 @@ export const useEditor = defineStore("editor", () => {
     }
   }
 
-  /** Start a composition without instances at a path, which the first save writes. */
-  function create(id: string, at: string): void {
-    load({ schema: SCHEMA, id, instances: [] }, at);
+  function toggleVolume(id: string): void {
+    const next = new Set(expandedVolumes.value);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    expandedVolumes.value = next;
+  }
+
+  /**
+   * Start a composition without instances at a path, which the first save writes;
+   * with a template it starts with the typical phases of a tissue.
+   */
+  function create(id: string, at: string, template?: PhaseTemplate): void {
+    // the models of a library differ in the sizes and names of what they share: the
+    // first instance defines an element, until a join keeps another
+    const empty: Composition = { schema: SCHEMA, id, instances: [], auto_join: "first" };
+    load(template ? addTemplate(empty, template) : empty, at);
     // a new composition is not saved yet
     saved.value = "";
     problem.value = null;
@@ -423,7 +453,10 @@ export const useEditor = defineStore("editor", () => {
     const c = doc.value;
     if (!s || !c) return false;
     if (s.type === "instance") {
-      apply((d) => removeInstance(d, s.id, inventories.value), `Remove instance ${s.id}`);
+      apply(
+        (d) => removeInstance(d, s.id, inventories.value, kinds.value),
+        `Remove instance ${s.id}`,
+      );
     } else if (s.type === "join") {
       const join = joins.value.find((j) => j.id === s.id);
       if (!join || join.index === null) return false;
@@ -470,6 +503,7 @@ export const useEditor = defineStore("editor", () => {
       flatEquations.value = null;
       if (inspected.value?.type === "flat") void loadEquations({ type: "flat" });
       resolvedPhases.value = result.phases;
+      mappingSuggestions.value = result.suggestions ?? {};
       flat.value = result.flat ?? null;
     } catch (error) {
       if (mine !== generation) return;
@@ -504,6 +538,11 @@ export const useEditor = defineStore("editor", () => {
   return {
     create,
     top,
+    species,
+    mappingSuggestions,
+    templates,
+    expandedVolumes,
+    toggleVolume,
     // state
     library,
     catalog,

@@ -55,7 +55,7 @@ const species = (id: string, compartment: string, annotations = GLC): Port => ({
 
 const inventories = {
   a: inventory("a", [litre("Vext"), litre("Vli"), species("glc", "Vli")]),
-  b: inventory("b", [litre("Vext"), litre("Vli_nofat"), species("glucose", "Vli_nofat")]),
+  b: inventory("b", [litre("Vext"), litre("Vcell"), species("glucose", "Vcell")]),
   glue: inventory("glue", [litre("Vext"), { id: "f", kind: "output", units: null }]),
 };
 const kinds = { a: "metabolism", b: "metabolism", glue: "adaptor" } as const;
@@ -100,20 +100,20 @@ describe("joins", () => {
       composition(),
       inventories,
       kinds,
-      { instance: "b", element: "Vli_nofat" },
+      { instance: "b", element: "Vcell" },
       { instance: "a", element: "Vli" },
     );
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.composition.joins).toEqual([
-      { id: "Vli_nofat", members: ["b.Vli_nofat", "a.Vli"], keep: "b" },
+      { id: "Vcell", members: ["b.Vcell", "a.Vli"], keep: "b" },
     ]);
     const volumes = flatVolumes(
       result.composition,
       inventories,
       resolveJoins(result.composition, inventories, kinds),
     );
-    expect(volumes.map((v) => v.id).sort()).toEqual(["Vext", "Vli_nofat"]);
+    expect(volumes.map((v) => v.id).sort()).toEqual(["Vcell", "Vext"]);
   });
 
   it("refuses to join two elements of one instance", () => {
@@ -134,30 +134,31 @@ describe("joins", () => {
     });
     expect(next.joins).toEqual([
       { id: "Vext", members: ["a.Vext", "b.Vext"], keep: "a" },
-      { id: "Vext_glue", members: ["glue.Vext"] },
+      // a neutral id, not the name of the submodel
+      { id: "Vext_2", members: ["glue.Vext"] },
     ]);
   });
 
   it("drops a join which joins nothing any more", () => {
     const joined = composition({
-      joins: [{ id: "Vli_nofat", members: ["b.Vli_nofat", "a.Vli"], keep: "b" }],
+      joins: [{ id: "Vcell", members: ["b.Vcell", "a.Vli"], keep: "b" }],
     });
     const next = disconnect(joined, inventories, kinds, { instance: "a", element: "Vli" });
     expect(next.joins).toEqual([]);
   });
 
   it("keeps a renaming join of one member", () => {
-    const joined = composition({ joins: [{ id: "Vcell", members: ["a.Vli", "b.Vli_nofat"] }] });
+    const joined = composition({ joins: [{ id: "Vcell", members: ["a.Vli", "b.Vcell"] }] });
     const next = disconnect(joined, inventories, kinds, {
       instance: "b",
-      element: "Vli_nofat",
+      element: "Vcell",
     });
     expect(next.joins).toEqual([{ id: "Vcell", members: ["a.Vli"] }]);
   });
 
   it("renames a join and its mapping", () => {
     const joined = composition({
-      joins: [{ id: "Vcell", members: ["a.Vli", "b.Vli_nofat"] }],
+      joins: [{ id: "Vcell", members: ["a.Vli", "b.Vcell"] }],
       mapping: { Vcell: "cell" },
     });
     const next = renameJoin(joined, 0, "Vtissue");
@@ -175,7 +176,7 @@ describe("joins", () => {
 
   it("suggests species of one substance in joined compartments", () => {
     const joined = composition({
-      joins: [{ id: "Vli_nofat", members: ["b.Vli_nofat", "a.Vli"], keep: "b" }],
+      joins: [{ id: "Vcell", members: ["b.Vcell", "a.Vli"], keep: "b" }],
     });
     expect(suggestions(composition(), inventories, kinds)).toEqual([]);
     expect(suggestions(joined, inventories, kinds)).toEqual([
@@ -203,17 +204,38 @@ describe("instances, phases and mapping", () => {
   it("removes an instance from its joins", () => {
     const joined = composition({
       joins: [
-        { id: "Vli_nofat", members: ["b.Vli_nofat", "a.Vli"], keep: "b" },
+        { id: "Vcell", members: ["b.Vcell", "a.Vli"], keep: "b" },
         { id: "f", keep: "glue" },
       ],
     });
     const next = removeInstance(joined, "b");
     expect(next.instances.map((i) => i.id)).toEqual(["a", "glue"]);
-    expect(next.joins).toEqual([
-      { id: "Vli_nofat", members: ["a.Vli"] },
-      { id: "f", keep: "glue" },
-    ]);
+    // what joined with the instance joins nothing any more: it goes
+    expect(next.joins).toEqual([{ id: "f", keep: "glue" }]);
     expect(removeInstance(joined, "glue").joins?.[1]).toEqual({ id: "f" });
+  });
+
+  it("cleans the top model up after an instance: its renames and its mapping", () => {
+    const apart = composition({
+      joins: [
+        { id: "Vext", members: ["a.Vext", "b.Vext"] },
+        { id: "Vext_2", members: ["glue.Vext"] },
+      ],
+      mapping: { Vext: "plasma", Vext_2: null, Vli: ["Vcell", "Vgone"], Vcell: "cell" },
+    });
+    // without a and b nothing else has Vext: glue keeps its own id again
+    let next = removeInstance(apart, "a", inventories, kinds);
+    expect(next.joins).toEqual([{ id: "Vext_2", members: ["glue.Vext"] }]);
+    next = removeInstance(next, "b", inventories, kinds);
+    expect(next.joins).toBeUndefined();
+    // glue still has a Vext, under its own id again
+    expect(next.mapping).toEqual({ Vext: "plasma" });
+    // the volumes which stay keep their mapping, a part which is gone is dropped
+    expect(removeInstance(apart, "glue", inventories, kinds).mapping).toEqual({
+      Vext: "plasma",
+      Vli: ["Vcell"],
+      Vcell: "cell",
+    });
   });
 
   it("removes the positions and the field targets which only the instance has", () => {
@@ -246,7 +268,7 @@ describe("instances, phases and mapping", () => {
       inventories,
       kinds,
       { instance: "a", element: "Vli" },
-      { instance: "b", element: "Vli_nofat" },
+      { instance: "b", element: "Vcell" },
     );
     addInstance(before, inventories, "m.x");
     setMapping(before, "Vext", "plasma");
@@ -257,7 +279,7 @@ describe("instances, phases and mapping", () => {
 describe("moving a port out of an automatic join", () => {
   const shared = {
     a: inventory("a", [litre("Vext"), litre("Vli")]),
-    b: inventory("b", [litre("Vext"), litre("Vli"), litre("Vli_nofat")]),
+    b: inventory("b", [litre("Vext"), litre("Vli"), litre("Vcell")]),
   };
   const two: Composition = {
     schema: SCHEMA,
@@ -276,16 +298,16 @@ describe("moving a port out of an automatic join", () => {
       shared,
       cells,
       { instance: "a", element: "Vli" },
-      { instance: "b", element: "Vli_nofat" },
+      { instance: "b", element: "Vcell" },
     );
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.composition.joins).toEqual([
-      { id: "Vli_nofat", members: ["a.Vli", "b.Vli_nofat"], keep: "b" },
+      { id: "Vcell", members: ["a.Vli", "b.Vcell"], keep: "b" },
     ]);
     const joins = resolveJoins(result.composition, shared, cells);
     expect(joins.map((j) => [j.id, j.automatic])).toEqual([
-      ["Vli_nofat", false],
+      ["Vcell", false],
       ["Vext", true],
     ]);
   });

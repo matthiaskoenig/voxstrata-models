@@ -29,9 +29,10 @@ def test_catalog_round_trip() -> None:
         files("voxstrata_models").joinpath("data", "phase_catalog.json").read_bytes(),
         object_pairs_hook=_unique_object,
     )
-    assert CATALOG_VERSION == catalog["catalog_version"] == 1
+    assert CATALOG_VERSION == catalog["catalog_version"] == 2
     assert set(PhaseKey) == set(PHASES) == set(catalog["phases"])
-    assert {key: asdict(phase) for key, phase in PHASES.items()} == catalog["phases"]
+    phases = {key: asdict(phase) for key, phase in PHASES.items()}
+    assert json.loads(json.dumps(phases)) == catalog["phases"]
     properties = {key: asdict(prop) for key, prop in PROPERTIES.items()}
     assert json.loads(json.dumps(properties)) == catalog["properties"]
     for phase in PHASES.values():
@@ -42,7 +43,7 @@ def test_catalog_round_trip() -> None:
         assert prop["unit"] and prop["description"] and prop["scopes"]
 
 
-@pytest.mark.parametrize("key", ["blood", PhaseKey.CELL, "org.example.mucin"])
+@pytest.mark.parametrize("key", ["blood", PhaseKey.HEPATOCYTE, "org.example.mucin"])
 def test_valid_phase_keys(key: str) -> None:
     """Model extensions do not need to be registered as built-ins."""
     assert is_valid_phase_key(key)
@@ -50,7 +51,7 @@ def test_valid_phase_keys(key: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "key", ["", "Blood", "hepatocyte", "org..mucin", "a.b-", ".a", "org."]
+    "key", ["", "Blood", "cell", "org..mucin", "a.b-", ".a", "org."]
 )
 def test_invalid_phase_keys(key: str) -> None:
     """Reserve bare names and reject malformed namespaces."""

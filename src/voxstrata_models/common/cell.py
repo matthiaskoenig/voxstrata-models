@@ -43,6 +43,36 @@ def vli(U: type[templates.U], value: float, **kwargs: object) -> Compartment:
     return Compartment("Vli", value=value, **_merged(defaults, kwargs))
 
 
+def vcell(U: type[templates.U], value: float, **kwargs: object) -> Compartment:
+    """Get the compartment `Vcell`, the hepatocytes without their lipid [l].
+
+    `Vli` is subdivided into `Vcell` and the lipid `Vfat`: the species of the cell
+    are in `Vcell`, so the lipid does not dilute them.
+    """
+    defaults: dict[str, Any] = {
+        "unit": U.liter,
+        "name": "hepatocytes without lipid",
+        "constant": True,
+        "sboTerm": SBO.PHYSICAL_COMPARTMENT,
+        "annotations": annotations.parts["hepatocyte"],
+        "port": True,
+    }
+    return Compartment("Vcell", value=value, **_merged(defaults, kwargs))
+
+
+def vfat(U: type[templates.U], value: float | None, **kwargs: object) -> Compartment:
+    """Get the compartment `Vfat`, the lipid of the hepatocytes [l]."""
+    defaults: dict[str, Any] = {
+        "unit": U.liter,
+        "name": "lipid of the hepatocytes",
+        "constant": True,
+        "sboTerm": SBO.PHYSICAL_COMPARTMENT,
+        "annotations": annotations.parts["lipid"],
+        "port": True,
+    }
+    return Compartment("Vfat", value=value, **_merged(defaults, kwargs))
+
+
 def vmem(U: type[templates.U], value: float = 1.0, **kwargs: object) -> Compartment:
     """Get the compartment `Vmem`, the plasma membrane [m2]."""
     defaults: dict[str, Any] = {

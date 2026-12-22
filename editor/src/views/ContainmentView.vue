@@ -15,7 +15,8 @@ import { computed, nextTick, ref, watch } from "vue";
 import ChipNode from "../components/nodes/ChipNode.vue";
 import RegionNode from "../components/nodes/RegionNode.vue";
 import SourceNode from "../components/nodes/SourceNode.vue";
-import { setMapping } from "../model/composition";
+import { phaseValues, setMapping } from "../model/composition";
+import { type ChipRow, chipHeight, chipRows } from "../model/phaseLayout";
 import type { RegionData } from "../model/ui";
 import { useEditor } from "../store/editor";
 
@@ -35,30 +36,68 @@ const COLUMNS = 3;
 const FRAME_PAD = 16;
 const SOURCE_X = -300;
 
+interface Chip {
+  compartment: string;
+  rows: ChipRow[];
+  parts?: string[];
+  suggestion?: string;
+  height: number;
+}
+
 interface Placed {
   id: string;
   data: RegionData;
   x: number;
   y: number;
-  chips: string[];
+  chips: Chip[];
 }
 
-function regionHeight(chips: number): number {
-  return HEAD + Math.max(chips, 1) * (CHIP_H + GAP) + PAD - GAP + 6;
+/** the chip of a volume: its species by submodel, its parts or its suggestion */
+function chipOf(compartment: string): Chip {
+  const mapped = editor.doc?.mapping?.[compartment];
+  const order = (editor.doc?.instances ?? []).map((i) => i.id);
+  const rows = chipRows(
+    editor.species[compartment] ?? [],
+    order,
+    editor.expandedVolumes.has(compartment),
+  );
+  const parts = Array.isArray(mapped) ? mapped : undefined;
+  const suggested = mapped === undefined ? editor.mappingSuggestions[compartment] : undefined;
+  const suggestion = Array.isArray(suggested) ? suggested.join(" + ") : suggested;
+  return {
+    compartment,
+    rows,
+    ...(parts ? { parts } : {}),
+    ...(suggestion ? { suggestion } : {}),
+    height: chipHeight(rows.length, parts !== undefined || suggestion !== undefined),
+  };
 }
+
+function regionHeight(chips: Chip[]): number {
+  const content = chips.reduce((sum, chip) => sum + chip.height + GAP, 0);
+  return HEAD + Math.max(content, CHIP_H + GAP) + PAD - GAP + 6;
+}
+
+const values = computed(() => phaseValues(editor.doc?.phases ?? []));
 
 const regions = computed<Placed[]>(() => {
   void revision.value;
   const mapping = editor.doc?.mapping ?? {};
-  const byPhase = new Map<string, string[]>();
-  const none: string[] = [];
-  const unmapped: string[] = [];
+  const byPhase = new Map<string, Chip[]>();
+  const none: Chip[] = [];
+  const unmapped: Chip[] = [];
+  const subdivided: Chip[] = [];
   for (const volume of editor.volumes) {
     const phase = mapping[volume.id];
-    if (phase === undefined || (phase !== null && !editor.phases.some((p) => p.id === phase))) {
-      unmapped.push(volume.id);
-    } else if (phase === null) none.push(volume.id);
-    else byPhase.set(phase, [...(byPhase.get(phase) ?? []), volume.id]);
+    const chip = chipOf(volume.id);
+    if (Array.isArray(phase)) subdivided.push(chip);
+    else if (
+      phase === undefined ||
+      (phase !== null && !editor.phases.some((p) => p.id === phase))
+    ) {
+      unmapped.push(chip);
+    } else if (phase === null) none.push(chip);
+    else byPhase.set(phase, [...(byPhase.get(phase) ?? []), chip]);
   }
 
   // phases in rows of COLUMNS inside the voxel frame
@@ -67,7 +106,7 @@ const regions = computed<Placed[]>(() => {
   editor.phases.forEach((phase, k) => {
     const chips = byPhase.get(phase.id) ?? [];
     const row = Math.floor(k / COLUMNS);
-    rowHeights[row] = Math.max(rowHeights[row] ?? 0, regionHeight(chips.length));
+    rowHeights[row] = Math.max(rowHeights[row] ?? 0, regionHeight(chips));
   });
   let top = HEAD + 6;
   const rowTops = rowHeights.map((h) => {
@@ -78,7 +117,15 @@ const regions = computed<Placed[]>(() => {
   editor.phases.forEach((phase, k) => {
     const chips = byPhase.get(phase.id) ?? [];
     const row = Math.floor(k / COLUMNS);
-    const subtitle = [phase.phase_key ?? "group", phase.fraction].filter(Boolean).join(" · ");
+    const share = values.value[phase.id];
+    const subtitle = [
+      phase.phase_key ?? "group",
+      share === undefined ? null : `${Number((share * 100).toPrecision(3))} %`,
+      phase.part_of ? `of ${phase.part_of}` : null,
+      phase.fraction,
+    ]
+      .filter(Boolean)
+      .join(" · ");
     placed.push({
       id: `r:${phase.id}`,
       data: {
@@ -88,7 +135,7 @@ const regions = computed<Placed[]>(() => {
         subtitle,
         color: editor.colorOf(phase.phase_key),
         width: REGION_W,
-        height: rowHeights[row] ?? regionHeight(chips.length),
+        height: rowHeights[row] ?? regionHeight(chips),
         active: hover.value === `r:${phase.id}`,
       },
       x: FRAME_PAD + (k % COLUMNS) * (REGION_W + GAP * 2),
@@ -120,7 +167,7 @@ const regions = computed<Placed[]>(() => {
       title: "No phase volume",
       subtitle: "null",
       width: REGION_W,
-      height: regionHeight(none.length),
+      height: regionHeight(none),
       active: hover.value === "r:none",
     },
     x: FRAME_PAD,
@@ -134,14 +181,29 @@ const regions = computed<Placed[]>(() => {
       title: "Unmapped",
       subtitle: unmapped.length ? `${unmapped.length} to map` : "none",
       width: REGION_W,
-      height: regionHeight(unmapped.length),
+      height: regionHeight(unmapped),
       active: hover.value === "r:unmapped",
     },
     x: FRAME_PAD + REGION_W + GAP * 2,
     y: below,
     chips: unmapped,
   };
-  return [voxel, ...placed, noneRegion, unmappedRegion];
+  // a volume which is the sum of others is no phase itself: its parts carry them
+  const partsRegion: Placed = {
+    id: "r:parts",
+    data: {
+      kind: "parts",
+      title: "Subdivided",
+      subtitle: subdivided.length ? "sum of its parts" : "none",
+      width: REGION_W,
+      height: regionHeight(subdivided),
+      active: hover.value === "r:parts",
+    },
+    x: FRAME_PAD + 2 * (REGION_W + GAP * 2),
+    y: below,
+    chips: subdivided,
+  };
+  return [voxel, ...placed, noneRegion, unmappedRegion, partsRegion];
 });
 
 const nodes = computed<Node[]>(() => {
@@ -158,17 +220,19 @@ const nodes = computed<Node[]>(() => {
       ...(region.data.kind === "phase" ? { parentNode: "voxel" } : {}),
       style: { width: `${region.data.width}px`, height: `${region.data.height}px` },
     });
-    region.chips.forEach((compartment, k) => {
-      const volume = editor.volumes.find((v) => v.id === compartment);
+    let y = HEAD;
+    for (const chip of region.chips) {
+      const volume = editor.volumes.find((v) => v.id === chip.compartment);
       result.push({
-        id: `c:${compartment}`,
+        id: `c:${chip.compartment}`,
         type: "chip",
         parentNode: region.id,
-        position: { x: PAD, y: HEAD + k * (CHIP_H + GAP) },
-        data: { compartment, models: volume?.members.length ?? 0 },
+        position: { x: PAD, y },
+        data: { ...chip, models: volume?.members.length ?? 0 },
         zIndex: 2,
       });
-    });
+      y += chip.height + GAP;
+    }
   }
   const instances = editor.doc?.instances ?? [];
   instances.forEach((instance, k) => {
@@ -259,6 +323,9 @@ function onNodeDragStop(event: NodeDragEvent): void {
   if (node.type !== "chip") return;
   const compartment = (node.data as { compartment: string }).compartment;
   const region = regionAt(node);
+  // a drop on "Subdivided" takes the parts the service suggests, the sum of a rule
+  const suggested = editor.mappingSuggestions[compartment];
+  const current = editor.doc?.mapping?.[compartment];
   const target =
     region === null
       ? undefined
@@ -266,10 +333,20 @@ function onNodeDragStop(event: NodeDragEvent): void {
         ? null
         : region === "r:unmapped"
           ? undefined
-          : region.slice(2);
-  const current = editor.doc?.mapping?.[compartment];
-  if (region !== null && target !== current) {
-    const where = target === undefined ? "unmapped" : target === null ? "no phase volume" : target;
+          : region === "r:parts"
+            ? Array.isArray(suggested)
+              ? suggested
+              : current
+            : region.slice(2);
+  if (region !== null && JSON.stringify(target) !== JSON.stringify(current)) {
+    const where =
+      target === undefined
+        ? "unmapped"
+        : target === null
+          ? "no phase volume"
+          : Array.isArray(target)
+            ? target.join(" + ")
+            : target;
     editor.apply((c) => setMapping(c, compartment, target), `Map ${compartment} to ${where}`);
   }
   editor.select({ type: "compartment", id: compartment });

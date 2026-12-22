@@ -18,16 +18,16 @@ SELECTIONS: list[str] = [
     "time",  # [min] model time
     # concentrations
     "[apap_ext]",  # [mmole/l] apap concentration in Vext (fluid phase)
-    "[apap]",  # [mmole/l] apap concentration in Vli_nofat (solid phase)
-    "[napqi]",  # [mmole/l] napqi concentration in Vli_nofat (solid phase)
+    "[apap]",  # [mmole/l] apap concentration in Vcell (solid phase)
+    "[napqi]",  # [mmole/l] napqi concentration in Vcell (solid phase)
     # amounts
     "apap_ext",  # [mmole] apap amount in Vext (fluid phase)
-    "apap",  # [mmole] apap amount in Vli_nofat (solid phase)
-    "napqi",  # [mmole] napqi amount in Vli_nofat (solid phase)
+    "apap",  # [mmole] apap amount in Vcell (solid phase)
+    "napqi",  # [mmole] napqi amount in Vcell (solid phase)
     # volumes
     "Vext",  # [l] plasma volume (fluid phase)
-    "Vli_fat",  # [l] liver fat volume (fat phase)
-    "Vli_nofat",  # [l] liver no fat volume (solid phase)
+    "Vfat",  # [l] liver fat volume (fat phase)
+    "Vcell",  # [l] liver no fat volume (solid phase)
     "Vli",  # [l] total liver volume (solid + fat)
     # other readouts
     "necrosis",  # [dimensionless] necrosis of the cell in [0, 1]
@@ -52,7 +52,7 @@ def point_changes(
     """Get the changes of the model for a point of the tissue model.
 
     The fluid phase of the point is the plasma `Vext`, the solid and fat phase are
-    the liver `Vli = Vli_nofat + Vli_fat`.
+    the liver `Vli = Vcell + Vfat`.
 
     Args:
         vol_point: [liter] volume of the point (fluid + solid + fat phase).
@@ -69,8 +69,8 @@ def point_changes(
     return {
         # setting volumes
         "Vext": vol_point * f_fluid,  # [liter] fluid phase volume
-        "Vli_fat": vol_point * f_fat,  # [liter] fat phase volume
-        "Vli_nofat": vol_point * f_solid,  # [liter] solid phase volume
+        "Vfat": vol_point * f_fat,  # [liter] fat phase volume
+        "Vcell": vol_point * f_solid,  # [liter] solid phase volume
         # protein amount based on position
         "CYP2E1": cyp2e1,  # [dimensionless]
         # concentration of apap in the local fluid phase

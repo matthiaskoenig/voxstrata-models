@@ -26,6 +26,8 @@ const newOpen = ref(false);
 const newMenu = ref<HTMLElement | null>(null);
 const newId = ref("");
 const newFolder = ref("compositions");
+/** the id of the template the composition starts with, empty for no phases */
+const newTemplate = ref("liver");
 const newPath = computed(() => {
   const folder = newFolder.value.trim().replace(/^\/+|\/+$/g, "");
   return `${folder ? `${folder}/` : ""}${newId.value.trim()}${SUFFIX}`;
@@ -48,7 +50,11 @@ function openNew(): void {
 
 function createNew(): void {
   if (newProblem.value) return;
-  editor.create(newId.value.trim(), newPath.value);
+  editor.create(
+    newId.value.trim(),
+    newPath.value,
+    editor.templates.find((t) => t.id === newTemplate.value),
+  );
   newOpen.value = false;
 }
 
@@ -119,6 +125,15 @@ onBeforeUnmount(() => document.removeEventListener("mousedown", onDocumentClick)
         <label class="row">
           <span>Folder</span>
           <input v-model="newFolder" class="field mono" aria-label="Folder of the file" />
+        </label>
+        <label class="row">
+          <span>Phases</span>
+          <select v-model="newTemplate" class="field" aria-label="Phases to start with">
+            <option v-for="t in editor.templates" :key="t.id" :value="t.id">
+              {{ t.name }}: {{ t.phases.map((p) => p.id).join(", ") }}
+            </option>
+            <option value="">none</option>
+          </select>
         </label>
         <p class="path mono muted">{{ newPath }}</p>
         <p v-if="newId && newProblem" class="warn">{{ newProblem }}</p>

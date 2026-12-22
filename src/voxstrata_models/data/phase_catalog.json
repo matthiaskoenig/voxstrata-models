@@ -1,60 +1,164 @@
 {
-  "catalog_version": 1,
+  "catalog_version": 2,
   "phases": {
     "blood": {
       "description": "Whole blood in a vascular space.",
       "color": "#C7474B",
-      "accounting": "Count whole blood or split it into plasma and formed elements. Declare the concentration basis independently."
+      "accounting": "Count whole blood or split it into plasma and formed elements. Declare the concentration basis independently.",
+      "names": [
+        "blood"
+      ],
+      "annotations": [
+        "UBERON:0000178",
+        "FMA:9670",
+        "BTO:0000089",
+        "ncit:C12434"
+      ],
+      "related_names": [],
+      "related_annotations": []
     },
     "plasma": {
       "description": "Liquid component of blood.",
       "color": "#E88375",
-      "accounting": "If only plasma is represented, specify its mapping to vascular volume. Never add plasma to inclusive blood volume."
-    },
-    "interstitial_fluid": {
-      "description": "Extravascular fluid in the tissue interstitium.",
-      "color": "#75B9E6",
-      "accounting": "Exclude separately resolved lymph, lumen fluid and water assigned to other materials."
-    },
-    "lymph": {
-      "description": "Fluid in a resolved lymphatic drainage space.",
-      "color": "#008B82",
-      "accounting": "Use a separate volume only for distinct storage. A drainage outlet alone adds no volume."
+      "accounting": "If only plasma is represented, specify its mapping to vascular volume. Never add plasma to inclusive blood volume. Without a separate extravascular fluid it stands for the whole mobile fluid of the tissue.",
+      "names": [
+        "plasma",
+        "sinusoid"
+      ],
+      "annotations": [
+        "UBERON:0001969",
+        "BTO:0000131",
+        "ncit:C13356"
+      ],
+      "related_names": [
+        "fluid"
+      ],
+      "related_annotations": [
+        "UBERON:0000178",
+        "FMA:9670",
+        "BTO:0000089",
+        "ncit:C12434",
+        "mesh:D045604",
+        "ncit:C13236"
+      ]
     },
     "bile": {
       "description": "Fluid in a biliary space.",
       "color": "#879A34",
-      "accounting": "Distinguish local storage from volume already assigned to explicit ducts."
+      "accounting": "Distinguish local storage from volume already assigned to explicit ducts.",
+      "names": [
+        "bile",
+        "biliary",
+        "canalicul"
+      ],
+      "annotations": [
+        "UBERON:0001970",
+        "FMA:62971",
+        "ncit:C13192"
+      ],
+      "related_names": [],
+      "related_annotations": []
     },
-    "cell": {
-      "description": "Cellular material of a specified population.",
+    "hepatocyte": {
+      "description": "Hepatocytes: the parenchymal cells of the liver, of a specified state.",
       "color": "#3766AC",
-      "accounting": "Count inclusive cells or disjoint constituents such as lipid and residual cell material. Record phenotype and injury separately."
+      "accounting": "Count inclusive hepatocytes or disjoint constituents such as lipid and the residual cell material. A constituent takes its volume from the hepatocytes. Record the state (healthy, tumor, necrotic) separately.",
+      "names": [
+        "hepatocyte"
+      ],
+      "annotations": [
+        "CL:0000182",
+        "BTO:0000575",
+        "FMA:14515"
+      ],
+      "related_names": [
+        "cell",
+        "cytosol",
+        "liver",
+        "tissue"
+      ],
+      "related_annotations": [
+        "UBERON:0002107",
+        "BTO:0000759",
+        "FMA:7197",
+        "ncit:C12392"
+      ]
     },
     "lipid": {
       "description": "A resolved lipid pool, intracellular or extracellular.",
       "color": "#E9B634",
-      "accounting": "Identify the host or deposition site. Exclude intracellular lipid from the remaining cellular leaf."
+      "accounting": "Identify the host or deposition site. Exclude intracellular lipid from the remaining cellular leaf.",
+      "names": [
+        "lipid",
+        "fat",
+        "droplet",
+        "triglyceride"
+      ],
+      "annotations": [
+        "GO:0005811",
+        "CHEBI:18059"
+      ],
+      "related_names": [],
+      "related_annotations": []
     },
     "necrotic_material": {
       "description": "Retained material from dead cells.",
       "color": "#494949",
-      "accounting": "Count only retained debris removed from its source pool. An injury fraction alone creates no volume."
+      "accounting": "Count only retained debris removed from its source pool. An injury fraction alone creates no volume.",
+      "names": [
+        "necrotic",
+        "necrosis",
+        "debris",
+        "dead"
+      ],
+      "annotations": [
+        "GO:0070265"
+      ],
+      "related_names": [],
+      "related_annotations": []
     },
-    "extracellular_matrix": {
-      "description": "Extracellular structural material.",
+    "matrix": {
+      "description": "Extracellular structural material, scar tissue included.",
       "color": "#C69D79",
-      "accounting": "Specify hydration and exclude any separately counted scar or pore fluid."
-    },
-    "scar_matrix": {
-      "description": "Scar tissue matrix distinguished from the remaining extracellular matrix.",
-      "color": "#864820",
-      "accounting": "Use an exclusive matrix subset or describe maturation on the inclusive matrix."
-    },
-    "tubular_fluid": {
-      "description": "Luminal fluid in a renal tubule.",
-      "color": "#DAC458",
-      "accounting": "Identify the segment and exclude lumen volume already resolved elsewhere."
+      "accounting": "Specify hydration and exclude any separately counted pore fluid. Scar is matrix: describe its maturation on the matrix, not as a volume of its own.",
+      "names": [
+        "matrix",
+        "scar",
+        "collagen",
+        "fibrosis",
+        "fibrotic"
+      ],
+      "annotations": [
+        "GO:0031012"
+      ],
+      "related_names": [],
+      "related_annotations": []
+    }
+  },
+  "templates": {
+    "liver": {
+      "name": "Liver",
+      "description": "The typical composition of a liver voxel: the plasma of the sinusoids, the hepatocytes and the bile. Further phases such as lipid are parts of the hepatocytes and take their volume from them.",
+      "phases": [
+        {
+          "id": "plasma",
+          "phase_key": "plasma",
+          "name": "plasma of the sinusoids",
+          "value": 0.21
+        },
+        {
+          "id": "hepatocyte",
+          "phase_key": "hepatocyte",
+          "name": "hepatocytes",
+          "value": 0.78
+        },
+        {
+          "id": "bile",
+          "phase_key": "bile",
+          "name": "bile of the canaliculi",
+          "value": 0.01
+        }
+      ]
     }
   },
   "properties": {

@@ -110,7 +110,7 @@ selections: list[str] = [
     "uec(VLDLS, vldl_ext)",
 ]
 
-# Volumes of the FEM point: Vext is the fluid phase of the point, Vli_nofat the
+# Volumes of the FEM point: Vext is the fluid phase of the point, Vcell the
 # cell phase; Vli (cell and fat phase) is calculated.
 vol_point = 1.0  # [l] volume of FEM point (fluid + solid + fat phase)
 f_fluid = 0.3  # [dimensionless] fluid fraction
@@ -120,7 +120,7 @@ f_solid = 1 - f_fluid  # [dimensionless] solid fraction
 changes: dict[str, float] = {
     # setting volumes
     "Vext": vol_point * f_fluid,  # [liter] fluid phase volume
-    "Vli_nofat": vol_point * f_solid,  # [liter] solid phase volume
+    "Vcell": vol_point * f_solid,  # [liter] solid phase volume
     # concentrations of external concentrations in fluid phase
     "[glc_ext]": 5.0,  # [mM]
     "[lac_ext]": 1.0,  # [mM]

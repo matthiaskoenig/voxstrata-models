@@ -65,7 +65,7 @@ but cannot divide, switch phenotype or respond to the drug.
 
 Use the [phase catalog](phase-keys.md) for material and the
 [identity definitions](identity-neighborhoods.md) for annotations. H, S
-and R occupy the `cell` pool in this simplified model. D occupies
+and R occupy the `hepatocyte` pool in this simplified model. D occupies
 `necrotic_material`, which here denotes retained debris without specifying
 a death mechanism. V has no cellular occupant.
 Interstitial fluid can coexist with any code.
@@ -92,7 +92,7 @@ raises this fraction from 0.2 to 1 at the default porosity. Occupation
 of V returns it to 0.2. No healthy patch appears spontaneously.
 
 The six disjoint readouts in `composition.json` sum to one. The base
-fluid and replacement fluid both use `interstitial_fluid`. Exclude
+fluid and replacement fluid both use `plasma`. Exclude
 `phi_mobile` and `f_voxel_tissue` from that sum since they overlap
 the leaves. The latter is the patch capacity even at V.
 
@@ -114,7 +114,7 @@ factor from the reference does not establish a measured patch event rate.
 
 | Source and result | Candidate rate per minute | Interpretation and material transfer |
 | --- | --- | --- |
-| S → D | `kd_tumor * I` | The reference loss per sensitive volume. Transfer the full patch volume from `cell` to `necrotic_material`. |
+| S → D | `kd_tumor * I` | The reference loss per sensitive volume. Transfer the full patch volume from `hepatocyte` to `necrotic_material`. |
 | D → V | `k_clear_tumor` | The reference loss per dead volume. Export debris, account for its solutes and admit replacement fluid. |
 | R → D | `max(-r, 0)` | The continuous reference returns resistant regression directly to background. Here the same loss rate produces retained dead material that must clear. This is a new biological assumption. |
 | S + H/V → S + S | `kg_tumor * w_ij` per target | A viable parent at i places a daughter at j. Inherit clone and response. Supply daughter biomass and route displaced liver or replacement fluid to a named destination. |

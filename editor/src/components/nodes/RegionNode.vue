@@ -78,6 +78,11 @@ const selected = computed(
   background: rgb(27 29 33 / 60%);
 }
 
+.region.parts {
+  border: 1px dashed var(--line-strong);
+  background: rgb(27 29 33 / 35%);
+}
+
 .region.unmapped {
   border: 1px dashed var(--warn);
   background: rgb(224 164 58 / 6%);

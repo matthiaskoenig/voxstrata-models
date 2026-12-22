@@ -36,7 +36,9 @@ def test_shipped_hcc_ownership_and_timecourse() -> None:
     snapshot = definition.evaluate(frame.to_dict("list"))
     np.testing.assert_allclose(snapshot.fraction("tissue"), 0.8)
     np.testing.assert_allclose(snapshot.fraction("viable_tumor"), 0.8 * frame.f_viable)
-    np.testing.assert_allclose(snapshot.select(phase_key="cell"), 0.8 * frame.f_viable)
+    np.testing.assert_allclose(
+        snapshot.select(phase_key="hepatocyte"), 0.8 * frame.f_viable
+    )
     np.testing.assert_allclose(
         snapshot.select(population="hcc", viability="viable"), 0.8 * frame.f_viable
     )
@@ -58,7 +60,7 @@ def test_shipped_hcc_ownership_and_timecourse() -> None:
         frame.f_sensitive / frame.f_viable,
     )
     # Background is an unresolved physical aggregate, not a pure hepatocyte phase.
-    assert snapshot.select(phase_key="cell")[0] == pytest.approx(0.16)
+    assert snapshot.select(phase_key="hepatocyte")[0] == pytest.approx(0.16)
     assert snapshot.fraction("background_liver")[0] == pytest.approx(0.64)
     assert definition.identities["hcc_sensitive"].responses == {
         "lenvatinib": "sensitive"
@@ -142,7 +144,7 @@ def test_no_implicit_broadcasting_or_renormalization() -> None:
             VolumePool(
                 "a",
                 "material",
-                phase_key="cell",
+                phase_key="hepatocyte",
                 identity="unknown",
                 fraction_symbol="f",
             ),
@@ -177,7 +179,9 @@ def test_extensions_require_documented_materials() -> None:
         definition.evaluate({"f": 1}).select(phase_key=pool.phase_key), 1
     )
     with pytest.raises(ValueError):
-        VolumePool("background", "aggregate", phase_key="cell", fraction_symbol="f")
+        VolumePool(
+            "background", "aggregate", phase_key="hepatocyte", fraction_symbol="f"
+        )
 
 
 @pytest.mark.parametrize(

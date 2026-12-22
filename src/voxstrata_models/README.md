@@ -42,7 +42,7 @@ two models means the same thing, and a composition joins it once.
   [voxel-volume convention](../../docs/reference/voxel-volume.md).
 - Volumes: `Vext` the plasma or fluid phase, `Vli` the liver or solid phase, `Vmem`
   the plasma membrane. A model with fat calculates
-  `Vli := Vli_nofat + Vli_fat` and `f_fat`, its species are in `Vli_nofat`.
+  `Vli := Vcell + Vfat` and `f_fat`, its species are in `Vcell`.
 - Species: `<x>_ext` in the plasma, `<x>` in the cell, one annotation per substance
   in `common.annotations`.
 - Parameters: `{REACTION}_Vmax`, `{REACTION}_Km_<x>`, `{REACTION}_Ki_<x>`,
@@ -61,8 +61,8 @@ two models means the same thing, and a composition joins it once.
   A composition joins `necrosis_trigger` onto the combination of the causes of its
   models (`compose.blocks.necrosis_combine`), the cell dies from any of them.
 - Coupling with the fat model: compose the model with `fat.droplets_liver` and join
-  its `Vli` onto `Vli_nofat` of the droplets, so that its species move onto
-  `Vli_nofat` and their concentrations do not depend on the liver fat, see
+  its `Vli` onto `Vcell` of the droplets, so that its species move onto
+  `Vcell` and their concentrations do not depend on the liver fat, see
   `fat/README.md` (`droplets_iri_liver.composition.json`,
   `droplets_spt_liver.composition.json`).
 - Adaptors and blocks: a flux or rule between two specific composed models is an

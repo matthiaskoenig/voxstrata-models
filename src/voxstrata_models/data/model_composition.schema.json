@@ -62,7 +62,9 @@
           "id": {"$ref": "#/$defs/sid"},
           "phase_key": {"type": "string", "description": "Phase key of the catalog, or a dotted extension."},
           "fraction": {"$ref": "#/$defs/sid", "description": "Symbol of the voxel fraction of the phase."},
-          "name": {"type": "string"}
+          "name": {"type": "string"},
+          "value": {"type": "number", "minimum": 0, "maximum": 1, "description": "Predefined voxel fraction of the phase, its parts included; it sizes the compartment mapped onto the phase."},
+          "part_of": {"$ref": "#/$defs/sid", "description": "The phase this one takes its volume from."}
         }
       }
     },
@@ -73,8 +75,13 @@
     "mapping": {
       "type": "object",
       "propertyNames": {"$ref": "#/$defs/sid"},
-      "additionalProperties": {"type": ["string", "null"]},
-      "description": "Compartment of the flat model onto a phase id, null for no phase volume."
+      "additionalProperties": {
+        "oneOf": [
+          {"type": ["string", "null"]},
+          {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/sid"}}
+        ]
+      },
+      "description": "Compartment of the flat model onto a phase id, onto the compartments which are its parts, or null for no phase volume."
     },
     "fields": {
       "type": "array",

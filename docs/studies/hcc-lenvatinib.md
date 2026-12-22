@@ -44,7 +44,7 @@ returns space to background liver. At 0 nM, viable tumor instead grows
 into the available background.
 
 The [composition registry](../reference/identity-neighborhoods.md) maps both
-live tumor cohorts to the `cell` material phase, with different lenvatinib
+live tumor cohorts to the `hepatocyte` material phase, with different lenvatinib
 responses. Background liver is an unresolved aggregate, rather than a resolved
 hepatocyte phase. These components own distinct shares of the voxel; their
 identity attributes create no additional volume.

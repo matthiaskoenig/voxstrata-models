@@ -12,6 +12,7 @@ Methods:
 - `library.inventory {model, args}`: the inventory of a library model.
 - `library.equations {model, args?}`: the equations of a library model.
 - `phases.catalog`: the phase keys of the catalog with their colors.
+- `phases.templates`: the typical phases of a tissue with their voxel fractions.
 - `composition.list`: the composition files under the root.
 - `composition.open {path}`: a composition file.
 - `composition.validate {composition, path?}`: the messages of a composition.
@@ -26,7 +27,7 @@ import json
 import math
 import traceback
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -35,7 +36,8 @@ from voxstrata_models.compose.equations import equations
 from voxstrata_models.compose.format import Composition, CompositionError, save
 from voxstrata_models.compose.inventory import info, inventory, model_inventory
 from voxstrata_models.compose.library import LIBRARY, LibraryModel, instance_document
-from voxstrata_models.phases import PHASES
+from voxstrata_models.compose.matching import suggest_mapping
+from voxstrata_models.phases import PHASES, TEMPLATES
 
 #: the suffix of a composition file
 SUFFIX = ".composition.json"
@@ -147,6 +149,18 @@ class Service:
             for key, d in PHASES.items()
         ]
 
+    def phases_templates(self, _params: dict[str, Any]) -> list[dict[str, Any]]:
+        """List the templates of the catalog: the typical phases of a tissue."""
+        return [
+            {
+                "id": key,
+                "name": t.name,
+                "description": t.description,
+                "phases": [asdict(phase) for phase in t.phases],
+            }
+            for key, t in TEMPLATES.items()
+        ]
+
     def composition_list(self, _params: dict[str, Any]) -> list[dict[str, Any]]:
         """List the composition files under the root."""
         listed = []
@@ -194,7 +208,11 @@ class Service:
                 result["phases"] = []
             return result
         result["messages"] = [m.to_json() for m in built.messages]
-        result["phases"] = list(phases(composition, base).values())
+        known = phases(composition, base)
+        result["phases"] = list(known.values())
+        result["suggestions"] = suggest_mapping(
+            composition, built.flat.getModel(), known
+        )
         if flat:
             result["flat"] = model_inventory(built.flat.getModel())
         return result
@@ -236,6 +254,7 @@ class Service:
             "library.inventory": self.library_inventory,
             "library.equations": self.library_equations,
             "phases.catalog": self.phases_catalog,
+            "phases.templates": self.phases_templates,
             "composition.list": self.composition_list,
             "composition.open": self.composition_open,
             "composition.validate": self.composition_validate,

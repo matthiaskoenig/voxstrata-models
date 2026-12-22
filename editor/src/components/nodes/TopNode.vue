@@ -4,7 +4,7 @@ import { Handle, Position, useVueFlow } from "@vue-flow/core";
 import { computed, nextTick, watch } from "vue";
 
 import type { PortKind } from "../../api/types";
-import { KIND_COLOR, topHandle } from "../../model/ui";
+import { KIND_COLOR, comparePorts, topHandle } from "../../model/ui";
 import { useEditor } from "../../store/editor";
 import PortShape from "./PortShape.vue";
 
@@ -25,18 +25,14 @@ function kindOf(join: (typeof editor.top)[number]): PortKind {
 }
 
 // the volumes are always shown, the other automatic joins on demand
-const folded = computed(() => editor.top.filter((j) => j.automatic && kindOf(j) !== "compartment"));
+const volumes = computed(() => new Set(editor.volumes.map((v) => v.id)));
+const folded = computed(() => editor.top.filter((j) => j.automatic && !volumes.value.has(j.id)));
 const automaticCount = computed(() => folded.value.length);
 const rows = computed(() =>
   editor.top
     .map((j) => ({ join: j, kind: kindOf(j) }))
-    .filter((r) => props.data.automatic || !r.join.automatic || r.kind === "compartment")
-    .sort(
-      (a, b) =>
-        ["compartment", "species", "input", "output"].indexOf(a.kind) -
-          ["compartment", "species", "input", "output"].indexOf(b.kind) ||
-        a.join.id.localeCompare(b.join.id),
-    ),
+    .filter((r) => props.data.automatic || !r.join.automatic || volumes.value.has(r.join.id))
+    .sort((a, b) => comparePorts({ kind: a.kind, id: a.join.id }, { kind: b.kind, id: b.join.id })),
 );
 const selectedJoin = computed(() =>
   editor.selection?.type === "join" ? editor.selection.id : null,

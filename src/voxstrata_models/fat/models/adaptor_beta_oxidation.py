@@ -33,7 +33,7 @@ model_beta_oxidation_atp = Model(
 )
 model_beta_oxidation_atp.compartments = [
     Compartment("Vext", 1.0, U.liter, name=_PLACEHOLDER),
-    Compartment("Vli_nofat", 1.0, U.liter, name=_PLACEHOLDER),
+    Compartment("Vcell", 1.0, U.liter, name=_PLACEHOLDER),
 ]
 model_beta_oxidation_atp.species = [
     Species(
@@ -45,10 +45,10 @@ model_beta_oxidation_atp.species = [
         name=_PLACEHOLDER,
     )
     for sid, compartment in (
-        ("o2", "Vli_nofat"),
-        ("adp", "Vli_nofat"),
-        ("atp", "Vli_nofat"),
-        ("ffa", "Vli_nofat"),
+        ("o2", "Vcell"),
+        ("adp", "Vcell"),
+        ("atp", "Vcell"),
+        ("ffa", "Vcell"),
         ("ins_ext", "Vext"),
     )
 ]
@@ -112,14 +112,14 @@ model_beta_oxidation_atp.reactions = [
         sid="BOX",
         name=_PLACEHOLDER,
         equation="ffa ->",
-        compartment="Vli_nofat",
+        compartment="Vcell",
         formula=("0 mmole_per_min", U.mmole_per_min),
     ),
     Reaction(
         sid="BOXATP",
         name="ATP of the beta-oxidation (BOXATP)",
         equation="23 o2 + 106 adp -> 106 atp [ffa, ins_ext]",
-        compartment="Vli_nofat",
+        compartment="Vcell",
         formula=("BOXATP_f * BOX", U.mmole_per_min),
         sboTerm=SBO.BIOCHEMICAL_REACTION,
         notes="""One turnover of BOXATP is one palmitate at the scale BOXATP_f

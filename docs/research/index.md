@@ -48,8 +48,7 @@ units and accounting conventions, with no universal numerical tissue defaults.
 
 The model-local names `blood`, `hepatocyte` and `bile` remain useful instance IDs.
 Assign a canonical `phase_key` separately. Plasma-equivalent storage uses `plasma`;
-hepatocyte and tumor populations can both use `cell`; a kidney segment can use
-`tubular_fluid`. Custom materials use a controlled namespace such as
+hepatocyte and tumor populations can both use `hepatocyte`, apart by their state. Custom materials use a controlled namespace such as
 `org.example.mucin`.
 
 The installed JSON catalog and Python API make these conventions reusable in

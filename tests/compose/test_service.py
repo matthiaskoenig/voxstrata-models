@@ -83,7 +83,7 @@ def test_library_and_catalog(root: Path) -> None:
     kinds = {m["kind"] for m in models}
     assert kinds == {"metabolism", "tissue", "adaptor", "block"}
     keys = {p["key"] for p in call(service, "phases.catalog")["result"]}
-    assert {"plasma", "cell", "bile"} <= keys
+    assert {"plasma", "hepatocyte", "bile"} <= keys
 
 
 def test_library_info(root: Path) -> None:
@@ -335,7 +335,7 @@ def test_cli_validates_and_builds(
     assert main(["equations", "blocks.decay", "--args", '{"species": "P"}']) == 0
     assert "P" in capsys.readouterr().out
     assert main(["equations", str(path)]) == 0
-    assert "Vli_nofat" in capsys.readouterr().out
+    assert "Vcell" in capsys.readouterr().out
 
     broken = tmp_path / "broken.composition.json"
     data = json.loads(path.read_text(encoding="utf-8")) | {"mapping": {}}

@@ -35,7 +35,7 @@ COMPOSITIONS = sorted(TPM.glob("*/models/*.composition.json"))
 U = templates.U
 #: every volume of the library models, on no phase
 MAPPED = dict.fromkeys(
-    ("Vext", "Vli", "Vli_nofat", "Vli_fat", "Vmem", "Vbi", "Vbil", "Vfeces")
+    ("Vext", "Vli", "Vcell", "Vfat", "Vmem", "Vbi", "Vbil", "Vfeces")
 )
 
 
@@ -427,8 +427,8 @@ def test_all_cell_models_compose(tmp_path: Path) -> None:
         }
     )
     members = [
-        "droplets.Vli_nofat",
-        "apap_liver_minimal_11.Vli_nofat",
+        "droplets.Vcell",
+        "apap_liver_minimal_11.Vcell",
         *(f"{m.split('.')[1]}.Vli" for m in cells[1:]),
     ]
     c = Composition.from_json(
@@ -438,19 +438,19 @@ def test_all_cell_models_compose(tmp_path: Path) -> None:
             "instances": instances,
             "auto_join": "first",
             "joins": [
-                {"id": "Vli_nofat", "members": members, "keep": "droplets"},
+                {"id": "Vcell", "members": members, "keep": "droplets"},
                 {"id": "necrosis_trigger", "keep": "necrosis"},
             ],
             "phases": [
                 {"id": "plasma", "phase_key": "plasma", "fraction": "f_voxel_ext"},
-                {"id": "cell", "phase_key": "cell"},
+                {"id": "cell", "phase_key": "hepatocyte"},
                 {"id": "lipid", "phase_key": "lipid"},
                 {"id": "bile", "phase_key": "bile", "fraction": "f_voxel_bile"},
             ],
             "mapping": {
                 "Vext": "plasma",
-                "Vli_nofat": "cell",
-                "Vli_fat": "lipid",
+                "Vcell": "cell",
+                "Vfat": "lipid",
                 "Vli": None,
                 "Vbi": "bile",
                 "Vbil": None,

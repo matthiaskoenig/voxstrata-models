@@ -32,8 +32,8 @@ INDEPENDENT: dict[str, Path] = {
 ALLOWED = {
     "Vvoxel": "initialization input preserving the original volumes",
     "Vext": "point input, the coupling sets it",
-    "Vli": "settable or calculated, a composition joins it onto `Vli_nofat`",
-    "Vli_fat": (
+    "Vli": "settable or calculated, a composition joins it onto `Vcell`",
+    "Vfat": (
         "an input of acetaminophen, calculated in the fat models; `fat_liver` (`tg`) and "
         "`droplets_liver` (`tg + tgd`) calculate it differently, they are two variants of "
         "one model and are not merged with each other"
@@ -201,7 +201,7 @@ def test_tumor_growth_same_course() -> None:
 def test_conventions_are_recorded() -> None:
     """The README of the package records the conventions for new cell models."""
     text = (TPM / "README.md").read_text(encoding="utf-8")
-    for token in ("Vli_nofat", "necrosis", "_Vmax", "mmole"):
+    for token in ("Vcell", "necrosis", "_Vmax", "mmole"):
         assert re.search(re.escape(token), text), token
 
 

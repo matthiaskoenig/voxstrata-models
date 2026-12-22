@@ -6,8 +6,8 @@ droplet classes they are stored in classes of lipid droplets of increasing size
 (`tg1` to `tg4`), from microsteatosis to macrosteatosis. Synthesis is activated
 and degradation inhibited by insulin. The fatty acid balance is closed: 3 FFA per
 TG, VLDL leaves the cell as TG and is cleared from the plasma. The species of the
-cell are in the fat free volume `Vli_nofat`, the TG makes up the fat volume
-`Vli_fat` and `Vli` is calculated from both. The rates depend on the temperature
+cell are in the fat free volume `Vcell`, the TG makes up the fat volume
+`Vfat` and `Vli` is calculated from both. The rates depend on the temperature
 via `f_temperature`, the Arrhenius rule of the ischemia-reperfusion model.
 
 Diacylglycerol and free fatty acids cause lipotoxicity (`ltx`), which kills the
@@ -99,29 +99,14 @@ def _compartments() -> list[Compartment]:
     return [
         cell.vext(U, 0.1),
         cell.vli(U, 1.5, constant=False),
-        Compartment(
-            "Vli_nofat",
-            value=1.5,
-            unit=U.liter,
-            name="liver volume no fat",
-            constant=True,
-            sboTerm=SBO.PHYSICAL_COMPARTMENT,
-            annotations=annotations.compartments["li"],
-            port=True,
+        cell.vcell(
+            U,
+            1.5,
             notes="""The cell without its fat, the settable volume of the model. All
             species of the cell are in this volume, the fat does not dilute them.
             """,
         ),
-        Compartment(
-            "Vli_fat",
-            value=None,
-            unit=U.liter,
-            name="liver fat volume",
-            constant=False,
-            sboTerm=SBO.PHYSICAL_COMPARTMENT,
-            annotations=annotations.compartments["li"],
-            port=True,
-        ),
+        cell.vfat(U, None, constant=False),
         cell.vmem(U),
     ]
 
@@ -156,7 +141,7 @@ def _species() -> list[Species]:
             "ffa",
             name="FFA",
             initialConcentration=1.0,  # 0.5 - 2 [mM]
-            compartment="Vli_nofat",
+            compartment="Vcell",
             substanceUnit=U.mmole,
             hasOnlySubstanceUnits=False,
             sboTerm=SBO.SIMPLE_CHEMICAL,
@@ -167,7 +152,7 @@ def _species() -> list[Species]:
             "acoa",
             name="acetyl-CoA",
             initialConcentration=0.1,
-            compartment="Vli_nofat",
+            compartment="Vcell",
             substanceUnit=U.mmole,
             hasOnlySubstanceUnits=False,
             boundaryCondition=True,
@@ -187,7 +172,7 @@ def _species() -> list[Species]:
         Species(
             "dg",
             initialConcentration=0.8,
-            compartment="Vli_nofat",
+            compartment="Vcell",
             substanceUnit=U.mmole,
             name="DG",
             hasOnlySubstanceUnits=False,
@@ -197,7 +182,7 @@ def _species() -> list[Species]:
         Species(
             "tg",
             initialConcentration=0.8,
-            compartment="Vli_nofat",
+            compartment="Vcell",
             substanceUnit=U.mmole,
             name="TG",
             hasOnlySubstanceUnits=False,
@@ -207,7 +192,7 @@ def _species() -> list[Species]:
         Species(
             sid="protein_dgat2",
             name="protein DGAT2",
-            compartment="Vli_nofat",
+            compartment="Vcell",
             initialAmount=1.0,
             substanceUnit=U.dimensionless,
             sboTerm=SBO.MACROMOLECULE,
@@ -433,7 +418,7 @@ def _reactions() -> list[Reaction]:
                 ),
             ],
             formula=(
-                "f_temperature * (1 dimensionless - necrosis) * Vli_nofat * INSCL_k * ins_ext",
+                "f_temperature * (1 dimensionless - necrosis) * Vcell * INSCL_k * ins_ext",
                 U.mmole_per_min,
             ),
             sboTerm=SBO.TRANSPORT_REACTION,
@@ -465,7 +450,7 @@ def _reactions() -> list[Reaction]:
             ],
             rules=[],
             formula=(
-                "f_temperature * (1 dimensionless - necrosis) * Vli_nofat * "
+                "f_temperature * (1 dimensionless - necrosis) * Vcell * "
                 "FFAIM_Vmax/FFAIM_Km_ffa * (ffa_ext-ffa)/"
                 "(1 dimensionless + ffa_ext/FFAIM_Km_ffa + ffa/FFAIM_Km_ffa)",
                 U.mmole_per_min,
@@ -499,7 +484,7 @@ def _reactions() -> list[Reaction]:
             ],
             rules=[],
             formula=(
-                "f_temperature * (1 dimensionless - necrosis) * f_dnl_insulin * Vli_nofat * DNL_Vmax",
+                "f_temperature * (1 dimensionless - necrosis) * f_dnl_insulin * Vcell * DNL_Vmax",
                 U.mmole_per_min,
             ),
             sboTerm=SBO.BIOCHEMICAL_REACTION,
@@ -547,7 +532,7 @@ def _reactions() -> list[Reaction]:
             ],
             rules=[],
             formula=(
-                "f_temperature * (1 dimensionless - necrosis) * Vli_nofat * BOX_Vmax * "
+                "f_temperature * (1 dimensionless - necrosis) * Vcell * BOX_Vmax * "
                 "ffa/(ffa + BOX_Km) * (1 dimensionless - BOX_ki * (1 dimensionless - f_ins_inhibition)) "
                 "* f_o2 * f_adp",
                 U.mmole_per_min,
@@ -562,7 +547,7 @@ def _reactions() -> list[Reaction]:
             sid="DGSYN",
             name="DG synthesis (DGSYN)",
             equation="2 ffa -> dg [ins_ext]",
-            compartment="Vli_nofat",
+            compartment="Vcell",
             pars=[
                 Parameter(
                     "DGSYN_Vmax",
@@ -574,7 +559,7 @@ def _reactions() -> list[Reaction]:
             ],
             rules=[],
             formula=(
-                "f_temperature * (1 dimensionless - necrosis) * Vli_nofat * DGSYN_Vmax * "
+                "f_temperature * (1 dimensionless - necrosis) * Vcell * DGSYN_Vmax * "
                 "ffa * f_insulin",
                 U.mmole_per_min,
             ),
@@ -587,7 +572,7 @@ def _reactions() -> list[Reaction]:
             sid="TGSYN",
             name="TG synthesis (TGSYN)",
             equation="dg + ffa -> tg [ins_ext, protein_dgat2]",
-            compartment="Vli_nofat",
+            compartment="Vcell",
             pars=[
                 Parameter(
                     "TGSYN_Vmax",
@@ -606,7 +591,7 @@ def _reactions() -> list[Reaction]:
             ],
             rules=[],
             formula=(
-                "f_temperature * (1 dimensionless - necrosis) * Vli_nofat * protein_dgat2 * "
+                "f_temperature * (1 dimensionless - necrosis) * Vcell * protein_dgat2 * "
                 "TGSYN_Vmax * ffa * dg * (1 dimensionless - tg/TGSYN_tg_max)",
                 U.mmole_per_min,
             ),
@@ -617,7 +602,7 @@ def _reactions() -> list[Reaction]:
             sid="VLDLS",
             name="VLDL secretion (VLDLS)",
             equation="tg -> vldl_ext",
-            compartment="Vli_nofat",
+            compartment="Vcell",
             pars=[
                 Parameter(
                     "VLDLS_Vmax",
@@ -654,7 +639,7 @@ def _reactions() -> list[Reaction]:
             ],
             rules=[],
             formula=(
-                "f_temperature * (1 dimensionless - necrosis) * Vli_nofat * VLDLS_Vmax * "
+                "f_temperature * (1 dimensionless - necrosis) * Vcell * VLDLS_Vmax * "
                 "f_tg_store * tg/(f_tg_store * tg + VLDLS_Km) * "
                 "(1 dimensionless - VLDLS_ki * (1 dimensionless - f_ins_inhibition))",
                 U.mmole_per_min,
@@ -691,7 +676,7 @@ def _reactions() -> list[Reaction]:
             sid="TGDEG",
             name="TG degradation (TGDEG)",
             equation="tg -> 3 ffa [ins_ext]",
-            compartment="Vli_nofat",
+            compartment="Vcell",
             pars=[
                 Parameter(
                     "TGDEG_Vmax",
@@ -703,7 +688,7 @@ def _reactions() -> list[Reaction]:
             ],
             rules=[],
             formula=(
-                "f_temperature * (1 dimensionless - necrosis) * Vli_nofat * "
+                "f_temperature * (1 dimensionless - necrosis) * Vcell * "
                 "TGDEG_Vmax * f_ins_inhibition * f_tg_store * tg",
                 U.mmole_per_min,
             ),
@@ -739,20 +724,20 @@ def _volume_rules(tg_total: str) -> list[AssignmentRule]:
     """
     return [
         AssignmentRule(
-            "Vli_fat",
-            f"tg_vbar * {tg_total} * Vli_nofat",
+            "Vfat",
+            f"tg_vbar * {tg_total} * Vcell",
             U.liter,
             name="liver fat volume",
         ),
         AssignmentRule(
             "Vli",
-            "Vli_nofat + Vli_fat",
+            "Vcell + Vfat",
             U.liter,
             name="liver volume based on liver and fat phase",
         ),
         AssignmentRule(
             "f_fat",
-            "Vli_fat/(Vli_fat + Vli_nofat)",
+            "Vfat/(Vfat + Vcell)",
             U.dimensionless,
             name="fat fraction of volume",
         ),
@@ -818,7 +803,7 @@ def _add_droplets(model: Model, classes: list[int]) -> None:
         Species(
             sid="protein_ldsyn",
             name="protein LD synthesis",
-            compartment="Vli_nofat",
+            compartment="Vcell",
             initialAmount=1.0,
             substanceUnit=U.dimensionless,
             sboTerm=SBO.MACROMOLECULE,
@@ -835,7 +820,7 @@ def _add_droplets(model: Model, classes: list[int]) -> None:
             Species(
                 f"tg{k_droplet}",
                 initialConcentration=0.0,
-                compartment="Vli_nofat",
+                compartment="Vcell",
                 substanceUnit=U.mmole,
                 name=f"TG in droplet class {k_droplet}",
                 hasOnlySubstanceUnits=False,
@@ -847,7 +832,7 @@ def _add_droplets(model: Model, classes: list[int]) -> None:
         Species(
             "tgd",
             initialConcentration=0.0,
-            compartment="Vli_nofat",
+            compartment="Vcell",
             substanceUnit=U.mmole,
             name="TG in all droplet classes",
             hasOnlySubstanceUnits=False,
@@ -930,7 +915,7 @@ def _add_droplets(model: Model, classes: list[int]) -> None:
         model.rules.append(
             AssignmentRule(
                 f"n{k_droplet}",
-                f"3 dimensionless * tg_vbar * tg{k_droplet} * Vli_nofat * cf_um3_per_l/"
+                f"3 dimensionless * tg_vbar * tg{k_droplet} * Vcell * cf_um3_per_l/"
                 f"(4 dimensionless * pi * r{k_droplet}^3)",
                 U.dimensionless,
                 name=f"number of droplets of class {k_droplet}",
@@ -968,10 +953,10 @@ def _add_droplets(model: Model, classes: list[int]) -> None:
                     sid=f"TGDSYN_v{k_droplet}",
                     name=f"TG v{k_droplet}",
                     equation=f"tg -> tg{k_droplet} [ins_ext, protein_ldsyn]",
-                    compartment="Vli_nofat",
+                    compartment="Vcell",
                     formula=(
                         f"f_temperature * (1 dimensionless - necrosis) * f_insulin * "
-                        f"protein_ldsyn * Vli_nofat * f{k_droplet} * TGDSYN_Vmax * tg * "
+                        f"protein_ldsyn * Vcell * f{k_droplet} * TGDSYN_Vmax * tg * "
                         f"(1 dimensionless - tg{k_droplet}/tg{k_droplet}_max)",
                         U.mmole_per_min,
                     ),
@@ -984,9 +969,9 @@ def _add_droplets(model: Model, classes: list[int]) -> None:
                     sid=f"TGDDEG{k_droplet}",
                     name=f"TG degradation {k_droplet} (TGDEG{k_droplet})",
                     equation=f"tg{k_droplet} -> tg [ins_ext]",
-                    compartment="Vli_nofat",
+                    compartment="Vcell",
                     formula=(
-                        f"f_temperature * (1 dimensionless - necrosis) * Vli_nofat * "
+                        f"f_temperature * (1 dimensionless - necrosis) * Vcell * "
                         f"TGDDEG_Vmax * f_ins_inhibition * tg{k_droplet}/(tg{k_droplet} + TGDDEG_Km)",
                         U.mmole_per_min,
                     ),
@@ -1006,12 +991,12 @@ def _add_droplets(model: Model, classes: list[int]) -> None:
                     equation=(
                         f"tg{k_droplet} -> tg{k_droplet + 1} [ins_ext, protein_ldsyn]"
                     ),
-                    compartment="Vli_nofat",
+                    compartment="Vcell",
                     formula=(
                         # without the capacity of the larger class:
                         # * (1 dimensionless - tg{k+1}/tg{k+1}_max)
                         f"f_temperature * (1 dimensionless - necrosis) * f_insulin * "
-                        f"protein_ldsyn * Vli_nofat * f{k_droplet}{k_droplet + 1} * "
+                        f"protein_ldsyn * Vcell * f{k_droplet}{k_droplet + 1} * "
                         f"TGDSYN_Vmax * tg{k_droplet} * r1/r{k_droplet}",
                         U.mmole_per_min,
                     ),
@@ -1024,9 +1009,9 @@ def _add_droplets(model: Model, classes: list[int]) -> None:
                     sid=f"TGDDEG{k_droplet + 1}{k_droplet}",
                     name=f"TG v{k_droplet + 1}{k_droplet}",
                     equation=f"tg{k_droplet + 1} -> tg{k_droplet} [ins_ext]",
-                    compartment="Vli_nofat",
+                    compartment="Vcell",
                     formula=(
-                        f"f_temperature * (1 dimensionless - necrosis) * Vli_nofat * "
+                        f"f_temperature * (1 dimensionless - necrosis) * Vcell * "
                         f"TGDDEG_Vmax * f_ins_inhibition * "
                         f"tg{k_droplet + 1}/(tg{k_droplet + 1} + TGDDEG_Km) * "
                         f"r1/r{k_droplet + 1}",
@@ -1046,9 +1031,9 @@ def _add_droplets(model: Model, classes: list[int]) -> None:
                 sid=f"TGLIP{k_droplet}",
                 name=f"Lipolysis of droplet class {k_droplet} (TGLIP{k_droplet})",
                 equation=f"tg{k_droplet} -> 3 ffa [ins_ext]",
-                compartment="Vli_nofat",
+                compartment="Vcell",
                 formula=(
-                    f"f_temperature * (1 dimensionless - necrosis) * Vli_nofat * "
+                    f"f_temperature * (1 dimensionless - necrosis) * Vcell * "
                     f"TGLIP_Vmax * f_ins_inhibition * tg{k_droplet} * r1/r{k_droplet}",
                     U.mmole_per_min,
                 ),
@@ -1066,9 +1051,9 @@ def _add_droplets(model: Model, classes: list[int]) -> None:
                     sid=f"LIPOPH{k_droplet}",
                     name=f"Lipophagy of droplet class {k_droplet} (LIPOPH{k_droplet})",
                     equation=f"tg{k_droplet} -> 3 ffa [ins_ext]",
-                    compartment="Vli_nofat",
+                    compartment="Vcell",
                     formula=(
-                        f"f_temperature * (1 dimensionless - necrosis) * Vli_nofat * "
+                        f"f_temperature * (1 dimensionless - necrosis) * Vcell * "
                         f"LIPOPH_k * f_ins_inhibition * tg{k_droplet}",
                         U.mmole_per_min,
                     ),
@@ -1082,7 +1067,7 @@ def create_fat_model(sid: str, droplet_classes: int) -> Model:
     """Create a fat model.
 
     All variants share one definition of their common elements. Without droplet
-    classes `Vli_fat` counts only `tg` and the reactions on droplets do not exist.
+    classes `Vfat` counts only `tg` and the reactions on droplets do not exist.
 
     Args:
         sid: the id of the model.

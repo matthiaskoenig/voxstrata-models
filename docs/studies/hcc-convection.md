@@ -91,7 +91,7 @@ reflect delivery in the stated reservoir setup and the illustrative fit.
 
 These are relative volumes in the central voxel at (1.55, 1.55, 1.55) mm.
 They include the fixed extracellular-fluid share and sum to 100%. Sensitive
-and resistant cohorts share the `cell` material phase. Retained dead
+and resistant cohorts share the `hepatocyte` material phase. Retained dead
 material and unresolved background liver own separate volume shares.
 Returning capacity to background is the model's occupancy closure; it
 does not represent a measured regeneration process.

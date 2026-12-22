@@ -10,7 +10,9 @@ import type {
   Inventory,
   Join,
   Kind,
+  Mapped,
   Phase,
+  PhaseTemplate,
   Port,
   Position,
   View,
@@ -264,7 +266,8 @@ export function disconnect(
     }
     if (member.element === join.id) {
       own.push({
-        id: uniqueId(`${member.element}_${member.instance}`, allIds(composition, inventories)),
+        // a neutral id: an element of the top model is not named by a submodel
+        id: uniqueId(member.element, allIds(composition, inventories)),
         members: [formatMember(member)],
       });
     }
@@ -314,9 +317,11 @@ export function renameJoin(composition: Composition, index: number, id: string):
   own[index] = { ...join, id };
   const next = withJoins(composition, own);
   if (next.mapping && join.id in next.mapping) {
-    const mapping: Record<string, string | null> = {};
+    const mapping: Record<string, Mapped> = {};
     for (const [key, value] of Object.entries(next.mapping))
-      mapping[key === join.id ? id : key] = value;
+      mapping[key === join.id ? id : key] = Array.isArray(value)
+        ? value.map((part) => (part === join.id ? id : part))
+        : value;
     next.mapping = mapping;
   }
   return next;
@@ -357,20 +362,65 @@ export function addInstance(
  * Remove an instance, its members of joins and its positions; with the
  * inventories, also the targets of fields which only the instance has.
  */
+/**
+ * Remove an instance and what the top model has only for it: the joins which join
+ * nothing any more, the renames which kept an element apart from one of its
+ * elements, the mapping of its volumes and the targets of the fields.
+ */
 export function removeInstance(
   composition: Composition,
   id: string,
   inventories?: Inventories,
+  kinds: Kinds = {},
 ): Composition {
   const next = clone(composition);
   next.instances = next.instances.filter((i) => i.id !== id);
+  /** whether an instance which stays has an element, apart from one instance */
+  const has = (element: string, apart: string) =>
+    next.instances.some(
+      (i) => i.id !== apart && inventories?.[i.id]?.ports.some((p) => p.id === element),
+    );
   next.joins = (next.joins ?? []).flatMap((join) => {
-    if (!join.members) return join.keep === id ? [{ id: join.id }] : [join];
-    const members = join.members.filter((m) => parseMember(m).instance !== id);
+    if (!join.members) {
+      // a join by id needs two instances with the element
+      const holders = inventories
+        ? next.instances.filter((i) => inventories[i.id]?.ports.some((p) => p.id === join.id))
+        : null;
+      if (holders && holders.length < 2) return [];
+      return join.keep === id ? [{ id: join.id }] : [join];
+    }
+    const before = join.members.map(parseMember);
+    const members = before.filter((m) => m.instance !== id);
     if (members.length === 0) return [];
+    if (members.length === 1) {
+      const [only] = members;
+      // what joined with the instance joins nothing any more
+      if (before.length > 1) return [];
+      // a rename which kept the element apart: needed while another has its id
+      if (only && inventories && !has(only.element, only.instance)) return [];
+    }
     const { keep, ...rest } = join;
-    return [{ ...rest, members, ...(keep && keep !== id ? { keep } : {}) }];
+    return [
+      { ...rest, members: members.map(formatMember), ...(keep && keep !== id ? { keep } : {}) },
+    ];
   });
+  if (next.joins.length === 0) delete next.joins;
+  if (inventories && next.mapping) {
+    // the mapping of the volumes which are gone with the instance
+    const volumes = new Set(
+      flatVolumes(next, inventories, resolveJoins(next, inventories, kinds)).map((v) => v.id),
+    );
+    const mapping: Record<string, Mapped> = {};
+    for (const [key, value] of Object.entries(next.mapping)) {
+      if (!volumes.has(key)) continue;
+      if (!Array.isArray(value)) mapping[key] = value;
+      else {
+        const parts = value.filter((part) => volumes.has(part));
+        if (parts.length > 0) mapping[key] = parts;
+      }
+    }
+    next.mapping = mapping;
+  }
   for (const view of ["wiring", "containment", "fields"] as const) {
     const positions = next.layout?.[view];
     if (positions) {
@@ -462,7 +512,7 @@ export function flatVolumes(
 export function setMapping(
   composition: Composition,
   compartment: string,
-  phase: string | null | undefined,
+  phase: Mapped | undefined,
 ): Composition {
   const next = clone(composition);
   const mapping = { ...(next.mapping ?? {}) };
@@ -502,6 +552,8 @@ export function updatePhase(
     const updated: Phase = { ...p, ...patch };
     if (!updated.fraction) delete updated.fraction;
     if (!updated.name) delete updated.name;
+    if (updated.value === undefined || Number.isNaN(updated.value)) delete updated.value;
+    if (!updated.part_of) delete updated.part_of;
     return updated;
   });
   if (patch.id && patch.id !== id && next.mapping) {
@@ -509,18 +561,95 @@ export function updatePhase(
       if (value === id) next.mapping[key] = patch.id;
     }
   }
+  if (patch.id && patch.id !== id) {
+    next.phases = next.phases.map((p) => (p.part_of === id ? { ...p, part_of: patch.id } : p));
+  }
   return next;
 }
 
 export function removePhase(composition: Composition, id: string): Composition {
   const next = clone(composition);
-  next.phases = (next.phases ?? []).filter((p) => p.id !== id);
-  const mapping: Record<string, string | null> = {};
+  next.phases = (next.phases ?? [])
+    .filter((p) => p.id !== id)
+    .map((p) => {
+      if (p.part_of !== id) return p;
+      const { part_of: _parent, ...rest } = p;
+      return rest;
+    });
+  const mapping: Record<string, Mapped> = {};
   for (const [key, value] of Object.entries(next.mapping ?? {})) {
     if (value !== id) mapping[key] = value;
   }
   next.mapping = mapping;
   return next;
+}
+
+/** Add the phases of a template which the composition does not have yet. */
+export function addTemplate(composition: Composition, template: PhaseTemplate): Composition {
+  const next = clone(composition);
+  const phases = [...(next.phases ?? [])];
+  for (const phase of template.phases) {
+    if (phases.some((p) => p.id === phase.id || p.phase_key === phase.phase_key)) continue;
+    phases.push({ ...phase });
+  }
+  next.phases = phases;
+  return next;
+}
+
+/** Map the compartments as suggested, those which are mapped already keep theirs. */
+export function applySuggestions(
+  composition: Composition,
+  suggestions: Record<string, string | string[]>,
+): Composition {
+  const next = clone(composition);
+  const mapping = { ...(next.mapping ?? {}) };
+  for (const [compartment, target] of Object.entries(suggestions)) {
+    if (mapping[compartment] === undefined) mapping[compartment] = target;
+  }
+  next.mapping = mapping;
+  return next;
+}
+
+/** the voxel fractions of the phases with a value, without their parts */
+export function phaseValues(phases: Phase[]): Record<string, number> {
+  const own: Record<string, number> = {};
+  for (const p of phases) if (p.value !== undefined) own[p.id] = p.value;
+  for (const p of phases) {
+    if (p.value !== undefined && p.part_of && p.part_of in own)
+      own[p.part_of] = (own[p.part_of] ?? 0) - p.value;
+  }
+  return own;
+}
+
+/** a species of a volume of the flat model and the instances it comes from */
+export interface VolumeSpecies {
+  id: string;
+  name: string | null;
+  instances: string[];
+}
+
+/**
+ * Get the species of the volumes of the flat model, by the flat id of the volume:
+ * what is in a phase. A species which instances join is listed once, with all of
+ * them.
+ */
+export function volumeSpecies(
+  composition: Composition,
+  inventories: Inventories,
+  joins: ResolvedJoin[],
+): Record<string, VolumeSpecies[]> {
+  const result: Record<string, Map<string, VolumeSpecies>> = {};
+  for (const instance of composition.instances) {
+    for (const s of inventories[instance.id]?.species ?? []) {
+      const volume = flatId(joins, { instance: instance.id, element: s.compartment });
+      const id = flatId(joins, { instance: instance.id, element: s.id });
+      const species = (result[volume] ??= new Map<string, VolumeSpecies>());
+      const known = species.get(id);
+      if (known) known.instances.push(instance.id);
+      else species.set(id, { id, name: s.name ?? null, instances: [instance.id] });
+    }
+  }
+  return Object.fromEntries(Object.entries(result).map(([k, v]) => [k, [...v.values()]]));
 }
 
 // --- fields ----------------------------------------------------------------

@@ -4,7 +4,7 @@
     <notes>
       <body xmlns="http://www.w3.org/1999/xhtml">
         <h1>Lipid droplets of the liver with SPT</h1>
-        <p>The droplet model of the liver (<code>fat.droplets_liver</code>) composed with the SPT model (<code>spt.spt_liver</code>). The species of SPT live on the volume of the cell without its fat (<code>Vli_nofat</code>), so their concentrations do not depend on the liver fat; the cell dies from either necrosis cause.</p>
+        <p>The droplet model of the liver (<code>fat.droplets_liver</code>) composed with the SPT model (<code>spt.spt_liver</code>). The species of SPT live on the volume of the cell without its fat (<code>Vcell</code>), so their concentrations do not depend on the liver fat; the cell dies from either necrosis cause.</p>
         <p>The content of this model has been carefully created in a manual research effort.</p>
         <h2>Terms of use</h2>
         <p>Copyright © 2026 <a href="https://livermetabolism.com" title="Matthias König" target="_blank">Matthias König</a>.</p>
@@ -39,10 +39,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T22:42:38Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-22T01:15:01Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T22:42:38Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-22T01:15:01Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>
@@ -193,7 +193,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="join__Vli_nofat" sboTerm="SBO:0000290" id="Vli_nofat" name="liver volume no fat" size="1.5" units="litre" constant="true">
+      <compartment metaid="join__Vcell" sboTerm="SBO:0000290" id="Vcell" name="hepatocytes without lipid" size="1.5" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The cell without its fat, the settable volume of the model. All
@@ -202,15 +202,18 @@ species of the cell are in this volume, the fat does not dilute them.</p>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#join__Vli_nofat">
+            <rdf:Description rdf:about="#join__Vcell">
               <bqbiol:is>
                 <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
-                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
-                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
-                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://identifiers.org/CL:0000182"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000575"/>
                 </rdf:Bag>
               </bqbiol:is>
+              <bqbiol:isPartOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPartOf>
             </rdf:Description>
           </rdf:RDF>
         </annotation>
@@ -231,18 +234,20 @@ species of the cell are in this volume, the fat does not dilute them.</p>
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vli_fat" sboTerm="SBO:0000290" id="Vli_fat" name="liver fat volume" units="litre" constant="false">
+      <compartment metaid="meta_Vfat" sboTerm="SBO:0000290" id="Vfat" name="lipid of the hepatocytes" units="litre" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vli_fat">
+            <rdf:Description rdf:about="#meta_Vfat">
               <bqbiol:is>
                 <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
-                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
-                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
-                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0005811"/>
                 </rdf:Bag>
               </bqbiol:is>
+              <bqbiol:isPartOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CL:0000182"/>
+                </rdf:Bag>
+              </bqbiol:isPartOf>
             </rdf:Description>
           </rdf:RDF>
         </annotation>
@@ -320,7 +325,7 @@ scale with the model but do not contribute to the tissue budget.</p>
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_ffa" sboTerm="SBO:0000247" id="ffa" name="FFA" compartment="Vli_nofat" initialConcentration="1" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_ffa" sboTerm="SBO:0000247" id="ffa" name="FFA" compartment="Vcell" initialConcentration="1" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>handled as palmitic acid (C16)</p>
@@ -338,7 +343,7 @@ scale with the model but do not contribute to the tissue budget.</p>
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_acoa" sboTerm="SBO:0000247" id="acoa" name="acetyl-CoA" compartment="Vli_nofat" initialConcentration="0.1" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="true" constant="false">
+      <species metaid="meta_acoa" sboTerm="SBO:0000247" id="acoa" name="acetyl-CoA" compartment="Vcell" initialConcentration="0.1" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="true" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_acoa">
@@ -364,7 +369,7 @@ scale with the model but do not contribute to the tissue budget.</p>
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_dg" sboTerm="SBO:0000247" id="dg" name="DG" compartment="Vli_nofat" initialConcentration="0.8" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_dg" sboTerm="SBO:0000247" id="dg" name="DG" compartment="Vcell" initialConcentration="0.8" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_dg">
@@ -377,7 +382,7 @@ scale with the model but do not contribute to the tissue budget.</p>
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_tg" sboTerm="SBO:0000247" id="tg" name="TG" compartment="Vli_nofat" initialConcentration="0.8" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_tg" sboTerm="SBO:0000247" id="tg" name="TG" compartment="Vcell" initialConcentration="0.8" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_tg">
@@ -390,7 +395,7 @@ scale with the model but do not contribute to the tissue budget.</p>
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_protein_dgat2" sboTerm="SBO:0000245" id="protein_dgat2" name="protein DGAT2" compartment="Vli_nofat" initialAmount="1" substanceUnits="dimensionless" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false" conversionFactor="cf_dimensionless">
+      <species metaid="meta_protein_dgat2" sboTerm="SBO:0000245" id="protein_dgat2" name="protein DGAT2" compartment="Vcell" initialAmount="1" substanceUnits="dimensionless" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false" conversionFactor="cf_dimensionless">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Enzyme that catalyzes the reactions of S -&gt; P + T (e.g. cytochrome P450).</p>
@@ -409,7 +414,7 @@ scale with the model but do not contribute to the tissue budget.</p>
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_protein_ldsyn" sboTerm="SBO:0000245" id="protein_ldsyn" name="protein LD synthesis" compartment="Vli_nofat" initialAmount="1" substanceUnits="dimensionless" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false" conversionFactor="cf_dimensionless">
+      <species metaid="meta_protein_ldsyn" sboTerm="SBO:0000245" id="protein_ldsyn" name="protein LD synthesis" compartment="Vcell" initialAmount="1" substanceUnits="dimensionless" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false" conversionFactor="cf_dimensionless">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Enzyme catalyzing fat synthesis on LD</p>
@@ -428,7 +433,7 @@ scale with the model but do not contribute to the tissue budget.</p>
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_tg1" sboTerm="SBO:0000247" id="tg1" name="TG in droplet class 1" compartment="Vli_nofat" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_tg1" sboTerm="SBO:0000247" id="tg1" name="TG in droplet class 1" compartment="Vcell" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_tg1">
@@ -441,7 +446,7 @@ scale with the model but do not contribute to the tissue budget.</p>
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_tg2" sboTerm="SBO:0000247" id="tg2" name="TG in droplet class 2" compartment="Vli_nofat" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_tg2" sboTerm="SBO:0000247" id="tg2" name="TG in droplet class 2" compartment="Vcell" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_tg2">
@@ -454,7 +459,7 @@ scale with the model but do not contribute to the tissue budget.</p>
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_tg3" sboTerm="SBO:0000247" id="tg3" name="TG in droplet class 3" compartment="Vli_nofat" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_tg3" sboTerm="SBO:0000247" id="tg3" name="TG in droplet class 3" compartment="Vcell" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_tg3">
@@ -467,7 +472,7 @@ scale with the model but do not contribute to the tissue budget.</p>
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_tg4" sboTerm="SBO:0000247" id="tg4" name="TG in droplet class 4" compartment="Vli_nofat" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_tg4" sboTerm="SBO:0000247" id="tg4" name="TG in droplet class 4" compartment="Vcell" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_tg4">
@@ -480,7 +485,7 @@ scale with the model but do not contribute to the tissue budget.</p>
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_tgd" sboTerm="SBO:0000247" id="tgd" name="TG in all droplet classes" compartment="Vli_nofat" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_tgd" sboTerm="SBO:0000247" id="tgd" name="TG in all droplet classes" compartment="Vcell" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_tgd">
@@ -533,7 +538,7 @@ scale with the model but do not contribute to the tissue budget.</p>
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_S" sboTerm="SBO:0000247" id="S" name="substrate S" compartment="Vli_nofat" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_S" sboTerm="SBO:0000247" id="S" name="substrate S" compartment="Vcell" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_S">
@@ -548,7 +553,7 @@ scale with the model but do not contribute to the tissue budget.</p>
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_P" sboTerm="SBO:0000247" id="P" name="product P" compartment="Vli_nofat" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_P" sboTerm="SBO:0000247" id="P" name="product P" compartment="Vcell" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_P">
@@ -563,7 +568,7 @@ scale with the model but do not contribute to the tissue budget.</p>
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_T" sboTerm="SBO:0000247" id="T" name="toxic product T" compartment="Vli_nofat" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_T" sboTerm="SBO:0000247" id="T" name="toxic product T" compartment="Vcell" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_T">
@@ -576,7 +581,7 @@ scale with the model but do not contribute to the tissue budget.</p>
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_protein" sboTerm="SBO:0000245" id="protein" name="protein (enzyme)" compartment="Vli_nofat" initialConcentration="1" substanceUnits="dimensionless" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false" conversionFactor="cf_protein">
+      <species metaid="meta_protein" sboTerm="SBO:0000245" id="protein" name="protein (enzyme)" compartment="Vcell" initialConcentration="1" substanceUnits="dimensionless" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false" conversionFactor="cf_protein">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Enzyme that catalyzes the reactions of S -&gt; P + T (e.g. cytochrome P450).</p>
@@ -992,7 +997,7 @@ measured on a slide per cell.</p>
           </apply>
         </math>
       </initialAssignment>
-      <initialAssignment symbol="Vli_nofat">
+      <initialAssignment symbol="Vcell">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <times/>
@@ -1177,7 +1182,7 @@ measured on a slide per cell.</p>
           </apply>
         </math>
       </assignmentRule>
-      <assignmentRule name="liver fat volume" variable="Vli_fat">
+      <assignmentRule name="liver fat volume" variable="Vfat">
         <math xmlns="http://www.w3.org/1998/Math/MathML">
           <apply>
             <times/>
@@ -1187,7 +1192,7 @@ measured on a slide per cell.</p>
               <ci> tg </ci>
               <ci> tgd </ci>
             </apply>
-            <ci> Vli_nofat </ci>
+            <ci> Vcell </ci>
           </apply>
         </math>
       </assignmentRule>
@@ -1195,8 +1200,8 @@ measured on a slide per cell.</p>
         <math xmlns="http://www.w3.org/1998/Math/MathML">
           <apply>
             <plus/>
-            <ci> Vli_nofat </ci>
-            <ci> Vli_fat </ci>
+            <ci> Vcell </ci>
+            <ci> Vfat </ci>
           </apply>
         </math>
       </assignmentRule>
@@ -1204,11 +1209,11 @@ measured on a slide per cell.</p>
         <math xmlns="http://www.w3.org/1998/Math/MathML">
           <apply>
             <divide/>
-            <ci> Vli_fat </ci>
+            <ci> Vfat </ci>
             <apply>
               <plus/>
-              <ci> Vli_fat </ci>
-              <ci> Vli_nofat </ci>
+              <ci> Vfat </ci>
+              <ci> Vcell </ci>
             </apply>
           </apply>
         </math>
@@ -1413,7 +1418,7 @@ droplet with the radius of the class.</p>
               <cn sbml:units="dimensionless" type="integer"> 3 </cn>
               <ci> tg_vbar </ci>
               <ci> tg1 </ci>
-              <ci> Vli_nofat </ci>
+              <ci> Vcell </ci>
               <ci> cf_um3_per_l </ci>
             </apply>
             <apply>
@@ -1444,7 +1449,7 @@ droplet with the radius of the class.</p>
               <cn sbml:units="dimensionless" type="integer"> 3 </cn>
               <ci> tg_vbar </ci>
               <ci> tg2 </ci>
-              <ci> Vli_nofat </ci>
+              <ci> Vcell </ci>
               <ci> cf_um3_per_l </ci>
             </apply>
             <apply>
@@ -1475,7 +1480,7 @@ droplet with the radius of the class.</p>
               <cn sbml:units="dimensionless" type="integer"> 3 </cn>
               <ci> tg_vbar </ci>
               <ci> tg3 </ci>
-              <ci> Vli_nofat </ci>
+              <ci> Vcell </ci>
               <ci> cf_um3_per_l </ci>
             </apply>
             <apply>
@@ -1506,7 +1511,7 @@ droplet with the radius of the class.</p>
               <cn sbml:units="dimensionless" type="integer"> 3 </cn>
               <ci> tg_vbar </ci>
               <ci> tg4 </ci>
-              <ci> Vli_nofat </ci>
+              <ci> Vcell </ci>
               <ci> cf_um3_per_l </ci>
             </apply>
             <apply>
@@ -1988,7 +1993,7 @@ of the model and <code>src/voxstrata_models/spt/data/README.md</code>).</p>
                 <cn sbml:units="dimensionless" type="integer"> 1 </cn>
                 <ci> necrosis </ci>
               </apply>
-              <ci> Vli_nofat </ci>
+              <ci> Vcell </ci>
               <ci> INSCL_k </ci>
               <ci> ins_ext </ci>
             </apply>
@@ -2024,7 +2029,7 @@ catalyzed via CD36 and FAT</p>
                       <cn sbml:units="dimensionless" type="integer"> 1 </cn>
                       <ci> necrosis </ci>
                     </apply>
-                    <ci> Vli_nofat </ci>
+                    <ci> Vcell </ci>
                     <ci> FFAIM_Vmax </ci>
                   </apply>
                   <ci> FFAIM_Km_ffa </ci>
@@ -2081,7 +2086,7 @@ catalyzed via ACC1 and FAS</p>
                 <ci> necrosis </ci>
               </apply>
               <ci> f_dnl_insulin </ci>
-              <ci> Vli_nofat </ci>
+              <ci> Vcell </ci>
               <ci> DNL_Vmax </ci>
             </apply>
           </math>
@@ -2118,7 +2123,7 @@ and ADP; catalyzed via AOX</p>
                     <cn sbml:units="dimensionless" type="integer"> 1 </cn>
                     <ci> necrosis </ci>
                   </apply>
-                  <ci> Vli_nofat </ci>
+                  <ci> Vcell </ci>
                   <ci> BOX_Vmax </ci>
                   <ci> ffa </ci>
                 </apply>
@@ -2147,7 +2152,7 @@ and ADP; catalyzed via AOX</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_DGSYN" sboTerm="SBO:0000176" id="DGSYN" name="DG synthesis (DGSYN)" reversible="false" compartment="Vli_nofat">
+      <reaction metaid="meta_DGSYN" sboTerm="SBO:0000176" id="DGSYN" name="DG synthesis (DGSYN)" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>De novo DG synthesis.
@@ -2173,7 +2178,7 @@ activated via insulin.</p>
                 <cn sbml:units="dimensionless" type="integer"> 1 </cn>
                 <ci> necrosis </ci>
               </apply>
-              <ci> Vli_nofat </ci>
+              <ci> Vcell </ci>
               <ci> DGSYN_Vmax </ci>
               <ci> ffa </ci>
               <ci> f_insulin </ci>
@@ -2181,7 +2186,7 @@ activated via insulin.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_TGSYN" sboTerm="SBO:0000176" id="TGSYN" name="TG synthesis (TGSYN)" reversible="false" compartment="Vli_nofat">
+      <reaction metaid="meta_TGSYN" sboTerm="SBO:0000176" id="TGSYN" name="TG synthesis (TGSYN)" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>De novo TG synthesis.</p>
@@ -2208,7 +2213,7 @@ activated via insulin.</p>
                 <cn sbml:units="dimensionless" type="integer"> 1 </cn>
                 <ci> necrosis </ci>
               </apply>
-              <ci> Vli_nofat </ci>
+              <ci> Vcell </ci>
               <ci> protein_dgat2 </ci>
               <ci> TGSYN_Vmax </ci>
               <ci> ffa </ci>
@@ -2226,7 +2231,7 @@ activated via insulin.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_VLDLS" sboTerm="SBO:0000176" id="VLDLS" name="VLDL secretion (VLDLS)" reversible="false" compartment="Vli_nofat">
+      <reaction metaid="meta_VLDLS" sboTerm="SBO:0000176" id="VLDLS" name="VLDL secretion (VLDLS)" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>VLDL synthesis and secretion, saturable in the TG of the pool
@@ -2253,7 +2258,7 @@ and suppressed by insulin (at most by VLDLS_ki).</p>
                     <cn sbml:units="dimensionless" type="integer"> 1 </cn>
                     <ci> necrosis </ci>
                   </apply>
-                  <ci> Vli_nofat </ci>
+                  <ci> Vcell </ci>
                   <ci> VLDLS_Vmax </ci>
                   <ci> f_tg_store </ci>
                   <ci> tg </ci>
@@ -2307,7 +2312,7 @@ needs no live cell of the liver.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_TGDEG" sboTerm="SBO:0000176" id="TGDEG" name="TG degradation (TGDEG)" reversible="false" compartment="Vli_nofat">
+      <reaction metaid="meta_TGDEG" sboTerm="SBO:0000176" id="TGDEG" name="TG degradation (TGDEG)" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>TG degradation.
@@ -2333,7 +2338,7 @@ inhibited via insulin</p>
                 <cn sbml:units="dimensionless" type="integer"> 1 </cn>
                 <ci> necrosis </ci>
               </apply>
-              <ci> Vli_nofat </ci>
+              <ci> Vcell </ci>
               <ci> TGDEG_Vmax </ci>
               <ci> f_ins_inhibition </ci>
               <ci> f_tg_store </ci>
@@ -2342,7 +2347,7 @@ inhibited via insulin</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_TGDSYN_v1" sboTerm="SBO:0000655" id="TGDSYN_v1" name="TG v1" reversible="false" compartment="Vli_nofat">
+      <reaction metaid="meta_TGDSYN_v1" sboTerm="SBO:0000655" id="TGDSYN_v1" name="TG v1" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>de novo synthesis.</p>
@@ -2370,7 +2375,7 @@ inhibited via insulin</p>
               </apply>
               <ci> f_insulin </ci>
               <ci> protein_ldsyn </ci>
-              <ci> Vli_nofat </ci>
+              <ci> Vcell </ci>
               <ci> f1 </ci>
               <ci> TGDSYN_Vmax </ci>
               <ci> tg </ci>
@@ -2387,7 +2392,7 @@ inhibited via insulin</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_TGDDEG1" sboTerm="SBO:0000655" id="TGDDEG1" name="TG degradation 1 (TGDEG1)" reversible="false" compartment="Vli_nofat">
+      <reaction metaid="meta_TGDDEG1" sboTerm="SBO:0000655" id="TGDDEG1" name="TG degradation 1 (TGDEG1)" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>TG degradation.
@@ -2415,7 +2420,7 @@ inhibited via insulin</p>
                   <cn sbml:units="dimensionless" type="integer"> 1 </cn>
                   <ci> necrosis </ci>
                 </apply>
-                <ci> Vli_nofat </ci>
+                <ci> Vcell </ci>
                 <ci> TGDDEG_Vmax </ci>
                 <ci> f_ins_inhibition </ci>
                 <ci> tg1 </ci>
@@ -2429,7 +2434,7 @@ inhibited via insulin</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_TGDSYN_v12" sboTerm="SBO:0000655" id="TGDSYN_v12" name="TG v12" reversible="false" compartment="Vli_nofat">
+      <reaction metaid="meta_TGDSYN_v12" sboTerm="SBO:0000655" id="TGDSYN_v12" name="TG v12" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>droplet fusion, proportional to the surface per TG.</p>
@@ -2459,7 +2464,7 @@ inhibited via insulin</p>
                 </apply>
                 <ci> f_insulin </ci>
                 <ci> protein_ldsyn </ci>
-                <ci> Vli_nofat </ci>
+                <ci> Vcell </ci>
                 <ci> f12 </ci>
                 <ci> TGDSYN_Vmax </ci>
                 <ci> tg1 </ci>
@@ -2470,7 +2475,7 @@ inhibited via insulin</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_TGDDEG21" sboTerm="SBO:0000655" id="TGDDEG21" name="TG v21" reversible="false" compartment="Vli_nofat">
+      <reaction metaid="meta_TGDDEG21" sboTerm="SBO:0000655" id="TGDDEG21" name="TG v21" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>TG degradation, proportional to the surface per TG of
@@ -2503,7 +2508,7 @@ inhibited via insulin</p>
                       <cn sbml:units="dimensionless" type="integer"> 1 </cn>
                       <ci> necrosis </ci>
                     </apply>
-                    <ci> Vli_nofat </ci>
+                    <ci> Vcell </ci>
                     <ci> TGDDEG_Vmax </ci>
                     <ci> f_ins_inhibition </ci>
                     <ci> tg2 </ci>
@@ -2521,7 +2526,7 @@ inhibited via insulin</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_TGLIP1" sboTerm="SBO:0000176" id="TGLIP1" name="Lipolysis of droplet class 1 (TGLIP1)" reversible="false" compartment="Vli_nofat">
+      <reaction metaid="meta_TGLIP1" sboTerm="SBO:0000176" id="TGLIP1" name="Lipolysis of droplet class 1 (TGLIP1)" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Lipolysis of the TG of the droplets on their surface, so
@@ -2550,7 +2555,7 @@ insulin.</p>
                   <cn sbml:units="dimensionless" type="integer"> 1 </cn>
                   <ci> necrosis </ci>
                 </apply>
-                <ci> Vli_nofat </ci>
+                <ci> Vcell </ci>
                 <ci> TGLIP_Vmax </ci>
                 <ci> f_ins_inhibition </ci>
                 <ci> tg1 </ci>
@@ -2561,7 +2566,7 @@ insulin.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_TGDSYN_v23" sboTerm="SBO:0000655" id="TGDSYN_v23" name="TG v23" reversible="false" compartment="Vli_nofat">
+      <reaction metaid="meta_TGDSYN_v23" sboTerm="SBO:0000655" id="TGDSYN_v23" name="TG v23" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>droplet fusion, proportional to the surface per TG.</p>
@@ -2591,7 +2596,7 @@ insulin.</p>
                 </apply>
                 <ci> f_insulin </ci>
                 <ci> protein_ldsyn </ci>
-                <ci> Vli_nofat </ci>
+                <ci> Vcell </ci>
                 <ci> f23 </ci>
                 <ci> TGDSYN_Vmax </ci>
                 <ci> tg2 </ci>
@@ -2602,7 +2607,7 @@ insulin.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_TGDDEG32" sboTerm="SBO:0000655" id="TGDDEG32" name="TG v32" reversible="false" compartment="Vli_nofat">
+      <reaction metaid="meta_TGDDEG32" sboTerm="SBO:0000655" id="TGDDEG32" name="TG v32" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>TG degradation, proportional to the surface per TG of
@@ -2635,7 +2640,7 @@ inhibited via insulin</p>
                       <cn sbml:units="dimensionless" type="integer"> 1 </cn>
                       <ci> necrosis </ci>
                     </apply>
-                    <ci> Vli_nofat </ci>
+                    <ci> Vcell </ci>
                     <ci> TGDDEG_Vmax </ci>
                     <ci> f_ins_inhibition </ci>
                     <ci> tg3 </ci>
@@ -2653,7 +2658,7 @@ inhibited via insulin</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_TGLIP2" sboTerm="SBO:0000176" id="TGLIP2" name="Lipolysis of droplet class 2 (TGLIP2)" reversible="false" compartment="Vli_nofat">
+      <reaction metaid="meta_TGLIP2" sboTerm="SBO:0000176" id="TGLIP2" name="Lipolysis of droplet class 2 (TGLIP2)" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Lipolysis of the TG of the droplets on their surface, so
@@ -2682,7 +2687,7 @@ insulin.</p>
                   <cn sbml:units="dimensionless" type="integer"> 1 </cn>
                   <ci> necrosis </ci>
                 </apply>
-                <ci> Vli_nofat </ci>
+                <ci> Vcell </ci>
                 <ci> TGLIP_Vmax </ci>
                 <ci> f_ins_inhibition </ci>
                 <ci> tg2 </ci>
@@ -2693,7 +2698,7 @@ insulin.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_TGDSYN_v34" sboTerm="SBO:0000655" id="TGDSYN_v34" name="TG v34" reversible="false" compartment="Vli_nofat">
+      <reaction metaid="meta_TGDSYN_v34" sboTerm="SBO:0000655" id="TGDSYN_v34" name="TG v34" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>droplet fusion, proportional to the surface per TG.</p>
@@ -2723,7 +2728,7 @@ insulin.</p>
                 </apply>
                 <ci> f_insulin </ci>
                 <ci> protein_ldsyn </ci>
-                <ci> Vli_nofat </ci>
+                <ci> Vcell </ci>
                 <ci> f34 </ci>
                 <ci> TGDSYN_Vmax </ci>
                 <ci> tg3 </ci>
@@ -2734,7 +2739,7 @@ insulin.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_TGDDEG43" sboTerm="SBO:0000655" id="TGDDEG43" name="TG v43" reversible="false" compartment="Vli_nofat">
+      <reaction metaid="meta_TGDDEG43" sboTerm="SBO:0000655" id="TGDDEG43" name="TG v43" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>TG degradation, proportional to the surface per TG of
@@ -2767,7 +2772,7 @@ inhibited via insulin</p>
                       <cn sbml:units="dimensionless" type="integer"> 1 </cn>
                       <ci> necrosis </ci>
                     </apply>
-                    <ci> Vli_nofat </ci>
+                    <ci> Vcell </ci>
                     <ci> TGDDEG_Vmax </ci>
                     <ci> f_ins_inhibition </ci>
                     <ci> tg4 </ci>
@@ -2785,7 +2790,7 @@ inhibited via insulin</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_TGLIP3" sboTerm="SBO:0000176" id="TGLIP3" name="Lipolysis of droplet class 3 (TGLIP3)" reversible="false" compartment="Vli_nofat">
+      <reaction metaid="meta_TGLIP3" sboTerm="SBO:0000176" id="TGLIP3" name="Lipolysis of droplet class 3 (TGLIP3)" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Lipolysis of the TG of the droplets on their surface, so
@@ -2814,7 +2819,7 @@ insulin.</p>
                   <cn sbml:units="dimensionless" type="integer"> 1 </cn>
                   <ci> necrosis </ci>
                 </apply>
-                <ci> Vli_nofat </ci>
+                <ci> Vcell </ci>
                 <ci> TGLIP_Vmax </ci>
                 <ci> f_ins_inhibition </ci>
                 <ci> tg3 </ci>
@@ -2825,7 +2830,7 @@ insulin.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_LIPOPH3" sboTerm="SBO:0000176" id="LIPOPH3" name="Lipophagy of droplet class 3 (LIPOPH3)" reversible="false" compartment="Vli_nofat">
+      <reaction metaid="meta_LIPOPH3" sboTerm="SBO:0000176" id="LIPOPH3" name="Lipophagy of droplet class 3 (LIPOPH3)" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Lipophagy of the large droplets, inhibited via insulin.</p>
@@ -2850,7 +2855,7 @@ insulin.</p>
                 <cn sbml:units="dimensionless" type="integer"> 1 </cn>
                 <ci> necrosis </ci>
               </apply>
-              <ci> Vli_nofat </ci>
+              <ci> Vcell </ci>
               <ci> LIPOPH_k </ci>
               <ci> f_ins_inhibition </ci>
               <ci> tg3 </ci>
@@ -2858,7 +2863,7 @@ insulin.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_TGLIP4" sboTerm="SBO:0000176" id="TGLIP4" name="Lipolysis of droplet class 4 (TGLIP4)" reversible="false" compartment="Vli_nofat">
+      <reaction metaid="meta_TGLIP4" sboTerm="SBO:0000176" id="TGLIP4" name="Lipolysis of droplet class 4 (TGLIP4)" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Lipolysis of the TG of the droplets on their surface, so
@@ -2887,7 +2892,7 @@ insulin.</p>
                   <cn sbml:units="dimensionless" type="integer"> 1 </cn>
                   <ci> necrosis </ci>
                 </apply>
-                <ci> Vli_nofat </ci>
+                <ci> Vcell </ci>
                 <ci> TGLIP_Vmax </ci>
                 <ci> f_ins_inhibition </ci>
                 <ci> tg4 </ci>
@@ -2898,7 +2903,7 @@ insulin.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_LIPOPH4" sboTerm="SBO:0000176" id="LIPOPH4" name="Lipophagy of droplet class 4 (LIPOPH4)" reversible="false" compartment="Vli_nofat">
+      <reaction metaid="meta_LIPOPH4" sboTerm="SBO:0000176" id="LIPOPH4" name="Lipophagy of droplet class 4 (LIPOPH4)" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Lipophagy of the large droplets, inhibited via insulin.</p>
@@ -2923,7 +2928,7 @@ insulin.</p>
                 <cn sbml:units="dimensionless" type="integer"> 1 </cn>
                 <ci> necrosis </ci>
               </apply>
-              <ci> Vli_nofat </ci>
+              <ci> Vcell </ci>
               <ci> LIPOPH_k </ci>
               <ci> f_ins_inhibition </ci>
               <ci> tg4 </ci>
@@ -2931,7 +2936,7 @@ insulin.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_SIM" sboTerm="SBO:0000655" id="SIM" name="substrate import (SIM)" reversible="true" compartment="Vli_nofat">
+      <reaction metaid="meta_SIM" sboTerm="SBO:0000655" id="SIM" name="substrate import (SIM)" reversible="true" compartment="Vcell">
         <listOfReactants>
           <speciesReference species="S_ext" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -2954,7 +2959,7 @@ insulin.</p>
                       <cn sbml:units="dimensionless" type="integer"> 1 </cn>
                       <ci> necrosis </ci>
                     </apply>
-                    <ci> Vli_nofat </ci>
+                    <ci> Vcell </ci>
                     <ci> SIM_Vmax </ci>
                   </apply>
                   <ci> SIM_Km_S </ci>
@@ -2983,7 +2988,7 @@ insulin.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_PEX" sboTerm="SBO:0000655" id="PEX" name="product export (PEX)" reversible="true" compartment="Vli_nofat">
+      <reaction metaid="meta_PEX" sboTerm="SBO:0000655" id="PEX" name="product export (PEX)" reversible="true" compartment="Vcell">
         <listOfReactants>
           <speciesReference species="P" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -3006,7 +3011,7 @@ insulin.</p>
                       <cn sbml:units="dimensionless" type="integer"> 1 </cn>
                       <ci> necrosis </ci>
                     </apply>
-                    <ci> Vli_nofat </ci>
+                    <ci> Vcell </ci>
                     <ci> PEX_Vmax </ci>
                   </apply>
                   <ci> PEX_Km_P </ci>
@@ -3035,7 +3040,7 @@ insulin.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_S2PT" sboTerm="SBO:0000176" id="S2PT" name="substrate to product conversion (S2PT)" reversible="false" compartment="Vli_nofat">
+      <reaction metaid="meta_S2PT" sboTerm="SBO:0000176" id="S2PT" name="substrate to product conversion (S2PT)" reversible="false" compartment="Vcell">
         <listOfReactants>
           <speciesReference species="S" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -3056,7 +3061,7 @@ insulin.</p>
                 <cn sbml:units="dimensionless" type="integer"> 1 </cn>
                 <ci> necrosis </ci>
               </apply>
-              <ci> Vli_nofat </ci>
+              <ci> Vcell </ci>
               <ci> protein </ci>
               <ci> S2PT_Vmax </ci>
               <apply>
@@ -3072,7 +3077,7 @@ insulin.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_TDETOX" sboTerm="SBO:0000176" id="TDETOX" name="detoxification T (TDETOX)" reversible="false" compartment="Vli_nofat">
+      <reaction metaid="meta_TDETOX" sboTerm="SBO:0000176" id="TDETOX" name="detoxification T (TDETOX)" reversible="false" compartment="Vcell">
         <listOfReactants>
           <speciesReference species="T" stoichiometry="1" constant="true"/>
         </listOfReactants>
@@ -3086,7 +3091,7 @@ insulin.</p>
                 <cn sbml:units="dimensionless" type="integer"> 1 </cn>
                 <ci> necrosis </ci>
               </apply>
-              <ci> Vli_nofat </ci>
+              <ci> Vcell </ci>
               <ci> TDETOX_Vmax </ci>
               <apply>
                 <divide/>

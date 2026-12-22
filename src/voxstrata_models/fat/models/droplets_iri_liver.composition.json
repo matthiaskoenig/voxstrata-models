@@ -2,7 +2,7 @@
   "schema": "voxstrata.model-composition/1",
   "id": "droplets_iri_liver",
   "name": "Lipid droplets of the liver coupled with ischemia-reperfusion injury",
-  "notes": "# Lipid droplets of the liver with ischemia-reperfusion injury\n\nThe droplet model of the liver (`fat.droplets_liver`) composed with the ischemia-reperfusion model (`iri.iri_liver`). The species of iri live on the volume of the cell without its fat (`Vli_nofat`), the cell dies from either necrosis cause, and the adaptor `fat.beta_oxidation_atp` couples the beta-oxidation to oxygen and ATP.",
+  "notes": "# Lipid droplets of the liver with ischemia-reperfusion injury\n\nThe droplet model of the liver (`fat.droplets_liver`) composed with the ischemia-reperfusion model (`iri.iri_liver`). The species of iri live on the volume of the cell without its fat (`Vcell`), the cell dies from either necrosis cause, and the adaptor `fat.beta_oxidation_atp` couples the beta-oxidation to oxygen and ATP.",
   "instances": [
     {
       "id": "droplets",
@@ -34,11 +34,11 @@
       "keep": "droplets"
     },
     {
-      "id": "Vli_nofat",
+      "id": "Vcell",
       "members": [
-        "droplets.Vli_nofat",
+        "droplets.Vcell",
         "iri.Vli",
-        "beta_oxidation.Vli_nofat"
+        "beta_oxidation.Vcell"
       ],
       "keep": "droplets"
     },
@@ -64,19 +64,23 @@
     },
     {
       "id": "hepatocyte",
-      "phase_key": "cell",
+      "phase_key": "hepatocyte",
       "name": "hepatocytes without their lipid"
     },
     {
       "id": "lipid",
       "phase_key": "lipid",
-      "name": "lipid droplets of the hepatocytes"
+      "name": "lipid droplets of the hepatocytes",
+      "part_of": "hepatocyte"
     }
   ],
   "mapping": {
     "Vext": "plasma",
-    "Vli_nofat": "hepatocyte",
-    "Vli_fat": "lipid",
-    "Vli": null
+    "Vcell": "hepatocyte",
+    "Vfat": "lipid",
+    "Vli": [
+      "Vcell",
+      "Vfat"
+    ]
   }
 }

@@ -45,11 +45,11 @@ illustrates the [voxel model concept](../voxel-model-concept.md) with a
 plasma-equivalent pool and two cell populations.
 
 ```yaml
-catalog_version: 1
+catalog_version: 2
 phases:
   blood: {phase_key: plasma}
-  hepatocyte: {phase_key: cell, population_id: hepatocyte, phenotype: healthy}
-  tumor: {phase_key: cell, population_id: tumor_cells, phenotype: malignant}
+  hepatocyte: {phase_key: hepatocyte, population_id: hepatocyte, phenotype: healthy}
+  tumor: {phase_key: hepatocyte, population_id: tumor_cells, phenotype: malignant}
 ```
 
 Here `blood` names a local pool. Its `phase_key` specifies plasma storage.
@@ -61,20 +61,47 @@ injury state, mechanics and display override without introducing a new key.
 | --- | --- |
 | `blood` | Whole blood, or a parent whose plasma and formed elements are counted separately. |
 | `plasma` | Liquid blood fraction. Exclude it from any remaining vascular leaf. |
-| `interstitial_fluid` | Tissue fluid outside vessels, excluding separately resolved fluid pools. |
-| `lymph` | Distinct lymphatic storage. A drainage outlet alone adds no volume. |
 | `bile` | Biliary storage excluding separately represented ducts. |
-| `cell` | Inclusive cells or residual material after splitting out constituents. |
+| `hepatocyte` | Inclusive hepatocytes, or the residual cell material after splitting out constituents such as lipid. |
 | `lipid` | A distinct intracellular or extracellular lipid pool. Identify its host or location. |
 | `necrotic_material` | Retained debris removed from its source pool. Injury alone adds no volume. |
-| `extracellular_matrix` | Matrix on a stated hydration basis. Exclude any separately counted water or scar. |
-| `scar_matrix` | A disjoint matrix subset when resolved. Otherwise track maturation on matrix. |
-| `tubular_fluid` | Renal tubular lumen storage for a specified segment. |
+| `matrix` | Extracellular matrix on a stated hydration basis, scar included. Track the maturation of scar on the matrix. |
 
 Count only disjoint leaves on a common denominator. For example, if cells
 occupy 40% of tissue and lipid occupies 10% of those cells, the split gives
 4% tissue lipid and 36% residual cell material. The inclusive 40% is a
 subtotal. This arithmetic example supplies no biological defaults.
+
+Catalog version 2 reduces the keys to what the liver models use. It has no
+`interstitial_fluid`, `lymph` and `tubular_fluid`: the `plasma` stands for the
+whole mobile fluid of the tissue. `cell` is `hepatocyte`, and
+`extracellular_matrix` and `scar_matrix` are one `matrix`.
+
+## Typical composition of the liver
+
+The catalog has templates, the typical phases of a tissue with predefined
+fractions of the voxel (`TEMPLATES`). The `liver` template is:
+
+| Phase | Key | Voxel fraction |
+| --- | --- | --- |
+| `plasma` | `plasma` | 0.21 |
+| `hepatocyte` | `hepatocyte` | 0.78 |
+| `bile` | `bile` | 0.01 |
+
+The plasma stands for the sinusoids and the remaining extracellular space, the
+bile for the canaliculi. The fractions are defaults to start from, not
+measurements of a specific liver. A further phase such as `lipid` is a part of
+the hepatocytes: it takes its volume from them and does not add to the voxel.
+
+## Matching compartments
+
+A phase key has names and ontology terms by which a compartment of a model is
+matched (`match_phase_keys`): `names` and `annotations` are specific, the
+`related_names` and `related_annotations` are broader, e.g. the liver for the
+hepatocytes and the blood for the plasma. An ontology term of what the
+compartment is (`bqbiol:is`, `bqbiol:isVersionOf`) counts most, a word of its
+name next, a broader term least. The [model composition](model-composition.md)
+suggests the mapping of the compartments onto the phases with it.
 
 ## Property keys
 

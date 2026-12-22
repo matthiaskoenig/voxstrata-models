@@ -3,14 +3,13 @@
 A single hepatocyte with the import of paracetamol (APAP) from the plasma (fluid
 phase), its conversion to NAPQI by CYP2E1 (whose relative amount `CYP2E1` encodes
 the zonation) and the detoxification of NAPQI. The liver volume consists of the
-solid phase `Vli_nofat` and the fat phase `Vli_fat`; the hepatocyte becomes necrotic
+solid phase `Vcell` and the fat phase `Vfat`; the hepatocyte becomes necrotic
 when NAPQI exceeds a threshold.
 """
 
 from pkpdsim.templates import terms_of_use
 from sbmlutils.factory import (
     AssignmentRule,
-    Compartment,
     Model,
     Parameter,
     Reaction,
@@ -57,10 +56,10 @@ _m = Model(
 
     **version 10**
 
-    - added fat and liver volume as `Vli_fat` and `Vli_no_fat` for easier mapping of
-      the phases (fluid - Vext, solid - Vli_nofat, fat - Vli_fat). Total liver volume
-      is solid and fat phase of the live, i.e. Vli_nofat + Vli_fat.
-    - liver metabolites are located in the Vli_nofat phase
+    - added fat and liver volume as `Vfat` and `Vcell` for easier mapping of
+      the phases (fluid - Vext, solid - Vcell, fat - Vfat). Total liver volume
+      is solid and fat phase of the live, i.e. Vcell + Vfat.
+    - liver metabolites are located in the Vcell phase
     - fat fraction added `f_fat` as readout
     - a parameter of the simulation time with a rate rule added for time tracking
     """
@@ -74,26 +73,8 @@ _m = Model(
 _m.compartments = [
     cell.vext(U, 1.5),
     cell.vli(U, 1.5, constant=False),
-    Compartment(
-        "Vli_nofat",
-        value=1.5,
-        unit=U.liter,  # U.ml,
-        name="liver volume no fat",
-        constant=True,
-        sboTerm=SBO.PHYSICAL_COMPARTMENT,
-        annotations=annotations.compartments["li"],
-        port=True,
-    ),
-    Compartment(
-        "Vli_fat",
-        value=0.0,
-        unit=U.liter,  # U.ml,
-        name="liver fat volume",
-        constant=True,
-        sboTerm=SBO.PHYSICAL_COMPARTMENT,
-        annotations=annotations.compartments["li"],
-        port=True,
-    ),
+    cell.vcell(U, 1.5),
+    cell.vfat(U, 0.0),
     cell.vmem(U),
 ]
 
@@ -112,7 +93,7 @@ _m.species = [
     Species(
         "apap",
         initialConcentration=0,
-        compartment="Vli_nofat",
+        compartment="Vcell",
         substanceUnit=U.mmole,  # U.mumole,
         name="paracetamol",
         hasOnlySubstanceUnits=False,
@@ -123,7 +104,7 @@ _m.species = [
     Species(
         "napqi",
         initialConcentration=0,
-        compartment="Vli_nofat",
+        compartment="Vcell",
         substanceUnit=U.mmole,  # U.mumole,
         name="NAPQI",
         hasOnlySubstanceUnits=False,
@@ -134,7 +115,7 @@ _m.species = [
     Species(
         sid="CYP2E1",
         name="Relative Cytochrome P450 2E1 (zonation)",
-        compartment="Vli_nofat",
+        compartment="Vcell",
         initialAmount=1.0,
         substanceUnit=U.dimensionless,
         sboTerm=SBO.MACROMOLECULE,
@@ -180,13 +161,13 @@ _m.rules = [
     *necrosis_rules,
     AssignmentRule(
         "Vli",
-        "Vli_nofat + Vli_fat",
+        "Vcell + Vfat",
         U.liter,
         name="liver volume based on liver and fat phase",
     ),
     AssignmentRule(
         "f_fat",
-        "Vli_fat/(Vli_fat + Vli_nofat)",
+        "Vfat/(Vfat + Vcell)",
         U.dimensionless,
         name="fat fraction of volume",
     ),
@@ -244,14 +225,14 @@ _m.reactions = [
             # manual calculate the derivatives! keep in sync
             AssignmentRule(
                 "d_vapap_ext__d_apap_ext",
-                "(1 dimensionless - necrosis) * APAPIM_Vmax/APAPIM_Km_apap * Vli_nofat *"
+                "(1 dimensionless - necrosis) * APAPIM_Vmax/APAPIM_Km_apap * Vcell *"
                 "(1 dimensionless + 2 dimensionless * apap/APAPIM_Km_apap)/"
                 "power(1 dimensionless + apap_ext/APAPIM_Km_apap + apap/APAPIM_Km_apap, 2 dimensionless)",
                 unit=U.l_per_min,
             )
         ],
         formula=(
-            "(1 dimensionless - necrosis) * APAPIM_Vmax/APAPIM_Km_apap * Vli_nofat * (apap_ext-apap)/"
+            "(1 dimensionless - necrosis) * APAPIM_Vmax/APAPIM_Km_apap * Vcell * (apap_ext-apap)/"
             "(1 dimensionless + apap_ext/APAPIM_Km_apap + apap/APAPIM_Km_apap)",
             U.mmole_per_min,
         ),
@@ -261,7 +242,7 @@ _m.reactions = [
         sid="APAPD",
         name="Paracetamol clearance (APAPD)",
         equation="apap -> napqi [CYP2E1]",
-        compartment="Vli_nofat",
+        compartment="Vcell",
         pars=[
             Parameter(
                 "APAPD_Vmax",
@@ -280,7 +261,7 @@ _m.reactions = [
         ],
         rules=[],
         formula=(
-            "(1 dimensionless - necrosis) * CYP2E1 * APAPD_Vmax * Vli_nofat * (apap/(apap + APAPD_Km_apap))",
+            "(1 dimensionless - necrosis) * CYP2E1 * APAPD_Vmax * Vcell * (apap/(apap + APAPD_Km_apap))",
             U.mmole_per_min,
         ),
         sboTerm=SBO.BIOCHEMICAL_REACTION,
@@ -308,7 +289,7 @@ _m.reactions = [
         ],
         rules=[],
         formula=(
-            "(1 dimensionless - necrosis) * NAPQIDETOX_Vmax * Vli_nofat * (napqi/(napqi + NAPQIDETOX_Km_napqi))",
+            "(1 dimensionless - necrosis) * NAPQIDETOX_Vmax * Vcell * (napqi/(napqi + NAPQIDETOX_Km_napqi))",
             U.mmole_per_min,
         ),
         sboTerm=SBO.BIOCHEMICAL_REACTION,

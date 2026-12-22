@@ -67,7 +67,7 @@ def test_voxel_scaling(name: str) -> None:
     columns = intensive + extensive
     cell.reset(inputs)
     baseline = cell.simulate(0, 0.01, 2, columns)
-    tissue = "Vli_nofat" if "Vli_nofat" in extensive else "Vli"
+    tissue = "Vcell" if "Vcell" in extensive else "Vli"
     fluid, fraction = (
         ("Vblood", "f_voxel_blood")
         if "Vblood" in extensive

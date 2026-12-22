@@ -111,12 +111,25 @@ class Join:
 
 @dataclass(frozen=True)
 class Phase:
-    """A phase of the voxel: a material with a phase key and a voxel fraction."""
+    """A phase of the voxel: a material with a phase key and a voxel fraction.
+
+    Attributes:
+        id: the local id of the phase.
+        phase_key: the kind of material, a key of the catalog.
+        fraction: the symbol of the flat model which is the voxel fraction.
+        name: a name.
+        value: the predefined voxel fraction, which sizes the compartment mapped
+            onto the phase. The value of a phase with parts includes its parts.
+        part_of: the phase this one takes its volume from, e.g. the hepatocytes
+            for their lipid.
+    """
 
     id: str
     phase_key: str
     fraction: str | None = None
     name: str | None = None
+    value: float | None = None
+    part_of: str | None = None
 
 
 @dataclass(frozen=True)
@@ -161,7 +174,7 @@ class Composition:
     joins: tuple[Join, ...] = ()
     phases: tuple[Phase, ...] = ()
     phase_source: str | None = None
-    mapping: dict[str, str | None] = field(default_factory=dict)
+    mapping: dict[str, str | tuple[str, ...] | None] = field(default_factory=dict)
     fields: tuple[Field, ...] = ()
     layout: dict[str, Any] = field(default_factory=dict)
 
@@ -268,25 +281,54 @@ class Composition:
                     )
                 )
                 continue
+            value = item.get("value")
+            if value is not None and (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not 0 <= value <= 1
+            ):
+                messages.append(
+                    error(
+                        "phase",
+                        f"The value of phase '{item['id']}' is a fraction of the "
+                        "voxel between 0 and 1.",
+                        item["id"],
+                    )
+                )
+                continue
             phases.append(
                 Phase(
                     item["id"],
                     item["phase_key"],
                     item.get("fraction"),
                     item.get("name"),
+                    None if value is None else float(value),
+                    item.get("part_of"),
                 )
             )
 
         mapping = data.get("mapping", {})
         if not isinstance(mapping, dict) or not all(
-            v is None or isinstance(v, str) for v in mapping.values()
+            v is None
+            or isinstance(v, str)
+            or (
+                isinstance(v, list)
+                and len(v) > 0
+                and all(isinstance(p, str) for p in v)
+            )
+            for v in mapping.values()
         ):
             messages.append(
                 error(
-                    "mapping", "The mapping maps compartment ids to a phase id or null."
+                    "mapping",
+                    "The mapping maps compartment ids to a phase id, to the list of "
+                    "the compartments which are their parts, or to null.",
                 )
             )
             mapping = {}
+        mapping = {
+            k: tuple(v) if isinstance(v, list) else v for k, v in mapping.items()
+        }
         fields = [
             parsed
             for k, item in enumerate(_list(data, "fields", messages))
@@ -344,12 +386,16 @@ class Composition:
                 "phase_key": p.phase_key,
                 **({"fraction": p.fraction} if p.fraction is not None else {}),
                 **({"name": p.name} if p.name is not None else {}),
+                **({"value": p.value} if p.value is not None else {}),
+                **({"part_of": p.part_of} if p.part_of is not None else {}),
             }
             for p in self.phases
         ]
         if self.phase_source is not None:
             data["phase_source"] = self.phase_source
-        data["mapping"] = dict(self.mapping)
+        data["mapping"] = {
+            k: list(v) if isinstance(v, tuple) else v for k, v in self.mapping.items()
+        }
         if self.fields:
             data["fields"] = [_field_json(f) for f in self.fields]
         if self.layout:

@@ -5,7 +5,7 @@ import { computed, nextTick, watch } from "vue";
 
 import type { Port, PortKind } from "../../api/types";
 import { joinOf } from "../../model/composition";
-import { KIND_COLOR, PORT_LABEL, portHandle } from "../../model/ui";
+import { KIND_COLOR, PORT_LABEL, comparePorts, portHandle } from "../../model/ui";
 import { useEditor } from "../../store/editor";
 import PortShape from "./PortShape.vue";
 
@@ -49,7 +49,12 @@ const groups = computed(() => {
   const ports = inventory.value?.ports ?? [];
   return kinds
     .map((k) => {
-      const all = ports.filter((p) => p.kind === k);
+      // in the order of the top model: by the element a port is a member of
+      const all = ports
+        .filter((p) => p.kind === k)
+        .sort((a, b) =>
+          comparePorts({ kind: k, id: joinedAs(a) ?? a.id }, { kind: k, id: joinedAs(b) ?? b.id }),
+        );
       const shown = props.data.expanded
         ? all
         : all.filter((p) => k === "compartment" || shownJoin(p) || suggestedPorts.value.has(p.id));
@@ -63,7 +68,9 @@ const hidden = computed(() => groups.value.reduce((n, g) => n + g.all.length - g
 function phaseOf(port: Port): string | null | undefined {
   if (port.kind !== "compartment") return undefined;
   const flat = joinedAs(port) ?? port.id;
-  return editor.doc?.mapping?.[flat];
+  const mapped = editor.doc?.mapping?.[flat];
+  // a subdivided volume is on no phase itself
+  return Array.isArray(mapped) ? undefined : mapped;
 }
 
 function phaseColor(phase: string): string {

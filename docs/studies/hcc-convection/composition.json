@@ -56,7 +56,7 @@
       "id": "extracellular_fluid",
       "kind": "material",
       "fraction_symbol": "f_voxel_ext",
-      "phase_key": "interstitial_fluid"
+      "phase_key": "plasma"
     },
     {
       "id": "tissue",
@@ -77,7 +77,7 @@
       "kind": "material",
       "parent": "viable_tumor",
       "fraction_symbol": "f_voxel_sensitive",
-      "phase_key": "cell",
+      "phase_key": "hepatocyte",
       "identity": "hcc_sensitive"
     },
     {
@@ -85,7 +85,7 @@
       "kind": "material",
       "parent": "viable_tumor",
       "fraction_symbol": "f_voxel_resistant",
-      "phase_key": "cell",
+      "phase_key": "hepatocyte",
       "identity": "hcc_resistant"
     },
     {

@@ -126,7 +126,7 @@ export const PORT_LABEL: Record<PortKind, string> = {
 
 /** a region of the containment view: the voxel, a phase, or the volumes on none */
 export interface RegionData {
-  kind: "voxel" | "phase" | "none" | "unmapped";
+  kind: "voxel" | "phase" | "none" | "unmapped" | "parts";
   phase?: string;
   title: string;
   subtitle?: string;
@@ -158,4 +158,22 @@ export const SOURCES: { id: Source; label: string; badge: string; description: s
 
 export function sourceOf(model: { package: string }): Source {
   return model.package === "pkdb" ? "pkdb" : "package";
+}
+
+const PORT_ORDER: PortKind[] = ["compartment", "species", "input", "output"];
+
+/**
+ * Compare two ports for the order they are listed in: by kind, then by the id of
+ * the element of the top model they are a member of. The instances and the top
+ * model list by the same order, so that the edges between them cross least.
+ */
+export function comparePorts(
+  a: { kind: PortKind; id: string },
+  b: { kind: PortKind; id: string },
+): number {
+  return (
+    PORT_ORDER.indexOf(a.kind) - PORT_ORDER.indexOf(b.kind) ||
+    a.id.localeCompare(b.id, "en", { numeric: true, sensitivity: "base" }) ||
+    (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+  );
 }

@@ -13,7 +13,7 @@ python src/voxstrata_models/fat/models/factory.py
 
 ## coupling
 A coupling simulates the droplet model at the volumes of a point of a tissue simulation
-(`Vli_nofat` about 1e-12 l). The amounts there are far below the default absolute tolerance
+(`Vcell` about 1e-12 l). The amounts there are far below the default absolute tolerance
 of the integrator: with the default tolerances the concentrations are wrong without an error
 (negative concentrations, plasma FFA far from its true value) or the integration fails. A coupling
 has to integrate with an absolute tolerance of 1e-22 and a relative tolerance of 1e-10,
@@ -49,7 +49,7 @@ In `droplets_iri_liver` the beta-oxidation yields only `BOXATP_f`, 0.1%, of its 
 
 ## Coupling other cell models
 
-A cell model (metabolism or signalling) is coupled with the droplet model by a composition (`voxstrata_models.compose`), as `droplets_iri_liver.composition.json` (`voxstrata_models.iri`) and `droplets_spt_liver.composition.json` (`voxstrata_models.spt`) do. The droplets calculate `Vli := Vli_nofat + Vli_fat`, so the composition joins the settable `Vli` of the other model onto the volume of the cell `Vli_nofat`, which moves its species there: their concentrations do not depend on the liver fat (a test checks it for `S`, `P` and `T` of SPT). Elements which both models define equally (compartments, `necrosis`, `f_temperature`) are joined once, the block `blocks.necrosis_combine` combines the causes of the necrosis, the cell dies from any of them. Factors of the other model, such as `f_metabolism` of SPT, stay separate. A flux between the two models is an adaptor, as `BOXATP` of `adaptor_beta_oxidation.py` in `droplets_iri_liver`. `Vext` is a point input which a coupling sets, the composition keeps the default of the droplets: `droplets_spt_liver` has `Vext` 0.1 l (droplets) where `spt_liver` has 1.5 l, so its plasma kinetics differ 15-fold by default; set `Vext` to 1.5 l to compare with `spt_liver` (a test checks that `S_ext` then agrees). The ODEs of `droplets_spt_liver` list the random initial protein value of SPT (`uniform`) as unsupported.
+A cell model (metabolism or signalling) is coupled with the droplet model by a composition (`voxstrata_models.compose`), as `droplets_iri_liver.composition.json` (`voxstrata_models.iri`) and `droplets_spt_liver.composition.json` (`voxstrata_models.spt`) do. The droplets calculate `Vli := Vcell + Vfat`, so the composition joins the settable `Vli` of the other model onto the volume of the cell `Vcell`, which moves its species there: their concentrations do not depend on the liver fat (a test checks it for `S`, `P` and `T` of SPT). Elements which both models define equally (compartments, `necrosis`, `f_temperature`) are joined once, the block `blocks.necrosis_combine` combines the causes of the necrosis, the cell dies from any of them. Factors of the other model, such as `f_metabolism` of SPT, stay separate. A flux between the two models is an adaptor, as `BOXATP` of `adaptor_beta_oxidation.py` in `droplets_iri_liver`. `Vext` is a point input which a coupling sets, the composition keeps the default of the droplets: `droplets_spt_liver` has `Vext` 0.1 l (droplets) where `spt_liver` has 1.5 l, so its plasma kinetics differ 15-fold by default; set `Vext` to 1.5 l to compare with `spt_liver` (a test checks that `S_ext` then agrees). The ODEs of `droplets_spt_liver` list the random initial protein value of SPT (`uniform`) as unsupported.
 
 Limits of the calibration, the open items are in [TODO.md](./TODO.md):
 

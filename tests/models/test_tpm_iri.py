@@ -18,7 +18,7 @@ IRI_PERFUSION = MODEL_BASE_PATH / "iri_perfusion.xml"
 DROPLETS_IRI_LIVER = FAT_MODEL_BASE_PATH / "droplets_iri_liver.xml"
 DROPLETS_SPT_LIVER = FAT_MODEL_BASE_PATH / "droplets_spt_liver.xml"
 # T above its threshold of 5 mM, S_ext in the plasma volume Vext
-SPT_NECROSIS = {"Vext": 0.02, "Vli_nofat": 0.08, "[S_ext]": 50.0, "[T]": 6.0}
+SPT_NECROSIS = {"Vext": 0.02, "Vcell": 0.08, "[S_ext]": 50.0, "[T]": 6.0}
 TOLERANCES = {
     "default": (None, None),
     # roadrunner's defaults, which the cell models ran at before the engine core

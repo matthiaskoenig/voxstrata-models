@@ -87,15 +87,15 @@ species which are the same substance (`BQB_IS`) in joined compartments.
   "auto_join": "equal",
   "joins": [
     {"id": "Vext", "keep": "droplets"},
-    {"id": "Vli_nofat", "members": ["droplets.Vli_nofat", "spt.Vli"], "keep": "droplets"},
+    {"id": "Vcell", "members": ["droplets.Vcell", "spt.Vli"], "keep": "droplets"},
     {"id": "necrosis_trigger", "keep": "necrosis"}
   ],
   "phases": [
     {"id": "plasma", "phase_key": "plasma", "fraction": "f_voxel_ext"},
-    {"id": "hepatocyte", "phase_key": "cell"},
+    {"id": "hepatocyte", "phase_key": "hepatocyte"},
     {"id": "lipid", "phase_key": "lipid"}
   ],
-  "mapping": {"Vext": "plasma", "Vli_nofat": "hepatocyte", "Vli_fat": "lipid", "Vli": null}
+  "mapping": {"Vext": "plasma", "Vcell": "hepatocyte", "Vfat": "lipid", "Vli": ["Vcell", "Vfat"]}
 }
 ```
 
@@ -104,9 +104,9 @@ species which are the same substance (`BQB_IS`) in joined compartments.
 | `instances` | Submodels in precedence order. `args` are passed to a parametrized model, such as a block. |
 | `joins` | Each join is one element of the flat model, and it replaces the elements of its `members` (`<instance>.<id>`). By default, the members are every instance with an element of that id. The element of the top model is a copy of the element of the `keep` instance and replaces the element of every member alike (comp `replacedElement`). The rules and initial assignments of the element are deleted in every member but the `keep` instance, whose rules define the element. A reaction or a function definition cannot be copied into the top model, there the element of the `keep` instance replaces a placeholder (`replacedBy`). A join with one member renames an element. A joined species brings its kept compartment into the join. |
 | `auto_join` | Ids which several instances share, and which no join names, are joined automatically. `equal` requires equal definitions; notes, annotations, metaids and SBO terms do not count. `first` keeps the definition of the first instance. |
-| `phases` | The phases of the composed model, with a key of the [phase catalog](phase-keys.md) and the symbol of their voxel fraction. |
+| `phases` | The phases of the composed model, with a key of the [phase catalog](phase-keys.md) and the symbol of their voxel fraction. A `value` is the predefined voxel fraction of the phase, see [Phases of the liver](#phases-of-the-liver). `part_of` names the phase a phase takes its volume from. |
 | `phase_source` | A `voxstrata.composition/1` file, relative to the composition. Its material and group pools are phases too (`hcc_ged`). |
-| `mapping` | Maps each flat compartment id to a phase, or to `null` if the compartment is no phase volume (a membrane or a derived total such as `Vli` of the fat models). Every litre compartment except `Vvoxel` must be listed. |
+| `mapping` | Maps each flat compartment id to a phase, to the list of the compartments it is subdivided into, or to `null` if the compartment is no phase volume. A subdivided compartment is the sum of its parts, which carry the phases: `Vli` of the fat models is `["Vcell", "Vfat"]`. Every litre compartment except `Vvoxel` must be listed. |
 | `fields` | External numerical information of a voxel which sets inputs of the flat model, see [Fields](#fields). |
 | `layout` | Node positions and the active view of the editor. Python ignores it. |
 
@@ -130,7 +130,9 @@ same rules and reports each problem as a message with a `level` (`error` or
 | `unmapped` | A volume is not in the mapping. |
 | `unknown-phase` | The mapping names a phase which does not exist. |
 | `unknown-compartment` | The mapping names a compartment which is not in the flat model. |
+| `unknown-part` | A part of a subdivided compartment is no volume of the flat model. |
 | `phase-key` | The phase key is not in the catalog. |
+| `phase-value` | The parts of a phase take more than its value (an error), several compartments are mapped onto a phase with a value, or only some of the phases have a value (warnings). |
 | `phase-fraction` | The fraction symbol of a phase is not in the flat model (a warning). |
 | `phase-source` | The phase source cannot be read. |
 | `flatten` | libsbml cannot flatten the comp document. |
@@ -141,6 +143,42 @@ same rules and reports each problem as a message with a `level` (`error` or
 | `field-range` | The min of a field is above its max, or its default is outside them. |
 | `field-unit` | A field and the parameter it sets have different units (a warning). |
 | `field-unbound` | A field sets no element (a warning). |
+
+## Phases of the liver
+
+A typical liver voxel is plasma, hepatocytes and bile. The `liver` template of
+the [phase catalog](phase-keys.md#typical-composition-of-the-liver) has these
+three phases with predefined voxel fractions (0.21, 0.78 and 0.01), and a new
+composition of the editor starts with them.
+
+The `value` of a phase sizes the compartment which is mapped onto it: the
+compartment takes the fraction as its size before the flat model is scaled to
+its voxel, so the fractions of the typical liver replace the sizes the
+submodels come with. This holds for one constant compartment per phase. A
+compartment which a rule calculates keeps its rule.
+
+A further phase is a part of another: the lipid is a part of the hepatocytes
+(`"part_of": "hepatocyte"`). The value of a phase includes its parts, so a
+part with a value takes its volume from the phase and the voxel stays full:
+with 0.08 lipid the hepatocytes without lipid are 0.70.
+
+The liver volume `Vli` of a model with fat is subdivided the same way, into
+the hepatocytes without lipid `Vcell` and their lipid `Vfat`
+(`Vli = Vcell + Vfat`). The species of the cell are in `Vcell`, so the lipid
+does not dilute them. `Vli` is mapped onto its parts, `Vcell` onto the
+hepatocytes and `Vfat` onto the lipid. In the fat models the lipid is a
+variable of the model and grows on top of the reference voxel; in
+acetaminophen it is a constant volume which a value sizes.
+
+### Matching by name and annotation
+
+The service suggests the mapping of the compartments which are not mapped yet
+(`suggestions` of `composition.build`): a compartment is matched with the
+phase keys by its name and its annotations, and a compartment which a rule
+calculates as the sum of other compartments is subdivided into them. Only a
+key the composition has exactly one phase of is suggested. Without a phase of
+the best key a broader one stands in, the plasma for the blood of a PBPK
+liver, but no key which only shares a word.
 
 ## Fields
 
@@ -244,7 +282,12 @@ workspaces of one document. Each workspace has its own panel on the left:
   it is a member of: the instances are equal members, none is joined to
   another. Drag between two ports, or from a port to an element of the top
   model, to join. The top model shows the volumes always and hides its other
-  automatic joins until asked, the edges of automatic joins are dashed. Add a
+  automatic joins until asked, the edges of automatic joins are dashed. The
+  instances and the top model list their elements in one order, by kind and
+  by the id of the element of the top model, so that the edges cross least.
+  Removing a model cleans the top model up: the joins which join nothing any
+  more, the renames which kept an element apart from one of its elements and
+  the mapping of its volumes go with it. Add a
   model from the library panel, by a drag onto the canvas or with its button.
 - **Phases** shows the phases as rounded regions of a voxel, tinted in the
   color of their phase key, apart from the model cards. The compartments of
@@ -252,14 +295,21 @@ workspaces of one document. Each workspace has its own panel on the left:
   "Unmapped". Drag a chip to map it. Edges link the instances to the
   compartments they contribute. A dashed edge marks a member whose definition
   is replaced. The panel lists the phases, the unmapped compartments and the
-  phase keys of the catalog to add a phase from.
+  phase keys of the catalog to add a phase from. A compartment lists its
+  species by the submodels they come from, the species which submodels share
+  first, so it is clear what is in a phase. A phase shows its fraction of the
+  voxel. "Subdivided" holds the compartments which are the sum of their parts.
+  The panel adds the phases of the typical liver, and maps the unmapped
+  compartments by name and annotation with one button.
 - **Fields** shows the fields on the left and, for every instance, the inputs a
   field can set: its constant parameters and its species which no rule sets.
   Add a field from a preset in the panel. Drag from a field to an input to let
   the field set it.
 
 **New** in the top bar starts a composition from scratch: give it an id and a
-folder, then add models, phases and fields and connect them. A composition
+folder, then add models, phases and fields and connect them. It starts with
+the phases of the typical liver, and with `auto_join` `first`, since the
+models of the library differ in the sizes and names of what they share. A composition
 without an instance is a draft, which is saved and read but not built: the
 build reports `instances` until a model is added. The first save writes the
 file.
@@ -321,10 +371,11 @@ page such as the webview of voxstrata Studio. The methods:
 | `library.inventory {model, args}` | The inventory of a model: compartments, species, parameters, reactions, rules and ports. |
 | `library.equations {model, args?}` | The equations of a model, see below. |
 | `phases.catalog` | The phase keys of the catalog with their colors. |
+| `phases.templates` | The typical phases of a tissue with their voxel fractions. |
 | `composition.list` | The composition files under the root. |
 | `composition.open {path}` | A composition file. |
 | `composition.validate {composition, path?}` | The messages and the phases. |
-| `composition.build {composition, path?}` | The messages, the phases and the inventory of the flat model. |
+| `composition.build {composition, path?}` | The messages, the phases, the suggested mapping of the unmapped compartments and the inventory of the flat model. |
 | `composition.equations {composition, path?}` | The equations of the flat model. |
 | `composition.save {path, composition}` | Writes the file. The result is the composition as Python writes it. |
 

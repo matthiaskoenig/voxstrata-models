@@ -47,8 +47,8 @@ KEPT_IDS = {
     "Vext",
     "Vmem",
     "Vli",
-    "Vli_nofat",
-    "Vli_fat",
+    "Vcell",
+    "Vfat",
     "f_fat",
     "ins_ext",
     "ffa_ext",
@@ -125,11 +125,11 @@ def fatty_acids(r: simulation.CellModel) -> float:
         + 3 * (r.value("[tg]") + r.value("[tgd]"))
     )
     plasma = r.value("[ffa_ext]") + 3 * r.value("[vldl_ext]")
-    return float(cell * r.value("Vli_nofat") + plasma * r.value("Vext"))
+    return float(cell * r.value("Vcell") + plasma * r.value("Vext"))
 
 
 def at_volumes(
-    vli_nofat: float, vext: float, name: str = "droplets_liver"
+    vcell: float, vext: float, name: str = "droplets_liver"
 ) -> simulation.CellModel:
     """Get a droplet model at volumes with the default concentrations.
 
@@ -137,7 +137,7 @@ def at_volumes(
     Setting a volume keeps the amounts, so the concentrations are set after it.
 
     Args:
-        vli_nofat: [l] the volume of the cell.
+        vcell: [l] the volume of the cell.
         vext: [l] the volume of the plasma.
         name: the id of the model.
 
@@ -150,7 +150,7 @@ def at_volumes(
         relative_tolerance=simulation.POINT_RELATIVE_TOLERANCE,
     )
     defaults = {key: r.value(key) for key in READOUTS}
-    simulation.set_values(r, {"Vli_nofat": vli_nofat, "Vext": vext, **defaults})
+    simulation.set_values(r, {"Vcell": vcell, "Vext": vext, **defaults})
     return r
 
 
@@ -193,15 +193,13 @@ def sbml_ids(name: str) -> set[str]:
 
 
 def test_fat_liver_has_no_droplets() -> None:
-    """Without droplet classes there are no droplets and `Vli_fat` counts only `tg`."""
+    """Without droplet classes there are no droplets and `Vfat` counts only `tg`."""
     ids = sbml_ids("fat_liver")
     assert not ids & KEPT_DROPLET_IDS
     assert not {sid for sid in ids if sid.startswith(("TGLIP", "LIPOPH"))}
     r = load("fat_liver")
     r.set_values({"[tg]": 100})
-    assert r.value("Vli_fat") == pytest.approx(
-        r.value("tg_vbar") * 100 * r.value("Vli_nofat")
-    )
+    assert r.value("Vfat") == pytest.approx(r.value("tg_vbar") * 100 * r.value("Vcell"))
 
 
 def test_create_fat_model_needs_known_classes() -> None:
@@ -302,15 +300,15 @@ def test_volume_balance() -> None:
     """The volume is the cell and the fat, 100 mM TG give a fat fraction of 0.089."""
     r = load("droplets_liver")
     r.set_values({"[tg]": 100})
-    assert r.value("Vli") == pytest.approx(r.value("Vli_nofat") + r.value("Vli_fat"))
-    assert r.value("Vli_fat") == pytest.approx(0.000973 * 100 * 1.5)
+    assert r.value("Vli") == pytest.approx(r.value("Vcell") + r.value("Vfat"))
+    assert r.value("Vfat") == pytest.approx(0.000973 * 100 * 1.5)
     assert r.value("f_fat") == pytest.approx(0.089, abs=5e-4)
 
 
 def test_cell_volume_is_settable() -> None:
     """The total volume follows the volume of the cell."""
     r = load("droplets_liver")
-    r.set_values({"Vli_nofat": 3.0})
+    r.set_values({"Vcell": 3.0})
     r.set_values({"[tg]": 100})
     assert r.value("Vli") == pytest.approx(3.0 * (1 + 0.000973 * 100))
 
@@ -368,9 +366,9 @@ def test_stepwise_equals_single() -> None:
 
 
 def test_droplets_iri_is_on_the_cell_volume() -> None:
-    """The merged model has the species of iri on `Vli_nofat` and simulates."""
+    """The merged model has the species of iri on `Vcell` and simulates."""
     document = libsbml.readSBMLFromFile(str(MODEL_BASE_PATH / "droplets_iri_liver.xml"))
-    assert document.getModel().getSpecies("atp").getCompartment() == "Vli_nofat"
+    assert document.getModel().getSpecies("atp").getCompartment() == "Vcell"
     r = load("droplets_iri_liver")
     s = arrays(r.simulate(0, 60, 50, selections=["time", "Vli", "[atp]"]))
     assert s["Vli"][-1] > 0
@@ -466,7 +464,7 @@ def test_box_saturates_with_ffa() -> None:
     assert all(a < b for a, b in itertools.pairwise(rates))
     maximum = (
         r.value("f_temperature")
-        * r.value("Vli_nofat")
+        * r.value("Vcell")
         * r.value("BOX_Vmax")
         * r.value("f_o2")
     )
@@ -535,7 +533,7 @@ def test_fusion_follows_the_surface() -> None:
 def test_droplet_number_positive() -> None:
     """The number of droplets of a class is its TG volume per droplet volume."""
     r = load("droplets_liver")
-    r.set_values({"Vli_nofat": 2.0})
+    r.set_values({"Vcell": 2.0})
     for k in range(1, 5):
         r.set_values({f"[tg{k}]": 10.0})
     tg_volume = r.value("tg_vbar") * 10.0 * 2.0 * UM3_PER_L  # [µm^3]
@@ -569,7 +567,7 @@ def test_large_droplets_shrink_slower() -> None:
     # the rate of class 1 is the one without a size
     assert releases[0] == pytest.approx(
         r.value("f_temperature")
-        * r.value("Vli_nofat")
+        * r.value("Vcell")
         * r.value("TGDDEG_Vmax")
         * 10
         / (10 + r.value("TGDDEG_Km"))
@@ -1040,7 +1038,7 @@ def test_dnl_has_its_own_insulin_sensitivity() -> None:
     r = load("droplets_liver")
     assert r.value("DNL_Ka_ins") != r.value("TGSYN_Ka_ins")
     r.set_values({"[ins_ext]": r.value("DNL_Ka_ins")})
-    maximum = r.value("f_temperature") * r.value("Vli_nofat") * r.value("DNL_Vmax")
+    maximum = r.value("f_temperature") * r.value("Vcell") * r.value("DNL_Vmax")
     assert r.value("DNL") == pytest.approx(maximum / 2)
     r.set_values({"[ins_ext]": 2 * r.value("DNL_Ka_ins")})
     n = r.value("DNL_n_ins")
@@ -1131,11 +1129,11 @@ def test_default_insulin_is_the_calibrated_state() -> None:
 
 
 def test_droplets_spt_merges_and_simulates() -> None:
-    """The merged model has the species of spt on `Vli_nofat` and simulates."""
+    """The merged model has the species of spt on `Vcell` and simulates."""
     document = libsbml.readSBMLFromFile(str(MODEL_BASE_PATH / "droplets_spt_liver.xml"))
     model = document.getModel()
     for sid in ("S", "P", "T", "protein"):
-        assert model.getSpecies(sid).getCompartment() == "Vli_nofat", sid
+        assert model.getSpecies(sid).getCompartment() == "Vcell", sid
     r = load("droplets_spt_liver")
     for pattern in range(7):
         r.reset()
@@ -1154,7 +1152,7 @@ def test_droplets_spt_merges_and_simulates() -> None:
 def test_spt_species_on_the_cell_volume() -> None:
     """The concentrations of S, P and T do not depend on the liver fat.
 
-    The volume of the cell of spt is `Vli_nofat`, the fat changes `Vli` only.
+    The volume of the cell of spt is `Vcell`, the fat changes `Vli` only.
     """
     selections = ["time", "[S]", "[P]", "[T]"]
     runs = []
@@ -1174,7 +1172,7 @@ def test_spt_species_on_the_cell_volume() -> None:
     fatty = load("droplets_spt_liver")
     fatty.set_values({"[tg]": 50 * fatty.value("[tg]") + 1.0})
     assert fatty.value("Vli") > 1.02 * lean.value("Vli")
-    assert fatty.value("Vli_nofat") == pytest.approx(lean.value("Vli_nofat"))
+    assert fatty.value("Vcell") == pytest.approx(lean.value("Vcell"))
     for key in ("[S]", "[P]", "[T]"):
         assert runs[1][key] == pytest.approx(runs[0][key], rel=1e-6, abs=1e-12), key
     assert runs[0]["[S]"][-1] != runs[0]["[S]"][0]

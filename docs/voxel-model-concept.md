@@ -89,7 +89,7 @@ profile: closed-fixed/1
 sbml: {file: spt_liver_cell.xml, model: spt_liver_cell, time: min, amount: mmol, volume: L}
 phases:
   blood: {phase_key: plasma, fraction: phi, compartment: Vext, material: fluid.plasma}
-  hepatocyte: {phase_key: cell, population_id: hepatocyte, fraction: "1 - phi", compartment: Vli, material: cell.liver}
+  hepatocyte: {phase_key: hepatocyte, population_id: hepatocyte, fraction: "1 - phi", compartment: Vli, material: cell.liver}
 bindings:
   - {mode: parameter, field: lobule.position, target: position, unit: "1", when: start}
   - {mode: linked, field: S, target: S_ext, phase: blood, unit: mmol/L}
@@ -165,7 +165,7 @@ Extend this baseline with distinct experiments. Each row describes a hypothesis 
 | Experiment | Change to the voxel or protocol | Check |
 | --- | --- | --- |
 | Healthy liver | Establish a specified steady supply and removal protocol or a closed resting state. Compare periportal and pericentral parameter maps. | Stable pools where equilibrium is expected, bounded activity, exchange consistent with the boundary balance. |
-| Steatosis | Use the [fat model](https://github.com/matthiaskoenig/voxstrata-models/blob/main/src/voxstrata_models/fat/models/model_fat.py), where `Vli = Vli_nofat + Vli_fat`. Change lipid supply, then withdraw it. | Compare TG, intracellular fat fraction and occupied tissue volume. In fixed geometry require explicit displacement or a volume constraint before coupling this growing compartment. |
+| Steatosis | Use the [fat model](https://github.com/matthiaskoenig/voxstrata-models/blob/main/src/voxstrata_models/fat/models/model_fat.py), where `Vli = Vcell + Vfat`. Change lipid supply, then withdraw it. | Compare TG, intracellular fat fraction and occupied tissue volume. In fixed geometry require explicit displacement or a volume constraint before coupling this growing compartment. |
 | Ischemia and reperfusion | Reduce oxygen delivery, then restore it with the [IRI model](https://github.com/matthiaskoenig/voxstrata-models/blob/main/src/voxstrata_models/iri/models/iri_liver.py). Compare against an unperturbed control. | Measure ATP minimum, lactate export, ROS trajectory and irreversible injury. Distinguish recovery of surviving cells from removal of debris. |
 | Fibrosis and scar | Add a proposed matrix synthesis, degradation and maturation module. Vary deposition with and without material feedback. | Track precursor consumption, matrix volume, displaced fluid and pressure-flow response. Compare to independent material measurements. |
 | Cancer | Introduce a malignant population with its own capacity, growth, substrate demand and death. Keep the [existing logistic cft model](https://github.com/matthiaskoenig/voxstrata-models/blob/main/src/voxstrata_models/tumor_growth/models/tumor_growth_liver.py) as a scalar benchmark. | Test absence of spontaneous growth from zero seed, competition for space and supply, and viable versus necrotic tumor burden. `cft` is a fluid concentration and needs a calibrated mapping before it can indicate occupied volume. |
@@ -188,7 +188,7 @@ profile: closed-fixed/1
 sbml: {file: gdeobdtpa_liver.xml, model: gdeobdtpa_liver, time: min, amount: mmol, volume: L}
 phases:
   blood: {phase_key: plasma, fraction: phi, compartment: Vext, material: fluid.plasma}
-  hepatocyte: {phase_key: cell, population_id: hepatocyte, fraction: "1 - phi - beta", compartment: Vli, material: cell.liver}
+  hepatocyte: {phase_key: hepatocyte, population_id: hepatocyte, fraction: "1 - phi - beta", compartment: Vli, material: cell.liver}
   bile: {phase_key: bile, fraction: beta, compartment: Vbi, material: fluid.bile}
 bindings:
   - {mode: linked, field: ged, target: ged_ext, phase: blood, unit: mmol/L}
