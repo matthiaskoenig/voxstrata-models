@@ -13,12 +13,12 @@ authors = [{ name = "Matthias König", email = "koenig@simk.de" }]
 dependencies = [
     "numpy>=2.4.0",
     "pandas>=3.0.0",
-    "pkpdsim>=0.67.0",
+    "pkpdsim>=0.79.1",
     "pymetadata>=0.10.0",
     "python-libsbml>=5.21.1",
-    "sbmlsim>=0.79.2",
+    "sbmlsim>=0.87.0",
     "sbmlsim-core>=0.104.0",
-    "sbmlutils>=0.23.0",
+    "sbmlutils>=0.31.0",
 ]
 
 [project.urls]

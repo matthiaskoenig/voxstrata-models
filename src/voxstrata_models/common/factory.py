@@ -57,6 +57,8 @@ def license_results(
 def create_sbml(model: Model | list[Model], output_dir: Path) -> Path:
     """Create the SBML file of a model, of merged models named after the last one.
 
+    Merged models have the notes of the last one.
+
     The definitions stay as they are: other models merge them, and their files must not
     depend on the factories which ran before. The voxel reference is applied to the
     written model (`common.voxel`).
@@ -71,11 +73,13 @@ def create_sbml(model: Model | list[Model], output_dir: Path) -> Path:
     parts = deepcopy(model if isinstance(model, list) else [model])
     for part in parts:
         declare_calculated_parameters(part)
-    doc = Document(
-        model=Model.merge_models(parts) if len(parts) > 1 else parts[0],
-        sbml_level=3,
-        sbml_version=2,
-    ).create_sbml()
+    merged = parts[0]
+    if len(parts) > 1:
+        merged = Model.merge_models(parts)
+        # sbmlutils joins the notes of the merged models, which states the terms of
+        # use once per model: the merged model is described by its last model
+        merged.notes = parts[-1].notes
+    doc = Document(model=merged, sbml_level=3, sbml_version=2).create_sbml()
     add_voxel_reference(doc.getModel())
     return write_document(doc, output_dir / f"{parts[-1].sid}.xml")
 
