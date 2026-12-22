@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<sbml xmlns:comp="http://www.sbml.org/sbml/level3/version1/comp/version1" xmlns:distrib="http://www.sbml.org/sbml/level3/version1/distrib/version1" xmlns="http://www.sbml.org/sbml/level3/version2/core" level="3" version="2" comp:required="true" distrib:required="true">
+<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:comp="http://www.sbml.org/sbml/level3/version1/comp/version1" xmlns:distrib="http://www.sbml.org/sbml/level3/version1/distrib/version1" level="3" version="2" comp:required="true" distrib:required="true">
   <notes>
     <body xmlns="http://www.w3.org/1999/xhtml">
       <p>Created with <a href="https://github.com/matthiaskoenig/sbmlutils">https://github.com/matthiaskoenig/sbmlutils</a>.
@@ -436,7 +436,7 @@ alpha-hydroxymetoprolol, Lennard1982, Kirchheiner2004).</p>
           </body>
         </notes>
         <distrib:listOfUncertainties>
-          <distrib:uncertainty name="fit PK_20261017_183259__fc82a">
+          <distrib:uncertainty distrib:name="fit PK_20261017_183259__fc82a">
             <notes>
               <body xmlns="http://www.w3.org/1999/xhtml">
                 <p>The value of <code>LI__METOH_Vmax</code> is the result of the fit <code>PK_20261017_183259__fc82a</code>, its uncertainty is the profile likelihood of the fit.</p>
@@ -456,9 +456,9 @@ alpha-hydroxymetoprolol, Lennard1982, Kirchheiner2004).</p>
 | distribution of the draws | <code>lognormal(-6.072699365947712, 0.24235878231192737, 1e-05, 0.1)</code> |</p>
               </body>
             </notes>
-            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.00136431597874357" distrib:valueUpper="0.00352782720193001"/>
-            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.000296639749926538" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
-            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+            <distrib:uncertSpan distrib:name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.00136431597874357" distrib:valueUpper="0.00352782720193001"/>
+            <distrib:uncertParameter distrib:name="standard error (Fisher information)" distrib:value="0.000296639749926538" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
+            <distrib:uncertParameter distrib:name="distribution of the draws" distrib:type="distribution">
               <math xmlns="http://www.w3.org/1998/Math/MathML">
                 <apply>
                   <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
@@ -485,7 +485,7 @@ bioavailability of about 0.43.</p>
           </body>
         </notes>
         <distrib:listOfUncertainties>
-          <distrib:uncertainty name="fit PK_20261017_183259__fc82a">
+          <distrib:uncertainty distrib:name="fit PK_20261017_183259__fc82a">
             <notes>
               <body xmlns="http://www.w3.org/1999/xhtml">
                 <p>The value of <code>LI__ODM2D6_Vmax</code> is the result of the fit <code>PK_20261017_183259__fc82a</code>, its uncertainty is the profile likelihood of the fit.</p>
@@ -505,9 +505,9 @@ bioavailability of about 0.43.</p>
 | distribution of the draws | <code>lognormal(-4.3740400623770475, 0.1415970895700589, 0.0001, 0.5)</code> |</p>
               </body>
             </notes>
-            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.00932611142762141" distrib:valueUpper="0.0162463543858804"/>
-            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.000829651567873935" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
-            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+            <distrib:uncertSpan distrib:name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.00932611142762141" distrib:valueUpper="0.0162463543858804"/>
+            <distrib:uncertParameter distrib:name="standard error (Fisher information)" distrib:value="0.000829651567873935" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
+            <distrib:uncertParameter distrib:name="distribution of the draws" distrib:type="distribution">
               <math xmlns="http://www.w3.org/1998/Math/MathML">
                 <apply>
                   <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
@@ -533,7 +533,7 @@ Kirchheiner2004).</p>
           </body>
         </notes>
         <distrib:listOfUncertainties>
-          <distrib:uncertainty name="fit PK_20261017_183259__fc82a">
+          <distrib:uncertainty distrib:name="fit PK_20261017_183259__fc82a">
             <notes>
               <body xmlns="http://www.w3.org/1999/xhtml">
                 <p>The value of <code>LI__ODM_Vmax</code> is the result of the fit <code>PK_20261017_183259__fc82a</code>, its uncertainty is the profile likelihood of the fit.</p>
@@ -553,9 +553,9 @@ Kirchheiner2004).</p>
 | distribution of the draws | <code>lognormal(-6.447912961084921, 0.8568533904903974, 1e-05, 0.1)</code> |</p>
               </body>
             </notes>
-            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.000139696355720714" distrib:valueUpper="0.00401693619400437"/>
-            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.00042430736245479" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
-            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+            <distrib:uncertSpan distrib:name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.000139696355720714" distrib:valueUpper="0.00401693619400437"/>
+            <distrib:uncertParameter distrib:name="standard error (Fisher information)" distrib:value="0.00042430736245479" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
+            <distrib:uncertParameter distrib:name="distribution of the draws" distrib:type="distribution">
               <math xmlns="http://www.w3.org/1998/Math/MathML">
                 <apply>
                   <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
@@ -2188,11 +2188,11 @@ Kirchheiner2004).</p>
       </reaction>
     </listOfReactions>
     <comp:listOfPorts>
-      <comp:port metaid="Vext_port" sboTerm="SBO:0000599" id="Vext_port" name="Port of Vext" comp:idRef="Vext"/>
-      <comp:port metaid="Vli_port" sboTerm="SBO:0000599" id="Vli_port" name="Port of Vli" comp:idRef="Vli"/>
-      <comp:port metaid="met_ext_port" sboTerm="SBO:0000599" id="met_ext_port" name="Port of met_ext" comp:idRef="met_ext"/>
-      <comp:port metaid="metoh_ext_port" sboTerm="SBO:0000599" id="metoh_ext_port" name="Port of metoh_ext" comp:idRef="metoh_ext"/>
-      <comp:port metaid="mam_ext_port" sboTerm="SBO:0000599" id="mam_ext_port" name="Port of mam_ext" comp:idRef="mam_ext"/>
+      <comp:port metaid="Vext_port" sboTerm="SBO:0000599" comp:idRef="Vext" comp:id="Vext_port" comp:name="Port of Vext"/>
+      <comp:port metaid="Vli_port" sboTerm="SBO:0000599" comp:idRef="Vli" comp:id="Vli_port" comp:name="Port of Vli"/>
+      <comp:port metaid="met_ext_port" sboTerm="SBO:0000599" comp:idRef="met_ext" comp:id="met_ext_port" comp:name="Port of met_ext"/>
+      <comp:port metaid="metoh_ext_port" sboTerm="SBO:0000599" comp:idRef="metoh_ext" comp:id="metoh_ext_port" comp:name="Port of metoh_ext"/>
+      <comp:port metaid="mam_ext_port" sboTerm="SBO:0000599" comp:idRef="mam_ext" comp:id="mam_ext_port" comp:name="Port of mam_ext"/>
     </comp:listOfPorts>
   </model>
 </sbml>

@@ -4,8 +4,8 @@ import ast
 import importlib
 from pathlib import Path
 
-import libsbml
 import pytest
+from sbmlsim_core import sbml
 
 TPM = Path(__file__).parents[1] / "src" / "voxstrata_models"
 MODELS = sorted(path.parents[1].name for path in TPM.glob("*/models/factory.py"))
@@ -36,9 +36,9 @@ def test_tpm_models_are_cell_models(model: str) -> None:
     for path in paths:
         assert "body" not in path.name, path.name
         assert "zonated" not in path.name, path.name
-        document = libsbml.readSBMLFromFile(str(path))
-        plugin = document.getModel().getPlugin("comp")
-        assert plugin is None or plugin.getNumSubmodels() == 0, path.name
+        document = sbml.CompDocument(path.read_text(encoding="utf-8"))
+        assert document.submodels() == [], path.name
+        assert document.model_definitions() == [], path.name
 
 
 @pytest.mark.parametrize(

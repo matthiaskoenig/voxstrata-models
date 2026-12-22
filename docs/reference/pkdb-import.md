@@ -35,6 +35,14 @@ rate names a species of the feces, is not imported either. The importer
 reports such a model and keeps its last import. The zonated livers are no
 models of a single cell and are not imported.
 
+The importer reads, translates, validates and writes a model with the comp
+API of [sbmlsim-core](https://github.com/matthiaskoenig/sbmlsim-core)
+(`sbmlsim_core.sbml.CompDocument`), libsbml is not used:
+`remove_with_dependents` removes the compartments with what depends on them
+and refuses a removal on which a kept element depends. A model is written as
+it is read, with its math as the source states it, and in SBML Level 3
+Version 2, to which a model of Version 1 is converted.
+
 ## Synchronization
 
 pkdb_models is used from a checkout. The importer reads it from `--source`,

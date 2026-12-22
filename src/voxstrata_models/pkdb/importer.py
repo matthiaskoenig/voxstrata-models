@@ -9,7 +9,8 @@ models as `pkdb.<model>`.
 The translation has one rule: what is outside of the liver is no part of the tissue.
 The compartments of the feces and of the intestinal lumen (`OUTSIDE`), their species
 and the reactions with one of them are removed, with what only they use (parameters,
-rules and ports). The bile stays a phase of the model: what the cell exports into the
+rules and ports). The models are read, translated, validated and written with the
+comp API of sbmlsim-core (`sbmlsim_core.sbml.CompDocument`). The bile stays a phase of the model: what the cell exports into the
 bile stays in it, and there is no enterohepatic circulation.
 
 The liver models of pkdb_models follow two conventions the translation relies on and
@@ -30,7 +31,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TypedDict
 
-import libsbml
+from sbmlsim_core import sbml
 
 #: the compartments outside of the liver, which are no part of the tissue: the feces
 #: and the intestinal lumen
@@ -104,179 +105,83 @@ class Removed:
         return {key: value for key, value in vars(self).items() if value}
 
 
-def _names(math: libsbml.ASTNode | None) -> set[str]:
-    """Get the ids a formula names."""
-    if math is None:
-        return set()
-    names = {math.getName()} if math.isName() else set()
-    for k in range(math.getNumChildren()):
-        names |= _names(math.getChild(k))
-    return names
+#: the kinds of the elements with a variable: rules and initial assignments
+RULES = ("assignmentRule", "rateRule", "initialAssignment")
 
 
-def _formulas(model: libsbml.Model) -> list[set[str]]:
-    """Get the ids of every formula of a model."""
-    maths = [rule.getMath() for rule in model.getListOfRules()]
-    maths += [a.getMath() for a in model.getListOfInitialAssignments()]
-    maths += [
-        r.getKineticLaw().getMath()
-        for r in model.getListOfReactions()
-        if r.isSetKineticLaw()
-    ]
-    return [_names(math) for math in maths]
-
-
-def _referenced(model: libsbml.Model) -> set[str]:
-    """Get the ids the formulas, species and reactions of a model name."""
-    names: set[str] = set()
-    for formula in _formulas(model):
-        names |= formula
-    for species in model.getListOfSpecies():
-        names.add(species.getCompartment())
-        if species.isSetConversionFactor():
-            names.add(species.getConversionFactor())
-    for reaction in model.getListOfReactions():
-        names |= {ref.getSpecies() for ref in _participants(reaction)}
-    return names
-
-
-def _participants(reaction: libsbml.Reaction) -> list[libsbml.SimpleSpeciesReference]:
-    """Get the reactants, products and modifiers of a reaction."""
-    return [
-        *reaction.getListOfReactants(),
-        *reaction.getListOfProducts(),
-        *reaction.getListOfModifiers(),
-    ]
-
-
-def _remove_rules(model: libsbml.Model, gone: set[str]) -> list[str]:
-    """Remove the rules and initial assignments of or with removed ids."""
-    variables: list[str] = []
-    for rule in list(model.getListOfRules()):
-        if rule.getVariable() in gone or _names(rule.getMath()) & gone:
-            variables.append(rule.getVariable())
-            rule.removeFromParentAndDelete()
-    for assignment in list(model.getListOfInitialAssignments()):
-        if assignment.getSymbol() in gone or _names(assignment.getMath()) & gone:
-            variables.append(assignment.getSymbol())
-            assignment.removeFromParentAndDelete()
-    return variables
-
-
-def translate(document: libsbml.SBMLDocument) -> Removed:
+def translate(document: sbml.CompDocument) -> Removed:
     """Translate a liver model of pkdb_models into a metabolism model, in place.
+
+    The compartments outside of the liver are removed with what depends on them
+    (`CompDocument.remove_with_dependents`): their species, the reactions of these
+    species, the rules and initial assignments of or with a removed element with the
+    parameter they define, the parameters only the removed elements used, and the
+    ports of the removed elements.
 
     Raises:
         TranslationError: if what stays of the model depends on what is removed, or
             a removed reaction takes its substrate from the cell and not from the
-            bile.
+            bile. The document is left as it was.
     """
-    model = document.getModel()
+    model_id = document.model_attribute("id")
     removed = Removed()
-    outside = [sid for sid in OUTSIDE if model.getCompartment(sid) is not None]
+    kinds = {e.id: e.kind for e in document.elements() if e.id is not None}
+    outside = [sid for sid in OUTSIDE if kinds.get(sid) == "compartment"]
     if not outside:
         return removed
-    before = _referenced(model)
 
-    species = {
-        s.getId() for s in model.getListOfSpecies() if s.getCompartment() in outside
+    # the compartment of every species: a species has one
+    compartment = {
+        sid: document.attribute(sid, "compartment") or ""
+        for sid, kind in kinds.items()
+        if kind == "species"
     }
-    gone = {*outside, *species}
-    for reaction in list(model.getListOfReactions()):
-        if not {ref.getSpecies() for ref in _participants(reaction)} & species:
+    species = {sid for sid, c in compartment.items() if c in outside}
+    for reaction in (sid for sid, kind in kinds.items() if kind == "reaction"):
+        participants = document.participants(reaction)
+        if not {p.species for p in participants} & species:
             continue
-        removed.reactions.append(reaction.getId())
         substrates = [
-            model.getSpecies(ref.getSpecies()).getCompartment()
-            for ref in reaction.getListOfReactants()
+            compartment[p.species] for p in participants if p.role == "reactant"
         ]
         if any(c not in outside and not c.startswith("Vbi") for c in substrates):
             raise TranslationError(
-                f"'{model.getId()}': the reaction '{reaction.getId()}' leaves the "
+                f"'{model_id}': the reaction '{reaction}' leaves the "
                 f"liver without the bile; its removal would take the elimination "
                 f"out of the cell. Route it through the bile in pkdb_models."
             )
-        gone.add(reaction.getId())
-        reaction.removeFromParentAndDelete()
-    for sid in sorted(species):
-        model.removeSpecies(sid)
-    for sid in outside:
-        model.removeCompartment(sid)
-    removed.compartments = outside
-    removed.species = sorted(species)
 
-    # what the removed elements defined is gone with them, then what only they used
-    while True:
-        variables = _remove_rules(model, gone)
-        defined = {
-            sid for sid in variables if sid not in gone and model.getParameter(sid)
-        }
-        kept = [sid for sid in variables if sid not in gone and sid not in defined]
-        if kept:
-            raise TranslationError(
-                f"'{model.getId()}': the definition of {sorted(kept)} depends on the "
-                f"removed compartments."
-            )
-        removed.rules.extend(variables)
-        now = _referenced(model)
-        ruled = {rule.getVariable() for rule in model.getListOfRules()}
-        orphans = {
-            p.getId()
-            for p in model.getListOfParameters()
-            if p.getId() in before and p.getId() not in now and p.getId() not in ruled
-        }
-        new = (defined | orphans) - gone
-        if not new and not variables:
-            break
-        for sid in new:
-            model.removeParameter(sid)
-            removed.parameters.append(sid)
-        gone |= new
-        if not new:
-            break
-
-    for names in _formulas(model):
-        if names & gone:
-            raise TranslationError(
-                f"'{model.getId()}': a formula depends on the removed "
-                f"{sorted(names & gone)}."
-            )
-    if any(
-        _names(trigger) & gone
-        for event in model.getListOfEvents()
-        for trigger in [event.getTrigger().getMath() if event.isSetTrigger() else None]
-    ):
+    try:
+        removal = document.remove_with_dependents(outside)
+    except ValueError as err:
         raise TranslationError(
-            f"'{model.getId()}': an event depends on the removed elements."
-        )
-
-    plugin = model.getPlugin("comp")
-    if plugin is not None:
-        for port in list(plugin.getListOfPorts()):
-            if port.getIdRef() in gone:
-                removed.ports.append(port.getId())
-                port.removeFromParentAndDelete()
-
-    for key in ("reactions", "parameters", "rules", "ports"):
-        setattr(removed, key, sorted(set(getattr(removed, key))))
+            f"'{model_id}': what stays of the model depends on the removed "
+            f"compartments: {err}"
+        ) from err
+    removed.compartments = outside
+    removed.species = sorted(removal.ids("species"))
+    removed.reactions = sorted(removal.ids("reaction"))
+    removed.parameters = sorted(removal.ids("parameter"))
+    removed.rules = sorted({sid for kind in RULES for sid in removal.ids(kind)})
+    removed.ports = sorted(port.id for port in removal.ports)
     return removed
 
 
-def check_membranes(model: libsbml.Model) -> None:
+def check_membranes(document: sbml.CompDocument) -> None:
     """Check that a liver model has its membranes with an area.
 
     Raises:
         TranslationError: for a missing membrane or one without an area.
     """
     for sid in MEMBRANES:
-        membrane = model.getCompartment(sid)
-        if (
-            membrane is None
-            or not membrane.isSetSize()
-            or math.isnan(membrane.getSize())
-        ):
+        membrane = document.element(sid)
+        size = None
+        if membrane is not None and membrane.kind == "compartment":
+            size = document.attribute(sid, "size")
+        if size is None or math.isnan(float(size)):
             raise TranslationError(
-                f"'{model.getId()}': the membrane '{sid}' is missing or has no area."
+                f"'{document.model_attribute('id')}': the membrane '{sid}' is "
+                f"missing or has no area."
             )
 
 
@@ -312,31 +217,33 @@ def sources(checkout: Path) -> list[Source]:
     return sorted(found, key=lambda source: source.id)
 
 
-def _read(path: Path) -> libsbml.SBMLDocument:
+def _read(path: Path) -> sbml.CompDocument:
     """Read an SBML file.
 
     Raises:
-        TranslationError: for a file which is no valid SBML.
+        TranslationError: for a file which is no SBML model of Level 3.
     """
-    document = libsbml.readSBMLFromFile(str(path))
-    if document.getModel() is None or document.getNumErrors(libsbml.LIBSBML_SEV_ERROR):
-        raise TranslationError(f"'{path}' is no valid SBML model.")
-    return document
+    try:
+        return sbml.CompDocument(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as err:
+        raise TranslationError(f"'{path}' is no valid SBML model: {err}") from err
 
 
-def _check(document: libsbml.SBMLDocument, model_id: str) -> None:
+def _check(document: sbml.CompDocument, model_id: str) -> None:
     """Check that a translated model is valid SBML.
 
     Raises:
-        TranslationError: with the errors of libsbml.
+        TranslationError: with the first reference of the package which does not
+            resolve, or the first error of the validation without the units.
     """
-    document.setConsistencyChecks(libsbml.LIBSBML_CAT_UNITS_CONSISTENCY, False)
-    document.checkConsistency()
-    errors = [
-        document.getError(k).getMessage().strip()
-        for k in range(document.getNumErrors())
-        if document.getError(k).getSeverity() >= libsbml.LIBSBML_SEV_ERROR
-    ]
+    errors = document.check()
+    if not errors:
+        report = sbml.validate(document.to_xml(), options={"units_consistency": False})
+        errors = [
+            " ".join(finding["message"].split())
+            for finding in report["findings"]
+            if finding["severity"] == "error"
+        ]
     if errors:
         raise TranslationError(f"'{model_id}' is invalid: {errors[0]}")
 
@@ -345,23 +252,24 @@ def convert(source: Source) -> tuple[str, Entry]:
     """Translate a liver model: get its SBML and its entry of the manifest."""
     document = _read(source.path)
     # the level and version of the library, so that the models compose
-    if (document.getLevel(), document.getVersion()) != (
-        3,
-        2,
-    ) and not document.setLevelAndVersion(3, 2, False):
-        raise TranslationError(f"'{source.id}' does not convert to SBML L3V2.")
+    if document.version != 2:
+        try:
+            document.set_version(2)
+        except ValueError as err:
+            raise TranslationError(
+                f"'{source.id}' does not convert to SBML L3V2: {err}"
+            ) from err
     removed = translate(document)
-    model = document.getModel()
-    check_membranes(model)
+    check_membranes(document)
     _check(document, source.id)
     entry: Entry = {
         "id": source.id,
-        "name": model.getName() or source.id,
+        "name": document.model_attribute("name") or source.id,
         "source": source.relative,
         "sha256": hashlib.sha256(source.path.read_bytes()).hexdigest(),
         "removed": removed.to_json(),
     }
-    return libsbml.writeSBMLToString(document), entry
+    return document.to_xml(), entry
 
 
 def revision(checkout: Path) -> str | None:

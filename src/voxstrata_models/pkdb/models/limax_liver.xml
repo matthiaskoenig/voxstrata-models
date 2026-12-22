@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<sbml xmlns:comp="http://www.sbml.org/sbml/level3/version1/comp/version1" xmlns:distrib="http://www.sbml.org/sbml/level3/version1/distrib/version1" xmlns="http://www.sbml.org/sbml/level3/version2/core" level="3" version="2" comp:required="true" distrib:required="true">
+<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:comp="http://www.sbml.org/sbml/level3/version1/comp/version1" xmlns:distrib="http://www.sbml.org/sbml/level3/version1/distrib/version1" level="3" version="2" comp:required="true" distrib:required="true">
   <notes>
     <body xmlns="http://www.w3.org/1999/xhtml">
       <p>Created with <a href="https://github.com/matthiaskoenig/sbmlutils">https://github.com/matthiaskoenig/sbmlutils</a>.
@@ -353,7 +353,7 @@ liver is identified.</p>
           </body>
         </notes>
         <distrib:listOfUncertainties>
-          <distrib:uncertainty name="fit PK_20261211_225051__3d8c4">
+          <distrib:uncertainty distrib:name="fit PK_20261211_225051__3d8c4">
             <notes>
               <body xmlns="http://www.w3.org/1999/xhtml">
                 <p>The value of <code>LI__CYP1A2MET_k</code> is the result of the fit <code>PK_20261211_225051__3d8c4</code>, its uncertainty is the profile likelihood of the fit.</p>
@@ -373,9 +373,9 @@ liver is identified.</p>
 | distribution of the draws | <code>lognormal(-0.7592634227959608, 0.08649439684742025, 0.01, 10.0)</code> |</p>
               </body>
             </notes>
-            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="0.393067870836912" distrib:valueUpper="0.55171637546122"/>
-            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.0398695657897706" distrib:units="per_min" distrib:type="standardError"/>
-            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+            <distrib:uncertSpan distrib:name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="0.393067870836912" distrib:valueUpper="0.55171637546122"/>
+            <distrib:uncertParameter distrib:name="standard error (Fisher information)" distrib:value="0.0398695657897706" distrib:units="per_min" distrib:type="standardError"/>
+            <distrib:uncertParameter distrib:name="distribution of the draws" distrib:type="distribution">
               <math xmlns="http://www.w3.org/1998/Math/MathML">
                 <apply>
                   <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
@@ -503,13 +503,13 @@ literature, not fitted.</p>
       </reaction>
     </listOfReactions>
     <comp:listOfPorts>
-      <comp:port metaid="f_cyp1a2_port" sboTerm="SBO:0000599" id="f_cyp1a2_port" name="Port of f_cyp1a2" comp:idRef="f_cyp1a2"/>
-      <comp:port metaid="Vext_port" sboTerm="SBO:0000599" id="Vext_port" name="Port of Vext" comp:idRef="Vext"/>
-      <comp:port metaid="Vli_port" sboTerm="SBO:0000599" id="Vli_port" name="Port of Vli" comp:idRef="Vli"/>
-      <comp:port metaid="Vbic_port" sboTerm="SBO:0000599" id="Vbic_port" name="Port of Vbic" comp:idRef="Vbic"/>
-      <comp:port metaid="metc13_ext_port" sboTerm="SBO:0000599" id="metc13_ext_port" name="Port of metc13_ext" comp:idRef="metc13_ext"/>
-      <comp:port metaid="apap_ext_port" sboTerm="SBO:0000599" id="apap_ext_port" name="Port of apap_ext" comp:idRef="apap_ext"/>
-      <comp:port metaid="co2c13_port" sboTerm="SBO:0000599" id="co2c13_port" name="Port of co2c13" comp:idRef="co2c13"/>
+      <comp:port metaid="f_cyp1a2_port" sboTerm="SBO:0000599" comp:idRef="f_cyp1a2" comp:id="f_cyp1a2_port" comp:name="Port of f_cyp1a2"/>
+      <comp:port metaid="Vext_port" sboTerm="SBO:0000599" comp:idRef="Vext" comp:id="Vext_port" comp:name="Port of Vext"/>
+      <comp:port metaid="Vli_port" sboTerm="SBO:0000599" comp:idRef="Vli" comp:id="Vli_port" comp:name="Port of Vli"/>
+      <comp:port metaid="Vbic_port" sboTerm="SBO:0000599" comp:idRef="Vbic" comp:id="Vbic_port" comp:name="Port of Vbic"/>
+      <comp:port metaid="metc13_ext_port" sboTerm="SBO:0000599" comp:idRef="metc13_ext" comp:id="metc13_ext_port" comp:name="Port of metc13_ext"/>
+      <comp:port metaid="apap_ext_port" sboTerm="SBO:0000599" comp:idRef="apap_ext" comp:id="apap_ext_port" comp:name="Port of apap_ext"/>
+      <comp:port metaid="co2c13_port" sboTerm="SBO:0000599" comp:idRef="co2c13" comp:id="co2c13_port" comp:name="Port of co2c13"/>
     </comp:listOfPorts>
   </model>
 </sbml>

@@ -698,8 +698,11 @@ has one fitted capacity and the SLCO1B3 genotypes act.</p>
                 <ci> f_OATP1B3 </ci>
                 <ci> GEDIM_OATP1B3_Vmax </ci>
                 <ci> Vli </ci>
-                <ci> fu_ged </ci>
-                <ci> ged_ext </ci>
+                <apply>
+                  <times/>
+                  <ci> fu_ged </ci>
+                  <ci> ged_ext </ci>
+                </apply>
               </apply>
               <apply>
                 <plus/>
@@ -748,8 +751,11 @@ has one fitted capacity and the SLCO1B3 genotypes act.</p>
                 <ci> f_OATP1B1 </ci>
                 <ci> GEDIM_OATP1B1_Vmax </ci>
                 <ci> Vli </ci>
-                <ci> fu_ged </ci>
-                <ci> ged_ext </ci>
+                <apply>
+                  <times/>
+                  <ci> fu_ged </ci>
+                  <ci> ged_ext </ci>
+                </apply>
               </apply>
               <apply>
                 <plus/>
