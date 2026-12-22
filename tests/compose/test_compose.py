@@ -639,9 +639,9 @@ def test_flat_model_keeps_math_and_annotations() -> None:
     assert (flat.history() is None) == (source.history() is None)
 
 
-def test_flat_model_keeps_the_nested_product_of_an_imported_model() -> None:
-    """The kinetic law of an imported model is in the flat model as its SBML states it."""
-    entry = LIBRARY["pkdb.gdeobdtpa_liver"]
+def test_flat_model_keeps_the_nested_product_of_a_model() -> None:
+    """The kinetic law of a model is in the flat model as its SBML states it."""
+    entry = LIBRARY["gdeobdtpa.gdeobdtpa_liver"]
     stated = instance_document(entry).math("GEDIM_OATP1B1")
     assert stated is not None
     assert "* (fu_ged * ged_ext) /" in sbml.mathml_formula(stated)

@@ -553,8 +553,11 @@ def test_synchronization_imports_and_excludes(tmp_path: Path) -> None:
     assert [e["id"] for e in content["excluded"]] == ["drug_liver", "tracer_liver"]
 
 
-def test_a_liver_submodel_comes_before_the_body(tmp_path: Path) -> None:
-    """A package with a liver submodel is imported from it, the other sex is none."""
+def test_the_liver_of_the_library_comes_before_a_liver_submodel(tmp_path: Path) -> None:
+    """A body with the liver of the library is imported, the other sex is none.
+
+    A liver submodel is imported when the body of its package has no such liver.
+    """
     source = checkout(tmp_path / "pkdb_models", drug=body_model())
     directory = source / DIRECTORY
     (directory / "drug_body_female_flat.xml").write_text(body_model().to_xml())
@@ -562,6 +565,12 @@ def test_a_liver_submodel_comes_before_the_body(tmp_path: Path) -> None:
         ("drug_liver", importer.Layout.BODY)
     ]
     (directory / "drug_liver.xml").write_text("<sbml/>")
+    assert [(s.id, s.layout) for s in importer.sources(source)] == [
+        ("drug_liver", importer.Layout.BODY)
+    ]
+    written = body_model()
+    written.remove_with_dependents(["LI__Vpl"])
+    (directory / "drug_body_flat.xml").write_text(written.to_xml())
     assert [(s.id, s.layout) for s in importer.sources(source)] == [
         ("drug_liver", importer.Layout.LIVER)
     ]

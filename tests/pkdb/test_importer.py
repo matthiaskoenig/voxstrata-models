@@ -336,7 +336,7 @@ def test_command_line(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> Non
     assert main(["list"]) == 0
     listed = capsys.readouterr().out
     assert "pkdb.icg_liver  without GU__J_bile_icg" in listed
-    assert "pkdb.gdeobdtpa_liver  without GEDBIEX" in listed
+    assert "pkdb.gdeobdtpa_liver  without GU__J_bile_ged" in listed
     assert "excluded inulin_liver: the liver has neither a metabolism" in listed
 
 
@@ -355,10 +355,9 @@ def test_imported_models_are_metabolism_models_of_the_library() -> None:
     assert "GU__J_bile_icg" in description
     assert "Without the blood flow" in description
     assert "fu_lng" in LIBRARY["pkdb.ethinylestradiol_liver"].description
-    assert "GEDBIEX" in LIBRARY["pkdb.gdeobdtpa_liver"].description
-    assert len(BODIES) >= 39
+    assert "GU__J_bile_ged" in LIBRARY["pkdb.gdeobdtpa_liver"].description
+    assert len(BODIES) >= 40
     assert set(IMPORTED) - set(BODIES) == {
-        "pkdb.gdeobdtpa_liver",
         "pkdb.glucose_liver",
         "pkdb.limax_liver",
     }

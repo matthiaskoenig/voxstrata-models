@@ -112,23 +112,21 @@ def test_a_pbpk_liver_maps_onto_the_liver_template() -> None:
 def test_a_hand_written_liver_maps_onto_the_liver_template() -> None:
     """The blood of a hand-written liver is the plasma when there is no blood."""
     draft = composition(
-        instances=[{"id": "ged", "model": "pkdb.gdeobdtpa_liver"}], phases=LIVER
+        instances=[{"id": "limax", "model": "pkdb.limax_liver"}], phases=LIVER
     )
     known = {p["id"]: p for p in LIVER}
     suggested = suggest_mapping(draft, build(draft).flat, known)
     assert suggested["Vext"] == "plasma"
     assert suggested["Vli"] == "hepatocyte"
-    assert suggested["Vbi"] == "bile"
 
     mapped = composition(
-        instances=[{"id": "ged", "model": "pkdb.gdeobdtpa_liver"}],
+        instances=[{"id": "limax", "model": "pkdb.limax_liver"}],
         phases=LIVER,
-        mapping={k: v for k, v in suggested.items() if k in ("Vext", "Vli", "Vbi")},
+        mapping={k: v for k, v in suggested.items() if k in ("Vext", "Vli")},
     )
     model = build(mapped).flat
     assert real(model, "Vext", "size") == pytest.approx(0.058)
     assert real(model, "Vli", "size") == pytest.approx(0.78)
-    assert real(model, "Vbi", "size") == pytest.approx(0.004)
 
 
 def test_the_merged_tissue_of_a_pbpk_liver_is_subdivided_or_the_cells() -> None:

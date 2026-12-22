@@ -13,9 +13,10 @@ The liver comes in two layouts, which the manifest states for a model
 | Layout | Source | Models |
 | --- | --- | --- |
 | `body` | The liver of the PBPK library of pkpdsim in the flat body model, `<model>_body_flat.xml`. | The models built with the library. |
-| `liver` | A liver submodel of its own, `<model>_liver.xml`. | The hand-written models: `gdeobdtpa_liver`, `glucose_liver`, `limax_liver`. |
+| `liver` | A liver submodel of its own, `<model>_liver.xml`. | The hand-written models: `glucose_liver`, `limax_liver`. |
 
-A package with a liver submodel is imported from it. The body of another
+A package whose body has the liver of the library is imported from the body,
+also when it still has a liver submodel (`gdeobdtpa`). The body of another
 sex (`<model>_body_female_flat.xml`) has the same liver with other values
 and is not imported. The zonated livers are no models of a single cell and
 are not imported.

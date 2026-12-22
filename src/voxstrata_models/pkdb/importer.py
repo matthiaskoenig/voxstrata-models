@@ -259,23 +259,26 @@ class Source:
 def sources(checkout: Path) -> list[Source]:
     """Get the models of a checkout of pkdb_models with a liver, sorted by their id.
 
-    These are the liver submodels and, of the packages without one, the flat body
-    models: a package with a liver submodel is imported from it.
+    These are the flat body models with the liver of the PBPK library and, of the
+    other packages, the liver submodels: a package with a liver of the library is
+    imported from its body, also when it still has a liver submodel.
 
     Raises:
         FileNotFoundError: if the checkout has no such model.
     """
-    found = [
+    submodels = [
         Source(path, path.relative_to(checkout).as_posix())
         for path in checkout.glob(PATTERN)
         if not any(word in path.stem for word in SKIPPED)
     ]
-    packages = {source.path.parent for source in found}
-    found += [
+    packages = {source.path.parent for source in submodels}
+    found = [
         Source(path, path.relative_to(checkout).as_posix(), Layout.BODY)
         for path in checkout.glob(BODY_PATTERN)
-        if path.parent not in packages
+        if path.parent not in packages or body.is_library(_read(path))
     ]
+    bodies = {source.path.parent for source in found}
+    found += [source for source in submodels if source.path.parent not in bodies]
     if not found:
         raise FileNotFoundError(
             f"No liver model in '{checkout}' ('{PATTERN}', '{BODY_PATTERN}'): is it "

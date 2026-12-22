@@ -626,24 +626,20 @@
     },
     {
       "id": "gdeobdtpa_liver",
-      "name": "Model for Gd-EOB-DTPA elimination in the liver",
-      "layout": "liver",
-      "source": "pkdb_models/models/gdeobdtpa/models/output/models/gdeobdtpa_liver.xml",
-      "sha256": "8824f14b50a1217d97c279c7aa6e57f1fb347eed9d83ceabb01a5a446d58539d",
+      "name": "Liver of Gd-EOB-DTPA body model",
+      "layout": "body",
+      "source": "pkdb_models/models/gdeobdtpa/models/output/models/gdeobdtpa_body_flat.xml",
+      "sha256": "cf34bf810853bd2059d89992ac046acf1877c94f653e4898a1bec4900a1e33c0",
       "removed": {
-        "compartments": [
-          "Vlumen"
-        ],
-        "species": [
-          "ged_lumen"
-        ],
         "reactions": [
-          "GEDBIEX"
+          "GU__J_bile_ged"
         ],
-        "ports": [
-          "GEDBIEX_port",
-          "Vlumen_port",
-          "ged_lumen_port"
+        "flows": [
+          "LI__J_in_ar_pl_ged",
+          "LI__J_in_po_pl_ged",
+          "LI__J_out_pl_ged",
+          "LI__J_shunt_ar_pl_ged",
+          "LI__J_shunt_po_pl_ged"
         ]
       },
       "frozen": []

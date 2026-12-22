@@ -198,6 +198,12 @@ def _value(values: Mapping[str, float], sid: str, model_id: str) -> str:
     return number(value)
 
 
+def is_library(document: sbml.CompDocument) -> bool:
+    """Whether a flat body model has the liver of the PBPK library: its plasma."""
+    plasma = document.element(PREFIX + PLASMA)
+    return plasma is not None and plasma.kind == "compartment"
+
+
 def translate(document: sbml.CompDocument, values: Mapping[str, float]) -> Liver:
     """Translate a flat body model into the model of its liver, in place.
 
