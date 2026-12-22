@@ -283,6 +283,13 @@ def imported(manifest: Path = importer.MANIFEST) -> list[LibraryModel]:
             if without
             else ""
         )
+        if entry["removed"].get("flows"):
+            note += " Without the blood flow through the liver."
+        if entry["frozen"]:
+            note += (
+                f" Constant, with the value at the start in the body: "
+                f"{', '.join(entry['frozen'])}."
+            )
         entries.append(
             LibraryModel(
                 f"pkdb.{model_id}",

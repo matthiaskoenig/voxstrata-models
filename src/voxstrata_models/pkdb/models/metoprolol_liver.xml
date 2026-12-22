@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:comp="http://www.sbml.org/sbml/level3/version1/comp/version1" xmlns:distrib="http://www.sbml.org/sbml/level3/version1/distrib/version1" level="3" version="2" comp:required="true" distrib:required="true">
+<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:distrib="http://www.sbml.org/sbml/level3/version1/distrib/version1" level="3" version="2" distrib:required="true">
   <notes>
     <body xmlns="http://www.w3.org/1999/xhtml">
       <p>Created with <a href="https://github.com/matthiaskoenig/sbmlutils">https://github.com/matthiaskoenig/sbmlutils</a>.
@@ -7,101 +7,66 @@
         <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.5525390.svg" alt="DOI"/></a></p>
       </body>
     </notes>
-  <model metaid="meta_metoprolol_liver" id="metoprolol_liver" name="Metoprolol liver model" substanceUnits="mmole" timeUnits="min" volumeUnits="litre" areaUnits="m2" lengthUnits="metre" extentUnits="mmole">
+  <model metaid="meta_metoprolol_body" id="metoprolol_liver" name="Liver of Metoprolol PBPK/PD model" substanceUnits="mmole" timeUnits="min" volumeUnits="litre" areaUnits="m2" lengthUnits="metre" extentUnits="mmole">
     <notes>
       <body xmlns="http://www.w3.org/1999/xhtml">
-        <h1>Metoprolol liver model</h1>
-        <p>Metoprolol is a lipophilic, highly permeable drug (BCS class I). It
-equilibrates fast between the blood of the liver and the hepatocytes
-(<code>METIM</code>), its hepatic clearance is set by the enzymes. The metabolism has
-three routes [Article:2222517][Article:30087611]:</p>
+        <p>The metoprolol model as a definition of the PBPK library of pkpdsim.</p>
+        <p>Metoprolol is a beta1 blocker and a probe of CYP2D6. The liver
+O-demethylates it into alpha-hydroxymetoprolol (<code>METOH</code>) and oxidatively
+deaminates it into metoprolol acid, by CYP2D6 (<code>ODM2D6</code>) and independently
+of it (<code>ODM</code>, CYP3A4, CYP2B6 and CYP2C9); the two CYP2D6 pathways scale with
+the activity score of the diplotype, which the experiments set. The kidneys
+excrete metoprolol below the filtration of its unbound fraction and the two
+metabolites above it. The oral tablet dissolves at the rate of its
+formulation - immediate, sustained or controlled release - and the dissolved
+drug is absorbed out of the lumen.</p>
+        <p>The pharmacodynamics, the reduction of the exercise heart rate by beta1
+blockade, are the component of <code>models/component.py</code>.</p>
+        <p>The port from the hand-written model (<code>models/model_body.py</code>,
+<code>model_liver.py</code>, <code>model_kidney.py</code>, <code>model_cyp2d6.py</code>):</p>
         <ul>
-          <li>alpha-hydroxylation to alpha-hydroxymetoprolol (<code>METOH</code>), specific for
-CYP2D6; about 10 % of a dose are excreted as alpha-hydroxymetoprolol in
-the urine of extensive metabolizers, less than 1 % in poor metabolizers
-(Lennard1982, Kirchheiner2004).</li>
-          <li>O-demethylation and the oxidation to metoprolol acid by CYP2D6 (<code>ODM2D6</code>),
-the main route (60-65 % of a dose in the urine as metoprolol acid).</li>
-          <li>O-demethylation by other enzymes (CYP3A4, CYP2B6, CYP2C9; <code>ODM</code>), the
-clearance of poor metabolizers (Kirchheiner2004: the systemic clearance is
-30.6 l/hr without an active CYP2D6 gene and increases by 20.9 l/hr per
-active gene).</li>
+          <li>A rate of the library reads the <strong>unbound</strong> concentration of its part,
+where the hand-written model read the total one, so the Michaelis
+constants move with the unbound fraction and the maximal rates with the
+volume of the liver; the intrinsic clearances are unchanged.</li>
+          <li>The partition of the hand-written model was over the blood, the one of the
+library over the plasma, so it moves with the blood-plasma ratio.</li>
+          <li>The intestine is the segmented intestine of the library, where the
+hand-written model had one lumen with one absorption rate.</li>
+          <li>A renal clearance is a filtration of the unbound substance with a
+reabsorption or a tubular secretion.</li>
+          <li>The three oral formulations were three dissolution rates; the library has
+one rate and the release factor <code>f_dis_release_met</code>, which the experiments
+of a modified-release formulation set (pkpdsim#424).</li>
+          <li>The activity of the CYP2D6 diplotype was a submodel of its own
+(<code>model_cyp2d6.py</code>); it is <code>cyp2d6_allele1</code>, <code>cyp2d6_allele2</code>, <code>cyp2d6_ac</code>
+and the formulas over them in the parameters below.</li>
         </ul>
-        <p>The N-dealkylation (about 10 %) is part of the O-demethylation, its
-products are counted as metoprolol acid. The CYP2D6 reactions scale with
-the activity of the CYP2D6 diplotype (<code>f_cyp2d6</code> = <code>cyp2d6_activity</code>/2, 1
-for *1/*1), see the model of the CYP2D6 activity. The concentrations of the
-liver model are blood concentrations, the intrinsic clearances are
-clearances of blood.</p>
-        <pre>
-          <code>[Ruedesheim2020] Km(met, → OH-M &amp; ODM) = 10 [8.8-12.4] µM
-[Madani1999] Km(met → OH-M &amp; ODM) = 26 +/- 9 µM (in liver)
-[Yang2019] Km(met, → OH-M &amp; ODM) = 11.31 ± 1.21 µM
-[Kim1991] Km(met, → OH-M &amp; ODM) = 20 [15.6-26.0] µM
-</code>
-        </pre>
-        <p>The content of this model has been carefully created in a manual research effort.</p>
-        <h2>Terms of use</h2>
-        <p>Copyright © 2026 <a href="https://livermetabolism.com" title="Matthias König" target="_blank">Matthias König</a>.</p>
-        <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">
-          <img alt="Creative Commons License" style="border-width:0" src="https://mirrors.creativecommons.org/presskit/buttons/88x31/png/by-sa.png"/>
-        </a>
-        <br/>This work is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+        <p>
+          <code>models/conversion.py</code> holds the values of the adopted fits of the
+hand-written model converted into the quantities of the library and the
+values which the port fixes instead of fitting.</p>
+          <p>The content of this model has been carefully created in a manual research effort.</p>
+          <h2>Terms of use</h2>
+          <p>Copyright © 2026 <a href="https://livermetabolism.com" title="Matthias König" target="_blank">Matthias König</a>.</p>
+          <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">
+            <img alt="Creative Commons License" style="border-width:0" src="https://mirrors.creativecommons.org/presskit/buttons/88x31/png/by-sa.png"/>
+          </a>
+          <br/>This work is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
 <p>Redistribution and use of any part of this model, with or without modification, are permitted provided
 that the following conditions are met:</p>
-        <ul>
-          <li>Redistributions of this SBML file must retain the above copyright notice, this list of conditions and the following disclaimer.</li>
-          <li>Redistributions in a different form must reproduce the above copyright notice, this list of conditions
+          <ul>
+            <li>Redistributions of this SBML file must retain the above copyright notice, this list of conditions and the following disclaimer.</li>
+            <li>Redistributions in a different form must reproduce the above copyright notice, this list of conditions
 and the following disclaimer in the documentation and/or other materials provided
 with the distribution.</li>
-        </ul>
-        <p>This model is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+          </ul>
+          <p>This model is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></body>
-      </notes>
-    <annotation>
-      <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-        <rdf:Description rdf:about="#meta_metoprolol_liver">
-          <dcterms:creator>
-            <rdf:Bag>
-              <rdf:li rdf:parseType="Resource">
-                <vCard:N rdf:parseType="Resource">
-                  <vCard:Family>Ogata</vCard:Family>
-                  <vCard:Given>Paula</vCard:Given>
-                </vCard:N>
-                <vCard:EMAIL>ogata.mpaula@gmail.com</vCard:EMAIL>
-                <vCard:ORG rdf:parseType="Resource">
-                  <vCard:Orgname>Faculty of Engineering, University of Porto, Porto, Portugal</vCard:Orgname>
-                </vCard:ORG>
-              </rdf:li>
-              <rdf:li rdf:parseType="Resource">
-                <vCard:N rdf:parseType="Resource">
-                  <vCard:Family>König</vCard:Family>
-                  <vCard:Given>Matthias</vCard:Given>
-                </vCard:N>
-                <vCard:EMAIL>matthias.koenig@uni-luebeck.de</vCard:EMAIL>
-                <vCard:ORG rdf:parseType="Resource">
-                  <vCard:Orgname>University of Lübeck, Lübeck, Germany; University Hospital Schleswig-Holstein, Campus Lübeck, First Department of Medicine, Lübeck, Germany; Humboldt-Universität zu Berlin, Faculty of Life Sciences, Department of Biology, Institute of Theoretical Biology, Berlin, Germany</vCard:Orgname>
-                </vCard:ORG>
-              </rdf:li>
-            </rdf:Bag>
-          </dcterms:creator>
-          <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T23:40:46Z</dcterms:W3CDTF>
-          </dcterms:created>
-          <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T23:40:46Z</dcterms:W3CDTF>
-          </dcterms:modified>
-        </rdf:Description>
-      </rdf:RDF>
-    </annotation>
+        </notes>
+    <annotation><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#"><rdf:Description rdf:about="#meta_metoprolol_body"><dcterms:creator><rdf:Bag><rdf:li rdf:parseType="Resource"><vCard4:hasName rdf:parseType="Resource"><vCard4:family-name>Ogata</vCard4:family-name><vCard4:given-name>Paula</vCard4:given-name></vCard4:hasName><vCard4:hasEmail>ogata.mpaula@gmail.com</vCard4:hasEmail><vCard4:organization-name>Faculty of Engineering, University of Porto, Porto, Portugal</vCard4:organization-name></rdf:li><rdf:li rdf:parseType="Resource"><vCard4:hasName rdf:parseType="Resource"><vCard4:family-name>König</vCard4:family-name><vCard4:given-name>Matthias</vCard4:given-name></vCard4:hasName><vCard4:hasEmail>matthias.koenig@uni-luebeck.de</vCard4:hasEmail><vCard4:organization-name>University of Lübeck, Lübeck, Germany; University Hospital Schleswig-Holstein, Campus Lübeck, First Department of Medicine, Lübeck, Germany; Humboldt-Universität zu Berlin, Faculty of Life Sciences, Department of Biology, Institute of Theoretical Biology, Berlin, Germany</vCard4:organization-name></rdf:li></rdf:Bag></dcterms:creator><dcterms:created rdf:parseType="Resource"><dcterms:W3CDTF>2026-12-21T12:44:00Z</dcterms:W3CDTF></dcterms:created><dcterms:modified rdf:parseType="Resource"><dcterms:W3CDTF>2026-12-21T12:44:00Z</dcterms:W3CDTF></dcterms:modified><bqbiol:hasTaxon><rdf:Bag><rdf:li rdf:resource="https://identifiers.org/taxonomy:9606"/></rdf:Bag></bqbiol:hasTaxon><bqbiol:hasProperty><rdf:Bag><rdf:li rdf:resource="https://identifiers.org/mamo:MAMO_0000046"/><rdf:li rdf:resource="https://identifiers.org/ncit:C15299"/></rdf:Bag></bqbiol:hasProperty></rdf:Description></rdf:RDF></annotation>
     <listOfUnitDefinitions>
-      <unitDefinition id="g_per_mole" name="g/mole">
-        <listOfUnits>
-          <unit kind="gram" exponent="1" scale="0" multiplier="1"/>
-          <unit kind="mole" exponent="-1" scale="0" multiplier="1"/>
-        </listOfUnits>
-      </unitDefinition>
-      <unitDefinition id="litre_per_min" name="litre/min">
+      <unitDefinition id="l_per_min" name="l/min">
         <listOfUnits>
           <unit kind="litre" exponent="1" scale="0" multiplier="1"/>
           <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
@@ -118,11 +83,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <unit kind="litre" exponent="-1" scale="0" multiplier="1"/>
         </listOfUnits>
       </unitDefinition>
-      <unitDefinition id="mg" name="mg">
-        <listOfUnits>
-          <unit kind="gram" exponent="1" scale="0" multiplier="0.001"/>
-        </listOfUnits>
-      </unitDefinition>
       <unitDefinition id="min" name="min">
         <listOfUnits>
           <unit kind="second" exponent="1" scale="0" multiplier="60"/>
@@ -133,13 +93,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
         </listOfUnits>
       </unitDefinition>
-      <unitDefinition id="mmole_per_min" name="mmole/min">
-        <listOfUnits>
-          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
-          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
-        </listOfUnits>
-      </unitDefinition>
-      <unitDefinition id="mmole_per_min_l" name="mmole/min/liter">
+      <unitDefinition id="mmole_per_min_l" name="mmole/min/l">
         <listOfUnits>
           <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
           <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
@@ -153,1906 +107,1532 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       </unitDefinition>
     </listOfUnitDefinitions>
     <listOfCompartments>
-      <compartment metaid="meta_Vext" sboTerm="SBO:0000290" id="Vext" name="blood" size="1.5" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vpl" sboTerm="SBO:0000290" id="Vpl" name="plasma liver" units="litre" constant="true" size="0.3021">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>
+              <code>Vpl = Vli * f_vas_li * (1 dimensionless - HCT)</code>
+            </p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vext">
+            <rdf:Description rdf:about="#meta_standard_li__Vpl">
               <bqbiol:is>
                 <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:9670"/>
-                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12434"/>
-                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000089"/>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00488"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C13356"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000131"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0001969"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPartOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00558"/>
+                </rdf:Bag>
+              </bqbiol:isPartOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </compartment>
+      <compartment metaid="meta_standard_li__Vti" sboTerm="SBO:0000290" id="Vti" name="tissue liver" units="litre" constant="true" size="1.8">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
+            <p>
+              <code>Vti = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Vti">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0000479"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPartOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00558"/>
+                </rdf:Bag>
+              </bqbiol:isPartOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </compartment>
+    </listOfCompartments>
+    <listOfSpecies>
+      <species metaid="meta_standard_li__Cpl_met" sboTerm="SBO:0000247" id="Cpl_met" name="metoprolol (plasma, liver)" compartment="Vpl" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Cpl_met">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00549"/>
                 </rdf:Bag>
               </bqbiol:is>
             </rdf:Description>
           </rdf:RDF>
         </annotation>
-      </compartment>
-      <compartment metaid="meta_Vli" sboTerm="SBO:0000290" id="Vli" name="liver" size="1.5" units="litre" constant="true">
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </species>
+      <species metaid="meta_standard_li__Cti_met" sboTerm="SBO:0000247" id="Cti_met" name="metoprolol (tissue, liver)" compartment="Vti" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vli">
+            <rdf:Description rdf:about="#meta_standard_li__Cti_met">
               <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00539"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </species>
+      <species metaid="meta_standard_li__Cpl_metoh" sboTerm="SBO:0000247" id="Cpl_metoh" name="alpha-hydroxymetoprolol (plasma, liver)" compartment="Vpl" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Cpl_metoh">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00549"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </species>
+      <species metaid="meta_standard_li__Cti_metoh" sboTerm="SBO:0000247" id="Cti_metoh" name="alpha-hydroxymetoprolol (tissue, liver)" compartment="Vti" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Cti_metoh">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00539"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </species>
+      <species metaid="meta_standard_li__Cpl_mam" sboTerm="SBO:0000247" id="Cpl_mam" name="metoprolol acid (plasma, liver)" compartment="Vpl" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Cpl_mam">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00549"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </species>
+      <species metaid="meta_standard_li__Cti_mam" sboTerm="SBO:0000247" id="Cti_mam" name="metoprolol acid (tissue, liver)" compartment="Vti" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Cti_mam">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00539"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </species>
+    </listOfSpecies>
+    <listOfParameters>
+      <parameter metaid="meta_f_functional" sboTerm="SBO:0000002" id="f_functional" name="functional liver fraction" value="1" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The functional fraction in [0, 1] of the liver tissue, which scales the tissue volume of the liver and the capacity of its processes; 1.0 healthy, the hepatic impairment sets it. An initial value, as the covariates. Model default without a source.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_f_functional">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00006"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
                   <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
                   <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
                   <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
                 </rdf:Bag>
-              </bqbiol:is>
+              </bqbiol:isPropertyOf>
             </rdf:Description>
           </rdf:RDF>
         </annotation>
-      </compartment>
-      <compartment metaid="meta_Vbaso" sboTerm="SBO:0000290" id="Vbaso" name="basolateral membrane" spatialDimensions="2" size="1" units="m2" constant="true">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Basolateral (sinusoidal) membrane of the hepatocytes, a reference area: the
-rates of the transport do not scale with it.</p>
-          </body>
-        </notes>
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vbaso">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:84669"/>
-                  <rdf:li rdf:resource="https://identifiers.org/GO:0016323"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </compartment>
-      <compartment metaid="meta_Vapical" sboTerm="SBO:0000290" id="Vapical" name="apical membrane" spatialDimensions="2" size="1" units="m2" constant="true">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Apical (canalicular) membrane of the hepatocytes, a reference area: the
-rates of the transport do not scale with it.</p>
-          </body>
-        </notes>
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vapical">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:84666"/>
-                  <rdf:li rdf:resource="https://identifiers.org/GO:0016324"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </compartment>
-    </listOfCompartments>
-    <listOfSpecies>
-      <species metaid="meta_met_ext" sboTerm="SBO:0000247" id="met_ext" name="metoprolol (blood)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_met_ext">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:6904"/>
-                  <rdf:li rdf:resource="https://identifiers.org/ncit:C61845"/>
-                  <rdf:li rdf:resource="https://identifiers.org/inchikey:IUBSYMUCCVWXPE-UHFFFAOYSA-N"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </species>
-      <species metaid="meta_metoh_ext" sboTerm="SBO:0000247" id="metoh_ext" name="alpha-hydroxymetoprolol (blood)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_metoh_ext">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:165230"/>
-                  <rdf:li rdf:resource="https://identifiers.org/inchikey:OFRYBPCSEMMZHR-UHFFFAOYSA-N"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </species>
-      <species metaid="meta_mam_ext" sboTerm="SBO:0000247" id="mam_ext" name="metoprolol acid (blood)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_mam_ext">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:83478"/>
-                  <rdf:li rdf:resource="https://identifiers.org/inchikey:PUQIRTNPJRFRCZ-UHFFFAOYSA-N"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </species>
-      <species metaid="meta_met" sboTerm="SBO:0000247" id="met" name="metoprolol (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_met">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:6904"/>
-                  <rdf:li rdf:resource="https://identifiers.org/ncit:C61845"/>
-                  <rdf:li rdf:resource="https://identifiers.org/inchikey:IUBSYMUCCVWXPE-UHFFFAOYSA-N"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </species>
-      <species metaid="meta_metoh" sboTerm="SBO:0000247" id="metoh" name="alpha-hydroxymetoprolol (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_metoh">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:165230"/>
-                  <rdf:li rdf:resource="https://identifiers.org/inchikey:OFRYBPCSEMMZHR-UHFFFAOYSA-N"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </species>
-      <species metaid="meta_mam" sboTerm="SBO:0000247" id="mam" name="metoprolol acid (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_mam">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:83478"/>
-                  <rdf:li rdf:resource="https://identifiers.org/inchikey:PUQIRTNPJRFRCZ-UHFFFAOYSA-N"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </species>
-    </listOfSpecies>
-    <listOfParameters>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a0" name="*1 activity" value="1" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a1" name="*10 activity" value="0.25" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a2" name="*100 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a3" name="*101 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a4" name="*10x2 activity" value="0.5" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a5" name="*11 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a6" name="*114 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a7" name="*12 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a8" name="*120 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a9" name="*124 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a10" name="*129 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a11" name="*13 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a12" name="*14 activity" value="0.5" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a13" name="*15 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a14" name="*17 activity" value="0.5" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a15" name="*17x2 activity" value="1" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a16" name="*18 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a17" name="*19 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a18" name="*1x2 activity" value="2" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a19" name="*1x3 activity" value="3" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a20" name="*1x4 activity" value="4" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a21" name="*1x5 activity" value="5" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a22" name="*1x6 activity" value="6" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a23" name="*2 activity" value="1" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a24" name="*20 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a25" name="*21 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a26" name="*27 activity" value="1" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a27" name="*29 activity" value="0.5" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a28" name="*29x2 activity" value="1" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a29" name="*2x2 activity" value="2" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a30" name="*2x3 activity" value="3" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a31" name="*2x4 activity" value="4" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a32" name="*2x5 activity" value="5" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a33" name="*2x6 activity" value="6" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a34" name="*3 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a35" name="*31 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a36" name="*33 activity" value="1" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a37" name="*34 activity" value="1" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a38" name="*35 activity" value="1" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a39" name="*35x2 activity" value="2" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a40" name="*36 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a41" name="*36x2 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a42" name="*38 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a43" name="*39 activity" value="1" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a44" name="*3x2 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a45" name="*4 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a46" name="*40 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a47" name="*41 activity" value="0.5" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a48" name="*41x2 activity" value="1" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a49" name="*41x3 activity" value="1.5" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a50" name="*42 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a51" name="*44 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a52" name="*45 activity" value="1" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a53" name="*45x2 activity" value="2" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a54" name="*46 activity" value="1" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a55" name="*47 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a56" name="*48 activity" value="1" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a57" name="*49 activity" value="0.5" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a58" name="*4x2 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a59" name="*4x3 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a60" name="*4x4 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a61" name="*4x5 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a62" name="*5 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a63" name="*50 activity" value="0.5" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a64" name="*51 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a65" name="*53 activity" value="1" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a66" name="*54 activity" value="0.5" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a67" name="*55 activity" value="0.5" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a68" name="*56 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a69" name="*57 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a70" name="*59 activity" value="0.5" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a71" name="*6 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a72" name="*60 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a73" name="*62 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a74" name="*68 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a75" name="*69 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a76" name="*6x2 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a77" name="*7 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a78" name="*8 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a79" name="*81 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a80" name="*9 activity" value="0.5" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a81" name="*92 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a82" name="*96 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a83" name="*99 activity" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_a84" name="*9x2 activity" value="1" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_ac" name="custom allele activity" value="1" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000389" id="cyp2d6_allele1" name="allele 1" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000389" id="cyp2d6_allele2" name="allele 2" value="0" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_activity1" name="activity of allele 1" value="NaN" units="dimensionless" constant="false"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_activity2" name="activity of allele 2" value="NaN" units="dimensionless" constant="false"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2d6_activity" name="activity of CYP2D6 diplotype" units="dimensionless" constant="false"/>
-      <parameter sboTerm="SBO:0000002" id="f_cyp2d6" name="CYP2D6 activity relative to *1/*1" value="1" units="dimensionless" constant="false">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>The activity score of the CYP2D6 diplotype over the one of *1/*1 (2):
-0 for poor metabolizers, 1.5 for *1x2/*1. The genotype is set by the
-alleles of the CYP2D6 model (<code>cyp2d6_allele1</code>, <code>cyp2d6_allele2</code>, the
-indexes of the alleles) or by an activity score (<code>cyp2d6_ac</code> with both
-allele indexes -1).</p>
-          </body>
-        </notes>
-      </parameter>
-      <parameter sboTerm="SBO:0000027" id="CYP2D6_Km_met" name="Km of metoprolol for CYP2D6" value="0.015" units="mM" constant="true">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>10-26 µM in human liver microsomes (Ruedesheim2020, Madani1999,
-Yang2019, Kim1991); the saturation of the first pass is the dose
-dependent bioavailability (31 % after 20 mg, 46 % after 100 mg
-metoprolol tartrate, Johnsson1975). Not fitted, the data do not
-identify it (a flat profile likelihood between 2 and 100 µM).</p>
-          </body>
-        </notes>
-      </parameter>
-      <parameter sboTerm="SBO:0000186" id="METOH_Vmax" name="Vmax of the alpha-hydroxylation (CYP2D6, *1/*1)" value="0.00230494292103704" units="mmole_per_min_l" constant="true">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>About 15 % of the hepatic metabolism of extensive metabolizers is
-alpha-hydroxylation (about 10 % of an oral dose in the urine as
-alpha-hydroxymetoprolol, Lennard1982, Kirchheiner2004).</p>
-          </body>
-        </notes>
         <distrib:listOfUncertainties>
-          <distrib:uncertainty distrib:name="fit PK_20261017_183259__fc82a">
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_HCT" sboTerm="SBO:0000002" id="HCT" name="hematocrit" units="dimensionless" constant="true" value="0.43">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The volume fraction of the blood cells in blood, the reference of the age. Times <code>fimp_HCT</code>, the factor of the impaired organ function (<code>pkpdsim.pbpk.impairment</code>).</p>
+            <p>
+              <code>HCT = (HCT_ref) * fimp_HCT</code>
+            </p>
+            <p>Sources:</p>
+            <ul>
+              <li>Valentin J (ed). Basic anatomical and physiological data for use in radiological protection: reference values. ICRP Publication 89. Ann ICRP 32(3-4), 2002. doi:10.1016/S0146-6453(03)00002-2</li>
+            </ul>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_HCT">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:04058"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0000178"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="1"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_Vli" sboTerm="SBO:0000002" id="Vli" name="volume liver [l]" units="litre" constant="true" value="2.33">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Volume of the organ tissue and its blood, with the density of the tissue and the blood of the organ as fraction of the blood volume:</p>
+            <ul>
+              <li>rho_li, male: 1.0 kg/l, the convention of physiology_human.toml for an organ without stated density</li>
+              <li>blood_li, male: Table 2.14</li>
+            </ul>
+            <p>
+              <code>Vli = Mli / 1.0 kg_per_l + 0.1 dimensionless * Vblood</code>
+            </p>
+            <p>Sources:</p>
+            <ul>
+              <li>Valentin J (ed). Basic anatomical and physiological data for use in radiological protection: reference values. ICRP Publication 89. Ann ICRP 32(3-4), 2002. doi:10.1016/S0146-6453(03)00002-2</li>
+            </ul>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vli">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00077"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_f_vas_li" sboTerm="SBO:0000002" id="f_vas_li" name="vascular fraction liver" units="dimensionless" constant="true" value="0.227467811158798">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Vascular fraction of the organ volume: the blood of the organ (fraction of the blood volume) relative to the organ volume; it is the <code>f_vas</code> of physiology_human.toml for the reference individual. Blood of the organ:</p>
+            <ul>
+              <li>male: Table 2.14</li>
+            </ul>
+            <p>
+              <code>f_vas_li = 0.1 dimensionless * Vblood / Vli</code>
+            </p>
+            <p>Sources:</p>
+            <ul>
+              <li>Valentin J (ed). Basic anatomical and physiological data for use in radiological protection: reference values. ICRP Publication 89. Ann ICRP 32(3-4), 2002. doi:10.1016/S0146-6453(03)00002-2</li>
+            </ul>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_f_vas_li">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:04057"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="1"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_fimp_li_cyp2d6" sboTerm="SBO:0000002" id="fimp_li_cyp2d6" name="individual factor activity CYP2D6 liver" units="dimensionless" constant="true" value="1">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The factor of the individual (the impairments, cancer, the age and the sex) on the activity of CYP2D6 in the liver, the input <code>fimp_cyp2d6</code> of the organ; its rates run with <code>f_cyp2d6</code> times it.</p>
+            <p>
+              <code>fimp_li_cyp2d6 = fcp_cyp2d6 * (1 dimensionless + CKD_hepatic * (fckd_cyp2d6 - 1 dimensionless))</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_fimp_li_cyp2d6">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00006"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P10635"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C17287"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_fimp_li_cyp3a4" sboTerm="SBO:0000002" id="fimp_li_cyp3a4" name="individual factor activity CYP3A4 liver" units="dimensionless" constant="true" value="1">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The factor of the individual (the impairments, cancer, the age and the sex) on the activity of CYP3A4 in the liver, the input <code>fimp_cyp3a4</code> of the organ; its rates run with <code>f_cyp3a4</code> times it.</p>
+            <p>
+              <code>fimp_li_cyp3a4 = fcp_cyp3a4 * (1 dimensionless + CKD_hepatic * (fckd_cyp3a4 - 1 dimensionless)) * fca_li_cyp3a4</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_fimp_li_cyp3a4">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00006"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P08684"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C17573"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_cyp2d6_activity" sboTerm="SBO:0000002" id="cyp2d6_activity" name="activity of the diplotype of CYP2D6" units="dimensionless" constant="true" value="2">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The activity score of the diplotype of CYP2D6, the sum of the scores of its two alleles. The two CYP2D6 pathways of metoprolol scale linearly with it relative to the score of two functional alleles (2.0).</p>
+            <p>The activity score of the diplotype, the sum of its alleles.</p>
+            <p>Tied to other parameters of the model: <code>cyp2d6_activity = cyp2d6_activity1 + cyp2d6_activity2</code>.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_cyp2d6_activity">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00649"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_METOH_Vmax_base" sboTerm="SBO:0000002" id="METOH_Vmax_base" name="Vmax of METOH at the reference activity" value="0.000568345657461588" units="mmole_per_min_l" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The maximal rate of <code>METOH</code> at the activity score of two functional alleles; the rate of the reaction scales with the score of the diplotype relative to it.</p>
+            <p>The maximal rate of <code>METOH</code> at the activity score of two functional alleles, per litre of liver and on the unbound concentration of the hepatocyte.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_METOH_Vmax_base">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00649"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261220_155038__303af">
             <notes>
               <body xmlns="http://www.w3.org/1999/xhtml">
-                <p>The value of <code>LI__METOH_Vmax</code> is the result of the fit <code>PK_20261017_183259__fc82a</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>The value of <code>METOH_Vmax_base</code> is the result of the fit <code>PK_20261220_155038__303af</code>, its uncertainty is the profile likelihood of the fit.</p>
                 <p>| | |
 |---|---|
-| fit | <code>PK_20261017_183259__fc82a</code> |
-| record | <code>PK_20261017_183259__fc82a/</code> |
-| cost | 25.758 |
-| data points | 267 |
-| value | 0.00230494 (mmol)/(min)/l |
-| bounds | [1e-05, 0.1] |
+| fit | <code>PK_20261220_155038__303af</code> |
+| record | <code>PK_20261220_155038__303af/</code> |
+| cost | -2247.27 |
+| data points | 266 |
+| value | 0.000568346 mmol/min/l |
+| bounds | [0.0001, 0.1] |
 | scale | LOG10 |
 | method | profile likelihood |
 | identifiability | identifiable |
-| 95 % confidence interval | [0.00136432, 0.00352783] |
-| Fisher confidence interval | [0.0017889, 0.00296985] |
-| distribution of the draws | <code>lognormal(-6.072699365947712, 0.24235878231192737, 1e-05, 0.1)</code> |</p>
+| 95 % confidence interval | [0.000495708, 0.000877945] |
+| Fisher confidence interval | [0.000256694, 0.00125837] |
+| distribution of the draws | <code>lognormal(-7.47278077246673, 0.14581831343170973, 0.0001, 0.1)</code> |</p>
               </body>
             </notes>
-            <distrib:uncertSpan distrib:name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.00136431597874357" distrib:valueUpper="0.00352782720193001"/>
-            <distrib:uncertParameter distrib:name="standard error (Fisher information)" distrib:value="0.000296639749926538" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
-            <distrib:uncertParameter distrib:name="distribution of the draws" distrib:type="distribution">
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.000495707877371925" distrib:valueUpper="0.00087794511609182"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.000230486880760904" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
               <math xmlns="http://www.w3.org/1998/Math/MathML">
                 <apply>
                   <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
                   <apply>
                     <minus/>
-                    <cn> 6.07269936594771 </cn>
+                    <cn> 7.47278077246673 </cn>
                   </apply>
-                  <cn> 0.242358782311927 </cn>
-                  <cn type="e-notation"> 1 <sep/> -5 </cn>
+                  <cn> 0.14581831343171 </cn>
+                  <cn> 0.0001 </cn>
                   <cn> 0.1 </cn>
                 </apply>
               </math>
             </distrib:uncertParameter>
           </distrib:uncertainty>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter sboTerm="SBO:0000186" id="ODM2D6_Vmax" name="Vmax of the O-demethylation by CYP2D6 (*1/*1)" value="0.012600231875494" units="mmole_per_min_l" constant="true">
+      <parameter metaid="meta_ODM2D6_Vmax_base" sboTerm="SBO:0000002" id="ODM2D6_Vmax_base" name="Vmax of ODM2D6 at the reference activity" value="0.00945474536757438" units="mmole_per_min_l" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Together with the alpha-hydroxylation an intrinsic blood clearance of
-about 1.7 l/min at *1/*1 (CYP2D6 adds 20.9 l/hr of plasma clearance per
-active gene, Kirchheiner2004), a hepatic extraction of about 0.57 and a
-bioavailability of about 0.43.</p>
+            <p>The maximal rate of <code>ODM2D6</code> at the activity score of two functional alleles; the rate of the reaction scales with the score of the diplotype relative to it.</p>
+            <p>The maximal rate of <code>ODM2D6</code> at the activity score of two functional alleles, per litre of liver and on the unbound concentration of the hepatocyte.</p>
           </body>
         </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_ODM2D6_Vmax_base">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00649"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
         <distrib:listOfUncertainties>
-          <distrib:uncertainty distrib:name="fit PK_20261017_183259__fc82a">
+          <distrib:uncertainty name="fit PK_20261220_155038__303af">
             <notes>
               <body xmlns="http://www.w3.org/1999/xhtml">
-                <p>The value of <code>LI__ODM2D6_Vmax</code> is the result of the fit <code>PK_20261017_183259__fc82a</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>The value of <code>ODM2D6_Vmax_base</code> is the result of the fit <code>PK_20261220_155038__303af</code>, its uncertainty is the profile likelihood of the fit.</p>
                 <p>| | |
 |---|---|
-| fit | <code>PK_20261017_183259__fc82a</code> |
-| record | <code>PK_20261017_183259__fc82a/</code> |
-| cost | 25.758 |
-| data points | 267 |
-| value | 0.0126002 (mmol)/(min)/l |
-| bounds | [0.0001, 0.5] |
+| fit | <code>PK_20261220_155038__303af</code> |
+| record | <code>PK_20261220_155038__303af/</code> |
+| cost | -2247.27 |
+| data points | 266 |
+| value | 0.00945475 mmol/min/l |
+| bounds | [0.0005, 0.5] |
 | scale | LOG10 |
 | method | profile likelihood |
 | identifiability | identifiable |
-| 95 % confidence interval | [0.00932611, 0.0162464] |
-| Fisher confidence interval | [0.0110678, 0.0143448] |
-| distribution of the draws | <code>lognormal(-4.3740400623770475, 0.1415970895700589, 0.0001, 0.5)</code> |</p>
+| 95 % confidence interval | [0.00860046, 0.0102859] |
+| Fisher confidence interval | [0.00851734, 0.0104953] |
+| distribution of the draws | <code>lognormal(-4.66123850821539, 0.04565307385699371, 0.0005, 0.5)</code> |</p>
               </body>
             </notes>
-            <distrib:uncertSpan distrib:name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.00932611142762141" distrib:valueUpper="0.0162463543858804"/>
-            <distrib:uncertParameter distrib:name="standard error (Fisher information)" distrib:value="0.000829651567873935" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
-            <distrib:uncertParameter distrib:name="distribution of the draws" distrib:type="distribution">
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.00860045919242289" distrib:valueUpper="0.0102858828434933"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.00050367990884691" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
               <math xmlns="http://www.w3.org/1998/Math/MathML">
                 <apply>
                   <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
                   <apply>
                     <minus/>
-                    <cn> 4.37404006237705 </cn>
+                    <cn> 4.66123850821539 </cn>
                   </apply>
-                  <cn> 0.141597089570059 </cn>
-                  <cn> 0.0001 </cn>
+                  <cn> 0.0456530738569937 </cn>
+                  <cn> 0.0005 </cn>
                   <cn> 0.5 </cn>
                 </apply>
               </math>
             </distrib:uncertParameter>
           </distrib:uncertainty>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter sboTerm="SBO:0000186" id="ODM_Vmax" name="Vmax of the O-demethylation by other enzymes than CYP2D6" value="0.00158382422456946" units="mmole_per_min_l" constant="true">
+      <parameter metaid="meta_fu_met" sboTerm="SBO:0000002" id="fu_met" name="fraction unbound met" units="dimensionless" constant="true" value="0.88">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>An intrinsic blood clearance of about 0.25 l/min, the clearance of poor
-metabolizers without the renal clearance (30.6 l/hr of plasma,
-Kirchheiner2004).</p>
+            <p>Fraction unbound in plasma of the individual: the reference fraction scaled with the binding protein under impairment, its factor of cirrhosis times its profile of chronic kidney disease <code>fimp_albumin_ckd</code> (McNamara 2002, <code>pkpdsim.pbpk.impairment</code>).</p>
+            <p>
+              <code>fu_met = 1 dimensionless / (1 dimensionless + fimp_albumin * fimp_albumin_ckd * (1 dimensionless - fu_ref_met) / fu_ref_met)</code>
+            </p>
           </body>
         </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_fu_met">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00591"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
         <distrib:listOfUncertainties>
-          <distrib:uncertainty distrib:name="fit PK_20261017_183259__fc82a">
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="1"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_Kp_met" sboTerm="SBO:0000002" id="Kp_met" name="tissue to plasma coefficient met" value="5.12686488997745" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Whole-tissue (interstitial and intracellular) to plasma coefficient of the organs without an own value.</p>
+            <p>The partition of metoprolol between the tissues and the plasma. The hand-written model partitioned over the blood, so the value moves with the blood-plasma ratio 1.2.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Kp_met">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00519"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261220_155038__303af">
             <notes>
               <body xmlns="http://www.w3.org/1999/xhtml">
-                <p>The value of <code>LI__ODM_Vmax</code> is the result of the fit <code>PK_20261017_183259__fc82a</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>The value of <code>Kp_met</code> is the result of the fit <code>PK_20261220_155038__303af</code>, its uncertainty is the profile likelihood of the fit.</p>
                 <p>| | |
 |---|---|
-| fit | <code>PK_20261017_183259__fc82a</code> |
-| record | <code>PK_20261017_183259__fc82a/</code> |
-| cost | 25.758 |
-| data points | 267 |
-| value | 0.00158382 (mmol)/(min)/l |
-| bounds | [1e-05, 0.1] |
+| fit | <code>PK_20261220_155038__303af</code> |
+| record | <code>PK_20261220_155038__303af/</code> |
+| cost | -2247.27 |
+| data points | 266 |
+| value | 5.12686 dimensionless |
+| bounds | [0.5, 20] |
 | scale | LOG10 |
 | method | profile likelihood |
 | identifiability | identifiable |
-| 95 % confidence interval | [0.000139696, 0.00401694] |
-| Fisher confidence interval | [0.000934488, 0.00268436] |
-| distribution of the draws | <code>lognormal(-6.447912961084921, 0.8568533904903974, 1e-05, 0.1)</code> |</p>
+| 95 % confidence interval | [4.67432, 5.58996] |
+| Fisher confidence interval | [4.68007, 5.61632] |
+| distribution of the draws | <code>lognormal(1.6344943398070564, 0.04563553461408684, 0.5, 20.0)</code> |</p>
               </body>
             </notes>
-            <distrib:uncertSpan distrib:name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.000139696355720714" distrib:valueUpper="0.00401693619400437"/>
-            <distrib:uncertParameter distrib:name="standard error (Fisher information)" distrib:value="0.00042430736245479" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
-            <distrib:uncertParameter distrib:name="distribution of the draws" distrib:type="distribution">
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="dimensionless" distrib:type="confidenceInterval" distrib:valueLower="4.67431875286091" distrib:valueUpper="5.58995613074524"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.238513386756125" distrib:units="dimensionless" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <cn> 1.63449433980706 </cn>
+                  <cn> 0.0456355346140868 </cn>
+                  <cn> 0.5 </cn>
+                  <cn> 20 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_fu_metoh" sboTerm="SBO:0000002" id="fu_metoh" name="fraction unbound metoh" units="dimensionless" constant="true" value="1">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Fraction unbound in plasma of the individual: the reference fraction scaled with the binding protein under impairment, its factor of cirrhosis times its profile of chronic kidney disease <code>fimp_albumin_ckd</code> (McNamara 2002, <code>pkpdsim.pbpk.impairment</code>).</p>
+            <p>
+              <code>fu_metoh = 1 dimensionless / (1 dimensionless + fimp_albumin * fimp_albumin_ckd * (1 dimensionless - fu_ref_metoh) / fu_ref_metoh)</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_fu_metoh">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00591"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="1"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_Kp_metoh" sboTerm="SBO:0000002" id="Kp_metoh" name="tissue to plasma coefficient metoh" value="0.75488911025375" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Whole-tissue (interstitial and intracellular) to plasma coefficient of the organs without an own value.</p>
+            <p>The partition of alpha-hydroxymetoprolol between the tissues and the plasma. The hand-written model partitioned over the blood, so the value moves with the blood-plasma ratio 1.0.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Kp_metoh">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00519"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261220_155038__303af">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>Kp_metoh</code> is the result of the fit <code>PK_20261220_155038__303af</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261220_155038__303af</code> |
+| record | <code>PK_20261220_155038__303af/</code> |
+| cost | -2247.27 |
+| data points | 266 |
+| value | 0.754889 dimensionless |
+| bounds | [0.3, 15] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.611045, 1.20179] |
+| Fisher confidence interval | [0.313916, 1.81532] |
+| distribution of the draws | <code>lognormal(-0.2811844143562234, 0.17255215714679603, 0.3, 15.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="dimensionless" distrib:type="confidenceInterval" distrib:valueLower="0.611045391812276" distrib:valueUpper="1.20178505265211"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.337952283209162" distrib:units="dimensionless" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
               <math xmlns="http://www.w3.org/1998/Math/MathML">
                 <apply>
                   <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
                   <apply>
                     <minus/>
-                    <cn> 6.44791296108492 </cn>
+                    <cn> 0.281184414356223 </cn>
                   </apply>
-                  <cn> 0.856853390490397 </cn>
-                  <cn type="e-notation"> 1 <sep/> -5 </cn>
+                  <cn> 0.172552157146796 </cn>
+                  <cn> 0.3 </cn>
+                  <cn> 15 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_fu_mam" sboTerm="SBO:0000002" id="fu_mam" name="fraction unbound mam" units="dimensionless" constant="true" value="1">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Fraction unbound in plasma of the individual: the reference fraction scaled with the binding protein under impairment, its factor of cirrhosis times its profile of chronic kidney disease <code>fimp_albumin_ckd</code> (McNamara 2002, <code>pkpdsim.pbpk.impairment</code>).</p>
+            <p>
+              <code>fu_mam = 1 dimensionless / (1 dimensionless + fimp_albumin * fimp_albumin_ckd * (1 dimensionless - fu_ref_mam) / fu_ref_mam)</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_fu_mam">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00591"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="1"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_Kp_mam" sboTerm="SBO:0000002" id="Kp_mam" name="tissue to plasma coefficient mam" value="1" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Whole-tissue (interstitial and intracellular) to plasma coefficient of the organs without an own value.</p>
+            <p>The partition of metoprolol acid between the tissues and the plasma. The hand-written model partitioned over the blood, so the value moves with the blood-plasma ratio 1.0. Fixed, as in the hand-written model.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Kp_mam">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00519"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__kps_met" sboTerm="SBO:0000002" id="kps_met" name="exchange per volume plasma and tissue met [1/min]" value="100" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Passive exchange per litre of organ, given instead of the share of the whole-body exchange; the organ has <code>kps_met * Vli</code>.</p>
+            <p>The permeability between the plasma of the liver and the hepatocyte, per litre of liver, fast: the hand-written model exchanged with the blood of the liver at the same rate and metabolized out of the hepatocyte.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__kps_met">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__PS_met" sboTerm="SBO:0000002" id="PS_met" name="exchange plasma and tissue met [l/min]" units="l_per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
+            <p>
+              <code>PS_met = kps_met * Vli * f_functional</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__PS_met">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__kps_metoh" sboTerm="SBO:0000002" id="kps_metoh" name="exchange per volume plasma and tissue metoh [1/min]" value="100" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Passive exchange per litre of organ, given instead of the share of the whole-body exchange; the organ has <code>kps_metoh * Vli</code>.</p>
+            <p>The permeability between the plasma of the liver and the hepatocyte, per litre of liver, fast: the hand-written model exchanged with the blood of the liver at the same rate and metabolized out of the hepatocyte.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__kps_metoh">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__PS_metoh" sboTerm="SBO:0000002" id="PS_metoh" name="exchange plasma and tissue metoh [l/min]" units="l_per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
+            <p>
+              <code>PS_metoh = kps_metoh * Vli * f_functional</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__PS_metoh">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__kps_mam" sboTerm="SBO:0000002" id="kps_mam" name="exchange per volume plasma and tissue mam [1/min]" value="100" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Passive exchange per litre of organ, given instead of the share of the whole-body exchange; the organ has <code>kps_mam * Vli</code>.</p>
+            <p>The permeability between the plasma of the liver and the hepatocyte, per litre of liver, fast: the hand-written model exchanged with the blood of the liver at the same rate and metabolized out of the hepatocyte.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__kps_mam">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__PS_mam" sboTerm="SBO:0000002" id="PS_mam" name="exchange plasma and tissue mam [l/min]" units="l_per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
+            <p>
+              <code>PS_mam = kps_mam * Vli * f_functional</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__PS_mam">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__f_cyp2d6" sboTerm="SBO:0000498" id="f_cyp2d6" name="activity CYP2D6" value="1" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Base activity of CYP2D6 in the organ relative to normal (1.0), set by genotype, impairment and the experiments; it multiplies the rates of its processes. Inhibition and induction act on top of it (the turnover state and the inhibitor terms of the rates).</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__f_cyp2d6">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P10635"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C17287"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__f_cyp3a4" sboTerm="SBO:0000498" id="f_cyp3a4" name="activity CYP3A4" value="1" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Base activity of CYP3A4 in the organ relative to normal (1.0), set by genotype, impairment and the experiments; it multiplies the rates of its processes. Inhibition and induction act on top of it (the turnover state and the inhibitor terms of the rates).</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__f_cyp3a4">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P08684"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C17573"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_METOH_Vmax" sboTerm="SBO:0000186" id="METOH_Vmax" name="Vmax METOH [mmole/min/l]" units="mmole_per_min_l" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Maximal rate per litre of organ; the organ has <code>METOH_Vmax * Vli</code>.</p>
+            <p>The O-demethylation of metoprolol into alpha-hydroxymetoprolol by CYP2D6, the high affinity site of the microsomes. The maximal rate per litre of liver, on the unbound concentration of the hepatocyte. It scales with the activity score of the diplotype of CYP2D6 relative to the score of two functional alleles (2.0), as in the hand-written model.</p>
+            <p>Tied to other parameters of the model: <code>METOH_Vmax = METOH_Vmax_base * cyp2d6_activity / 2.0 dimensionless</code>.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_METOH_Vmax">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00213"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P10635"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C17287"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_METOH_Km" sboTerm="SBO:0000027" id="METOH_Km" name="Km METOH [mM]" value="0.0132" units="mM" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>On the unbound concentration.</p>
+            <p>The Michaelis constant of <code>METOH</code>, 0.015 mM of the hand-written model on the unbound concentration which the library reads, fixed from the literature.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_METOH_Km">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00214"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P10635"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C17287"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_ODM2D6_Vmax" sboTerm="SBO:0000186" id="ODM2D6_Vmax" name="Vmax ODM2D6 [mmole/min/l]" units="mmole_per_min_l" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Maximal rate per litre of organ; the organ has <code>ODM2D6_Vmax * Vli</code>.</p>
+            <p>The oxidative deamination of metoprolol into metoprolol acid by CYP2D6, which is most of the clearance of an extensive metabolizer. The maximal rate per litre of liver, on the unbound concentration of the hepatocyte. It scales with the activity score of the diplotype of CYP2D6 relative to the score of two functional alleles (2.0), as in the hand-written model.</p>
+            <p>Tied to other parameters of the model: <code>ODM2D6_Vmax = ODM2D6_Vmax_base * cyp2d6_activity / 2.0 dimensionless</code>.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_ODM2D6_Vmax">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00213"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P10635"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C17287"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_ODM2D6_Km" sboTerm="SBO:0000027" id="ODM2D6_Km" name="Km ODM2D6 [mM]" value="0.0132" units="mM" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>On the unbound concentration.</p>
+            <p>The Michaelis constant of <code>ODM2D6</code>, 0.015 mM of the hand-written model on the unbound concentration which the library reads, fixed from the literature.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_ODM2D6_Km">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00214"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P10635"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C17287"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_ODM_Vmax" sboTerm="SBO:0000186" id="ODM_Vmax" name="Vmax ODM [mmole/min/l]" value="0.0010105125386409" units="mmole_per_min_l" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Maximal rate per litre of organ; the organ has <code>ODM_Vmax * Vli</code>.</p>
+            <p>The oxidative deamination of metoprolol into metoprolol acid by CYP3A4, CYP2B6 and CYP2C9, independent of the CYP2D6 genotype: it is the clearance which remains in a poor metabolizer. The maximal rate per litre of liver, on the unbound concentration of the hepatocyte.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_ODM_Vmax">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00213"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P08684"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C17573"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261220_155038__303af">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__ODM_Vmax</code> is the result of the fit <code>PK_20261220_155038__303af</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261220_155038__303af</code> |
+| record | <code>PK_20261220_155038__303af/</code> |
+| cost | -2247.27 |
+| data points | 266 |
+| value | 0.00101051 mmol/min/l |
+| bounds | [5e-05, 0.1] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.000522178, 0.00155588] |
+| Fisher confidence interval | [0.000612978, 0.00166586] |
+| distribution of the draws | <code>lognormal(-6.8972976128443895, 0.2785215453271292, 5e-05, 0.1)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.000522178431625645" distrib:valueUpper="0.00155587559233755"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.000257728774699717" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 6.89729761284439 </cn>
+                  </apply>
+                  <cn> 0.278521545327129 </cn>
+                  <cn type="e-notation"> 5 <sep/> -5 </cn>
                   <cn> 0.1 </cn>
                 </apply>
               </math>
             </distrib:uncertParameter>
           </distrib:uncertainty>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter sboTerm="SBO:0000027" id="ODM_Km_met" name="Km of metoprolol for the O-demethylation by other enzymes" value="0.015" units="mM" constant="true">
+      <parameter metaid="meta_ODM_Km" sboTerm="SBO:0000027" id="ODM_Km" name="Km ODM [mM]" value="0.0132" units="mM" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Not known, taken as the Km of CYP2D6.</p>
+            <p>On the unbound concentration.</p>
+            <p>The Michaelis constant of <code>ODM</code>, 0.015 mM of the hand-written model on the unbound concentration which the library reads, fixed from the literature.</p>
           </body>
         </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_ODM_Km">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00214"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P08684"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C17573"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
       </parameter>
-      <parameter sboTerm="SBO:0000009" id="METIM_k" name="rate of the metoprolol exchange of the liver" value="100" units="per_min" constant="true"/>
-      <parameter sboTerm="SBO:0000009" id="METOHEX_k" name="rate of the alpha-hydroxymetoprolol export" value="100" units="per_min" constant="true"/>
-      <parameter sboTerm="SBO:0000009" id="MAMEX_k" name="rate of the metoprolol acid export" value="100" units="per_min" constant="true"/>
     </listOfParameters>
-    <listOfRules>
-      <assignmentRule variable="cyp2d6_activity1">
-        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
-          <piecewise>
-            <piece>
-              <apply>
-                <divide/>
-                <ci> cyp2d6_ac </ci>
-                <cn sbml:units="dimensionless" type="integer"> 2 </cn>
-              </apply>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <apply>
-                  <minus/>
-                  <cn type="integer"> 1 </cn>
-                </apply>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a0 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 0 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a1 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 1 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a2 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 2 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a3 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 3 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a4 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 4 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a5 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 5 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a6 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 6 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a7 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 7 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a8 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 8 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a9 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 9 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a10 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 10 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a11 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 11 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a12 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 12 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a13 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 13 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a14 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 14 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a15 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 15 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a16 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 16 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a17 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 17 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a18 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 18 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a19 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 19 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a20 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 20 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a21 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 21 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a22 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 22 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a23 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 23 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a24 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 24 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a25 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 25 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a26 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 26 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a27 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 27 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a28 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 28 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a29 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 29 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a30 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 30 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a31 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 31 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a32 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 32 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a33 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 33 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a34 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 34 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a35 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 35 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a36 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 36 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a37 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 37 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a38 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 38 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a39 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 39 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a40 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 40 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a41 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 41 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a42 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 42 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a43 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 43 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a44 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 44 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a45 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 45 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a46 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 46 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a47 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 47 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a48 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 48 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a49 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 49 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a50 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 50 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a51 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 51 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a52 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 52 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a53 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 53 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a54 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 54 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a55 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 55 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a56 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 56 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a57 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 57 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a58 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 58 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a59 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 59 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a60 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 60 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a61 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 61 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a62 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 62 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a63 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 63 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a64 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 64 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a65 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 65 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a66 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 66 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a67 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 67 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a68 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 68 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a69 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 69 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a70 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 70 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a71 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 71 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a72 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 72 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a73 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 73 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a74 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 74 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a75 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 75 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a76 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 76 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a77 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 77 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a78 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 78 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a79 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 79 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a80 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 80 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a81 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 81 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a82 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 82 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a83 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 83 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a84 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele1 </ci>
-                <cn type="integer"> 84 </cn>
-              </apply>
-            </piece>
-            <otherwise>
-              <apply>
-                <divide/>
-                <ci> cyp2d6_ac </ci>
-                <cn sbml:units="dimensionless" type="integer"> 2 </cn>
-              </apply>
-            </otherwise>
-          </piecewise>
-        </math>
-      </assignmentRule>
-      <assignmentRule variable="cyp2d6_activity2">
-        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
-          <piecewise>
-            <piece>
-              <apply>
-                <divide/>
-                <ci> cyp2d6_ac </ci>
-                <cn sbml:units="dimensionless" type="integer"> 2 </cn>
-              </apply>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <apply>
-                  <minus/>
-                  <cn type="integer"> 1 </cn>
-                </apply>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a0 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 0 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a1 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 1 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a2 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 2 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a3 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 3 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a4 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 4 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a5 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 5 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a6 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 6 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a7 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 7 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a8 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 8 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a9 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 9 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a10 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 10 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a11 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 11 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a12 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 12 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a13 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 13 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a14 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 14 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a15 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 15 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a16 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 16 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a17 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 17 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a18 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 18 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a19 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 19 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a20 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 20 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a21 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 21 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a22 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 22 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a23 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 23 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a24 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 24 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a25 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 25 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a26 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 26 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a27 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 27 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a28 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 28 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a29 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 29 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a30 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 30 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a31 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 31 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a32 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 32 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a33 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 33 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a34 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 34 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a35 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 35 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a36 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 36 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a37 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 37 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a38 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 38 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a39 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 39 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a40 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 40 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a41 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 41 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a42 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 42 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a43 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 43 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a44 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 44 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a45 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 45 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a46 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 46 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a47 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 47 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a48 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 48 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a49 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 49 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a50 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 50 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a51 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 51 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a52 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 52 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a53 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 53 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a54 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 54 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a55 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 55 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a56 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 56 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a57 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 57 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a58 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 58 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a59 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 59 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a60 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 60 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a61 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 61 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a62 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 62 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a63 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 63 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a64 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 64 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a65 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 65 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a66 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 66 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a67 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 67 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a68 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 68 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a69 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 69 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a70 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 70 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a71 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 71 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a72 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 72 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a73 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 73 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a74 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 74 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a75 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 75 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a76 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 76 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a77 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 77 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a78 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 78 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a79 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 79 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a80 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 80 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a81 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 81 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a82 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 82 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a83 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 83 </cn>
-              </apply>
-            </piece>
-            <piece>
-              <ci> cyp2d6_a84 </ci>
-              <apply>
-                <eq/>
-                <ci> cyp2d6_allele2 </ci>
-                <cn type="integer"> 84 </cn>
-              </apply>
-            </piece>
-            <otherwise>
-              <apply>
-                <divide/>
-                <ci> cyp2d6_ac </ci>
-                <cn sbml:units="dimensionless" type="integer"> 2 </cn>
-              </apply>
-            </otherwise>
-          </piecewise>
-        </math>
-      </assignmentRule>
-      <assignmentRule variable="cyp2d6_activity">
+    <listOfInitialAssignments>
+      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue met [l/min]" symbol="PS_met">
         <math xmlns="http://www.w3.org/1998/Math/MathML">
           <apply>
-            <plus/>
-            <ci> cyp2d6_activity1 </ci>
-            <ci> cyp2d6_activity2 </ci>
+            <times/>
+            <ci> kps_met </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
           </apply>
         </math>
-      </assignmentRule>
-      <assignmentRule variable="f_cyp2d6">
+      </initialAssignment>
+      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue metoh [l/min]" symbol="PS_metoh">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> kps_metoh </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </initialAssignment>
+      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue mam [l/min]" symbol="PS_mam">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> kps_mam </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </initialAssignment>
+      <initialAssignment sboTerm="SBO:0000064" name="Vmax METOH [mmole/min/l]" symbol="METOH_Vmax">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
-            <ci> cyp2d6_activity </ci>
-            <cn sbml:units="dimensionless" type="integer"> 2 </cn>
+            <apply>
+              <times/>
+              <ci> METOH_Vmax_base </ci>
+              <ci> cyp2d6_activity </ci>
+            </apply>
+            <cn sbml:units="dimensionless"> 2 </cn>
           </apply>
         </math>
-      </assignmentRule>
-    </listOfRules>
+      </initialAssignment>
+      <initialAssignment sboTerm="SBO:0000064" name="Vmax ODM2D6 [mmole/min/l]" symbol="ODM2D6_Vmax">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <divide/>
+            <apply>
+              <times/>
+              <ci> ODM2D6_Vmax_base </ci>
+              <ci> cyp2d6_activity </ci>
+            </apply>
+            <cn sbml:units="dimensionless"> 2 </cn>
+          </apply>
+        </math>
+      </initialAssignment>
+      <initialAssignment symbol="Vli">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <divide/>
+            <ci> Vti </ci>
+            <apply>
+              <times/>
+              <apply>
+                <minus/>
+                <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+                <ci> f_vas_li </ci>
+              </apply>
+              <ci> f_functional </ci>
+            </apply>
+          </apply>
+        </math>
+      </initialAssignment>
+    </listOfInitialAssignments>
     <listOfReactions>
-      <reaction sboTerm="SBO:0000655" id="METIM" name="metoprolol exchange (blood, hepatocyte)" reversible="true" compartment="Vbaso">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Passive diffusion of the permeable drug, assumed to be fast.</p>
-          </body>
-        </notes>
+      <reaction metaid="meta_standard_li__J_ti_met" sboTerm="SBO:0000655" id="J_ti_met" name="exchange met plasma and tissue" reversible="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__J_ti_met">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00146"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:occursIn>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:occursIn>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
         <listOfReactants>
-          <speciesReference species="met_ext" stoichiometry="1" constant="true"/>
+          <speciesReference species="Cpl_met" stoichiometry="1" constant="true"/>
         </listOfReactants>
         <listOfProducts>
-          <speciesReference species="met" stoichiometry="1" constant="true"/>
+          <speciesReference species="Cti_met" stoichiometry="1" constant="true"/>
         </listOfProducts>
         <kineticLaw>
           <math xmlns="http://www.w3.org/1998/Math/MathML">
             <apply>
               <times/>
-              <ci> METIM_k </ci>
-              <ci> Vli </ci>
+              <ci> PS_met </ci>
+              <ci> fu_met </ci>
               <apply>
                 <minus/>
-                <ci> met_ext </ci>
-                <ci> met </ci>
+                <ci> Cpl_met </ci>
+                <apply>
+                  <divide/>
+                  <ci> Cti_met </ci>
+                  <ci> Kp_met </ci>
+                </apply>
               </apply>
             </apply>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000176" id="METOH" name="alpha-hydroxylation of metoprolol (CYP2D6)" reversible="false" compartment="Vli">
+      <reaction metaid="meta_standard_li__J_ti_metoh" sboTerm="SBO:0000655" id="J_ti_metoh" name="exchange metoh plasma and tissue" reversible="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__J_ti_metoh">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00146"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:occursIn>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:occursIn>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
         <listOfReactants>
-          <speciesReference species="met" stoichiometry="1" constant="true"/>
+          <speciesReference species="Cpl_metoh" stoichiometry="1" constant="true"/>
         </listOfReactants>
         <listOfProducts>
-          <speciesReference species="metoh" stoichiometry="1" constant="true"/>
+          <speciesReference species="Cti_metoh" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> PS_metoh </ci>
+              <ci> fu_metoh </ci>
+              <apply>
+                <minus/>
+                <ci> Cpl_metoh </ci>
+                <apply>
+                  <divide/>
+                  <ci> Cti_metoh </ci>
+                  <ci> Kp_metoh </ci>
+                </apply>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction metaid="meta_standard_li__J_ti_mam" sboTerm="SBO:0000655" id="J_ti_mam" name="exchange mam plasma and tissue" reversible="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__J_ti_mam">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00146"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:occursIn>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:occursIn>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="Cpl_mam" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="Cti_mam" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> PS_mam </ci>
+              <ci> fu_mam </ci>
+              <apply>
+                <minus/>
+                <ci> Cpl_mam </ci>
+                <apply>
+                  <divide/>
+                  <ci> Cti_mam </ci>
+                  <ci> Kp_mam </ci>
+                </apply>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction metaid="meta_standard_li__METOH" sboTerm="SBO:0000176" id="METOH" name="met -&gt; metoh (CYP2D6)" reversible="false" compartment="Vti">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Metabolism in the tissue part on the unbound concentration <code>fu_met / Kp_met * Cti_met</code>.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__METOH">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00324"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0008152"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P10635"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C17287"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:occursIn>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:occursIn>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="Cti_met" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="Cti_metoh" stoichiometry="1" constant="true"/>
         </listOfProducts>
         <kineticLaw>
           <math xmlns="http://www.w3.org/1998/Math/MathML">
@@ -2061,25 +1641,67 @@ Kirchheiner2004).</p>
               <apply>
                 <times/>
                 <ci> f_cyp2d6 </ci>
+                <ci> fimp_li_cyp2d6 </ci>
+                <ci> f_functional </ci>
                 <ci> METOH_Vmax </ci>
                 <ci> Vli </ci>
-                <ci> met </ci>
+                <apply>
+                  <divide/>
+                  <ci> fu_met </ci>
+                  <ci> Kp_met </ci>
+                </apply>
+                <ci> Cti_met </ci>
               </apply>
               <apply>
                 <plus/>
-                <ci> CYP2D6_Km_met </ci>
-                <ci> met </ci>
+                <ci> METOH_Km </ci>
+                <apply>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_met </ci>
+                    <ci> Kp_met </ci>
+                  </apply>
+                  <ci> Cti_met </ci>
+                </apply>
               </apply>
             </apply>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000176" id="ODM2D6" name="O-demethylation of metoprolol (CYP2D6)" reversible="false" compartment="Vli">
+      <reaction metaid="meta_standard_li__ODM2D6" sboTerm="SBO:0000176" id="ODM2D6" name="met -&gt; mam (CYP2D6)" reversible="false" compartment="Vti">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Metabolism in the tissue part on the unbound concentration <code>fu_met / Kp_met * Cti_met</code>.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__ODM2D6">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00324"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0008152"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P10635"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C17287"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:occursIn>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:occursIn>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
         <listOfReactants>
-          <speciesReference species="met" stoichiometry="1" constant="true"/>
+          <speciesReference species="Cti_met" stoichiometry="1" constant="true"/>
         </listOfReactants>
         <listOfProducts>
-          <speciesReference species="mam" stoichiometry="1" constant="true"/>
+          <speciesReference species="Cti_mam" stoichiometry="1" constant="true"/>
         </listOfProducts>
         <kineticLaw>
           <math xmlns="http://www.w3.org/1998/Math/MathML">
@@ -2088,30 +1710,67 @@ Kirchheiner2004).</p>
               <apply>
                 <times/>
                 <ci> f_cyp2d6 </ci>
+                <ci> fimp_li_cyp2d6 </ci>
+                <ci> f_functional </ci>
                 <ci> ODM2D6_Vmax </ci>
                 <ci> Vli </ci>
-                <ci> met </ci>
+                <apply>
+                  <divide/>
+                  <ci> fu_met </ci>
+                  <ci> Kp_met </ci>
+                </apply>
+                <ci> Cti_met </ci>
               </apply>
               <apply>
                 <plus/>
-                <ci> CYP2D6_Km_met </ci>
-                <ci> met </ci>
+                <ci> ODM2D6_Km </ci>
+                <apply>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_met </ci>
+                    <ci> Kp_met </ci>
+                  </apply>
+                  <ci> Cti_met </ci>
+                </apply>
               </apply>
             </apply>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000176" id="ODM" name="O-demethylation of metoprolol (other enzymes)" reversible="false" compartment="Vli">
+      <reaction metaid="meta_standard_li__ODM" sboTerm="SBO:0000176" id="ODM" name="met -&gt; mam (CYP3A4)" reversible="false" compartment="Vti">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>CYP3A4, CYP2B6 and CYP2C9, independent of the CYP2D6 genotype.</p>
+            <p>Metabolism in the tissue part on the unbound concentration <code>fu_met / Kp_met * Cti_met</code>.</p>
           </body>
         </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__ODM">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00324"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0008152"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P08684"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C17573"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:occursIn>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:occursIn>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
         <listOfReactants>
-          <speciesReference species="met" stoichiometry="1" constant="true"/>
+          <speciesReference species="Cti_met" stoichiometry="1" constant="true"/>
         </listOfReactants>
         <listOfProducts>
-          <speciesReference species="mam" stoichiometry="1" constant="true"/>
+          <speciesReference species="Cti_mam" stoichiometry="1" constant="true"/>
         </listOfProducts>
         <kineticLaw>
           <math xmlns="http://www.w3.org/1998/Math/MathML">
@@ -2119,80 +1778,35 @@ Kirchheiner2004).</p>
               <divide/>
               <apply>
                 <times/>
+                <ci> f_cyp3a4 </ci>
+                <ci> fimp_li_cyp3a4 </ci>
+                <ci> f_functional </ci>
                 <ci> ODM_Vmax </ci>
                 <ci> Vli </ci>
-                <ci> met </ci>
+                <apply>
+                  <divide/>
+                  <ci> fu_met </ci>
+                  <ci> Kp_met </ci>
+                </apply>
+                <ci> Cti_met </ci>
               </apply>
               <apply>
                 <plus/>
-                <ci> ODM_Km_met </ci>
-                <ci> met </ci>
-              </apply>
-            </apply>
-          </math>
-        </kineticLaw>
-      </reaction>
-      <reaction sboTerm="SBO:0000655" id="METOHEX" name="alpha-hydroxymetoprolol export" reversible="true" compartment="Vbaso">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Assumed to be fast.</p>
-          </body>
-        </notes>
-        <listOfReactants>
-          <speciesReference species="metoh" stoichiometry="1" constant="true"/>
-        </listOfReactants>
-        <listOfProducts>
-          <speciesReference species="metoh_ext" stoichiometry="1" constant="true"/>
-        </listOfProducts>
-        <kineticLaw>
-          <math xmlns="http://www.w3.org/1998/Math/MathML">
-            <apply>
-              <times/>
-              <ci> METOHEX_k </ci>
-              <ci> Vli </ci>
-              <apply>
-                <minus/>
-                <ci> metoh </ci>
-                <ci> metoh_ext </ci>
-              </apply>
-            </apply>
-          </math>
-        </kineticLaw>
-      </reaction>
-      <reaction sboTerm="SBO:0000655" id="MAMEX" name="metoprolol acid export" reversible="true" compartment="Vbaso">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Assumed to be fast.</p>
-          </body>
-        </notes>
-        <listOfReactants>
-          <speciesReference species="mam" stoichiometry="1" constant="true"/>
-        </listOfReactants>
-        <listOfProducts>
-          <speciesReference species="mam_ext" stoichiometry="1" constant="true"/>
-        </listOfProducts>
-        <kineticLaw>
-          <math xmlns="http://www.w3.org/1998/Math/MathML">
-            <apply>
-              <times/>
-              <ci> MAMEX_k </ci>
-              <ci> Vli </ci>
-              <apply>
-                <minus/>
-                <ci> mam </ci>
-                <ci> mam_ext </ci>
+                <ci> ODM_Km </ci>
+                <apply>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_met </ci>
+                    <ci> Kp_met </ci>
+                  </apply>
+                  <ci> Cti_met </ci>
+                </apply>
               </apply>
             </apply>
           </math>
         </kineticLaw>
       </reaction>
     </listOfReactions>
-    <comp:listOfPorts>
-      <comp:port metaid="Vext_port" sboTerm="SBO:0000599" comp:idRef="Vext" comp:id="Vext_port" comp:name="Port of Vext"/>
-      <comp:port metaid="Vli_port" sboTerm="SBO:0000599" comp:idRef="Vli" comp:id="Vli_port" comp:name="Port of Vli"/>
-      <comp:port metaid="met_ext_port" sboTerm="SBO:0000599" comp:idRef="met_ext" comp:id="met_ext_port" comp:name="Port of met_ext"/>
-      <comp:port metaid="metoh_ext_port" sboTerm="SBO:0000599" comp:idRef="metoh_ext" comp:id="metoh_ext_port" comp:name="Port of metoh_ext"/>
-      <comp:port metaid="mam_ext_port" sboTerm="SBO:0000599" comp:idRef="mam_ext" comp:id="mam_ext_port" comp:name="Port of mam_ext"/>
-    </comp:listOfPorts>
   </model>
 </sbml>

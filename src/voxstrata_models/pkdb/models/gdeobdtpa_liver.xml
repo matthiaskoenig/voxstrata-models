@@ -10,6 +10,30 @@
   <model metaid="meta_gdeobdtpa_liver" id="gdeobdtpa_liver" name="Model for Gd-EOB-DTPA elimination in the liver" substanceUnits="mmole" timeUnits="min" volumeUnits="litre" areaUnits="m2" lengthUnits="metre" extentUnits="mmole">
     <notes>
       <body xmlns="http://www.w3.org/1999/xhtml">
+        <p>Model for MRI readouts.</p>
+        <p>The signal intensity of the liver in a spoiled gradient echo sequence
+(repetition time <code>TR</code>, echo time <code>TE</code>, flip angle <code>alpha</code>) with the
+longitudinal relaxation rate of the liver increased by Gd-EOB-DTPA in the
+hepatocytes (relaxivity <code>r1_ged</code>). The signal enhancement <code>SE</code> is relative
+to the signal without Gd-EOB-DTPA. The defaults are the sequence of
+Hamm1995 (GRE 100/5 ms, 80 degree) at 1.5 T.</p>
+        <p>The content of this model has been carefully created in a manual research effort.</p>
+        <h2>Terms of use</h2>
+        <p>Copyright © 2026 <a href="https://livermetabolism.com" title="Matthias König" target="_blank">Matthias König</a>.</p>
+        <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">
+          <img alt="Creative Commons License" style="border-width:0" src="https://mirrors.creativecommons.org/presskit/buttons/88x31/png/by-sa.png"/>
+        </a>
+        <br/>This work is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+<p>Redistribution and use of any part of this model, with or without modification, are permitted provided
+that the following conditions are met:</p>
+        <ul>
+          <li>Redistributions of this SBML file must retain the above copyright notice, this list of conditions and the following disclaimer.</li>
+          <li>Redistributions in a different form must reproduce the above copyright notice, this list of conditions
+and the following disclaimer in the documentation and/or other materials provided
+with the distribution.</li>
+        </ul>
+        <p>This model is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p>
         <h1>Model for Gd-EOB-DTPA elimination in the liver</h1>
         <p>Model for the hepatic uptake of Gd-EOB-DTPA (gadoxetate) via OATP1B1 and
 OATP1B3, its export back into the plasma via MRP3 and its excretion into
@@ -71,10 +95,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T23:40:44Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:34:54Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T23:40:44Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-21T23:34:54Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:hasTaxon>
             <rdf:Bag>
@@ -103,7 +127,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       </rdf:RDF>
     </annotation>
     <listOfUnitDefinitions>
-      <unitDefinition id="degree" name="degree (pi/180 radian)">
+      <unitDefinition id="angle_degree" name="degree (pi/180 radian)">
         <listOfUnits>
           <unit kind="radian" exponent="1" scale="0" multiplier="0.0174532925199433"/>
         </listOfUnits>
@@ -342,7 +366,7 @@ intestinal lumen (<code>GEDBIEX</code>).</p>
       <parameter sboTerm="SBO:0000002" id="R1_ged" name="longitudinal relaxation rate after ged administrarion" value="NaN" units="per_second" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="deltaR1" name="change in longitudinal relaxation rate after ged administrarion" value="0" units="per_second" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="M0" name="Net magnetization at t = 0, scaling factor" value="1" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="alpha" name="flip angle in degrees" value="80" units="degree" constant="true"/>
+      <parameter sboTerm="SBO:0000002" id="alpha" name="flip angle in degrees" value="80" units="angle_degree" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="alpha_rad" name="flip angle in radians" value="NaN" units="dimensionless" constant="false"/>
       <parameter sboTerm="SBO:0000002" id="TR" name="repetition time" value="0.1" units="second" constant="true"/>
       <parameter sboTerm="SBO:0000002" id="TE" name="echo time" value="0.005" units="second" constant="true"/>
@@ -459,7 +483,7 @@ has one fitted capacity and the SLCO1B3 genotypes act.</p>
               <ci> alpha </ci>
               <ci> pi </ci>
             </apply>
-            <cn sbml:units="degree" type="integer"> 180 </cn>
+            <cn sbml:units="angle_degree" type="integer"> 180 </cn>
           </apply>
         </math>
       </assignmentRule>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:comp="http://www.sbml.org/sbml/level3/version1/comp/version1" xmlns:distrib="http://www.sbml.org/sbml/level3/version1/distrib/version1" level="3" version="2" comp:required="true" distrib:required="true">
+<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:distrib="http://www.sbml.org/sbml/level3/version1/distrib/version1" level="3" version="2" distrib:required="true">
   <notes>
     <body xmlns="http://www.w3.org/1999/xhtml">
       <p>Created with <a href="https://github.com/matthiaskoenig/sbmlutils">https://github.com/matthiaskoenig/sbmlutils</a>.
@@ -7,75 +7,82 @@
         <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.5525390.svg" alt="DOI"/></a></p>
       </body>
     </notes>
-  <model metaid="meta_tirzepatide_liver" id="tirzepatide_liver" name="Model for the biliary excretion of the tirzepatide metabolites." substanceUnits="mmole" timeUnits="min" volumeUnits="litre" areaUnits="m2" lengthUnits="metre" extentUnits="mmole">
+  <model metaid="meta_tirzepatide_body" id="tirzepatide_liver" name="Liver of Tirzepatide whole-body PBPK model" substanceUnits="mmole" timeUnits="min" volumeUnits="litre" areaUnits="m2" lengthUnits="metre" extentUnits="mmole">
     <notes>
       <body xmlns="http://www.w3.org/1999/xhtml">
-        <h1>Model for the biliary excretion of the tirzepatide metabolites</h1>
-        <p>The metabolites of tirzepatide are taken up from the plasma of the liver
-and excreted into the bile in one step (<code>TMBEX</code>), which is emptied into
-the intestinal lumen at the same rate (<code>TMBILU</code>); the amounts in the
-hepatocytes and the bile are not resolved.
-Tirzepatide itself is not excreted in the bile (Martin2024: no intact
-tirzepatide in urine or feces).</p>
+        <p>The definition of the tirzepatide model on the PBPK library of pkpdsim.</p>
+        <p>Tirzepatide is a dual GIP and GLP-1 receptor agonist, a 39 amino acid peptide
+with a C20 fatty diacid, given once a week under the skin.</p>
         <p>
-          <strong>version</strong> 2</p>
-          <p>The content of this model has been carefully created in a manual research effort.</p>
-          <h2>Terms of use</h2>
-          <p>Copyright © 2026 <a href="https://livermetabolism.com" title="Matthias König" target="_blank">Matthias König</a>.</p>
-          <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">
-            <img alt="Creative Commons License" style="border-width:0" src="https://mirrors.creativecommons.org/presskit/buttons/88x31/png/by-sa.png"/>
-          </a>
-          <br/>This work is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+          <strong>The substances.</strong> Tirzepatide (<code>tir</code>) is bound to albumin by its fatty
+diacid (<code>fu_tir</code> 0.01) and distributes with it into the interstitial space
+(<code>Kp_tir</code>, <code>ftissue_tir</code>); it is cleaved by proteolysis of the peptide
+backbone and beta-oxidation of the fatty diacid (<code>TIR2TM</code>) and is not
+excreted intact. The metabolites (<code>tm</code>) are one species counted in
+tirzepatide equivalents, which is what the radiolabel measures (ng-eq/ml, %
+of the dose); they keep the fatty diacid, distribute into a slow pool
+(<code>Kp_tm</code>, <code>ftissue_tm</code>) and are excreted in the urine and in the bile over
+weeks (Martin2024).</p>
+          <p>
+            <strong>The route.</strong> A dose under the skin drains into the depot of the library and
+is absorbed with <code>ka_sc_tir</code>; the fraction <code>f_sc_tir</code> (0.8, the absolute
+bioavailability of the label) reaches the circulation and the rest is
+degraded at the injection site to the metabolites.</p>
+            <p>
+              <strong>What the port changed.</strong>
+            </p>
+            <ul>
+              <li>
+                <p>Every rate reads the concentration of its part, where the hand-written
+model read the venous plasma concentration and scaled by <code>BW/BW_ref</code>; the
+library carries the scaling in the volume of the organ.</p>
+              </li>
+              <li>
+                <p>The cleavage, which the hand-written model wrote out of the venous plasma,
+is a process of the liver: the library carries a process in an organ and
+not in the blood.</p>
+              </li>
+              <li>
+                <p>The liver and the kidney get a fast exchange with their cell (<code>ps</code>),
+because the slow exchange of the other organs would limit the cleavage and
+the excretions instead of the rate of the process itself; the hand-written
+model wrote them out of the plasma, with no cell in between.</p>
+              </li>
+              <li>
+                <p>The exchange with the tissue is over the tissue of every organ instead of
+the rest of the body.</p>
+              </li>
+              <li>
+                <p>The renal excretion of the metabolites, a multiple of the filtration in the
+hand-written model, is the filtration of the library with a reabsorbed
+fraction; the biliary excretion is an apical efflux of the liver.</p>
+              </li>
+              <li>
+                <p>The library splits plasma from erythrocytes, where the hand-written model
+held the peptide in the plasma of its blood spaces and knew none: a peptide
+bound to albumin gets the smallest <code>kbc</code> the library accepts.</p>
+                <p>The content of this model has been carefully created in a manual research effort.</p>
+                <h2>Terms of use</h2>
+                <p>Copyright © 2026 <a href="https://livermetabolism.com" title="Matthias König" target="_blank">Matthias König</a>.</p>
+                <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">
+                  <img alt="Creative Commons License" style="border-width:0" src="https://mirrors.creativecommons.org/presskit/buttons/88x31/png/by-sa.png"/>
+                </a>
+                <br/>This work is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
 <p>Redistribution and use of any part of this model, with or without modification, are permitted provided
 that the following conditions are met:</p>
-          <ul>
-            <li>Redistributions of this SBML file must retain the above copyright notice, this list of conditions and the following disclaimer.</li>
-            <li>Redistributions in a different form must reproduce the above copyright notice, this list of conditions
+                <ul>
+                  <li>Redistributions of this SBML file must retain the above copyright notice, this list of conditions and the following disclaimer.</li>
+                  <li>Redistributions in a different form must reproduce the above copyright notice, this list of conditions
 and the following disclaimer in the documentation and/or other materials provided
 with the distribution.</li>
-          </ul>
-          <p>This model is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
-implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></body>
-        </notes>
-    <annotation>
-      <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-        <rdf:Description rdf:about="#meta_tirzepatide_liver">
-          <dcterms:creator>
-            <rdf:Bag>
-              <rdf:li rdf:parseType="Resource">
-                <vCard4:hasName rdf:parseType="Resource">
-                  <vCard4:family-name>Mishra</vCard4:family-name>
-                  <vCard4:given-name>Abhinav</vCard4:given-name>
-                </vCard4:hasName>
-                <vCard4:hasEmail>mishraabhinav36@gmail.com</vCard4:hasEmail>
-                <vCard4:organization-name>Free University Berlin</vCard4:organization-name>
-              </rdf:li>
-              <rdf:li rdf:parseType="Resource">
-                <vCard4:hasName rdf:parseType="Resource">
-                  <vCard4:family-name>König</vCard4:family-name>
-                  <vCard4:given-name>Matthias</vCard4:given-name>
-                </vCard4:hasName>
-                <vCard4:hasEmail>matthias.koenig@uni-luebeck.de</vCard4:hasEmail>
-                <vCard4:organization-name>University of Lübeck, Lübeck, Germany; University Hospital Schleswig-Holstein, Campus Lübeck, First Department of Medicine, Lübeck, Germany; Humboldt-Universität zu Berlin, Faculty of Life Sciences, Department of Biology, Institute of Theoretical Biology, Berlin, Germany</vCard4:organization-name>
-              </rdf:li>
-            </rdf:Bag>
-          </dcterms:creator>
-          <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T23:40:58Z</dcterms:W3CDTF>
-          </dcterms:created>
-          <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T23:40:58Z</dcterms:W3CDTF>
-          </dcterms:modified>
-        </rdf:Description>
-      </rdf:RDF>
-    </annotation>
+                </ul>
+                <p>This model is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></li>
+              </ul>
+            </body>
+          </notes>
+    <annotation><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#"><rdf:Description rdf:about="#meta_tirzepatide_body"><dcterms:creator><rdf:Bag><rdf:li rdf:parseType="Resource"><vCard4:hasName rdf:parseType="Resource"><vCard4:family-name>Mishra</vCard4:family-name><vCard4:given-name>Abhinav</vCard4:given-name></vCard4:hasName><vCard4:hasEmail>mishraabhinav36@gmail.com</vCard4:hasEmail><vCard4:organization-name>Free University Berlin</vCard4:organization-name></rdf:li><rdf:li rdf:parseType="Resource"><vCard4:hasName rdf:parseType="Resource"><vCard4:family-name>König</vCard4:family-name><vCard4:given-name>Matthias</vCard4:given-name></vCard4:hasName><vCard4:hasEmail>matthias.koenig@uni-luebeck.de</vCard4:hasEmail><vCard4:organization-name>University of Lübeck, Lübeck, Germany; University Hospital Schleswig-Holstein, Campus Lübeck, First Department of Medicine, Lübeck, Germany; Humboldt-Universität zu Berlin, Faculty of Life Sciences, Department of Biology, Institute of Theoretical Biology, Berlin, Germany</vCard4:organization-name></rdf:li></rdf:Bag></dcterms:creator><dcterms:created rdf:parseType="Resource"><dcterms:W3CDTF>2026-12-20T15:36:02Z</dcterms:W3CDTF></dcterms:created><dcterms:modified rdf:parseType="Resource"><dcterms:W3CDTF>2026-12-20T15:36:02Z</dcterms:W3CDTF></dcterms:modified><bqbiol:hasTaxon><rdf:Bag><rdf:li rdf:resource="https://identifiers.org/taxonomy:9606"/></rdf:Bag></bqbiol:hasTaxon><bqbiol:hasProperty><rdf:Bag><rdf:li rdf:resource="https://identifiers.org/mamo:MAMO_0000046"/><rdf:li rdf:resource="https://identifiers.org/ncit:C15299"/></rdf:Bag></bqbiol:hasProperty></rdf:Description></rdf:RDF></annotation>
     <listOfUnitDefinitions>
-      <unitDefinition id="g_per_mole" name="g/mole">
-        <listOfUnits>
-          <unit kind="gram" exponent="1" scale="0" multiplier="1"/>
-          <unit kind="mole" exponent="-1" scale="0" multiplier="1"/>
-        </listOfUnits>
-      </unitDefinition>
       <unitDefinition id="l_per_min" name="l/min">
         <listOfUnits>
           <unit kind="litre" exponent="1" scale="0" multiplier="1"/>
@@ -87,33 +94,9 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <unit kind="metre" exponent="2" scale="0" multiplier="1"/>
         </listOfUnits>
       </unitDefinition>
-      <unitDefinition id="mM" name="mmole/liter">
-        <listOfUnits>
-          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
-          <unit kind="litre" exponent="-1" scale="0" multiplier="1"/>
-        </listOfUnits>
-      </unitDefinition>
-      <unitDefinition id="mg" name="mg">
-        <listOfUnits>
-          <unit kind="gram" exponent="1" scale="0" multiplier="0.001"/>
-        </listOfUnits>
-      </unitDefinition>
-      <unitDefinition id="mg_per_s_l" name="mg/s/l">
-        <listOfUnits>
-          <unit kind="gram" exponent="1" scale="0" multiplier="0.001"/>
-          <unit kind="second" exponent="-1" scale="0" multiplier="1"/>
-          <unit kind="litre" exponent="-1" scale="0" multiplier="1"/>
-        </listOfUnits>
-      </unitDefinition>
       <unitDefinition id="min" name="min">
         <listOfUnits>
           <unit kind="second" exponent="1" scale="0" multiplier="60"/>
-        </listOfUnits>
-      </unitDefinition>
-      <unitDefinition id="min_per_hr" name="min/hour">
-        <listOfUnits>
-          <unit kind="second" exponent="1" scale="0" multiplier="60"/>
-          <unit kind="second" exponent="-1" scale="0" multiplier="3600"/>
         </listOfUnits>
       </unitDefinition>
       <unitDefinition id="mmole" name="mmole">
@@ -121,108 +104,29 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
         </listOfUnits>
       </unitDefinition>
-      <unitDefinition id="mmole_per_min" name="mmole/min">
-        <listOfUnits>
-          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
-          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
-        </listOfUnits>
-      </unitDefinition>
-      <unitDefinition id="mmole_per_min_l" name="mmole/min/l">
-        <listOfUnits>
-          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
-          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
-          <unit kind="litre" exponent="-1" scale="0" multiplier="1"/>
-        </listOfUnits>
-      </unitDefinition>
       <unitDefinition id="per_min" name="1/min">
         <listOfUnits>
           <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
         </listOfUnits>
       </unitDefinition>
-      <unitDefinition id="per_mmole" name="1/mmole">
-        <listOfUnits>
-          <unit kind="mole" exponent="-1" scale="0" multiplier="0.001"/>
-        </listOfUnits>
-      </unitDefinition>
     </listOfUnitDefinitions>
     <listOfCompartments>
-      <compartment metaid="meta_Vext" sboTerm="SBO:0000290" id="Vext" name="plasma" size="1.5" units="litre" constant="true">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vext">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/ncit:C13356"/>
-                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000131"/>
-                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0001969"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </compartment>
-      <compartment metaid="meta_Vli" sboTerm="SBO:0000290" id="Vli" name="liver" size="1.5" units="litre" constant="true">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vli">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
-                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
-                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
-                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </compartment>
-      <compartment metaid="meta_Vbaso" sboTerm="SBO:0000290" id="Vbaso" name="basolateral membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+      <compartment metaid="meta_Vbile" sboTerm="SBO:0000290" id="Vbile" name="bile" size="0.058" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Basolateral (sinusoidal) membrane of the hepatocytes, a reference area: the
-rates of the transport do not scale with it.</p>
+            <p>Bile, which drains into the duodenum. Table 2.8, gallbladder contents 58 g male (48 g female), with the density 1.0 kg/l; the capacity of the bile, which enters no rate</p>
+            <p>Source:</p>
+            <ul>
+              <li>Valentin J (ed). Basic anatomical and physiological data for use in radiological protection: reference values. ICRP Publication 89. Ann ICRP 32(3-4), 2002. doi:10.1016/S0146-6453(03)00002-2</li>
+            </ul>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vbaso">
+            <rdf:Description rdf:about="#meta_Vbile">
               <bqbiol:is>
                 <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:84669"/>
-                  <rdf:li rdf:resource="https://identifiers.org/GO:0016323"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </compartment>
-      <compartment metaid="meta_Vapical" sboTerm="SBO:0000290" id="Vapical" name="apical membrane" spatialDimensions="2" size="1" units="m2" constant="true">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Apical (canalicular) membrane of the hepatocytes, a reference area: the
-rates of the transport do not scale with it.</p>
-          </body>
-        </notes>
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vapical">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:84666"/>
-                  <rdf:li rdf:resource="https://identifiers.org/GO:0016324"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </compartment>
-      <compartment metaid="meta_Vbi" sboTerm="SBO:0000290" id="Vbi" name="bile" size="1" units="litre" constant="true">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vbi">
-              <bqbiol:is>
-                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:02001"/>
                   <rdf:li rdf:resource="https://identifiers.org/FMA:62971"/>
                   <rdf:li rdf:resource="https://identifiers.org/ncit:C13192"/>
                 </rdf:Bag>
@@ -230,86 +134,1731 @@ rates of the transport do not scale with it.</p>
             </rdf:Description>
           </rdf:RDF>
         </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </compartment>
+      <compartment metaid="meta_standard_li__Vpl" sboTerm="SBO:0000290" id="Vpl" name="plasma liver" units="litre" constant="true" size="0.3021">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>
+              <code>Vpl = Vli * f_vas_li * (1 dimensionless - HCT)</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Vpl">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00488"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C13356"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000131"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0001969"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPartOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00558"/>
+                </rdf:Bag>
+              </bqbiol:isPartOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </compartment>
+      <compartment metaid="meta_standard_li__Vis" sboTerm="SBO:0000290" id="Vis" name="interstitium liver" units="litre" constant="true" size="0.414058252427185">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
+            <p>
+              <code>Vis = Vli * f_int_li * f_functional</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Vis">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0000913"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C120839"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPartOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00558"/>
+                </rdf:Bag>
+              </bqbiol:isPartOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </compartment>
+      <compartment metaid="meta_standard_li__Vic" sboTerm="SBO:0000290" id="Vic" name="intracellular space liver" units="litre" constant="true" size="1.38594174757282">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
+            <p>
+              <code>Vic = Vli * (1 dimensionless - f_vas_li - f_int_li) * f_functional</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Vic">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:02011"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0005622"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPartOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00558"/>
+                </rdf:Bag>
+              </bqbiol:isPartOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </compartment>
+      <compartment metaid="meta_standard_li__Vti" sboTerm="SBO:0000290" id="Vti" name="tissue liver" units="litre" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
+            <p>
+              <code>Vti = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Vti">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0000479"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPartOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00558"/>
+                </rdf:Bag>
+              </bqbiol:isPartOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </compartment>
+      <compartment metaid="meta_standard_li__Vpl_tir" sboTerm="SBO:0000410" id="Vpl_tir" name="plasma-equivalent capacity V*f_vas*BP of tir, liver" units="litre" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
+            <p>
+              <code>Vpl_tir = Vli * f_vas_li * BP_tir</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Vpl_tir">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isVersionOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00464"/>
+                </rdf:Bag>
+              </bqbiol:isVersionOf>
+              <bqbiol:isPartOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00558"/>
+                </rdf:Bag>
+              </bqbiol:isPartOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </compartment>
+      <compartment metaid="meta_standard_li__Vpl_tm" sboTerm="SBO:0000410" id="Vpl_tm" name="plasma-equivalent capacity V*f_vas*BP of tm, liver" units="litre" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
+            <p>
+              <code>Vpl_tm = Vli * f_vas_li * BP_tm</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Vpl_tm">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isVersionOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00464"/>
+                </rdf:Bag>
+              </bqbiol:isVersionOf>
+              <bqbiol:isPartOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00558"/>
+                </rdf:Bag>
+              </bqbiol:isPartOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
       </compartment>
     </listOfCompartments>
     <listOfSpecies>
-      <species sboTerm="SBO:0000247" id="tm_ext" name="tirzepatide metabolites (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false"/>
-      <species sboTerm="SBO:0000247" id="tm_bi" name="tirzepatide metabolites (bile)" compartment="Vbi" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false"/>
+      <species metaid="meta_Cbile_tm" sboTerm="SBO:0000247" id="Cbile_tm" name="tirzepatide metabolites (bile)" compartment="Vbile" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Cbile_tm">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:06048"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </species>
+      <species metaid="meta_standard_li__Cpl_tir" sboTerm="SBO:0000247" id="Cpl_tir" name="tirzepatide (plasma, liver)" compartment="Vpl_tir" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Cpl_tir">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00549"/>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:194186"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C174817"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:163285897"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:BTSOGEDATSQOAF-SMAAHMJQSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </species>
+      <species metaid="meta_standard_li__Cti_tir" sboTerm="SBO:0000247" id="Cti_tir" name="tirzepatide (tissue, liver)" compartment="Vti" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Cti_tir">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00539"/>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:194186"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C174817"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:163285897"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:BTSOGEDATSQOAF-SMAAHMJQSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </species>
+      <species metaid="meta_standard_li__Cpl_tm" sboTerm="SBO:0000247" id="Cpl_tm" name="tirzepatide metabolites (plasma, liver)" compartment="Vpl_tm" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Cpl_tm">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00549"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </species>
+      <species metaid="meta_standard_li__Cis_tm" sboTerm="SBO:0000247" id="Cis_tm" name="tirzepatide metabolites (interstitial, liver)" compartment="Vis" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Cis_tm">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00539"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </species>
+      <species metaid="meta_standard_li__Cic_tm" sboTerm="SBO:0000247" id="Cic_tm" name="tirzepatide metabolites (intracellular, liver)" compartment="Vic" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Cic_tm">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00539"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </species>
     </listOfSpecies>
     <listOfParameters>
-      <parameter sboTerm="SBO:0000009" id="TMBEX_k" name="rate of the biliary excretion of the tirzepatide metabolites" value="0.000273805030560929" units="per_min" constant="true">
+      <parameter metaid="meta_f_functional" sboTerm="SBO:0000002" id="f_functional" name="functional liver fraction" value="1" units="dimensionless" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>The biliary clearance of the metabolites is TMBEX_k times the
-volume of the liver.</p>
+            <p>The functional fraction in [0, 1] of the liver tissue, which scales the tissue volume of the liver and the capacity of its processes; 1.0 healthy, the hepatic impairment sets it. An initial value, as the covariates. Model default without a source.</p>
           </body>
         </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_f_functional">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00006"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
         <distrib:listOfUncertainties>
-          <distrib:uncertainty name="fit PK_20261211_210219__86093">
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_HCT" sboTerm="SBO:0000002" id="HCT" name="hematocrit" units="dimensionless" constant="true" value="0.43">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The volume fraction of the blood cells in blood, the reference of the age. Times <code>fimp_HCT</code>, the factor of the impaired organ function (<code>pkpdsim.pbpk.impairment</code>).</p>
+            <p>
+              <code>HCT = (HCT_ref) * fimp_HCT</code>
+            </p>
+            <p>Sources:</p>
+            <ul>
+              <li>Valentin J (ed). Basic anatomical and physiological data for use in radiological protection: reference values. ICRP Publication 89. Ann ICRP 32(3-4), 2002. doi:10.1016/S0146-6453(03)00002-2</li>
+            </ul>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_HCT">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:04058"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0000178"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="1"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_Vli" sboTerm="SBO:0000002" id="Vli" name="volume liver [l]" units="litre" constant="true" value="2.33">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Volume of the organ tissue and its blood, with the density of the tissue and the blood of the organ as fraction of the blood volume:</p>
+            <ul>
+              <li>rho_li, male: 1.0 kg/l, the convention of physiology_human.toml for an organ without stated density</li>
+              <li>blood_li, male: Table 2.14</li>
+            </ul>
+            <p>
+              <code>Vli = Mli / 1.0 kg_per_l + 0.1 dimensionless * Vblood</code>
+            </p>
+            <p>Sources:</p>
+            <ul>
+              <li>Valentin J (ed). Basic anatomical and physiological data for use in radiological protection: reference values. ICRP Publication 89. Ann ICRP 32(3-4), 2002. doi:10.1016/S0146-6453(03)00002-2</li>
+            </ul>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vli">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00077"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_f_vas_li" sboTerm="SBO:0000002" id="f_vas_li" name="vascular fraction liver" units="dimensionless" constant="true" value="0.227467811158798">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Vascular fraction of the organ volume: the blood of the organ (fraction of the blood volume) relative to the organ volume; it is the <code>f_vas</code> of physiology_human.toml for the reference individual. Blood of the organ:</p>
+            <ul>
+              <li>male: Table 2.14</li>
+            </ul>
+            <p>
+              <code>f_vas_li = 0.1 dimensionless * Vblood / Vli</code>
+            </p>
+            <p>Sources:</p>
+            <ul>
+              <li>Valentin J (ed). Basic anatomical and physiological data for use in radiological protection: reference values. ICRP Publication 89. Ann ICRP 32(3-4), 2002. doi:10.1016/S0146-6453(03)00002-2</li>
+            </ul>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_f_vas_li">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:04057"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="1"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_f_int_li" sboTerm="SBO:0000002" id="f_int_li" name="interstitial fraction liver" units="dimensionless" constant="true" value="0.177707404475187">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Interstitial fraction of the organ volume: the interstitial fraction of the tissue without blood times the tissue share of the organ volume; it is the <code>f_int</code> of physiology_human.toml for the reference individual.</p>
+            <ul>
+              <li>male: f_int / (1 - f_vas) = 0.1777 / (1 - 0.2275), the interstitial fraction of the tissue without blood; derived: Fint*(1 - f_vas), Fint = 0.23 (httk 2.7.4 tissue.data, Human, reference Schmitt 2008, Fint of liver); read in httk (MIT), Schmitt 2008 itself not read</li>
+            </ul>
+            <p>
+              <code>f_int_li = 0.23003236245954692 dimensionless * (1 dimensionless - f_vas_li)</code>
+            </p>
+            <p>Sources:</p>
+            <ul>
+              <li>Pearce RG, Setzer RW, Strope CL, Wambaugh JF, Sipes NS. httk: R package for high-throughput toxicokinetics. J Stat Softw 79(4):1-26, 2017. R package httk version 2.7.4 (CRAN, 2025-12-08), MIT license, copyright 2025 John Wambaugh; the data set mecdt of HTTK-Pop (Ring 2017) holds the preprocessed NHANES 2013-2018 respondents. doi:10.18637/jss.v079.i04</li>
+            </ul>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_f_int_li">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00006"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="1"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_fu_tir" sboTerm="SBO:0000002" id="fu_tir" name="fraction unbound tir" units="dimensionless" constant="true" value="0.01">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Fraction unbound in plasma of the individual: the reference fraction scaled with the binding protein under impairment, its factor of cirrhosis times its profile of chronic kidney disease <code>fimp_albumin_ckd</code> (McNamara 2002, <code>pkpdsim.pbpk.impairment</code>).</p>
+            <p>
+              <code>fu_tir = 1 dimensionless / (1 dimensionless + fimp_albumin * fimp_albumin_ckd * (1 dimensionless - fu_ref_tir) / fu_ref_tir)</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_fu_tir">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00591"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="1"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_Kp_tir" sboTerm="SBO:0000002" id="Kp_tir" name="tissue to plasma coefficient tir" value="0.0585845220007765" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Whole-tissue (interstitial and intracellular) to plasma coefficient of the organs without an own value.</p>
+            <p>The partition of tirzepatide between the tissues and the plasma: bound to albumin, it reaches the interstitial space through the lymph and no further.</p>
+            <p>Fitted value.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Kp_tir">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00519"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261220_143134__6f210">
             <notes>
               <body xmlns="http://www.w3.org/1999/xhtml">
-                <p>The value of <code>LI__TMBEX_k</code> is the result of the fit <code>PK_20261211_210219__86093</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>The value of <code>Kp_tir</code> is the result of the fit <code>PK_20261220_143134__6f210</code>, its uncertainty is the profile likelihood of the fit.</p>
                 <p>| | |
 |---|---|
-| fit | <code>PK_20261211_210219__86093</code> |
-| record | <code>PK_20261211_210219__86093/</code> |
-| cost | -2537.93 |
+| fit | <code>PK_20261220_143134__6f210</code> |
+| record | <code>PK_20261220_143134__6f210/</code> |
+| cost | -2476.28 |
 | data points | 252 |
-| value | 0.000273805 1/min |
-| bounds | [1e-06, 0.01] |
+| value | 0.0585845 dimensionless |
+| bounds | [0.005, 0.5] |
 | scale | LOG10 |
 | method | profile likelihood |
 | identifiability | identifiable |
-| 95 % confidence interval | [0.000243115, 0.000310135] |
-| Fisher confidence interval | [0.000242312, 0.000309392] |
-| distribution of the draws | <code>lognormal(-8.20309427215625, 0.06211120579607186, 1e-06, 0.01)</code> |</p>
+| 95 % confidence interval | [0.0529587, 0.0619549] |
+| Fisher confidence interval | [0.0490919, 0.0699126] |
+| distribution of the draws | <code>lognormal(-2.837284746967139, 0.04002507402604334, 0.005, 0.5)</code> |</p>
               </body>
             </notes>
-            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="0.000243115108079893" distrib:valueUpper="0.000310134625736402"/>
-            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="1.70700573737508e-05" distrib:units="per_min" distrib:type="standardError"/>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="dimensionless" distrib:type="confidenceInterval" distrib:valueLower="0.0529586578217427" distrib:valueUpper="0.0619549169886142"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.00528393434764342" distrib:units="dimensionless" distrib:type="standardError"/>
             <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
               <math xmlns="http://www.w3.org/1998/Math/MathML">
                 <apply>
                   <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
                   <apply>
                     <minus/>
-                    <cn> 8.20309427215625 </cn>
+                    <cn> 2.83728474696714 </cn>
                   </apply>
-                  <cn> 0.0621112057960719 </cn>
-                  <cn type="e-notation"> 1 <sep/> -6 </cn>
-                  <cn> 0.01 </cn>
+                  <cn> 0.0400250740260433 </cn>
+                  <cn> 0.005 </cn>
+                  <cn> 0.5 </cn>
                 </apply>
               </math>
             </distrib:uncertParameter>
           </distrib:uncertainty>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_BP_tir" sboTerm="SBO:0000002" id="BP_tir" name="blood to plasma ratio tir" units="dimensionless" constant="true" value="0.57043">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Blood to plasma ratio of the blood cell to plasma coefficient.</p>
+            <p>
+              <code>BP_tir = 1 dimensionless - HCT + HCT * Kbc_tir</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_BP_tir">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00187"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_fu_tm" sboTerm="SBO:0000002" id="fu_tm" name="fraction unbound tm" units="dimensionless" constant="true" value="0.01">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Fraction unbound in plasma of the individual: the reference fraction scaled with the binding protein under impairment, its factor of cirrhosis times its profile of chronic kidney disease <code>fimp_albumin_ckd</code> (McNamara 2002, <code>pkpdsim.pbpk.impairment</code>).</p>
+            <p>
+              <code>fu_tm = 1 dimensionless / (1 dimensionless + fimp_albumin * fimp_albumin_ckd * (1 dimensionless - fu_ref_tm) / fu_ref_tm)</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_fu_tm">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00591"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="1"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_Kp_tm" sboTerm="SBO:0000002" id="Kp_tm" name="tissue to plasma coefficient tm" value="0.100002536203631" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Whole-tissue (interstitial and intracellular) to plasma coefficient of the organs without an own value.</p>
+            <p>The partition of the metabolites between the tissues and the plasma: the fatty diacid and the linker are taken up in the tissues, which is why the radiolabel is still in the body after a week (Martin2024).</p>
+            <p>Fitted value.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Kp_tm">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00519"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261220_143134__6f210">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>Kp_tm</code> is the result of the fit <code>PK_20261220_143134__6f210</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261220_143134__6f210</code> |
+| record | <code>PK_20261220_143134__6f210/</code> |
+| cost | -2476.28 |
+| data points | 252 |
+| value | 0.100003 dimensionless |
+| bounds | [0.1, 10] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | non_identifiable_lower |
+| 95 % confidence interval | [0.1, 0.12983] (open sides at the bounds) |
+| Fisher confidence interval | [0.0737392, 0.13562] |
+| distribution of the draws | <code>lognormal(-2.3025597312793513, 0.13318105961329538, 0.1, 10.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="dimensionless" distrib:type="confidenceInterval" distrib:valueLower="0.1" distrib:valueUpper="0.129829964374077"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.0155445850383854" distrib:units="dimensionless" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 2.30255973127935 </cn>
+                  </apply>
+                  <cn> 0.133181059613295 </cn>
+                  <cn> 0.1 </cn>
+                  <cn> 10 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_BP_tm" sboTerm="SBO:0000002" id="BP_tm" name="blood to plasma ratio tm" units="dimensionless" constant="true" value="0.57043">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Blood to plasma ratio of the blood cell to plasma coefficient.</p>
+            <p>
+              <code>BP_tm = 1 dimensionless - HCT + HCT * Kbc_tm</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_BP_tm">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00187"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__kps_tir" sboTerm="SBO:0000002" id="kps_tir" name="exchange per volume plasma and tissue tir [1/min]" value="100" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Passive exchange per litre of organ, given instead of the share of the whole-body exchange; the organ has <code>kps_tir * Vli</code>.</p>
+            <p>The exchange of tirzepatide with the cell of the liver, fast: the process of the organ sits there, and the slow exchange of the other organs would limit it instead of the rate of the process itself. The hand-written model wrote the process out of the plasma, with no cell in between.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__kps_tir">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__PS_tir" sboTerm="SBO:0000002" id="PS_tir" name="exchange plasma and tissue tir [l/min]" units="l_per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
+            <p>
+              <code>PS_tir = kps_tir * Vli * f_functional</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__PS_tir">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__f_water_int" sboTerm="SBO:0000002" id="f_water_int" name="water fraction interstitial fluid" value="0.93049" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>water fraction of the interstitial fluid; httk 2.7.4 sets it to the water fraction of plasma (R/predict_partitioning_schmitt.R: FWint = FWpl), 1 - 0.06951; read in httk (MIT), Schmitt 2008 itself not read</p>
+            <p>Source:</p>
+            <ul>
+              <li>Pearce RG, Setzer RW, Strope CL, Wambaugh JF, Sipes NS. httk: R package for high-throughput toxicokinetics. J Stat Softw 79(4):1-26, 2017. R package httk version 2.7.4 (CRAN, 2025-12-08), MIT license, copyright 2025 John Wambaugh; the data set mecdt of HTTK-Pop (Ring 2017) holds the preprocessed NHANES 2013-2018 respondents. doi:10.18637/jss.v079.i04</li>
+            </ul>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__f_water_int">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00006"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="1"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__f_water_pls" sboTerm="SBO:0000002" id="f_water_pls" name="water fraction plasma" value="0.93049" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>water fraction of plasma; httk 2.7.4 R/predict_partitioning_schmitt.R: FWpl = 1 - Fprotein.plasma, with the plasma protein volume fraction 0.06951 of the human column of physiology.data (&apos;Plasma Protein Volume Fraction&apos;); read in httk (MIT), Schmitt 2008 itself not read</p>
+            <p>Source:</p>
+            <ul>
+              <li>Pearce RG, Setzer RW, Strope CL, Wambaugh JF, Sipes NS. httk: R package for high-throughput toxicokinetics. J Stat Softw 79(4):1-26, 2017. R package httk version 2.7.4 (CRAN, 2025-12-08), MIT license, copyright 2025 John Wambaugh; the data set mecdt of HTTK-Pop (Ring 2017) holds the preprocessed NHANES 2013-2018 respondents. doi:10.18637/jss.v079.i04</li>
+            </ul>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__f_water_pls">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00006"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="1"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__r_protein_int_pls" sboTerm="SBO:0000002" id="r_protein_int_pls" name="protein of the interstitial fluid relative to plasma" value="0.37" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>protein of the interstitial fluid relative to plasma; httk 2.7.4 R/predict_partitioning_schmitt.R: FPint = 0.37 * Fprotein.plasma, the ratio FPint/Fprotein.plasma of Kint, Schmitt 2008 equation 4 as httk implements it; read in httk (MIT), Schmitt 2008 itself not read</p>
+            <p>Source:</p>
+            <ul>
+              <li>Pearce RG, Setzer RW, Strope CL, Wambaugh JF, Sipes NS. httk: R package for high-throughput toxicokinetics. J Stat Softw 79(4):1-26, 2017. R package httk version 2.7.4 (CRAN, 2025-12-08), MIT license, copyright 2025 John Wambaugh; the data set mecdt of HTTK-Pop (Ring 2017) holds the preprocessed NHANES 2013-2018 respondents. doi:10.18637/jss.v079.i04</li>
+            </ul>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__r_protein_int_pls">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00006"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__K_int_pls_tm" sboTerm="SBO:0000002" id="K_int_pls_tm" name="interstitial to plasma coefficient tm" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Interstitial to plasma coefficient (Schmitt 2008): the water of the interstitium and the plasma proteins of the interstitial fluid.</p>
+            <p>
+              <code>K_int_pls_tm = (f_water_int + r_protein_int_pls * (1 dimensionless / fu_tm - f_water_pls)) * fu_tm</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__K_int_pls_tm">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00165"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__K_cell_pls_tm" sboTerm="SBO:0000002" id="K_cell_pls_tm" name="intracellular to plasma coefficient tm" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Intracellular to plasma coefficient such that interstitium and cells together have the whole-tissue Kp, <code>(f_int*K_int_pls + f_cell*K_cell_pls)/(f_int + f_cell) = Kp</code>. The Kp must exceed the interstitial share <code>f_int*K_int_pls/(f_int + f_cell)</code> (the lower bound of a fitted Kp); below it the coefficient is floored at 1e-06.</p>
+            <p>
+              <code>K_cell_pls_tm = piecewise((Kp_tm * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_tm) / (1 dimensionless - f_vas_li - f_int_li), (Kp_tm * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_tm) / (1 dimensionless - f_vas_li - f_int_li) &gt; 1e-06 dimensionless, 1e-06 dimensionless)</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__K_cell_pls_tm">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00165"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__k_vas" sboTerm="SBO:0000002" id="k_vas" name="exchange plasma and interstitium per organ volume [1/min]" value="1000" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>exchange between plasma and interstitium per organ volume, PS_vas = k_vas * V; chosen so that the equilibration of the interstitium (time constant f_int * K_int_pls / (k_vas * fu), below 0.05 min in every organ for fu &gt;= 0.005) is fast against the passage of the blood through an organ (f_vas * V / Q, about 0.1 to 1 min), i.e. the endothelium does not limit the exchange of small molecules</p>
+            <p>Source:</p>
+            <ul>
+              <li>Choice of a library of pkpdsim (PBPK or machine perfusion), not a value of the literature; the notes of the value give the reasoning.</li>
+            </ul>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__k_vas">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00006"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__PS_vas" sboTerm="SBO:0000002" id="PS_vas" name="exchange plasma and interstitium [l/min]" units="l_per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Exchange between plasma and interstitium across the endothelium.</p>
+            <p>
+              <code>PS_vas = k_vas * Vli</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__PS_vas">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__kps_tm" sboTerm="SBO:0000002" id="kps_tm" name="exchange per volume plasma and tissue tm [1/min]" value="100" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Passive exchange per litre of organ, given instead of the share of the whole-body exchange; the organ has <code>kps_tm * Vli</code>.</p>
+            <p>The exchange of the metabolites with the cell of the liver, fast: the process of the organ sits there, and the slow exchange of the other organs would limit it instead of the rate of the process itself. The hand-written model wrote the process out of the plasma, with no cell in between.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__kps_tm">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__PS_tm" sboTerm="SBO:0000002" id="PS_tm" name="exchange plasma and tissue tm [l/min]" units="l_per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
+            <p>
+              <code>PS_tm = kps_tm * Vli * f_functional</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__PS_tm">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_TIR2TM_k" sboTerm="SBO:0000009" id="TIR2TM_k" name="clearance per volume TIR2TM [1/min]" value="0.0261280156804931" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Clearance per litre of organ on the unbound concentration; the organ has <code>TIR2TM_k * Vli</code>.</p>
+            <p>The cleavage of tirzepatide: proteolysis of the peptide backbone and beta-oxidation of the C20 fatty diacid, its only clearance, since tirzepatide is not excreted intact. The library carries a process in an organ and not in the blood, so it sits in the liver; the hand-written model wrote it out of the venous plasma, and the proteolysis of a peptide happens in every tissue (<code>TODO.md</code>). The rate was converted from <code>TIR2TM_k</code> and is fitted from there, as the hand-written model fitted it.</p>
+            <p>Fitted value.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_TIR2TM_k">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isVersionOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00235"/>
+                </rdf:Bag>
+              </bqbiol:isVersionOf>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261220_143134__6f210">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__TIR2TM_k</code> is the result of the fit <code>PK_20261220_143134__6f210</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261220_143134__6f210</code> |
+| record | <code>PK_20261220_143134__6f210/</code> |
+| cost | -2476.28 |
+| data points | 252 |
+| value | 0.026128 1/min |
+| bounds | [0.006, 0.2] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.0253515, 0.0268177] |
+| Fisher confidence interval | [0.0252477, 0.027039] |
+| distribution of the draws | <code>lognormal(-3.6447471426128617, 0.014342884744545209, 0.006, 0.2)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="0.0253515010012222" distrib:valueUpper="0.0268176704245701"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.000456890166560229" distrib:units="per_min" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 3.64474714261286 </cn>
+                  </apply>
+                  <cn> 0.0143428847445452 </cn>
+                  <cn> 0.006 </cn>
+                  <cn> 0.2 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_TMBEX_k" sboTerm="SBO:0000009" id="TMBEX_k" name="clearance per volume TMBEX [1/min]" value="0.0218928818923051" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Clearance per litre of organ on the unbound concentration; the organ has <code>TMBEX_k * Vli</code>.</p>
+            <p>The biliary excretion of the metabolites, which reach the feces through the intestine.</p>
+            <p>Fitted value.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_TMBEX_k">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isVersionOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00229"/>
+                </rdf:Bag>
+              </bqbiol:isVersionOf>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261220_143134__6f210">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__TMBEX_k</code> is the result of the fit <code>PK_20261220_143134__6f210</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261220_143134__6f210</code> |
+| record | <code>PK_20261220_143134__6f210/</code> |
+| cost | -2476.28 |
+| data points | 252 |
+| value | 0.0218929 1/min |
+| bounds | [0.0001, 1] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.0195735, 0.0250213] |
+| Fisher confidence interval | [0.0191082, 0.0250834] |
+| distribution of the draws | <code>lognormal(-3.821593722741274, 0.06264158435817532, 0.0001, 1.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="0.0195735404323624" distrib:valueUpper="0.0250213428536548"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.0015196122705896" distrib:units="per_min" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 3.82159372274127 </cn>
+                  </apply>
+                  <cn> 0.0626415843581753 </cn>
+                  <cn> 0.0001 </cn>
+                  <cn> 1 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
     </listOfParameters>
+    <listOfInitialAssignments>
+      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue tir [l/min]" symbol="PS_tir">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> kps_tir </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </initialAssignment>
+      <initialAssignment sboTerm="SBO:0000064" name="interstitial to plasma coefficient tm" symbol="K_int_pls_tm">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <times/>
+            <apply>
+              <plus/>
+              <ci> f_water_int </ci>
+              <apply>
+                <times/>
+                <ci> r_protein_int_pls </ci>
+                <apply>
+                  <minus/>
+                  <apply>
+                    <divide/>
+                    <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+                    <ci> fu_tm </ci>
+                  </apply>
+                  <ci> f_water_pls </ci>
+                </apply>
+              </apply>
+            </apply>
+            <ci> fu_tm </ci>
+          </apply>
+        </math>
+      </initialAssignment>
+      <initialAssignment sboTerm="SBO:0000064" name="intracellular to plasma coefficient tm" symbol="K_cell_pls_tm">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <piecewise>
+            <piece>
+              <apply>
+                <divide/>
+                <apply>
+                  <minus/>
+                  <apply>
+                    <times/>
+                    <ci> Kp_tm </ci>
+                    <apply>
+                      <plus/>
+                      <ci> f_int_li </ci>
+                      <apply>
+                        <minus/>
+                        <apply>
+                          <minus/>
+                          <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+                          <ci> f_vas_li </ci>
+                        </apply>
+                        <ci> f_int_li </ci>
+                      </apply>
+                    </apply>
+                  </apply>
+                  <apply>
+                    <times/>
+                    <ci> f_int_li </ci>
+                    <ci> K_int_pls_tm </ci>
+                  </apply>
+                </apply>
+                <apply>
+                  <minus/>
+                  <apply>
+                    <minus/>
+                    <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+                    <ci> f_vas_li </ci>
+                  </apply>
+                  <ci> f_int_li </ci>
+                </apply>
+              </apply>
+              <apply>
+                <gt/>
+                <apply>
+                  <divide/>
+                  <apply>
+                    <minus/>
+                    <apply>
+                      <times/>
+                      <ci> Kp_tm </ci>
+                      <apply>
+                        <plus/>
+                        <ci> f_int_li </ci>
+                        <apply>
+                          <minus/>
+                          <apply>
+                            <minus/>
+                            <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+                            <ci> f_vas_li </ci>
+                          </apply>
+                          <ci> f_int_li </ci>
+                        </apply>
+                      </apply>
+                    </apply>
+                    <apply>
+                      <times/>
+                      <ci> f_int_li </ci>
+                      <ci> K_int_pls_tm </ci>
+                    </apply>
+                  </apply>
+                  <apply>
+                    <minus/>
+                    <apply>
+                      <minus/>
+                      <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+                      <ci> f_vas_li </ci>
+                    </apply>
+                    <ci> f_int_li </ci>
+                  </apply>
+                </apply>
+                <cn sbml:units="dimensionless" type="e-notation"> 1 <sep/> -6 </cn>
+              </apply>
+            </piece>
+            <otherwise>
+              <cn sbml:units="dimensionless" type="e-notation"> 1 <sep/> -6 </cn>
+            </otherwise>
+          </piecewise>
+        </math>
+      </initialAssignment>
+      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and interstitium [l/min]" symbol="PS_vas">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> k_vas </ci>
+            <ci> Vli </ci>
+          </apply>
+        </math>
+      </initialAssignment>
+      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue tm [l/min]" symbol="PS_tm">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> kps_tm </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </initialAssignment>
+      <initialAssignment symbol="Vpl_tir">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <divide/>
+            <apply>
+              <times/>
+              <ci> Vpl </ci>
+              <ci> BP_tir </ci>
+            </apply>
+            <apply>
+              <minus/>
+              <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+              <ci> HCT </ci>
+            </apply>
+          </apply>
+        </math>
+      </initialAssignment>
+      <initialAssignment symbol="Vpl_tm">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <divide/>
+            <apply>
+              <times/>
+              <ci> Vpl </ci>
+              <ci> BP_tm </ci>
+            </apply>
+            <apply>
+              <minus/>
+              <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+              <ci> HCT </ci>
+            </apply>
+          </apply>
+        </math>
+      </initialAssignment>
+      <initialAssignment symbol="Vli">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <divide/>
+            <ci> Vic </ci>
+            <apply>
+              <times/>
+              <apply>
+                <minus/>
+                <apply>
+                  <minus/>
+                  <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+                  <ci> f_vas_li </ci>
+                </apply>
+                <ci> f_int_li </ci>
+              </apply>
+              <ci> f_functional </ci>
+            </apply>
+          </apply>
+        </math>
+      </initialAssignment>
+    </listOfInitialAssignments>
+    <listOfRules>
+      <assignmentRule name="tissue liver" variable="Vti">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <plus/>
+            <ci> Vis </ci>
+            <ci> Vic </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+    </listOfRules>
     <listOfReactions>
-      <reaction sboTerm="SBO:0000655" id="TMBEX" name="biliary excretion of the tirzepatide metabolites (TMBEX)" reversible="false" compartment="Vapical">
+      <reaction metaid="meta_standard_li__J_ti_tir" sboTerm="SBO:0000655" id="J_ti_tir" name="exchange tir plasma and tissue" reversible="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__J_ti_tir">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00146"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:occursIn>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:occursIn>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
         <listOfReactants>
-          <speciesReference species="tm_ext" stoichiometry="1" constant="true"/>
+          <speciesReference species="Cpl_tir" stoichiometry="1" constant="true"/>
         </listOfReactants>
         <listOfProducts>
-          <speciesReference species="tm_bi" stoichiometry="1" constant="true"/>
+          <speciesReference species="Cti_tir" stoichiometry="1" constant="true"/>
         </listOfProducts>
         <kineticLaw>
           <math xmlns="http://www.w3.org/1998/Math/MathML">
             <apply>
               <times/>
-              <ci> TMBEX_k </ci>
-              <ci> Vli </ci>
-              <ci> tm_ext </ci>
+              <ci> PS_tir </ci>
+              <ci> fu_tir </ci>
+              <apply>
+                <minus/>
+                <ci> Cpl_tir </ci>
+                <apply>
+                  <divide/>
+                  <ci> Cti_tir </ci>
+                  <ci> Kp_tir </ci>
+                </apply>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction metaid="meta_standard_li__J_is_tm" sboTerm="SBO:0000655" id="J_is_tm" name="exchange tm plasma and interstitium" reversible="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__J_is_tm">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00146"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:occursIn>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:occursIn>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="Cpl_tm" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="Cis_tm" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> PS_vas </ci>
+              <ci> fu_tm </ci>
+              <apply>
+                <minus/>
+                <ci> Cpl_tm </ci>
+                <apply>
+                  <divide/>
+                  <ci> Cis_tm </ci>
+                  <ci> K_int_pls_tm </ci>
+                </apply>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction metaid="meta_standard_li__J_ic_tm" sboTerm="SBO:0000655" id="J_ic_tm" name="passive exchange tm interstitium and cells" reversible="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__J_ic_tm">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00146"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:occursIn>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:occursIn>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="Cis_tm" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="Cic_tm" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> PS_tm </ci>
+              <apply>
+                <minus/>
+                <apply>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_tm </ci>
+                    <ci> K_int_pls_tm </ci>
+                  </apply>
+                  <ci> Cis_tm </ci>
+                </apply>
+                <apply>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_tm </ci>
+                    <ci> K_cell_pls_tm </ci>
+                  </apply>
+                  <ci> Cic_tm </ci>
+                </apply>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction metaid="meta_standard_li__TIR2TM" sboTerm="SBO:0000176" id="TIR2TM" name="tir -&gt; tm" reversible="false" compartment="Vti">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Metabolism in the tissue part on the unbound concentration <code>fu_tir / Kp_tir * Cti_tir</code>.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__TIR2TM">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00323"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0008152"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:occursIn>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:occursIn>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="Cti_tir" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="Cic_tm" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <apply>
+                <divide/>
+                <apply>
+                  <times/>
+                  <ci> f_functional </ci>
+                  <ci> TIR2TM_k </ci>
+                  <ci> Vli </ci>
+                  <ci> fu_tir </ci>
+                </apply>
+                <ci> Kp_tir </ci>
+              </apply>
+              <ci> Cti_tir </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction metaid="meta_standard_li__TMBEX" sboTerm="SBO:0000655" id="TMBEX" name="efflux tm apical" reversible="false" compartment="Vic">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Apical efflux between the cell and the bile on the unbound concentration <code>fu_tm / K_cell_pls_tm * Cic_tm</code>.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__TMBEX">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00238"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0055085"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:occursIn>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:occursIn>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="Cic_tm" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="Cbile_tm" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <apply>
+                <divide/>
+                <apply>
+                  <times/>
+                  <ci> f_functional </ci>
+                  <ci> TMBEX_k </ci>
+                  <ci> Vli </ci>
+                  <ci> fu_tm </ci>
+                </apply>
+                <ci> K_cell_pls_tm </ci>
+              </apply>
+              <ci> Cic_tm </ci>
             </apply>
           </math>
         </kineticLaw>
       </reaction>
     </listOfReactions>
-    <comp:listOfPorts>
-      <comp:port metaid="Vext_port" sboTerm="SBO:0000599" id="Vext_port" name="Port of Vext" comp:idRef="Vext"/>
-      <comp:port metaid="Vli_port" sboTerm="SBO:0000599" id="Vli_port" name="Port of Vli" comp:idRef="Vli"/>
-      <comp:port metaid="Vbi_port" sboTerm="SBO:0000599" id="Vbi_port" name="Port of Vbi" comp:idRef="Vbi"/>
-      <comp:port metaid="tm_ext_port" sboTerm="SBO:0000599" id="tm_ext_port" name="Port of tm_ext" comp:idRef="tm_ext"/>
-    </comp:listOfPorts>
   </model>
 </sbml>

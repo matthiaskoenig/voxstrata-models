@@ -25,8 +25,10 @@ can be consolidated into one model later, the conventions are in
 `tests/compose` composes the models; `tests/models/test_tpm_sbml_quality.py` holds the SBML to
 the best practices, and the tracked SBML of a tpm model is what its factory
 creates (`test_the_tracked_output_is_what_the_factory_writes` of
-`tests/models/test_factory.py`, which checks every package). `pkdb/` holds the liver submodels of the PBPK models of pkdb_models as metabolism
-models of the composition library, imported and kept in line by
+`tests/models/test_factory.py`, which checks every package). `pkdb/` holds the livers of the PBPK models of pkdb_models as metabolism
+models of the composition library (the liver of the PBPK library of pkpdsim out of
+the flat body model, `pkdb/body.py`, or the liver submodel of a hand-written model),
+imported and kept in line by
 `python -m voxstrata_models.pkdb sync` (`docs/reference/pkdb-import.md`): its SBML and
 manifest are written by the importer and not edited by hand. The whole-body and zonated models
 are in `src/voxstrata_models/deprecated/`, not built and not tested: the whole-body

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:comp="http://www.sbml.org/sbml/level3/version1/comp/version1" xmlns:distrib="http://www.sbml.org/sbml/level3/version1/distrib/version1" level="3" version="2" comp:required="true" distrib:required="true">
+<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:distrib="http://www.sbml.org/sbml/level3/version1/distrib/version1" level="3" version="2" distrib:required="true">
   <notes>
     <body xmlns="http://www.w3.org/1999/xhtml">
       <p>Created with <a href="https://github.com/matthiaskoenig/sbmlutils">https://github.com/matthiaskoenig/sbmlutils</a>.
@@ -7,87 +7,66 @@
         <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.5525390.svg" alt="DOI"/></a></p>
       </body>
     </notes>
-  <model metaid="meta_chlorzoxazone_liver" id="chlorzoxazone_liver" name="Model for chlorzoxazone elimination in the liver" substanceUnits="mmole" timeUnits="min" volumeUnits="litre" areaUnits="m2" lengthUnits="metre" extentUnits="mmole">
+  <model metaid="meta_chlorzoxazone_body" id="chlorzoxazone_liver" name="Liver of Chlorzoxazone PBPK model" substanceUnits="mmole" timeUnits="min" volumeUnits="litre" areaUnits="m2" lengthUnits="metre" extentUnits="mmole">
     <notes>
       <body xmlns="http://www.w3.org/1999/xhtml">
-        <h1>Model for chlorzoxazone elimination in the liver</h1>
-        <p>Model for the hepatic metabolism of chlorzoxazone via CYP2E1 and a second,
-CYP2E1 independent pathway, the glucuronidation of 6-hydroxychlorzoxazone,
-the elimination of ethanol and the turnover of CYP2E1 encoded in
-<a href="http://sbml.org">SBML</a> format.</p>
-        <p>The content of this model has been carefully created in a manual research effort.</p>
-        <h2>Terms of use</h2>
-        <p>Copyright © 2026 <a href="https://livermetabolism.com" title="Matthias König" target="_blank">Matthias König</a>.</p>
-        <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">
-          <img alt="Creative Commons License" style="border-width:0" src="https://mirrors.creativecommons.org/presskit/buttons/88x31/png/by-sa.png"/>
-        </a>
-        <br/>This work is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+        <p>The chlorzoxazone model as a definition of the PBPK library of pkpdsim.</p>
+        <p>Chlorzoxazone is the probe drug of CYP2E1: the enzyme 6-hydroxylates it, and
+the glucuronide of the metabolite is excreted in the urine, so the ratio of
+6-hydroxychlorzoxazone to chlorzoxazone measures the activity of CYP2E1.
+Ethanol stabilizes the enzyme against its degradation, so drinking induces it
+and abstinence lets it fall back; that induction is the component of
+<code>models/component.py</code>, which writes the body parameter
+<code>f_cyp2e1_induction</code>.</p>
+        <p>The port from the hand-written model (<code>models/model_body.py</code>,
+<code>model_liver.py</code>, <code>model_kidney.py</code>, <code>model_intestine.py</code>):</p>
+        <ul>
+          <li>A rate of the library reads the <strong>unbound</strong> concentration of its part,
+where the hand-written model read the total one, so the Michaelis constant
+of the 6-hydroxylation moves with the unbound fraction of chlorzoxazone
+(0.04) and the first order rates with it and with the volume of the liver;
+the intrinsic clearances are unchanged.</li>
+          <li>The partition of the hand-written model was over the blood, the one of the
+library over the plasma, so it moves with the blood-plasma ratio.</li>
+          <li>The intestine is the segmented intestine of the library, where the
+hand-written model had one lumen with one absorption rate per substance.</li>
+          <li>The renal clearance of the glucuronide, far above the filtration, is a
+tubular secretion.</li>
+          <li>The exchange of the metabolites between the hepatocyte and the plasma,
+which the hand-written model wrote as a reaction of its own, is the
+permeability <code>ps</code> of the liver.</li>
+          <li>CYP2E1, a species of the liver submodel with a production and a
+degradation, is the component <code>models/component.py</code>, whose output the
+maximal rate of the 6-hydroxylation reads.</li>
+        </ul>
+        <p>
+          <code>models/conversion.py</code> holds the values of the adopted fits of the
+hand-written model converted into the quantities of the library and the
+values which the port fixes instead of fitting.</p>
+          <p>The content of this model has been carefully created in a manual research effort.</p>
+          <h2>Terms of use</h2>
+          <p>Copyright © 2026 <a href="https://livermetabolism.com" title="Matthias König" target="_blank">Matthias König</a>.</p>
+          <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">
+            <img alt="Creative Commons License" style="border-width:0" src="https://mirrors.creativecommons.org/presskit/buttons/88x31/png/by-sa.png"/>
+          </a>
+          <br/>This work is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
 <p>Redistribution and use of any part of this model, with or without modification, are permitted provided
 that the following conditions are met:</p>
-        <ul>
-          <li>Redistributions of this SBML file must retain the above copyright notice, this list of conditions and the following disclaimer.</li>
-          <li>Redistributions in a different form must reproduce the above copyright notice, this list of conditions
+          <ul>
+            <li>Redistributions of this SBML file must retain the above copyright notice, this list of conditions and the following disclaimer.</li>
+            <li>Redistributions in a different form must reproduce the above copyright notice, this list of conditions
 and the following disclaimer in the documentation and/or other materials provided
 with the distribution.</li>
-        </ul>
-        <p>This model is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+          </ul>
+          <p>This model is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></body>
-      </notes>
-    <annotation>
-      <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-        <rdf:Description rdf:about="#meta_chlorzoxazone_liver">
-          <dcterms:creator>
-            <rdf:Bag>
-              <rdf:li rdf:parseType="Resource">
-                <vCard4:hasName rdf:parseType="Resource">
-                  <vCard4:family-name>Küttner</vCard4:family-name>
-                  <vCard4:given-name>Jonas</vCard4:given-name>
-                </vCard4:hasName>
-                <vCard4:hasEmail>jonas.kuettner98@gmail.com</vCard4:hasEmail>
-                <vCard4:organization-name>Humboldt-University Berlin, Institute for Theoretical Biology</vCard4:organization-name>
-              </rdf:li>
-              <rdf:li rdf:parseType="Resource">
-                <vCard4:hasName rdf:parseType="Resource">
-                  <vCard4:family-name>König</vCard4:family-name>
-                  <vCard4:given-name>Matthias</vCard4:given-name>
-                </vCard4:hasName>
-                <vCard4:hasEmail>matthias.koenig@uni-luebeck.de</vCard4:hasEmail>
-                <vCard4:organization-name>University of Lübeck, Lübeck, Germany; University Hospital Schleswig-Holstein, Campus Lübeck, First Department of Medicine, Lübeck, Germany; Humboldt-Universität zu Berlin, Faculty of Life Sciences, Department of Biology, Institute of Theoretical Biology, Berlin, Germany</vCard4:organization-name>
-              </rdf:li>
-            </rdf:Bag>
-          </dcterms:creator>
-          <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T23:40:31Z</dcterms:W3CDTF>
-          </dcterms:created>
-          <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T23:40:31Z</dcterms:W3CDTF>
-          </dcterms:modified>
-        </rdf:Description>
-      </rdf:RDF>
-    </annotation>
+        </notes>
+    <annotation><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#"><rdf:Description rdf:about="#meta_chlorzoxazone_body"><dcterms:creator><rdf:Bag><rdf:li rdf:parseType="Resource"><vCard4:hasName rdf:parseType="Resource"><vCard4:family-name>Küttner</vCard4:family-name><vCard4:given-name>Jonas</vCard4:given-name></vCard4:hasName><vCard4:hasEmail>jonas.kuettner98@gmail.com</vCard4:hasEmail><vCard4:organization-name>Humboldt-University Berlin, Institute for Theoretical Biology</vCard4:organization-name></rdf:li><rdf:li rdf:parseType="Resource"><vCard4:hasName rdf:parseType="Resource"><vCard4:family-name>König</vCard4:family-name><vCard4:given-name>Matthias</vCard4:given-name></vCard4:hasName><vCard4:hasEmail>matthias.koenig@uni-luebeck.de</vCard4:hasEmail><vCard4:organization-name>University of Lübeck, Lübeck, Germany; University Hospital Schleswig-Holstein, Campus Lübeck, First Department of Medicine, Lübeck, Germany; Humboldt-Universität zu Berlin, Faculty of Life Sciences, Department of Biology, Institute of Theoretical Biology, Berlin, Germany</vCard4:organization-name></rdf:li></rdf:Bag></dcterms:creator><dcterms:created rdf:parseType="Resource"><dcterms:W3CDTF>2026-12-21T12:45:33Z</dcterms:W3CDTF></dcterms:created><dcterms:modified rdf:parseType="Resource"><dcterms:W3CDTF>2026-12-21T12:45:33Z</dcterms:W3CDTF></dcterms:modified><bqbiol:hasTaxon><rdf:Bag><rdf:li rdf:resource="https://identifiers.org/taxonomy:9606"/></rdf:Bag></bqbiol:hasTaxon><bqbiol:hasProperty><rdf:Bag><rdf:li rdf:resource="https://identifiers.org/mamo:MAMO_0000046"/><rdf:li rdf:resource="https://identifiers.org/ncit:C15299"/></rdf:Bag></bqbiol:hasProperty></rdf:Description></rdf:RDF></annotation>
     <listOfUnitDefinitions>
-      <unitDefinition id="g_per_mole" name="g/mole">
-        <listOfUnits>
-          <unit kind="gram" exponent="1" scale="0" multiplier="1"/>
-          <unit kind="mole" exponent="-1" scale="0" multiplier="1"/>
-        </listOfUnits>
-      </unitDefinition>
-      <unitDefinition id="kg" name="kg">
-        <listOfUnits>
-          <unit kind="gram" exponent="1" scale="0" multiplier="1000"/>
-        </listOfUnits>
-      </unitDefinition>
       <unitDefinition id="l_per_min" name="l/min">
         <listOfUnits>
           <unit kind="litre" exponent="1" scale="0" multiplier="1"/>
           <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
-        </listOfUnits>
-      </unitDefinition>
-      <unitDefinition id="l_per_min_mmole" name="l/min/mmole">
-        <listOfUnits>
-          <unit kind="litre" exponent="1" scale="0" multiplier="1"/>
-          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
-          <unit kind="mole" exponent="-1" scale="0" multiplier="0.001"/>
         </listOfUnits>
       </unitDefinition>
       <unitDefinition id="m2" name="meter^2">
@@ -101,11 +80,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <unit kind="litre" exponent="-1" scale="0" multiplier="1"/>
         </listOfUnits>
       </unitDefinition>
-      <unitDefinition id="mg" name="mg">
-        <listOfUnits>
-          <unit kind="gram" exponent="1" scale="0" multiplier="0.001"/>
-        </listOfUnits>
-      </unitDefinition>
       <unitDefinition id="min" name="min">
         <listOfUnits>
           <unit kind="second" exponent="1" scale="0" multiplier="60"/>
@@ -116,33 +90,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
         </listOfUnits>
       </unitDefinition>
-      <unitDefinition id="mmole_l_per_min" name="mmole*l/min">
-        <listOfUnits>
-          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
-          <unit kind="litre" exponent="1" scale="0" multiplier="1"/>
-          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
-        </listOfUnits>
-      </unitDefinition>
-      <unitDefinition id="mmole_per_l" name="mmole/liter">
-        <listOfUnits>
-          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
-          <unit kind="litre" exponent="-1" scale="0" multiplier="1"/>
-        </listOfUnits>
-      </unitDefinition>
-      <unitDefinition id="mmole_per_min" name="mmole/min">
-        <listOfUnits>
-          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
-          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
-        </listOfUnits>
-      </unitDefinition>
-      <unitDefinition id="mmole_per_min_kg" name="mmole/min/kg">
-        <listOfUnits>
-          <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
-          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
-          <unit kind="gram" exponent="-1" scale="0" multiplier="1000"/>
-        </listOfUnits>
-      </unitDefinition>
-      <unitDefinition id="mmole_per_min_l" name="mmole/min/liter">
+      <unitDefinition id="mmole_per_min_l" name="mmole/min/l">
         <listOfUnits>
           <unit kind="mole" exponent="1" scale="0" multiplier="0.001"/>
           <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
@@ -154,683 +102,2302 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
         </listOfUnits>
       </unitDefinition>
-      <unitDefinition id="per_min_l" name="1/min/liter">
-        <listOfUnits>
-          <unit kind="second" exponent="-1" scale="0" multiplier="60"/>
-          <unit kind="litre" exponent="-1" scale="0" multiplier="1"/>
-        </listOfUnits>
-      </unitDefinition>
-      <unitDefinition id="per_mmole" name="1/mmole">
-        <listOfUnits>
-          <unit kind="mole" exponent="-1" scale="0" multiplier="0.001"/>
-        </listOfUnits>
-      </unitDefinition>
     </listOfUnitDefinitions>
     <listOfCompartments>
-      <compartment metaid="meta_Vext" sboTerm="SBO:0000290" id="Vext" name="plasma" size="4" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vpl" sboTerm="SBO:0000290" id="Vpl" name="plasma liver" units="litre" constant="true" size="0.3021">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>
+              <code>Vpl = Vli * f_vas_li * (1 dimensionless - HCT)</code>
+            </p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vext">
+            <rdf:Description rdf:about="#meta_standard_li__Vpl">
               <bqbiol:is>
                 <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00488"/>
                   <rdf:li rdf:resource="https://identifiers.org/ncit:C13356"/>
                   <rdf:li rdf:resource="https://identifiers.org/BTO:0000131"/>
                   <rdf:li rdf:resource="https://identifiers.org/UBERON:0001969"/>
                 </rdf:Bag>
               </bqbiol:is>
+              <bqbiol:isPartOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00558"/>
+                </rdf:Bag>
+              </bqbiol:isPartOf>
             </rdf:Description>
           </rdf:RDF>
         </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_Vli" sboTerm="SBO:0000290" id="Vli" name="liver" size="1.5" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vti" sboTerm="SBO:0000290" id="Vti" name="tissue liver" units="litre" constant="true" size="1.8">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
+            <p>
+              <code>Vti = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
+            </p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vli">
+            <rdf:Description rdf:about="#meta_standard_li__Vti">
               <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0000479"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPartOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00558"/>
+                </rdf:Bag>
+              </bqbiol:isPartOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </compartment>
+      <compartment metaid="meta_standard_li__Vpl_czx" sboTerm="SBO:0000410" id="Vpl_czx" name="plasma-equivalent capacity V*f_vas*BP of czx, liver" units="litre" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
+            <p>
+              <code>Vpl_czx = Vli * f_vas_li * BP_czx</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Vpl_czx">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isVersionOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00464"/>
+                </rdf:Bag>
+              </bqbiol:isVersionOf>
+              <bqbiol:isPartOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00558"/>
+                </rdf:Bag>
+              </bqbiol:isPartOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </compartment>
+      <compartment metaid="meta_standard_li__Vpl_czx6oh" sboTerm="SBO:0000410" id="Vpl_czx6oh" name="plasma-equivalent capacity V*f_vas*BP of czx6oh, liver" units="litre" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
+            <p>
+              <code>Vpl_czx6oh = Vli * f_vas_li * BP_czx6oh</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Vpl_czx6oh">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isVersionOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00464"/>
+                </rdf:Bag>
+              </bqbiol:isVersionOf>
+              <bqbiol:isPartOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00558"/>
+                </rdf:Bag>
+              </bqbiol:isPartOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </compartment>
+      <compartment metaid="meta_standard_li__Vpl_czxoglu" sboTerm="SBO:0000410" id="Vpl_czxoglu" name="plasma-equivalent capacity V*f_vas*BP of czxoglu, liver" units="litre" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
+            <p>
+              <code>Vpl_czxoglu = Vli * f_vas_li * BP_czxoglu</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Vpl_czxoglu">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isVersionOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00464"/>
+                </rdf:Bag>
+              </bqbiol:isVersionOf>
+              <bqbiol:isPartOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00558"/>
+                </rdf:Bag>
+              </bqbiol:isPartOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </compartment>
+      <compartment metaid="meta_standard_li__Vpl_eth" sboTerm="SBO:0000410" id="Vpl_eth" name="plasma-equivalent capacity V*f_vas*BP of eth, liver" units="litre" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
+            <p>
+              <code>Vpl_eth = Vli * f_vas_li * BP_eth</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Vpl_eth">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isVersionOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00464"/>
+                </rdf:Bag>
+              </bqbiol:isVersionOf>
+              <bqbiol:isPartOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00558"/>
+                </rdf:Bag>
+              </bqbiol:isPartOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </compartment>
+    </listOfCompartments>
+    <listOfSpecies>
+      <species metaid="meta_standard_li__Cpl_czx" sboTerm="SBO:0000247" id="Cpl_czx" name="chlorzoxazone (plasma, liver)" compartment="Vpl_czx" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Cpl_czx">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00549"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </species>
+      <species metaid="meta_standard_li__Cti_czx" sboTerm="SBO:0000247" id="Cti_czx" name="chlorzoxazone (tissue, liver)" compartment="Vti" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Cti_czx">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00539"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </species>
+      <species metaid="meta_standard_li__Cpl_czx6oh" sboTerm="SBO:0000247" id="Cpl_czx6oh" name="6-hydroxychlorzoxazone (plasma, liver)" compartment="Vpl_czx6oh" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Cpl_czx6oh">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00549"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </species>
+      <species metaid="meta_standard_li__Cti_czx6oh" sboTerm="SBO:0000247" id="Cti_czx6oh" name="6-hydroxychlorzoxazone (tissue, liver)" compartment="Vti" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Cti_czx6oh">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00539"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </species>
+      <species metaid="meta_standard_li__Cpl_czxoglu" sboTerm="SBO:0000247" id="Cpl_czxoglu" name="6-hydroxychlorzoxazone-O-glucuronide (plasma, liver)" compartment="Vpl_czxoglu" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Cpl_czxoglu">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00549"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </species>
+      <species metaid="meta_standard_li__Cti_czxoglu" sboTerm="SBO:0000247" id="Cti_czxoglu" name="6-hydroxychlorzoxazone-O-glucuronide (tissue, liver)" compartment="Vti" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Cti_czxoglu">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00539"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </species>
+      <species metaid="meta_standard_li__Cpl_eth" sboTerm="SBO:0000247" id="Cpl_eth" name="ethanol (plasma, liver)" compartment="Vpl_eth" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Cpl_eth">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00549"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </species>
+      <species metaid="meta_standard_li__Cti_eth" sboTerm="SBO:0000247" id="Cti_eth" name="ethanol (tissue, liver)" compartment="Vti" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Cti_eth">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00539"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </species>
+    </listOfSpecies>
+    <listOfParameters>
+      <parameter metaid="meta_f_functional" sboTerm="SBO:0000002" id="f_functional" name="functional liver fraction" value="1" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The functional fraction in [0, 1] of the liver tissue, which scales the tissue volume of the liver and the capacity of its processes; 1.0 healthy, the hepatic impairment sets it. An initial value, as the covariates. Model default without a source.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_f_functional">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00006"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
                   <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
                   <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
                   <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
                 </rdf:Bag>
-              </bqbiol:is>
+              </bqbiol:isPropertyOf>
             </rdf:Description>
           </rdf:RDF>
         </annotation>
-      </compartment>
-      <compartment metaid="meta_Vbaso" sboTerm="SBO:0000290" id="Vbaso" name="basolateral membrane" spatialDimensions="2" size="1" units="m2" constant="true">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Basolateral (sinusoidal) membrane of the hepatocytes, a reference area: the
-rates of the transport do not scale with it.</p>
-          </body>
-        </notes>
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vbaso">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:84669"/>
-                  <rdf:li rdf:resource="https://identifiers.org/GO:0016323"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </compartment>
-      <compartment metaid="meta_Vapical" sboTerm="SBO:0000290" id="Vapical" name="apical membrane" spatialDimensions="2" size="1" units="m2" constant="true">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Apical (canalicular) membrane of the hepatocytes, a reference area: the
-rates of the transport do not scale with it.</p>
-          </body>
-        </notes>
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vapical">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:84666"/>
-                  <rdf:li rdf:resource="https://identifiers.org/GO:0016324"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </compartment>
-    </listOfCompartments>
-    <listOfSpecies>
-      <species metaid="meta_czx_ext" sboTerm="SBO:0000247" id="czx_ext" name="chlorzoxazone (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_czx_ext">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:2733"/>
-                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:3655"/>
-                  <rdf:li rdf:resource="https://identifiers.org/ncit:C28926"/>
-                  <rdf:li rdf:resource="https://identifiers.org/inchikey:TZFWDZFKRBELIQ-UHFFFAOYSA-N"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </species>
-      <species metaid="meta_czx" sboTerm="SBO:0000247" id="czx" name="chlorzoxazone (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_czx">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:2733"/>
-                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:3655"/>
-                  <rdf:li rdf:resource="https://identifiers.org/ncit:C28926"/>
-                  <rdf:li rdf:resource="https://identifiers.org/inchikey:TZFWDZFKRBELIQ-UHFFFAOYSA-N"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </species>
-      <species metaid="meta_czx6oh" sboTerm="SBO:0000247" id="czx6oh" name="6-hydroxychlorzoxazone (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_czx6oh">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:184399"/>
-                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:2734"/>
-                  <rdf:li rdf:resource="https://identifiers.org/inchikey:AGLXDWOTVQZHIQ-UHFFFAOYSA-N"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </species>
-      <species metaid="meta_czx6oh_ext" sboTerm="SBO:0000247" id="czx6oh_ext" name="6-hydroxychlorzoxazone (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_czx6oh_ext">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:184399"/>
-                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:2734"/>
-                  <rdf:li rdf:resource="https://identifiers.org/inchikey:AGLXDWOTVQZHIQ-UHFFFAOYSA-N"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </species>
-      <species metaid="meta_czxoglu" sboTerm="SBO:0000247" id="czxoglu" name="6-hydroxychlorzoxazone-O-glucuronide (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_czxoglu">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/inchikey:XZSZLTOSEPTADQ-LIJGXYGRSA-N"/>
-                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:129522086"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </species>
-      <species metaid="meta_czxoglu_ext" sboTerm="SBO:0000247" id="czxoglu_ext" name="6-hydroxychlorzoxazone-O-glucuronide (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_czxoglu_ext">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/inchikey:XZSZLTOSEPTADQ-LIJGXYGRSA-N"/>
-                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:129522086"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </species>
-      <species metaid="meta_ethanol" sboTerm="SBO:0000247" id="ethanol" name="ethanol (liver)" compartment="Vli" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_ethanol">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16236"/>
-                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:702"/>
-                  <rdf:li rdf:resource="https://identifiers.org/inchikey:LFQSCWFLJHTTHZ-UHFFFAOYSA-N"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </species>
-      <species metaid="meta_ethanol_ext" sboTerm="SBO:0000247" id="ethanol_ext" name="ethanol (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_ethanol_ext">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16236"/>
-                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:702"/>
-                  <rdf:li rdf:resource="https://identifiers.org/inchikey:LFQSCWFLJHTTHZ-UHFFFAOYSA-N"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </species>
-      <species sboTerm="SBO:0000247" id="cyp2e1" name="CYP2E1" compartment="Vli" initialAmount="1" substanceUnits="dimensionless" hasOnlySubstanceUnits="true" boundaryCondition="false" constant="false" conversionFactor="cf_units_per_mmole"/>
-    </listOfSpecies>
-    <listOfParameters>
-      <parameter sboTerm="SBO:0000002" id="BW" name="body weight [kg]" value="75" units="kg" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cf_units_per_mmole" name="conversion factor for dimensionless species" value="1" units="per_mmole" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="cyp2e1_thalf" name="CYP2E1 half life" value="2592" units="min" constant="true">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Half-life of CYP2E1 without ethanol: about 7 hr for the
-unstabilized and about 37 hr for the ethanol stabilized protein in
-rats (Roberts1995); the activity of drinkers normalizes within about
-one week of withdrawal (Oneta2002, Lucas1995).</p>
-          </body>
-        </notes>
-      </parameter>
-      <parameter sboTerm="SBO:0000009" id="CZX_k_IM" name="rate constant for chlorzoxazone import into the liver" value="100" units="per_min" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="CZX_F_EX" name="liver partition of chlorzoxazone (inverse)" value="1.59" units="dimensionless" constant="true">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>The liver concentration at equilibrium is the concentration of
-the hepatic plasma over <code>CZX_F_EX</code>, a liver to plasma ratio of
-1/1.59 = 0.627 (0.627 +- 0.062 in rats, Kim2002). The
-parameter is equivalent to the Km of the CYP2E1 and to the rate
-of the second pathway, which are fitted, and stays fixed.</p>
-          </body>
-        </notes>
-      </parameter>
-      <parameter sboTerm="SBO:0000009" id="CZX6OH_k_EX" name="rate constant for 6-hydroxychlorzoxazone export" value="100" units="per_min" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="CZX6OH_F_IM" name="liver to plasma ratio of 6-hydroxychlorzoxazone" value="0.221" units="dimensionless" constant="true">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>The liver to plasma ratio at equilibrium, 0.221 +- 0.009 in rats
-(Kim2002).</p>
-          </body>
-        </notes>
-      </parameter>
-      <parameter sboTerm="SBO:0000009" id="CZXOGLU_k_EX" name="rate constant for 6-hydroxychlorzoxazone-O-glucuronide export" value="100" units="per_min" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="CZXOGLU_F_IM" name="liver to plasma ratio of 6-hydroxychlorzoxazone-O-glucuronide" value="1" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000002" id="f_cyp2e1" name="CYP2E1 activity" value="1" units="dimensionless" constant="true">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Activity of CYP2E1 relative to healthy subjects (1), e.g. the
-inhibition by a coadministered drug; set by the experiments,
-not fitted.</p>
-          </body>
-        </notes>
-      </parameter>
-      <parameter sboTerm="SBO:0000002" id="f_cyp2e1_Km" name="factor of the Km of CYP2E1" value="1" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000186" id="CZXOX_Vmax" name="Vmax of the chlorzoxazone 6-hydroxylation" value="0.00710708176873481" units="mmole_per_min_l" constant="true">
         <distrib:listOfUncertainties>
-          <distrib:uncertainty name="fit PK_20261212_152215__16974">
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_HCT" sboTerm="SBO:0000002" id="HCT" name="hematocrit" units="dimensionless" constant="true" value="0.43">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The volume fraction of the blood cells in blood, the reference of the age. Times <code>fimp_HCT</code>, the factor of the impaired organ function (<code>pkpdsim.pbpk.impairment</code>).</p>
+            <p>
+              <code>HCT = (HCT_ref) * fimp_HCT</code>
+            </p>
+            <p>Sources:</p>
+            <ul>
+              <li>Valentin J (ed). Basic anatomical and physiological data for use in radiological protection: reference values. ICRP Publication 89. Ann ICRP 32(3-4), 2002. doi:10.1016/S0146-6453(03)00002-2</li>
+            </ul>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_HCT">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:04058"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0000178"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="1"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_Vli" sboTerm="SBO:0000002" id="Vli" name="volume liver [l]" units="litre" constant="true" value="2.33">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Volume of the organ tissue and its blood, with the density of the tissue and the blood of the organ as fraction of the blood volume:</p>
+            <ul>
+              <li>rho_li, male: 1.0 kg/l, the convention of physiology_human.toml for an organ without stated density</li>
+              <li>blood_li, male: Table 2.14</li>
+            </ul>
+            <p>
+              <code>Vli = Mli / 1.0 kg_per_l + 0.1 dimensionless * Vblood</code>
+            </p>
+            <p>Sources:</p>
+            <ul>
+              <li>Valentin J (ed). Basic anatomical and physiological data for use in radiological protection: reference values. ICRP Publication 89. Ann ICRP 32(3-4), 2002. doi:10.1016/S0146-6453(03)00002-2</li>
+            </ul>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vli">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00077"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_f_vas_li" sboTerm="SBO:0000002" id="f_vas_li" name="vascular fraction liver" units="dimensionless" constant="true" value="0.227467811158798">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Vascular fraction of the organ volume: the blood of the organ (fraction of the blood volume) relative to the organ volume; it is the <code>f_vas</code> of physiology_human.toml for the reference individual. Blood of the organ:</p>
+            <ul>
+              <li>male: Table 2.14</li>
+            </ul>
+            <p>
+              <code>f_vas_li = 0.1 dimensionless * Vblood / Vli</code>
+            </p>
+            <p>Sources:</p>
+            <ul>
+              <li>Valentin J (ed). Basic anatomical and physiological data for use in radiological protection: reference values. ICRP Publication 89. Ann ICRP 32(3-4), 2002. doi:10.1016/S0146-6453(03)00002-2</li>
+            </ul>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_f_vas_li">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:04057"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="1"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_fimp_li_adh1b" sboTerm="SBO:0000002" id="fimp_li_adh1b" name="individual factor activity ADH1B liver" units="dimensionless" constant="true" value="1">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The factor of the individual (the impairments, cancer, the age and the sex) on the activity of ADH1B in the liver, the input <code>fimp_adh1b</code> of the organ; its rates run with <code>f_adh1b</code> times it.</p>
+            <p>
+              <code>fimp_li_adh1b = fcp_adh1b</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_fimp_li_adh1b">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00006"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P00325"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_fimp_li_cyp2e1" sboTerm="SBO:0000002" id="fimp_li_cyp2e1" name="individual factor activity CYP2E1 liver" units="dimensionless" constant="true" value="1">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The factor of the individual (the impairments, cancer, the age and the sex) on the activity of CYP2E1 in the liver, the input <code>fimp_cyp2e1</code> of the organ; its rates run with <code>f_cyp2e1</code> times it.</p>
+            <p>
+              <code>fimp_li_cyp2e1 = fcp_cyp2e1</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_fimp_li_cyp2e1">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00006"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P05181"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C16485"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_fimp_li_ugt1a1" sboTerm="SBO:0000002" id="fimp_li_ugt1a1" name="individual factor activity UGT1A1 liver" units="dimensionless" constant="true" value="1">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The factor of the individual (the impairments, cancer, the age and the sex) on the activity of UGT1A1 in the liver, the input <code>fimp_ugt1a1</code> of the organ; its rates run with <code>f_ugt1a1</code> times it.</p>
+            <p>
+              <code>fimp_li_ugt1a1 = fcp_ugt1a1</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_fimp_li_ugt1a1">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00006"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P22309"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C28288"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_f_czxother" sboTerm="SBO:0000002" id="f_czxother" name="factor of the CYP2E1-independent clearance of chlorzoxazone" value="1" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The factor of the clearance of chlorzoxazone which does not go through CYP2E1, e.g. the inhibition by a coadministered drug; set by the experiments, not fitted.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_f_czxother">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00649"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_f_cyp2e1_Km" sboTerm="SBO:0000002" id="f_cyp2e1_Km" name="factor of the Michaelis constant of CYP2E1" value="1" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The factor of the Michaelis constant of the 6-hydroxylation, e.g. a competitive inhibition; set by the experiments, not fitted.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_f_cyp2e1_Km">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00649"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_CZXOTHER_k_base" sboTerm="SBO:0000002" id="CZXOTHER_k_base" name="rate of CZXOTHER without an interacting drug" value="0.682254362180287" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The rate of <code>CZXOTHER</code> without an interacting drug; the rate of the reaction is this times <code>f_czxother</code>, which the experiments set.</p>
+            <p>The clearance of chlorzoxazone which does not go through CYP2E1, per litre of liver and on the unbound concentration of the hepatocyte.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_CZXOTHER_k_base">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00649"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261220_162127__9ebd4">
             <notes>
               <body xmlns="http://www.w3.org/1999/xhtml">
-                <p>The value of <code>LI__CZXOX_Vmax</code> is the result of the fit <code>PK_20261212_152215__16974</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>The value of <code>CZXOTHER_k_base</code> is the result of the fit <code>PK_20261220_162127__9ebd4</code>, its uncertainty is the profile likelihood of the fit.</p>
                 <p>| | |
 |---|---|
-| fit | <code>PK_20261212_152215__16974</code> |
-| record | <code>PK_20261212_152215__16974/</code> |
-| cost | -2091.07 |
+| fit | <code>PK_20261220_162127__9ebd4</code> |
+| record | <code>PK_20261220_162127__9ebd4/</code> |
+| cost | -1952.89 |
 | data points | 412 |
-| value | 0.00710708 mmol/min/l |
-| bounds | [0.0001, 1] |
+| value | 0.682254 1/min |
+| bounds | [0.01, 200] |
 | scale | LOG10 |
 | method | profile likelihood |
 | identifiability | identifiable |
-| 95 % confidence interval | [0.00606391, 0.00851141] |
-| Fisher confidence interval | [0.00600019, 0.00841817] |
-| distribution of the draws | <code>lognormal(-4.946663559823685, 0.08649488888883972, 0.0001, 1.0)</code> |</p>
+| 95 % confidence interval | [0.517228, 0.870152] |
+| Fisher confidence interval | [0.559772, 0.831537] |
+| distribution of the draws | <code>lognormal(-0.3823527255991254, 0.13270244544559132, 0.01, 200.0)</code> |</p>
               </body>
             </notes>
-            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.00606390659910954" distrib:valueUpper="0.00851141309432862"/>
-            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.00061390491223684" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="0.517227758364711" distrib:valueUpper="0.870151507806123"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.0688787766840088" distrib:units="per_min" distrib:type="standardError"/>
             <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
               <math xmlns="http://www.w3.org/1998/Math/MathML">
                 <apply>
                   <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
                   <apply>
                     <minus/>
-                    <cn> 4.94666355982369 </cn>
+                    <cn> 0.382352725599125 </cn>
                   </apply>
-                  <cn> 0.0864948888888397 </cn>
-                  <cn> 0.0001 </cn>
-                  <cn> 1 </cn>
-                </apply>
-              </math>
-            </distrib:uncertParameter>
-          </distrib:uncertainty>
-        </distrib:listOfUncertainties>
-      </parameter>
-      <parameter sboTerm="SBO:0000027" id="CZXOX_Km" name="Km of the chlorzoxazone 6-hydroxylation" value="0.00828046020763322" units="mM" constant="true">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>14.4 µM (median) Yang2012
-110±10 µM (Km CYP2E1 chlorzoxazone, human liver microsomes) {Emoto2005}
-22-64.2 µM (Km CYP2E1 chlorzoxazone, human liver microsomes) {Emoto2003}</p>
-            <p>The Km in vivo refers to the total concentration in the liver
-(fu 0.04, DeVries1994): the dose dependence of the clearance
-(CL/F 612-805 ml/min after microdoses, 250-400 ml/min after
-250-750 mg, Hohmann2019, Frye1998) sets it.</p>
-          </body>
-        </notes>
-        <distrib:listOfUncertainties>
-          <distrib:uncertainty name="fit PK_20261212_152215__16974">
-            <notes>
-              <body xmlns="http://www.w3.org/1999/xhtml">
-                <p>The value of <code>LI__CZXOX_Km</code> is the result of the fit <code>PK_20261212_152215__16974</code>, its uncertainty is the profile likelihood of the fit.</p>
-                <p>| | |
-|---|---|
-| fit | <code>PK_20261212_152215__16974</code> |
-| record | <code>PK_20261212_152215__16974/</code> |
-| cost | -2091.07 |
-| data points | 412 |
-| value | 0.00828046 mmol/l |
-| bounds | [0.0001, 0.5] |
-| scale | LOG10 |
-| method | profile likelihood |
-| identifiability | identifiable |
-| 95 % confidence interval | [0.00642373, 0.0111031] |
-| Fisher confidence interval | [0.00635235, 0.0107938] |
-| distribution of the draws | <code>lognormal(-4.793856731497483, 0.1396010155536908, 0.0001, 0.5)</code> |</p>
-              </body>
-            </notes>
-            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mM" distrib:type="confidenceInterval" distrib:valueLower="0.00642372730938141" distrib:valueUpper="0.0111031011524084"/>
-            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.00111988253035907" distrib:units="mM" distrib:type="standardError"/>
-            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
-              <math xmlns="http://www.w3.org/1998/Math/MathML">
-                <apply>
-                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
-                  <apply>
-                    <minus/>
-                    <cn> 4.79385673149748 </cn>
-                  </apply>
-                  <cn> 0.139601015553691 </cn>
-                  <cn> 0.0001 </cn>
-                  <cn> 0.5 </cn>
-                </apply>
-              </math>
-            </distrib:uncertParameter>
-          </distrib:uncertainty>
-        </distrib:listOfUncertainties>
-      </parameter>
-      <parameter sboTerm="SBO:0000002" id="f_czxother" name="activity of the CYP2E1 independent elimination" value="1" units="dimensionless" constant="true">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Activity of the second pathway relative to healthy subjects
-(1); set by the experiments, not fitted.</p>
-          </body>
-        </notes>
-      </parameter>
-      <parameter sboTerm="SBO:0000009" id="CZXOTHER_k" name="rate constant of the CYP2E1 independent elimination" value="0.203167899506528" units="per_min" constant="true">
-        <distrib:listOfUncertainties>
-          <distrib:uncertainty name="fit PK_20261212_152215__16974">
-            <notes>
-              <body xmlns="http://www.w3.org/1999/xhtml">
-                <p>The value of <code>LI__CZXOTHER_k</code> is the result of the fit <code>PK_20261212_152215__16974</code>, its uncertainty is the profile likelihood of the fit.</p>
-                <p>| | |
-|---|---|
-| fit | <code>PK_20261212_152215__16974</code> |
-| record | <code>PK_20261212_152215__16974/</code> |
-| cost | -2091.07 |
-| data points | 412 |
-| value | 0.203168 1/min |
-| bounds | [0.001, 2] |
-| scale | LOG10 |
-| method | profile likelihood |
-| identifiability | identifiable |
-| 95 % confidence interval | [0.168738, 0.240894] |
-| Fisher confidence interval | [0.172767, 0.238918] |
-| distribution of the draws | <code>lognormal(-1.5937225506266042, 0.09082024429444299, 0.001, 2.0)</code> |</p>
-              </body>
-            </notes>
-            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="0.168737825538892" distrib:valueUpper="0.240893517069064"/>
-            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.0168019967702784" distrib:units="per_min" distrib:type="standardError"/>
-            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
-              <math xmlns="http://www.w3.org/1998/Math/MathML">
-                <apply>
-                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
-                  <apply>
-                    <minus/>
-                    <cn> 1.5937225506266 </cn>
-                  </apply>
-                  <cn> 0.090820244294443 </cn>
-                  <cn> 0.001 </cn>
-                  <cn> 2 </cn>
-                </apply>
-              </math>
-            </distrib:uncertParameter>
-          </distrib:uncertainty>
-        </distrib:listOfUncertainties>
-      </parameter>
-      <parameter sboTerm="SBO:0000009" id="CZXOGLU_k" name="rate constant of the glucuronidation of 6-hydroxychlorzoxazone" value="34.9106188374814" units="per_min" constant="true">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>First order: the glucuronidation by UGT1A1, UGT1A6 and UGT1A9
-is not saturated at the concentrations of 6-hydroxychlorzoxazone
-in vivo. The free 6-hydroxychlorzoxazone in plasma is 1.4-3.3 %
-of chlorzoxazone 0.5 hr after a microdose (Witt2016,
-Hohmann2019), the glucuronide is the main form in plasma and
-urine.</p>
-          </body>
-        </notes>
-        <distrib:listOfUncertainties>
-          <distrib:uncertainty name="fit PK_20261212_152215__16974">
-            <notes>
-              <body xmlns="http://www.w3.org/1999/xhtml">
-                <p>The value of <code>LI__CZXOGLU_k</code> is the result of the fit <code>PK_20261212_152215__16974</code>, its uncertainty is the profile likelihood of the fit.</p>
-                <p>| | |
-|---|---|
-| fit | <code>PK_20261212_152215__16974</code> |
-| record | <code>PK_20261212_152215__16974/</code> |
-| cost | -2091.07 |
-| data points | 412 |
-| value | 34.9106 1/min |
-| bounds | [1, 10000] |
-| scale | LOG10 |
-| method | profile likelihood |
-| identifiability | identifiable |
-| 95 % confidence interval | [32.384, 37.46] |
-| Fisher confidence interval | [32.5857, 37.4014] |
-| distribution of the draws | <code>lognormal(3.55279104761355, 0.037145874462465145, 1.0, 10000.0)</code> |</p>
-              </body>
-            </notes>
-            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="32.383966281427" distrib:valueUpper="37.4599583324784"/>
-            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="1.22756123495121" distrib:units="per_min" distrib:type="standardError"/>
-            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
-              <math xmlns="http://www.w3.org/1998/Math/MathML">
-                <apply>
-                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
-                  <cn> 3.55279104761355 </cn>
-                  <cn> 0.0371458744624651 </cn>
-                  <cn> 1 </cn>
-                  <cn> 10000 </cn>
-                </apply>
-              </math>
-            </distrib:uncertParameter>
-          </distrib:uncertainty>
-        </distrib:listOfUncertainties>
-      </parameter>
-      <parameter sboTerm="SBO:0000002" id="f_GLU" name="UGT activity (6-hydroxychlorzoxazone glucuronidation)" value="1" units="dimensionless" constant="true"/>
-      <parameter sboTerm="SBO:0000009" id="ETH_k_IM" name="rate constant for ethanol import into the liver" value="100" units="per_min" constant="true"/>
-      <parameter sboTerm="SBO:0000186" id="ETHEL_VMAX" name="rate of ethanol elimination" value="0.0512099934888117" units="mmole_per_min_kg" constant="true">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Rates of alcohol elimination
-8.5 g/hr/70kg (Holford1987)
-0.121 g/hr/kg           | :46.07 g/mole
-2.626e-3 mole/hr/kg     | 1hr = 60 min
-4.376e-5 mole/min/kg    | 1 mole = 1000 mmole
-4.376e-2 mmole/min/kg</p>
-          </body>
-        </notes>
-        <distrib:listOfUncertainties>
-          <distrib:uncertainty name="fit ALCOHOL_20261211_213649__93eb2">
-            <notes>
-              <body xmlns="http://www.w3.org/1999/xhtml">
-                <p>The value of <code>LI__ETHEL_VMAX</code> is the result of the fit <code>ALCOHOL_20261211_213649__93eb2</code>, its uncertainty is the profile likelihood of the fit.</p>
-                <p>| | |
-|---|---|
-| fit | <code>ALCOHOL_20261211_213649__93eb2</code> |
-| record | <code>ALCOHOL_20261211_213649__93eb2/</code> |
-| cost | 120.673 |
-| data points | 85 |
-| value | 0.05121 mmol/min/kg |
-| bounds | [0.01, 0.2] |
-| scale | LOG10 |
-| method | profile likelihood |
-| identifiability | identifiable |
-| 95 % confidence interval | [0.0492565, 0.0532209] |
-| Fisher confidence interval | [0.0491674, 0.0533374] |
-| distribution of the draws | <code>lognormal(-2.9718205806544993, 0.01974796059239301, 0.01, 0.2)</code> |</p>
-              </body>
-            </notes>
-            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_kg" distrib:type="confidenceInterval" distrib:valueLower="0.0492564620950364" distrib:valueUpper="0.0532208987109063"/>
-            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.00106351107681919" distrib:units="mmole_per_min_kg" distrib:type="standardError"/>
-            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
-              <math xmlns="http://www.w3.org/1998/Math/MathML">
-                <apply>
-                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
-                  <apply>
-                    <minus/>
-                    <cn> 2.9718205806545 </cn>
-                  </apply>
-                  <cn> 0.019747960592393 </cn>
+                  <cn> 0.132702445445591 </cn>
                   <cn> 0.01 </cn>
-                  <cn> 0.2 </cn>
+                  <cn> 200 </cn>
                 </apply>
               </math>
             </distrib:uncertParameter>
           </distrib:uncertainty>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter sboTerm="SBO:0000027" id="ETHEL_KM" name="Km of the ethanol elimination" value="2.17" units="mM" constant="true">
+      <parameter metaid="meta_CZXOX_Vmax_base" sboTerm="SBO:0000002" id="CZXOX_Vmax_base" name="Vmax of CZXOX at the CYP2E1 of an abstainer" value="0.00178606395634019" units="mmole_per_min_l" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>The alcohol dehydrogenase has a Km of about 0.1 g/l (2.17 mM)
-in vivo (Holford1987). Not fitted: the blood ethanol of
-Wilkinson1977 does not identify it (flat profile likelihood
-from 0.05 to 5 mM).</p>
+            <p>The maximal rate of <code>CZXOX</code> at the CYP2E1 of an abstainer; the rate of the reaction scales with the activity of the enzyme (<code>LI__f_cyp2e1</code>, which the library applies) and with its induction by ethanol (<code>f_cyp2e1_induction</code>).</p>
+            <p>The maximal rate of the 6-hydroxylation of chlorzoxazone at the CYP2E1 of an abstainer, per litre of liver and on the unbound concentration of the hepatocyte.</p>
           </body>
         </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_CZXOX_Vmax_base">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00649"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261220_162127__9ebd4">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>CZXOX_Vmax_base</code> is the result of the fit <code>PK_20261220_162127__9ebd4</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261220_162127__9ebd4</code> |
+| record | <code>PK_20261220_162127__9ebd4/</code> |
+| cost | -1952.89 |
+| data points | 412 |
+| value | 0.00178606 mmol/min/l |
+| bounds | [1e-05, 1] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [0.00150009, 0.00211434] |
+| Fisher confidence interval | [0.00158641, 0.00201085] |
+| distribution of the draws | <code>lognormal(-6.327740987348051, 0.08755730853270663, 1e-05, 1.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="0.00150009170910746" distrib:valueUpper="0.00211434397749617"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.000108023239993155" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 6.32774098734805 </cn>
+                  </apply>
+                  <cn> 0.0875573085327066 </cn>
+                  <cn type="e-notation"> 1 <sep/> -5 </cn>
+                  <cn> 1 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
       </parameter>
-      <parameter sboTerm="SBO:0000009" id="k_cyp2e1_prod" name="rate constant for CYP2E1 production" value="NaN" units="mmole_per_min_l" constant="false"/>
-      <parameter sboTerm="SBO:0000009" id="kd_cyp2e1" name="rate of CYP2E1 degradation" units="mmole_per_min_l" constant="false"/>
-      <parameter sboTerm="SBO:0000009" id="k_cyp2e1_deg" name="rate constant for CYP2E1 degradation" value="NaN" units="mmole_per_min_l" constant="false">
+      <parameter metaid="meta_fu_czx" sboTerm="SBO:0000002" id="fu_czx" name="fraction unbound czx" units="dimensionless" constant="true" value="0.04">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Calculated from the half-life <code>cyp2e1_thalf</code>, kd = ln(2)/t_half.</p>
+            <p>Fraction unbound in plasma of the individual: the reference fraction scaled with the binding protein under impairment, its factor of cirrhosis times its profile of chronic kidney disease <code>fimp_albumin_ckd</code> (McNamara 2002, <code>pkpdsim.pbpk.impairment</code>).</p>
+            <p>
+              <code>fu_czx = 1 dimensionless / (1 dimensionless + fimp_albumin * fimp_albumin_ckd * (1 dimensionless - fu_ref_czx) / fu_ref_czx)</code>
+            </p>
           </body>
         </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_fu_czx">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00591"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="1"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
       </parameter>
-      <parameter sboTerm="SBO:0000261" id="Ki_cyp2e1_deg_ethanol" name="stabilization constant (inhibition degradation)" value="1e-05" units="mM" constant="true">
+      <parameter metaid="meta_Kp_czx" sboTerm="SBO:0000002" id="Kp_czx" name="tissue to plasma coefficient czx" value="0.051" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Whole-tissue (interstitial and intracellular) to plasma coefficient of the organs without an own value.</p>
+            <p>The partition of chlorzoxazone between the tissues and the plasma. The hand-written model partitioned over the blood, so the value moves with the blood-plasma ratio 0.51. Fixed: no study samples a distribution phase of chlorzoxazone, and the metabolites had no tissue distribution of their own in the hand-written model, so they sit at the floor the library allows (the interstitial share of the tissue).</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Kp_czx">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00519"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_BP_czx" sboTerm="SBO:0000002" id="BP_czx" name="blood to plasma ratio czx" units="dimensionless" constant="true" value="0.57043">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Blood to plasma ratio of the blood cell to plasma coefficient.</p>
+            <p>
+              <code>BP_czx = 1 dimensionless - HCT + HCT * Kbc_czx</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_BP_czx">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00187"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_fu_czx6oh" sboTerm="SBO:0000002" id="fu_czx6oh" name="fraction unbound czx6oh" units="dimensionless" constant="true" value="1">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Fraction unbound in plasma of the individual: the reference fraction scaled with the binding protein under impairment, its factor of cirrhosis times its profile of chronic kidney disease <code>fimp_albumin_ckd</code> (McNamara 2002, <code>pkpdsim.pbpk.impairment</code>).</p>
+            <p>
+              <code>fu_czx6oh = 1 dimensionless / (1 dimensionless + fimp_albumin * fimp_albumin_ckd * (1 dimensionless - fu_ref_czx6oh) / fu_ref_czx6oh)</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_fu_czx6oh">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00591"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="1"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_Kp_czx6oh" sboTerm="SBO:0000002" id="Kp_czx6oh" name="tissue to plasma coefficient czx6oh" value="0.3" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Whole-tissue (interstitial and intracellular) to plasma coefficient of the organs without an own value.</p>
+            <p>The partition of 6-hydroxychlorzoxazone between the tissues and the plasma. The hand-written model partitioned over the blood, so the value moves with the blood-plasma ratio 1.0. Fixed: no study samples a distribution phase of chlorzoxazone, and the metabolites had no tissue distribution of their own in the hand-written model, so they sit at the floor the library allows (the interstitial share of the tissue).</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Kp_czx6oh">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00519"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_BP_czx6oh" sboTerm="SBO:0000002" id="BP_czx6oh" name="blood to plasma ratio czx6oh" units="dimensionless" constant="true" value="1">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Blood to plasma ratio of the blood cell to plasma coefficient.</p>
+            <p>
+              <code>BP_czx6oh = 1 dimensionless - HCT + HCT * Kbc_czx6oh</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_BP_czx6oh">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00187"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_fu_czxoglu" sboTerm="SBO:0000002" id="fu_czxoglu" name="fraction unbound czxoglu" units="dimensionless" constant="true" value="1">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Fraction unbound in plasma of the individual: the reference fraction scaled with the binding protein under impairment, its factor of cirrhosis times its profile of chronic kidney disease <code>fimp_albumin_ckd</code> (McNamara 2002, <code>pkpdsim.pbpk.impairment</code>).</p>
+            <p>
+              <code>fu_czxoglu = 1 dimensionless / (1 dimensionless + fimp_albumin * fimp_albumin_ckd * (1 dimensionless - fu_ref_czxoglu) / fu_ref_czxoglu)</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_fu_czxoglu">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00591"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="1"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_Kp_czxoglu" sboTerm="SBO:0000002" id="Kp_czxoglu" name="tissue to plasma coefficient czxoglu" value="0.3" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Whole-tissue (interstitial and intracellular) to plasma coefficient of the organs without an own value.</p>
+            <p>The partition of 6-hydroxychlorzoxazone-O-glucuronide between the tissues and the plasma. The hand-written model partitioned over the blood, so the value moves with the blood-plasma ratio 1.0. Fixed: no study samples a distribution phase of chlorzoxazone, and the metabolites had no tissue distribution of their own in the hand-written model, so they sit at the floor the library allows (the interstitial share of the tissue).</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Kp_czxoglu">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00519"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_BP_czxoglu" sboTerm="SBO:0000002" id="BP_czxoglu" name="blood to plasma ratio czxoglu" units="dimensionless" constant="true" value="1">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Blood to plasma ratio of the blood cell to plasma coefficient.</p>
+            <p>
+              <code>BP_czxoglu = 1 dimensionless - HCT + HCT * Kbc_czxoglu</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_BP_czxoglu">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00187"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_fu_eth" sboTerm="SBO:0000002" id="fu_eth" name="fraction unbound eth" units="dimensionless" constant="true" value="1">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Fraction unbound in plasma of the individual: the reference fraction scaled with the binding protein under impairment, its factor of cirrhosis times its profile of chronic kidney disease <code>fimp_albumin_ckd</code> (McNamara 2002, <code>pkpdsim.pbpk.impairment</code>).</p>
+            <p>
+              <code>fu_eth = 1 dimensionless / (1 dimensionless + fimp_albumin * fimp_albumin_ckd * (1 dimensionless - fu_ref_eth) / fu_ref_eth)</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_fu_eth">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00591"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="1"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_Kp_eth" sboTerm="SBO:0000002" id="Kp_eth" name="tissue to plasma coefficient eth" value="0.612165132545814" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Whole-tissue (interstitial and intracellular) to plasma coefficient of the organs without an own value.</p>
+            <p>The partition of ethanol between the tissues and the plasma. The hand-written model partitioned over the blood, so the value moves with the blood-plasma ratio 1.0. Fixed, so that ethanol distributes into the total body water, 0.6 l/kg: its distribution volume is one of the best established in pharmacology, and the blood ethanol of Wilkinson1977 does not bound it (the fitted relative error of that mapping is above 1, and a free partition drifted to a distribution volume of 0.3 l/kg and a peak of 34 mM after 45 g, where the study measured 14 mM).</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Kp_eth">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00519"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_BP_eth" sboTerm="SBO:0000002" id="BP_eth" name="blood to plasma ratio eth" units="dimensionless" constant="true" value="1">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Blood to plasma ratio of the blood cell to plasma coefficient.</p>
+            <p>
+              <code>BP_eth = 1 dimensionless - HCT + HCT * Kbc_eth</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_BP_eth">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00187"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__kps_czx" sboTerm="SBO:0000002" id="kps_czx" name="exchange per volume plasma and tissue czx [1/min]" value="100" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Passive exchange per litre of organ, given instead of the share of the whole-body exchange; the organ has <code>kps_czx * Vli</code>.</p>
+            <p>The permeability between the plasma of the liver and its cells, per litre of organ, fast: the hand-written model exchanged at one fast rate and reacted out of the cell.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__kps_czx">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__PS_czx" sboTerm="SBO:0000002" id="PS_czx" name="exchange plasma and tissue czx [l/min]" units="l_per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
+            <p>
+              <code>PS_czx = kps_czx * Vli * f_functional</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__PS_czx">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__kps_czx6oh" sboTerm="SBO:0000002" id="kps_czx6oh" name="exchange per volume plasma and tissue czx6oh [1/min]" value="100" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Passive exchange per litre of organ, given instead of the share of the whole-body exchange; the organ has <code>kps_czx6oh * Vli</code>.</p>
+            <p>The permeability between the plasma of the liver and its cells, per litre of organ, fast: the hand-written model exchanged at one fast rate and reacted out of the cell.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__kps_czx6oh">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__PS_czx6oh" sboTerm="SBO:0000002" id="PS_czx6oh" name="exchange plasma and tissue czx6oh [l/min]" units="l_per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
+            <p>
+              <code>PS_czx6oh = kps_czx6oh * Vli * f_functional</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__PS_czx6oh">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__kps_czxoglu" sboTerm="SBO:0000002" id="kps_czxoglu" name="exchange per volume plasma and tissue czxoglu [1/min]" value="100" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Passive exchange per litre of organ, given instead of the share of the whole-body exchange; the organ has <code>kps_czxoglu * Vli</code>.</p>
+            <p>The permeability between the plasma of the liver and its cells, per litre of organ, fast: the hand-written model exchanged at one fast rate and reacted out of the cell.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__kps_czxoglu">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__PS_czxoglu" sboTerm="SBO:0000002" id="PS_czxoglu" name="exchange plasma and tissue czxoglu [l/min]" units="l_per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
+            <p>
+              <code>PS_czxoglu = kps_czxoglu * Vli * f_functional</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__PS_czxoglu">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__kps_eth" sboTerm="SBO:0000002" id="kps_eth" name="exchange per volume plasma and tissue eth [1/min]" value="100" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Passive exchange per litre of organ, given instead of the share of the whole-body exchange; the organ has <code>kps_eth * Vli</code>.</p>
+            <p>The permeability between the plasma of the liver and its cells, per litre of organ, fast: the hand-written model exchanged at one fast rate and reacted out of the cell.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__kps_eth">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__PS_eth" sboTerm="SBO:0000002" id="PS_eth" name="exchange plasma and tissue eth [l/min]" units="l_per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
+            <p>
+              <code>PS_eth = kps_eth * Vli * f_functional</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__PS_eth">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__Cu_ti_eth" sboTerm="SBO:0000002" id="Cu_ti_eth" name="unbound concentration eth tissue liver [mM]" units="mM" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Unbound concentration of the tissue; an observer.</p>
+            <p>
+              <code>Cu_ti_eth = fu_eth / Kp_eth * Cti_eth</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Cu_ti_eth">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:06003"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__f_cyp2e1" sboTerm="SBO:0000498" id="f_cyp2e1" name="activity CYP2E1" value="1" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Base activity of CYP2E1 in the organ relative to normal (1.0), set by genotype, impairment and the experiments; it multiplies the rates of its processes. Inhibition and induction act on top of it (the turnover state and the inhibitor terms of the rates).</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__f_cyp2e1">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P05181"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C16485"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__f_ugt1a1" sboTerm="SBO:0000498" id="f_ugt1a1" name="activity UGT1A1" value="1" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Base activity of UGT1A1 in the organ relative to normal (1.0), set by genotype, impairment and the experiments; it multiplies the rates of its processes. Inhibition and induction act on top of it (the turnover state and the inhibitor terms of the rates).</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__f_ugt1a1">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P22309"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C28288"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_standard_li__f_adh1b" sboTerm="SBO:0000498" id="f_adh1b" name="activity ADH1B" value="1" units="dimensionless" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Base activity of ADH1B in the organ relative to normal (1.0), set by genotype, impairment and the experiments; it multiplies the rates of its processes. Inhibition and induction act on top of it (the turnover state and the inhibitor terms of the rates).</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__f_adh1b">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P00325"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_Cu_li_ti_eth" sboTerm="SBO:0000002" id="Cu_li_ti_eth" name="unbound concentration Cu_ti_eth of the organ liver [mM]" units="mM" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The unbound concentration <code>Cu_ti_eth</code> of the organ, an output which a PD component reads.</p>
+            <p>
+              <code>Cu_li_ti_eth = Cu_ti_eth</code>
+            </p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Cu_li_ti_eth">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:06003"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_CZXOX_Vmax" sboTerm="SBO:0000186" id="CZXOX_Vmax" name="Vmax CZXOX [mmole/min/l]" units="mmole_per_min_l" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Maximal rate per litre of organ; the organ has <code>CZXOX_Vmax * Vli</code>.</p>
+            <p>The maximal rate of the 6-hydroxylation: the fitted rate at the CYP2E1 of an abstainer, times the induction by ethanol which the component writes. The library multiplies it by the activity of the enzyme (<code>LI__f_cyp2e1</code>), which the experiments set.</p>
+            <p>Tied to other parameters of the model: <code>CZXOX_Vmax = CZXOX_Vmax_base * f_cyp2e1_induction</code>.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_CZXOX_Vmax">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00213"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P05181"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C16485"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_CZXOX_Km" sboTerm="SBO:0000027" id="CZXOX_Km" name="Km CZXOX [mM]" units="mM" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>On the unbound concentration.</p>
+            <p>The Michaelis constant of the 6-hydroxylation: 0.00828 mM of the hand-written model on the total concentration of the hepatocyte, times the unbound fraction 0.04 which the library reads, times the factor the experiments set. The dose dependence of the clearance (CL/F 612-805 ml/min after microdoses, 250-400 ml/min after 250-750 mg, Hohmann2019, Frye1998) sets it.</p>
+            <p>Tied to other parameters of the model: <code>CZXOX_Km = 0.0003312184 mM * f_cyp2e1_Km</code>.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_CZXOX_Km">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00214"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P05181"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C16485"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_CZXOTHER_k" sboTerm="SBO:0000009" id="CZXOTHER_k" name="clearance per volume CZXOTHER [1/min]" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Clearance per litre of organ on the unbound concentration; the organ has <code>CZXOTHER_k * Vli</code>.</p>
+            <p>The clearance of chlorzoxazone which does not go through CYP2E1, per litre of liver and on the unbound concentration of the hepatocyte, times the factor <code>f_czxother</code> which the experiments set for a coadministered inhibitor; its products are not followed.</p>
+            <p>Tied to other parameters of the model: <code>CZXOTHER_k = CZXOTHER_k_base * f_czxother</code>.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_CZXOTHER_k">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isVersionOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00235"/>
+                </rdf:Bag>
+              </bqbiol:isVersionOf>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_CZXOGLU_k" sboTerm="SBO:0000009" id="CZXOGLU_k" name="clearance per volume CZXOGLU [1/min]" value="4.51227071982109" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Clearance per litre of organ on the unbound concentration; the organ has <code>CZXOGLU_k * Vli</code>.</p>
+            <p>The glucuronidation of 6-hydroxychlorzoxazone, fast: the plasma carries almost no free metabolite.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_CZXOGLU_k">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00139"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isVersionOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00235"/>
+                </rdf:Bag>
+              </bqbiol:isVersionOf>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P22309"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C28288"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit PK_20261220_162127__9ebd4">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__CZXOGLU_k</code> is the result of the fit <code>PK_20261220_162127__9ebd4</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>PK_20261220_162127__9ebd4</code> |
+| record | <code>PK_20261220_162127__9ebd4/</code> |
+| cost | -1952.89 |
+| data points | 412 |
+| value | 4.51227 1/min |
+| bounds | [0.5, 500] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [3.45852, 5.84328] |
+| Fisher confidence interval | [3.50268, 5.81286] |
+| distribution of the draws | <code>lognormal(1.5068005123561803, 0.1337910384853293, 0.5, 500.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="3.45851951949711" distrib:valueUpper="5.84327745069756"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.583088875006202" distrib:units="per_min" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <cn> 1.50680051235618 </cn>
+                  <cn> 0.133791038485329 </cn>
+                  <cn> 0.5 </cn>
+                  <cn> 500 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_ETHEL_Vmax" sboTerm="SBO:0000186" id="ETHEL_Vmax" name="Vmax ETHEL [mmole/min/l]" value="1.06089897050899" units="mmole_per_min_l" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Maximal rate per litre of organ; the organ has <code>ETHEL_Vmax * Vli</code>.</p>
+            <p>The maximal rate of the elimination of ethanol by alcohol dehydrogenase, per litre of liver; the hand-written model wrote it per kilogram of body weight. Its products are not followed.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_ETHEL_Vmax">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00213"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P00325"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit ALCOHOL_20261220_163841__47726">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__ETHEL_Vmax</code> is the result of the fit <code>ALCOHOL_20261220_163841__47726</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>ALCOHOL_20261220_163841__47726</code> |
+| record | <code>ALCOHOL_20261220_163841__47726/</code> |
+| cost | 164.396 |
+| data points | 85 |
+| value | 1.0609 mmol/min/l |
+| bounds | [0.05, 50] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [1.02727, 1.09359] |
+| Fisher confidence interval | [1.02982, 1.09292] |
+| distribution of the draws | <code>lognormal(0.059116634088599025, 0.015959658065360302, 0.05, 50.0)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mmole_per_min_l" distrib:type="confidenceInterval" distrib:valueLower="1.02726940489236" distrib:valueUpper="1.09358897912533"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.0160960413161816" distrib:units="mmole_per_min_l" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <cn> 0.059116634088599 </cn>
+                  <cn> 0.0159596580653603 </cn>
+                  <cn> 0.05 </cn>
+                  <cn> 50 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_ETHEL_Km" sboTerm="SBO:0000027" id="ETHEL_Km" name="Km ETHEL [mM]" value="0.1" units="mM" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>On the unbound concentration.</p>
+            <p>The Michaelis constant of alcohol dehydrogenase, far below the ethanol of drinking, so the elimination is zero order. Fixed.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_ETHEL_Km">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00214"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPropertyOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P00325"/>
+                </rdf:Bag>
+              </bqbiol:isPropertyOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </parameter>
+      <parameter metaid="meta_f_cyp2e1_induction" sboTerm="SBO:0000002" id="f_cyp2e1_induction" name="CYP2E1 relative to an abstainer" value="1" units="dimensionless" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The amount of CYP2E1 of the liver relative to an abstainer,
+whose steady state is 1: the production is constant and the
+degradation first order, so without ethanol the two balance
+at 1. It replaces <code>f_cyp2e1_induction</code> of the body, which the
+maximal rate of the 6-hydroxylation of chlorzoxazone reads.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_f_cyp2e1_induction">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00649"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </parameter>
+      <parameter sboTerm="SBO:0000009" id="CYP2E1__k_cyp2e1_deg" name="rate constant of the degradation of CYP2E1" value="0.000267361111111111" units="per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>
+              <code>ln(2)</code> over the half-life of CYP2E1 without ethanol,
+1.8 days: about 7 hr for the
+unstabilized and about 37 hr for the ethanol stabilized
+protein in rats (Roberts1995), and the activity of drinkers
+normalizes within about a week of withdrawal (Oneta2002,
+Lucas1995).</p>
+            </body>
+          </notes>
+      </parameter>
+      <parameter sboTerm="SBO:0000261" id="CYP2E1__Ki_cyp2e1_deg_ethanol" name="stabilization constant of CYP2E1 by ethanol" value="1e-05" units="mM" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Ethanol stabilizes CYP2E1 against its degradation. With a
 constant far below the hepatic ethanol of drinking the
 stabilization is a switch: the induction is the fraction of
-the day with ethanol in the liver, about 1.9-fold after
-weeks of 50 g ethanol a day, back to 1 within a week of
-abstinence (the about twofold activity of drinkers). A
-constant of 1 mM gives an induction of 1.3-fold only. The
-value is not identified by the data.</p>
+the day with ethanol in the liver, about 1.9 fold after weeks
+of 50 g ethanol a day, back to 1 within a week of abstinence
+(the about twofold activity of drinkers). A constant of 1 mM
+would give an induction of 1.3 fold only; the value is not
+identified by the data.</p>
           </body>
         </notes>
       </parameter>
+      <parameter sboTerm="SBO:0000009" id="CYP2E1__kd_cyp2e1" name="rate of the degradation of CYP2E1" units="per_min" constant="false"/>
     </listOfParameters>
-    <listOfRules>
-      <assignmentRule variable="kd_cyp2e1">
+    <listOfInitialAssignments>
+      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue czx [l/min]" symbol="PS_czx">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> kps_czx </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </initialAssignment>
+      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue czx6oh [l/min]" symbol="PS_czx6oh">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> kps_czx6oh </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </initialAssignment>
+      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue czxoglu [l/min]" symbol="PS_czxoglu">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> kps_czxoglu </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </initialAssignment>
+      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue eth [l/min]" symbol="PS_eth">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> kps_eth </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </initialAssignment>
+      <initialAssignment sboTerm="SBO:0000064" name="Km CZXOX [mM]" symbol="CZXOX_Km">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <times/>
+            <cn sbml:units="mM"> 0.0003312184 </cn>
+            <ci> f_cyp2e1_Km </ci>
+          </apply>
+        </math>
+      </initialAssignment>
+      <initialAssignment sboTerm="SBO:0000064" name="clearance per volume CZXOTHER [1/min]" symbol="CZXOTHER_k">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> CZXOTHER_k_base </ci>
+            <ci> f_czxother </ci>
+          </apply>
+        </math>
+      </initialAssignment>
+      <initialAssignment symbol="Vpl_czx">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
-            <ci> k_cyp2e1_deg </ci>
+            <apply>
+              <times/>
+              <ci> Vpl </ci>
+              <ci> BP_czx </ci>
+            </apply>
+            <apply>
+              <minus/>
+              <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+              <ci> HCT </ci>
+            </apply>
+          </apply>
+        </math>
+      </initialAssignment>
+      <initialAssignment symbol="Vpl_czx6oh">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <divide/>
+            <apply>
+              <times/>
+              <ci> Vpl </ci>
+              <ci> BP_czx6oh </ci>
+            </apply>
+            <apply>
+              <minus/>
+              <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+              <ci> HCT </ci>
+            </apply>
+          </apply>
+        </math>
+      </initialAssignment>
+      <initialAssignment symbol="Vpl_czxoglu">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <divide/>
+            <apply>
+              <times/>
+              <ci> Vpl </ci>
+              <ci> BP_czxoglu </ci>
+            </apply>
+            <apply>
+              <minus/>
+              <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+              <ci> HCT </ci>
+            </apply>
+          </apply>
+        </math>
+      </initialAssignment>
+      <initialAssignment symbol="Vpl_eth">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <divide/>
+            <apply>
+              <times/>
+              <ci> Vpl </ci>
+              <ci> BP_eth </ci>
+            </apply>
+            <apply>
+              <minus/>
+              <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+              <ci> HCT </ci>
+            </apply>
+          </apply>
+        </math>
+      </initialAssignment>
+      <initialAssignment symbol="Vli">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <divide/>
+            <ci> Vti </ci>
+            <apply>
+              <times/>
+              <apply>
+                <minus/>
+                <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+                <ci> f_vas_li </ci>
+              </apply>
+              <ci> f_functional </ci>
+            </apply>
+          </apply>
+        </math>
+      </initialAssignment>
+    </listOfInitialAssignments>
+    <listOfRules>
+      <assignmentRule variable="Cu_ti_eth">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <apply>
+              <divide/>
+              <ci> fu_eth </ci>
+              <ci> Kp_eth </ci>
+            </apply>
+            <ci> Cti_eth </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule variable="Cu_li_ti_eth">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <ci> Cu_ti_eth </ci>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="Vmax CZXOX [mmole/min/l]" variable="CZXOX_Vmax">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> CZXOX_Vmax_base </ci>
+            <ci> f_cyp2e1_induction </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule variable="CYP2E1__kd_cyp2e1">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <divide/>
+            <ci> CYP2E1__k_cyp2e1_deg </ci>
             <apply>
               <plus/>
               <cn sbml:units="dimensionless" type="integer"> 1 </cn>
               <apply>
                 <divide/>
-                <ci> ethanol </ci>
-                <ci> Ki_cyp2e1_deg_ethanol </ci>
+                <ci> Cu_li_ti_eth </ci>
+                <ci> CYP2E1__Ki_cyp2e1_deg_ethanol </ci>
               </apply>
             </apply>
           </apply>
         </math>
       </assignmentRule>
-      <assignmentRule variable="k_cyp2e1_deg">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>degradation rate = ln(2)/thalf</p>
-          </body>
-        </notes>
+      <rateRule variable="f_cyp2e1_induction">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
-            <divide/>
+            <minus/>
             <apply>
-              <divide/>
-              <apply>
-                <times/>
-                <cn sbml:units="mmole" type="integer"> 1 </cn>
-                <cn sbml:units="dimensionless"> 0.693 </cn>
-              </apply>
-              <ci> cyp2e1_thalf </ci>
+              <times/>
+              <ci> CYP2E1__k_cyp2e1_deg </ci>
+              <cn sbml:units="dimensionless" type="integer"> 1 </cn>
             </apply>
-            <ci> Vli </ci>
+            <apply>
+              <times/>
+              <ci> CYP2E1__kd_cyp2e1 </ci>
+              <ci> f_cyp2e1_induction </ci>
+            </apply>
           </apply>
         </math>
-      </assignmentRule>
-      <assignmentRule variable="k_cyp2e1_prod">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>
-              <code>production rate = degradation rate</code> at baseline resulting in cyp2e1 = 1.0 dimensionless</p>
-            </body>
-          </notes>
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <ci> k_cyp2e1_deg </ci>
-        </math>
-      </assignmentRule>
+      </rateRule>
     </listOfRules>
     <listOfReactions>
-      <reaction sboTerm="SBO:0000655" id="CZXIM" name="chlorzoxazone import" reversible="true" compartment="Vbaso">
+      <reaction metaid="meta_standard_li__J_ti_czx" sboTerm="SBO:0000655" id="J_ti_czx" name="exchange czx plasma and tissue" reversible="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__J_ti_czx">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00146"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:occursIn>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:occursIn>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
         <listOfReactants>
-          <speciesReference species="czx_ext" stoichiometry="1" constant="true"/>
+          <speciesReference species="Cpl_czx" stoichiometry="1" constant="true"/>
         </listOfReactants>
         <listOfProducts>
-          <speciesReference species="czx" stoichiometry="1" constant="true"/>
+          <speciesReference species="Cti_czx" stoichiometry="1" constant="true"/>
         </listOfProducts>
         <kineticLaw>
           <math xmlns="http://www.w3.org/1998/Math/MathML">
             <apply>
               <times/>
-              <ci> CZX_k_IM </ci>
-              <ci> Vli </ci>
+              <ci> PS_czx </ci>
+              <ci> fu_czx </ci>
               <apply>
                 <minus/>
-                <ci> czx_ext </ci>
+                <ci> Cpl_czx </ci>
                 <apply>
-                  <times/>
-                  <ci> CZX_F_EX </ci>
-                  <ci> czx </ci>
+                  <divide/>
+                  <ci> Cti_czx </ci>
+                  <ci> Kp_czx </ci>
                 </apply>
               </apply>
             </apply>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="CZX6OHEX" name="6-hydroxychlorzoxazone export" reversible="true" compartment="Vbaso">
+      <reaction metaid="meta_standard_li__J_ti_czx6oh" sboTerm="SBO:0000655" id="J_ti_czx6oh" name="exchange czx6oh plasma and tissue" reversible="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__J_ti_czx6oh">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00146"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:occursIn>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:occursIn>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
         <listOfReactants>
-          <speciesReference species="czx6oh" stoichiometry="1" constant="true"/>
+          <speciesReference species="Cpl_czx6oh" stoichiometry="1" constant="true"/>
         </listOfReactants>
         <listOfProducts>
-          <speciesReference species="czx6oh_ext" stoichiometry="1" constant="true"/>
+          <speciesReference species="Cti_czx6oh" stoichiometry="1" constant="true"/>
         </listOfProducts>
         <kineticLaw>
           <math xmlns="http://www.w3.org/1998/Math/MathML">
             <apply>
               <times/>
-              <ci> CZX6OH_k_EX </ci>
-              <ci> Vli </ci>
+              <ci> PS_czx6oh </ci>
+              <ci> fu_czx6oh </ci>
               <apply>
                 <minus/>
-                <ci> czx6oh </ci>
+                <ci> Cpl_czx6oh </ci>
                 <apply>
-                  <times/>
-                  <ci> CZX6OH_F_IM </ci>
-                  <ci> czx6oh_ext </ci>
+                  <divide/>
+                  <ci> Cti_czx6oh </ci>
+                  <ci> Kp_czx6oh </ci>
                 </apply>
               </apply>
             </apply>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="CZXOGLU_EX" name="6-hydroxychlorzoxazone-O-glucuronide export" reversible="true" compartment="Vbaso">
+      <reaction metaid="meta_standard_li__J_ti_czxoglu" sboTerm="SBO:0000655" id="J_ti_czxoglu" name="exchange czxoglu plasma and tissue" reversible="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__J_ti_czxoglu">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00146"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:occursIn>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:occursIn>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
         <listOfReactants>
-          <speciesReference species="czxoglu" stoichiometry="1" constant="true"/>
+          <speciesReference species="Cpl_czxoglu" stoichiometry="1" constant="true"/>
         </listOfReactants>
         <listOfProducts>
-          <speciesReference species="czxoglu_ext" stoichiometry="1" constant="true"/>
+          <speciesReference species="Cti_czxoglu" stoichiometry="1" constant="true"/>
         </listOfProducts>
         <kineticLaw>
           <math xmlns="http://www.w3.org/1998/Math/MathML">
             <apply>
               <times/>
-              <ci> CZXOGLU_k_EX </ci>
-              <ci> Vli </ci>
+              <ci> PS_czxoglu </ci>
+              <ci> fu_czxoglu </ci>
               <apply>
                 <minus/>
-                <ci> czxoglu </ci>
+                <ci> Cpl_czxoglu </ci>
                 <apply>
-                  <times/>
-                  <ci> CZXOGLU_F_IM </ci>
-                  <ci> czxoglu_ext </ci>
+                  <divide/>
+                  <ci> Cti_czxoglu </ci>
+                  <ci> Kp_czxoglu </ci>
                 </apply>
               </apply>
             </apply>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000176" id="CZXOX" name="chlorzoxazone 6-hydroxylation (CYP2E1)" reversible="false" compartment="Vli">
+      <reaction metaid="meta_standard_li__J_ti_eth" sboTerm="SBO:0000655" id="J_ti_eth" name="exchange eth plasma and tissue" reversible="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__J_ti_eth">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00146"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:occursIn>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:occursIn>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="Cpl_eth" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="Cti_eth" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <ci> PS_eth </ci>
+              <ci> fu_eth </ci>
+              <apply>
+                <minus/>
+                <ci> Cpl_eth </ci>
+                <apply>
+                  <divide/>
+                  <ci> Cti_eth </ci>
+                  <ci> Kp_eth </ci>
+                </apply>
+              </apply>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction metaid="meta_standard_li__CZXOX" sboTerm="SBO:0000176" id="CZXOX" name="czx -&gt; czx6oh (CYP2E1)" reversible="false" compartment="Vti">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>cyp2e1 is normalized to 1</p>
+            <p>Metabolism in the tissue part on the unbound concentration <code>fu_czx / Kp_czx * Cti_czx</code>.</p>
           </body>
         </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__CZXOX">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00324"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0008152"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P05181"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C16485"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:occursIn>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:occursIn>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
         <listOfReactants>
-          <speciesReference species="czx" stoichiometry="1" constant="true"/>
+          <speciesReference species="Cti_czx" stoichiometry="1" constant="true"/>
         </listOfReactants>
         <listOfProducts>
-          <speciesReference species="czx6oh" stoichiometry="1" constant="true"/>
+          <speciesReference species="Cti_czx6oh" stoichiometry="1" constant="true"/>
         </listOfProducts>
-        <listOfModifiers>
-          <modifierSpeciesReference species="cyp2e1"/>
-        </listOfModifiers>
         <kineticLaw>
           <math xmlns="http://www.w3.org/1998/Math/MathML">
             <apply>
@@ -838,106 +2405,168 @@ value is not identified by the data.</p>
               <apply>
                 <times/>
                 <ci> f_cyp2e1 </ci>
-                <ci> cyp2e1 </ci>
+                <ci> fimp_li_cyp2e1 </ci>
+                <ci> f_functional </ci>
                 <ci> CZXOX_Vmax </ci>
                 <ci> Vli </ci>
-                <ci> czx </ci>
+                <apply>
+                  <divide/>
+                  <ci> fu_czx </ci>
+                  <ci> Kp_czx </ci>
+                </apply>
+                <ci> Cti_czx </ci>
               </apply>
               <apply>
                 <plus/>
-                <ci> czx </ci>
+                <ci> CZXOX_Km </ci>
                 <apply>
                   <times/>
-                  <ci> CZXOX_Km </ci>
-                  <ci> f_cyp2e1_Km </ci>
+                  <apply>
+                    <divide/>
+                    <ci> fu_czx </ci>
+                    <ci> Kp_czx </ci>
+                  </apply>
+                  <ci> Cti_czx </ci>
                 </apply>
               </apply>
             </apply>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000176" id="CZXOTHER" name="chlorzoxazone elimination (CYP2E1 independent)" reversible="false" compartment="Vli">
+      <reaction metaid="meta_standard_li__CZXOTHER" sboTerm="SBO:0000176" id="CZXOTHER" name="czx -&gt; elimination" reversible="false" compartment="Vti">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>The elimination of chlorzoxazone which is not the 6-hydroxylation:
-only 71-74 % of an oral dose are recovered as 6-hydroxychlorzoxazone in
-the urine (Desiraju1983, Kharasch1993), the formation clearance of
-6-hydroxychlorzoxazone is 70 % of the clearance (Kharasch1993), the
-remaining clearance is 158-191 ml/min (Frye1998). Under disulfiram,
-which inactivates CYP2E1, Kharasch1993 found a &quot;metabolic switching to
-an as-yet unidentified metabolite&quot;. The products are not modeled.</p>
+            <p>Metabolism in the tissue part on the unbound concentration <code>fu_czx / Kp_czx * Cti_czx</code>.</p>
           </body>
         </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__CZXOTHER">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00323"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0008152"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:occursIn>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:occursIn>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
         <listOfReactants>
-          <speciesReference species="czx" stoichiometry="1" constant="true"/>
+          <speciesReference species="Cti_czx" stoichiometry="1" constant="true"/>
         </listOfReactants>
         <kineticLaw>
           <math xmlns="http://www.w3.org/1998/Math/MathML">
             <apply>
               <times/>
-              <ci> f_czxother </ci>
-              <ci> CZXOTHER_k </ci>
-              <ci> Vli </ci>
-              <ci> czx </ci>
-            </apply>
-          </math>
-        </kineticLaw>
-      </reaction>
-      <reaction sboTerm="SBO:0000176" id="CZXOGLU" name="6-hydroxychlorzoxazone glucuronidation (UGT)" reversible="false" compartment="Vli">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Catalyzed by UGT enzymes.</p>
-          </body>
-        </notes>
-        <listOfReactants>
-          <speciesReference species="czx6oh" stoichiometry="1" constant="true"/>
-        </listOfReactants>
-        <listOfProducts>
-          <speciesReference species="czxoglu" stoichiometry="1" constant="true"/>
-        </listOfProducts>
-        <kineticLaw>
-          <math xmlns="http://www.w3.org/1998/Math/MathML">
-            <apply>
-              <times/>
-              <ci> f_GLU </ci>
-              <ci> CZXOGLU_k </ci>
-              <ci> Vli </ci>
-              <ci> czx6oh </ci>
-            </apply>
-          </math>
-        </kineticLaw>
-      </reaction>
-      <reaction sboTerm="SBO:0000655" id="ETHIM" name="ethanol import" reversible="true" compartment="Vbaso">
-        <listOfReactants>
-          <speciesReference species="ethanol_ext" stoichiometry="1" constant="true"/>
-        </listOfReactants>
-        <listOfProducts>
-          <speciesReference species="ethanol" stoichiometry="1" constant="true"/>
-        </listOfProducts>
-        <kineticLaw>
-          <math xmlns="http://www.w3.org/1998/Math/MathML">
-            <apply>
-              <times/>
-              <ci> ETH_k_IM </ci>
-              <ci> Vli </ci>
               <apply>
-                <minus/>
-                <ci> ethanol_ext </ci>
-                <ci> ethanol </ci>
+                <divide/>
+                <apply>
+                  <times/>
+                  <ci> f_functional </ci>
+                  <ci> CZXOTHER_k </ci>
+                  <ci> Vli </ci>
+                  <ci> fu_czx </ci>
+                </apply>
+                <ci> Kp_czx </ci>
               </apply>
+              <ci> Cti_czx </ci>
             </apply>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000176" id="ETH_ELIMINATION" name="ethanol elimination (ALD)" reversible="false" compartment="Vli">
+      <reaction metaid="meta_standard_li__CZXOGLU" sboTerm="SBO:0000176" id="CZXOGLU" name="czx6oh -&gt; czxoglu (UGT1A1)" reversible="false" compartment="Vti">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Ethanol elimination via alcohol dehydrogenase in the liver.
-Due to saturation of enzyme (<code>ethanol &gt; ETHEL_KM</code>) constant rate of ethanol elimination.</p>
+            <p>Metabolism in the tissue part on the unbound concentration <code>fu_czx6oh / Kp_czx6oh * Cti_czx6oh</code>.</p>
           </body>
         </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__CZXOGLU">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00323"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0008152"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P22309"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C28288"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:occursIn>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:occursIn>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
         <listOfReactants>
-          <speciesReference species="ethanol" stoichiometry="1" constant="true"/>
+          <speciesReference species="Cti_czx6oh" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="Cti_czxoglu" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <kineticLaw>
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <apply>
+              <times/>
+              <apply>
+                <divide/>
+                <apply>
+                  <times/>
+                  <ci> f_ugt1a1 </ci>
+                  <ci> fimp_li_ugt1a1 </ci>
+                  <ci> f_functional </ci>
+                  <ci> CZXOGLU_k </ci>
+                  <ci> Vli </ci>
+                  <ci> fu_czx6oh </ci>
+                </apply>
+                <ci> Kp_czx6oh </ci>
+              </apply>
+              <ci> Cti_czx6oh </ci>
+            </apply>
+          </math>
+        </kineticLaw>
+      </reaction>
+      <reaction metaid="meta_standard_li__ETHEL" sboTerm="SBO:0000176" id="ETHEL" name="eth -&gt; elimination (ADH1B)" reversible="false" compartment="Vti">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Metabolism in the tissue part on the unbound concentration <code>fu_eth / Kp_eth * Cti_eth</code>.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__ETHEL">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00324"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0008152"/>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P00325"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:occursIn>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:occursIn>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="Cti_eth" stoichiometry="1" constant="true"/>
         </listOfReactants>
         <kineticLaw>
           <math xmlns="http://www.w3.org/1998/Math/MathML">
@@ -945,65 +2574,35 @@ Due to saturation of enzyme (<code>ethanol &gt; ETHEL_KM</code>) constant rate o
               <divide/>
               <apply>
                 <times/>
-                <ci> ETHEL_VMAX </ci>
-                <ci> BW </ci>
-                <ci> ethanol </ci>
+                <ci> f_adh1b </ci>
+                <ci> fimp_li_adh1b </ci>
+                <ci> f_functional </ci>
+                <ci> ETHEL_Vmax </ci>
+                <ci> Vli </ci>
+                <apply>
+                  <divide/>
+                  <ci> fu_eth </ci>
+                  <ci> Kp_eth </ci>
+                </apply>
+                <ci> Cti_eth </ci>
               </apply>
               <apply>
                 <plus/>
-                <ci> ethanol </ci>
-                <ci> ETHEL_KM </ci>
+                <ci> ETHEL_Km </ci>
+                <apply>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_eth </ci>
+                    <ci> Kp_eth </ci>
+                  </apply>
+                  <ci> Cti_eth </ci>
+                </apply>
               </apply>
-            </apply>
-          </math>
-        </kineticLaw>
-      </reaction>
-      <reaction sboTerm="SBO:0000176" id="CYP2E1_PROD" name="CYP2E1 production" reversible="false" compartment="Vli">
-        <listOfProducts>
-          <speciesReference species="cyp2e1" stoichiometry="1" constant="true"/>
-        </listOfProducts>
-        <kineticLaw>
-          <math xmlns="http://www.w3.org/1998/Math/MathML">
-            <apply>
-              <times/>
-              <ci> Vli </ci>
-              <ci> k_cyp2e1_prod </ci>
-            </apply>
-          </math>
-        </kineticLaw>
-      </reaction>
-      <reaction sboTerm="SBO:0000176" id="CYP2E1_DEG" name="CYP2E1 degradation" reversible="false" compartment="Vli">
-        <notes>
-          <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Ethanol stabilizes CYP2E1, i.e., the degradation rate is reduced.</p>
-          </body>
-        </notes>
-        <listOfReactants>
-          <speciesReference species="cyp2e1" stoichiometry="1" constant="true"/>
-        </listOfReactants>
-        <listOfModifiers>
-          <modifierSpeciesReference species="ethanol"/>
-        </listOfModifiers>
-        <kineticLaw>
-          <math xmlns="http://www.w3.org/1998/Math/MathML">
-            <apply>
-              <times/>
-              <ci> Vli </ci>
-              <ci> kd_cyp2e1 </ci>
-              <ci> cyp2e1 </ci>
             </apply>
           </math>
         </kineticLaw>
       </reaction>
     </listOfReactions>
-    <comp:listOfPorts>
-      <comp:port metaid="BW_port" sboTerm="SBO:0000599" id="BW_port" name="Port of BW" comp:idRef="BW"/>
-      <comp:port metaid="Vext_port" sboTerm="SBO:0000599" id="Vext_port" name="Port of Vext" comp:idRef="Vext"/>
-      <comp:port metaid="Vli_port" sboTerm="SBO:0000599" id="Vli_port" name="Port of Vli" comp:idRef="Vli"/>
-      <comp:port metaid="czx_ext_port" sboTerm="SBO:0000599" id="czx_ext_port" name="Port of czx_ext" comp:idRef="czx_ext"/>
-      <comp:port metaid="czx6oh_ext_port" sboTerm="SBO:0000599" id="czx6oh_ext_port" name="Port of czx6oh_ext" comp:idRef="czx6oh_ext"/>
-      <comp:port metaid="czxoglu_ext_port" sboTerm="SBO:0000599" id="czxoglu_ext_port" name="Port of czxoglu_ext" comp:idRef="czxoglu_ext"/>
-      <comp:port metaid="ethanol_ext_port" sboTerm="SBO:0000599" id="ethanol_ext_port" name="Port of ethanol_ext" comp:idRef="ethanol_ext"/>
-    </comp:listOfPorts>
   </model>
 </sbml>

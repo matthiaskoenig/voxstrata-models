@@ -176,7 +176,9 @@ compartment which a rule calculates keeps its rule.
 
 A model need not have a compartment for every phase: a liver model without
 erythrocytes and interstitial fluid leaves these phases without a compartment
-and maps its extracellular compartment onto the plasma. When every phase a
+and maps its extracellular compartment onto the plasma. The liver of the PBPK
+library has a volume for every phase a substance needs (`Vpl`, `Vbc`, `Vis`,
+`Vic`, `Vbile`), see the [import](pkdb-import.md#volumes-and-phases). When every phase a
 compartment is mapped onto has a value, the sizes are fractions of a voxel of
 one litre and `Vvoxel` is 1, so `f_voxel_ext` is the fraction of the phase.
 Otherwise the reference voxel is the sum of the volumes of the model.

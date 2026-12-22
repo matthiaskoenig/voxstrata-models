@@ -1,256 +1,635 @@
 {
-  "format": "voxstrata.pkdb-import/1",
-  "revision": "8f842054cf8a96b90ffc29261919580b030358c0",
+  "format": "voxstrata.pkdb-import/2",
+  "revision": "4aa59b463effe7288532ff3cde7b614837d6545f",
   "models": [
     {
       "id": "acetaminophen_liver",
-      "name": "Model for hepatic acetaminophen (paracetamol) metabolism.",
-      "source": "pkdb_models/models/acetaminophen/models/output/models/acetaminophen_liver.xml",
-      "sha256": "2804ddfd06fab737fa67011d8a97ff374d7ad906c26139201983e05e2b896371",
-      "removed": {}
+      "name": "Liver of Acetaminophen body model",
+      "layout": "body",
+      "source": "pkdb_models/models/acetaminophen/models/output/models/acetaminophen_body_flat.xml",
+      "sha256": "343311cf20bb015fdae93bdb317c88c7d176cb020956539a5db56ffe5ef8b3e6",
+      "removed": {
+        "flows": [
+          "LI__J_in_ar_pl_apap",
+          "LI__J_in_ar_pl_apapcys",
+          "LI__J_in_ar_pl_apapglu",
+          "LI__J_in_ar_pl_apapmer",
+          "LI__J_in_ar_pl_apapsul",
+          "LI__J_in_po_pl_apap",
+          "LI__J_in_po_pl_apapcys",
+          "LI__J_in_po_pl_apapglu",
+          "LI__J_in_po_pl_apapmer",
+          "LI__J_in_po_pl_apapsul",
+          "LI__J_out_pl_apap",
+          "LI__J_out_pl_apapcys",
+          "LI__J_out_pl_apapglu",
+          "LI__J_out_pl_apapmer",
+          "LI__J_out_pl_apapsul",
+          "LI__J_shunt_ar_pl_apap",
+          "LI__J_shunt_ar_pl_apapcys",
+          "LI__J_shunt_ar_pl_apapglu",
+          "LI__J_shunt_ar_pl_apapmer",
+          "LI__J_shunt_ar_pl_apapsul",
+          "LI__J_shunt_po_pl_apap",
+          "LI__J_shunt_po_pl_apapcys",
+          "LI__J_shunt_po_pl_apapglu",
+          "LI__J_shunt_po_pl_apapmer",
+          "LI__J_shunt_po_pl_apapsul"
+        ]
+      },
+      "frozen": []
     },
     {
       "id": "albuterol_liver",
-      "name": "Model for hepatic albuterol metabolism.",
-      "source": "pkdb_models/models/albuterol/models/output/models/albuterol_liver.xml",
-      "sha256": "697c6bd362274dc91dcd6a03257fa5ab7b5662322b1a01abb038af8b182e0db8",
-      "removed": {}
+      "name": "Liver of Albuterol body model",
+      "layout": "body",
+      "source": "pkdb_models/models/albuterol/models/output/models/albuterol_body_flat.xml",
+      "sha256": "f82c824bdcd837f7a233c1dae2c6b3bdd59c74e74da529b2fee052b6d77f54b6",
+      "removed": {
+        "flows": [
+          "LI__J_in_ar_pl_alb_r",
+          "LI__J_in_ar_pl_alb_r_sulf",
+          "LI__J_in_ar_pl_alb_s",
+          "LI__J_in_ar_pl_alb_s_sulf",
+          "LI__J_in_po_pl_alb_r",
+          "LI__J_in_po_pl_alb_r_sulf",
+          "LI__J_in_po_pl_alb_s",
+          "LI__J_in_po_pl_alb_s_sulf",
+          "LI__J_out_pl_alb_r",
+          "LI__J_out_pl_alb_r_sulf",
+          "LI__J_out_pl_alb_s",
+          "LI__J_out_pl_alb_s_sulf",
+          "LI__J_shunt_ar_pl_alb_r",
+          "LI__J_shunt_ar_pl_alb_r_sulf",
+          "LI__J_shunt_ar_pl_alb_s",
+          "LI__J_shunt_ar_pl_alb_s_sulf",
+          "LI__J_shunt_po_pl_alb_r",
+          "LI__J_shunt_po_pl_alb_r_sulf",
+          "LI__J_shunt_po_pl_alb_s",
+          "LI__J_shunt_po_pl_alb_s_sulf"
+        ]
+      },
+      "frozen": []
     },
     {
       "id": "aliskiren_liver",
-      "name": "Model for hepatic aliskiren metabolism.",
-      "source": "pkdb_models/models/aliskiren/models/output/models/aliskiren_liver.xml",
-      "sha256": "6bbf86e85f2d5c79f5ddcc3e2368559b6d25d6d8fbbb1466d76fbbf752c05aec",
+      "name": "Liver of Aliskiren body model",
+      "layout": "body",
+      "source": "pkdb_models/models/aliskiren/models/output/models/aliskiren_body_flat.xml",
+      "sha256": "009c0cdb8fb0d80afbc02421dafe74efafcb3fee183c00558af46a9deb37f393",
       "removed": {
-        "compartments": [
-          "Vfeces",
-          "Vlumen"
-        ],
-        "species": [
-          "ali_lumen",
-          "alm_feces"
-        ],
         "reactions": [
-          "ALIEHC",
-          "ALMBIFE"
+          "GU__J_bile_ali"
         ],
-        "ports": [
-          "Vfeces_port",
-          "Vlumen_port",
-          "ali_lumen_port",
-          "alm_feces_port"
+        "flows": [
+          "LI__J_in_ar_pl_ali",
+          "LI__J_in_ar_pl_alm",
+          "LI__J_in_po_pl_ali",
+          "LI__J_in_po_pl_alm",
+          "LI__J_out_pl_ali",
+          "LI__J_out_pl_alm",
+          "LI__J_shunt_ar_pl_ali",
+          "LI__J_shunt_ar_pl_alm",
+          "LI__J_shunt_po_pl_ali",
+          "LI__J_shunt_po_pl_alm"
         ]
-      }
+      },
+      "frozen": []
+    },
+    {
+      "id": "apixaban_liver",
+      "name": "Liver of Apixaban body model",
+      "layout": "body",
+      "source": "pkdb_models/models/apixaban/models/output/models/apixaban_body_flat.xml",
+      "sha256": "29bd8bfc12408834cc8b7dffb432f591d52e9a4efef954403b17ecab8a536b19",
+      "removed": {
+        "reactions": [
+          "GU__J_bile_api_m1",
+          "GU__J_bile_api_m2",
+          "GU__J_bile_api_m7"
+        ],
+        "flows": [
+          "LI__J_in_ar_pl_api",
+          "LI__J_in_ar_pl_api_m1",
+          "LI__J_in_ar_pl_api_m2",
+          "LI__J_in_ar_pl_api_m7",
+          "LI__J_in_po_pl_api",
+          "LI__J_in_po_pl_api_m1",
+          "LI__J_in_po_pl_api_m2",
+          "LI__J_in_po_pl_api_m7",
+          "LI__J_out_pl_api",
+          "LI__J_out_pl_api_m1",
+          "LI__J_out_pl_api_m2",
+          "LI__J_out_pl_api_m7",
+          "LI__J_shunt_ar_pl_api",
+          "LI__J_shunt_ar_pl_api_m1",
+          "LI__J_shunt_ar_pl_api_m2",
+          "LI__J_shunt_ar_pl_api_m7",
+          "LI__J_shunt_po_pl_api",
+          "LI__J_shunt_po_pl_api_m1",
+          "LI__J_shunt_po_pl_api_m2",
+          "LI__J_shunt_po_pl_api_m7"
+        ]
+      },
+      "frozen": []
     },
     {
       "id": "atorvastatin_liver",
-      "name": "Model for hepatic atorvastatin metabolism.",
-      "source": "pkdb_models/models/atorvastatin/models/output/models/atorvastatin_liver.xml",
-      "sha256": "33bb8440c4f7221567ebb297568df8a5ed7a5924e95057060bb9e19b5167052b",
+      "name": "Liver of Atorvastatin body model",
+      "layout": "body",
+      "source": "pkdb_models/models/atorvastatin/models/output/models/atorvastatin_body_flat.xml",
+      "sha256": "50f1288749675813ea19efc304dcf328c0373b61da43ea957daa755a8acb38cc",
       "removed": {
-        "compartments": [
-          "Vfeces"
-        ],
-        "species": [
-          "Hyd2AtoAcid_feces",
-          "Hyd4AtoAcid_feces",
-          "ato_feces"
-        ],
         "reactions": [
-          "Hyd2AtoAcidBIFE",
-          "Hyd4AtoAcidBIFE",
-          "atoBIFE"
+          "GU__J_bile_Hyd2AtoAcid",
+          "GU__J_bile_Hyd4AtoAcid",
+          "GU__J_bile_ato"
         ],
-        "ports": [
-          "Hyd2AtoAcid_feces_port",
-          "Hyd4AtoAcid_feces_port",
-          "Vfeces_port",
-          "ato_feces_port"
+        "flows": [
+          "LI__J_in_ar_pl_Hyd2AtoAcid",
+          "LI__J_in_ar_pl_Hyd2AtoLac",
+          "LI__J_in_ar_pl_Hyd4AtoAcid",
+          "LI__J_in_ar_pl_Hyd4AtoLac",
+          "LI__J_in_ar_pl_ato",
+          "LI__J_in_ar_pl_ato_lactone",
+          "LI__J_in_po_pl_Hyd2AtoAcid",
+          "LI__J_in_po_pl_Hyd2AtoLac",
+          "LI__J_in_po_pl_Hyd4AtoAcid",
+          "LI__J_in_po_pl_Hyd4AtoLac",
+          "LI__J_in_po_pl_ato",
+          "LI__J_in_po_pl_ato_lactone",
+          "LI__J_out_pl_Hyd2AtoAcid",
+          "LI__J_out_pl_Hyd2AtoLac",
+          "LI__J_out_pl_Hyd4AtoAcid",
+          "LI__J_out_pl_Hyd4AtoLac",
+          "LI__J_out_pl_ato",
+          "LI__J_out_pl_ato_lactone",
+          "LI__J_shunt_ar_pl_Hyd2AtoAcid",
+          "LI__J_shunt_ar_pl_Hyd2AtoLac",
+          "LI__J_shunt_ar_pl_Hyd4AtoAcid",
+          "LI__J_shunt_ar_pl_Hyd4AtoLac",
+          "LI__J_shunt_ar_pl_ato",
+          "LI__J_shunt_ar_pl_ato_lactone",
+          "LI__J_shunt_po_pl_Hyd2AtoAcid",
+          "LI__J_shunt_po_pl_Hyd2AtoLac",
+          "LI__J_shunt_po_pl_Hyd4AtoAcid",
+          "LI__J_shunt_po_pl_Hyd4AtoLac",
+          "LI__J_shunt_po_pl_ato",
+          "LI__J_shunt_po_pl_ato_lactone"
         ]
-      }
+      },
+      "frozen": []
     },
     {
       "id": "caffeine_liver",
-      "name": "Model for hepatic caffeine metabolism.",
-      "source": "pkdb_models/models/caffeine/models/output/models/caffeine_liver.xml",
-      "sha256": "d1da486fa9a3a3972fee7329bf5f4e4abad4aba422f40553172a116fa314d4b6",
-      "removed": {}
+      "name": "Liver of Caffeine body model",
+      "layout": "body",
+      "source": "pkdb_models/models/caffeine/models/output/models/caffeine_body_flat.xml",
+      "sha256": "bd26e326fecffabbbdd7b78172819caeef9ffc724360cc66f1f99ffb09c73acb",
+      "removed": {
+        "flows": [
+          "LI__J_in_ar_pl_caf",
+          "LI__J_in_ar_pl_px",
+          "LI__J_in_po_pl_caf",
+          "LI__J_in_po_pl_px",
+          "LI__J_out_pl_caf",
+          "LI__J_out_pl_px",
+          "LI__J_shunt_ar_pl_caf",
+          "LI__J_shunt_ar_pl_px",
+          "LI__J_shunt_po_pl_caf",
+          "LI__J_shunt_po_pl_px"
+        ]
+      },
+      "frozen": []
     },
     {
       "id": "canagliflozin_liver",
-      "name": "Model for hepatic canagliflozin metabolism.",
-      "source": "pkdb_models/models/canagliflozin/models/output/models/canagliflozin_liver.xml",
-      "sha256": "c114f5bf897a1aa113f470939746600b3269c9cba283a376733bbd65fb639698",
+      "name": "Liver of Canagliflozin PBPK/PD model",
+      "layout": "body",
+      "source": "pkdb_models/models/canagliflozin/models/output/models/canagliflozin_body_flat.xml",
+      "sha256": "a2a0b6c12b9c35dc5178b639ec6db060173d9488d44c8fea94768c63af65b9e5",
       "removed": {
-        "compartments": [
-          "Vlumen"
-        ],
-        "species": [
-          "m5_lumen",
-          "m7_lumen",
-          "m9_lumen"
-        ],
         "reactions": [
-          "M5EHC",
-          "M7EHC",
-          "M9EHC"
+          "GU__J_bile_m5",
+          "GU__J_bile_m7",
+          "GU__J_bile_m9"
         ],
-        "ports": [
-          "Vlumen_port",
-          "m5_lumen_port",
-          "m7_lumen_port",
-          "m9_lumen_port"
+        "flows": [
+          "LI__J_in_ar_pl_can",
+          "LI__J_in_ar_pl_m5",
+          "LI__J_in_ar_pl_m7",
+          "LI__J_in_ar_pl_m9",
+          "LI__J_in_po_pl_can",
+          "LI__J_in_po_pl_m5",
+          "LI__J_in_po_pl_m7",
+          "LI__J_in_po_pl_m9",
+          "LI__J_out_pl_can",
+          "LI__J_out_pl_m5",
+          "LI__J_out_pl_m7",
+          "LI__J_out_pl_m9",
+          "LI__J_shunt_ar_pl_can",
+          "LI__J_shunt_ar_pl_m5",
+          "LI__J_shunt_ar_pl_m7",
+          "LI__J_shunt_ar_pl_m9",
+          "LI__J_shunt_po_pl_can",
+          "LI__J_shunt_po_pl_m5",
+          "LI__J_shunt_po_pl_m7",
+          "LI__J_shunt_po_pl_m9"
         ]
-      }
+      },
+      "frozen": []
     },
     {
       "id": "captopril_liver",
-      "name": "Model for captopril disulfide elimination in bile",
-      "source": "pkdb_models/models/captopril/models/output/models/captopril_liver.xml",
-      "sha256": "d19bbecd284d033d9ebea07f372b74aa19a1058e3da048f9f4ef522da3ed9751",
+      "name": "Liver of Captopril PBPK model",
+      "layout": "body",
+      "source": "pkdb_models/models/captopril/models/output/models/captopril_body_flat.xml",
+      "sha256": "e40010c81afd4a2b31a4d94d40466fff68baac75d97c918f7caefc04b2f01b28",
       "removed": {
-        "compartments": [
-          "Vlumen"
-        ],
-        "species": [
-          "capss_lumen"
-        ],
         "reactions": [
-          "CAPSSEHC"
+          "GU__J_bile_capss"
         ],
-        "ports": [
-          "Vlumen_port",
-          "capss_lumen_port"
+        "flows": [
+          "LI__J_in_ar_pl_cap",
+          "LI__J_in_ar_pl_capme",
+          "LI__J_in_ar_pl_capss",
+          "LI__J_in_po_pl_cap",
+          "LI__J_in_po_pl_capme",
+          "LI__J_in_po_pl_capss",
+          "LI__J_out_pl_cap",
+          "LI__J_out_pl_capme",
+          "LI__J_out_pl_capss",
+          "LI__J_shunt_ar_pl_cap",
+          "LI__J_shunt_ar_pl_capme",
+          "LI__J_shunt_ar_pl_capss",
+          "LI__J_shunt_po_pl_cap",
+          "LI__J_shunt_po_pl_capme",
+          "LI__J_shunt_po_pl_capss"
         ]
-      }
+      },
+      "frozen": []
     },
     {
       "id": "chlorzoxazone_liver",
-      "name": "Model for chlorzoxazone elimination in the liver",
-      "source": "pkdb_models/models/chlorzoxazone/models/output/models/chlorzoxazone_liver.xml",
-      "sha256": "c95ae690a3c0fdddc781d7762a7dcc18ba8426a99706849d3f646be5a5d9df25",
-      "removed": {}
+      "name": "Liver of Chlorzoxazone PBPK model",
+      "layout": "body",
+      "source": "pkdb_models/models/chlorzoxazone/models/output/models/chlorzoxazone_body_flat.xml",
+      "sha256": "cea12e8b36e6a6ed5ef4669dae4abf159741b30a281d37c3cfa2bac594c97c9f",
+      "removed": {
+        "flows": [
+          "LI__J_in_ar_pl_czx",
+          "LI__J_in_ar_pl_czx6oh",
+          "LI__J_in_ar_pl_czxoglu",
+          "LI__J_in_ar_pl_eth",
+          "LI__J_in_po_pl_czx",
+          "LI__J_in_po_pl_czx6oh",
+          "LI__J_in_po_pl_czxoglu",
+          "LI__J_in_po_pl_eth",
+          "LI__J_out_pl_czx",
+          "LI__J_out_pl_czx6oh",
+          "LI__J_out_pl_czxoglu",
+          "LI__J_out_pl_eth",
+          "LI__J_shunt_ar_pl_czx",
+          "LI__J_shunt_ar_pl_czx6oh",
+          "LI__J_shunt_ar_pl_czxoglu",
+          "LI__J_shunt_ar_pl_eth",
+          "LI__J_shunt_po_pl_czx",
+          "LI__J_shunt_po_pl_czx6oh",
+          "LI__J_shunt_po_pl_czxoglu",
+          "LI__J_shunt_po_pl_eth"
+        ]
+      },
+      "frozen": []
     },
     {
       "id": "codeine_liver",
-      "name": "Model for the hepatic metabolism of codeine and morphine.",
-      "source": "pkdb_models/models/codeine/models/output/models/codeine_liver.xml",
-      "sha256": "133c44d8b1b0d074ef1de413c40b078ff2b432322641163ea8ae560fb5910980",
-      "removed": {}
+      "name": "Liver of Codeine PBPK model",
+      "layout": "body",
+      "source": "pkdb_models/models/codeine/models/output/models/codeine_body_flat.xml",
+      "sha256": "faa368f3d473d52c6a77f2a406eea369ce27b38d3c0aff4516e704a1bb3d0cce",
+      "removed": {
+        "flows": [
+          "LI__J_in_ar_pl_c6g",
+          "LI__J_in_ar_pl_cod",
+          "LI__J_in_ar_pl_m3g",
+          "LI__J_in_ar_pl_m6g",
+          "LI__J_in_ar_pl_mor",
+          "LI__J_in_ar_pl_ncg",
+          "LI__J_in_ar_pl_ncod",
+          "LI__J_in_ar_pl_nmg",
+          "LI__J_in_ar_pl_nmor",
+          "LI__J_in_po_pl_c6g",
+          "LI__J_in_po_pl_cod",
+          "LI__J_in_po_pl_m3g",
+          "LI__J_in_po_pl_m6g",
+          "LI__J_in_po_pl_mor",
+          "LI__J_in_po_pl_ncg",
+          "LI__J_in_po_pl_ncod",
+          "LI__J_in_po_pl_nmg",
+          "LI__J_in_po_pl_nmor",
+          "LI__J_out_pl_c6g",
+          "LI__J_out_pl_cod",
+          "LI__J_out_pl_m3g",
+          "LI__J_out_pl_m6g",
+          "LI__J_out_pl_mor",
+          "LI__J_out_pl_ncg",
+          "LI__J_out_pl_ncod",
+          "LI__J_out_pl_nmg",
+          "LI__J_out_pl_nmor",
+          "LI__J_shunt_ar_pl_c6g",
+          "LI__J_shunt_ar_pl_cod",
+          "LI__J_shunt_ar_pl_m3g",
+          "LI__J_shunt_ar_pl_m6g",
+          "LI__J_shunt_ar_pl_mor",
+          "LI__J_shunt_ar_pl_ncg",
+          "LI__J_shunt_ar_pl_ncod",
+          "LI__J_shunt_ar_pl_nmg",
+          "LI__J_shunt_ar_pl_nmor",
+          "LI__J_shunt_po_pl_c6g",
+          "LI__J_shunt_po_pl_cod",
+          "LI__J_shunt_po_pl_m3g",
+          "LI__J_shunt_po_pl_m6g",
+          "LI__J_shunt_po_pl_mor",
+          "LI__J_shunt_po_pl_ncg",
+          "LI__J_shunt_po_pl_ncod",
+          "LI__J_shunt_po_pl_nmg",
+          "LI__J_shunt_po_pl_nmor"
+        ]
+      },
+      "frozen": []
+    },
+    {
+      "id": "creatinine_liver",
+      "name": "Liver of Creatinine body model",
+      "layout": "body",
+      "source": "pkdb_models/models/creatinine/models/output/models/creatinine_body_flat.xml",
+      "sha256": "d46eb437ee4d81f5ce0938a4c951587a80abfdeafba707e06fbc5188cc6caec2",
+      "removed": {
+        "flows": [
+          "LI__J_in_ar_pl_cr",
+          "LI__J_in_ar_pl_crtn",
+          "LI__J_in_po_pl_cr",
+          "LI__J_in_po_pl_crtn",
+          "LI__J_out_pl_cr",
+          "LI__J_out_pl_crtn",
+          "LI__J_shunt_ar_pl_cr",
+          "LI__J_shunt_ar_pl_crtn",
+          "LI__J_shunt_po_pl_cr",
+          "LI__J_shunt_po_pl_crtn"
+        ]
+      },
+      "frozen": []
     },
     {
       "id": "dapagliflozin_liver",
-      "name": "Model for the hepatic metabolism of dapagliflozin.",
-      "source": "pkdb_models/models/dapagliflozin/models/output/models/dapagliflozin_liver.xml",
-      "sha256": "eecbc2bb249e3862e49a9e8b8a628cee74a6a096d780e57494796b8207b7fa57",
-      "removed": {}
+      "name": "Liver of Dapagliflozin PBPK/PD model",
+      "layout": "body",
+      "source": "pkdb_models/models/dapagliflozin/models/output/models/dapagliflozin_body_flat.xml",
+      "sha256": "b73182229fa291e285445ce6994244e67dc42aba925a25929eda7cb4a9976907",
+      "removed": {
+        "flows": [
+          "LI__J_in_ar_pl_d3g",
+          "LI__J_in_ar_pl_dap",
+          "LI__J_in_ar_pl_dapmet",
+          "LI__J_in_po_pl_d3g",
+          "LI__J_in_po_pl_dap",
+          "LI__J_in_po_pl_dapmet",
+          "LI__J_out_pl_d3g",
+          "LI__J_out_pl_dap",
+          "LI__J_out_pl_dapmet",
+          "LI__J_shunt_ar_pl_d3g",
+          "LI__J_shunt_ar_pl_dap",
+          "LI__J_shunt_ar_pl_dapmet",
+          "LI__J_shunt_po_pl_d3g",
+          "LI__J_shunt_po_pl_dap",
+          "LI__J_shunt_po_pl_dapmet"
+        ]
+      },
+      "frozen": []
     },
     {
       "id": "dextromethorphan_liver",
-      "name": "Dextromethorphan (DXM) liver model",
-      "source": "pkdb_models/models/dextromethorphan/models/output/models/dextromethorphan_liver.xml",
-      "sha256": "ef14525fd54cf24e50b84d0f489882a06429c2c3ffbbc1e726008cd279dfce0c",
-      "removed": {}
+      "name": "Liver of Dextromethorphan PBPK model",
+      "layout": "body",
+      "source": "pkdb_models/models/dextromethorphan/models/output/models/dextromethorphan_body_flat.xml",
+      "sha256": "012b0a51ad112c7f782b15998d5aeca0d39a40418c1e426254ba29789dc005c5",
+      "removed": {
+        "flows": [
+          "LI__J_in_ar_pl_dxm",
+          "LI__J_in_ar_pl_dxo",
+          "LI__J_in_ar_pl_dxo_glu",
+          "LI__J_in_ar_pl_mm",
+          "LI__J_in_po_pl_dxm",
+          "LI__J_in_po_pl_dxo",
+          "LI__J_in_po_pl_dxo_glu",
+          "LI__J_in_po_pl_mm",
+          "LI__J_out_pl_dxm",
+          "LI__J_out_pl_dxo",
+          "LI__J_out_pl_dxo_glu",
+          "LI__J_out_pl_mm",
+          "LI__J_shunt_ar_pl_dxm",
+          "LI__J_shunt_ar_pl_dxo",
+          "LI__J_shunt_ar_pl_dxo_glu",
+          "LI__J_shunt_ar_pl_mm",
+          "LI__J_shunt_po_pl_dxm",
+          "LI__J_shunt_po_pl_dxo",
+          "LI__J_shunt_po_pl_dxo_glu",
+          "LI__J_shunt_po_pl_mm"
+        ]
+      },
+      "frozen": []
     },
     {
       "id": "diazepam_liver",
-      "name": "Model for hepatic diazepam metabolism.",
-      "source": "pkdb_models/models/diazepam/models/output/models/diazepam_liver.xml",
-      "sha256": "bbe295473923500e8459df1d037c7de4c5b42f416a21378a5b3780db468c555c",
+      "name": "Liver of Diazepam PBPK model",
+      "layout": "body",
+      "source": "pkdb_models/models/diazepam/models/output/models/diazepam_body_flat.xml",
+      "sha256": "97bdc284e38d0b438ff3377bcb79523d2ba78261a106b69ca7a542b9b824a9a8",
       "removed": {
-        "compartments": [
-          "Vfeces"
-        ],
-        "species": [
-          "oxazglu_feces",
-          "temglu_feces"
-        ],
         "reactions": [
-          "OXAZGLUBIFE",
-          "TEMGLUBIFE"
+          "GU__J_bile_oxazglu"
         ],
-        "ports": [
-          "Vfeces_port",
-          "oxazglu_feces_port",
-          "temglu_feces_port"
+        "flows": [
+          "LI__J_in_ar_pl_diaz",
+          "LI__J_in_ar_pl_dmdiaz",
+          "LI__J_in_ar_pl_oxaz",
+          "LI__J_in_ar_pl_oxazglu",
+          "LI__J_in_ar_pl_tem",
+          "LI__J_in_ar_pl_temglu",
+          "LI__J_in_po_pl_diaz",
+          "LI__J_in_po_pl_dmdiaz",
+          "LI__J_in_po_pl_oxaz",
+          "LI__J_in_po_pl_oxazglu",
+          "LI__J_in_po_pl_tem",
+          "LI__J_in_po_pl_temglu",
+          "LI__J_out_pl_diaz",
+          "LI__J_out_pl_dmdiaz",
+          "LI__J_out_pl_oxaz",
+          "LI__J_out_pl_oxazglu",
+          "LI__J_out_pl_tem",
+          "LI__J_out_pl_temglu",
+          "LI__J_shunt_ar_pl_diaz",
+          "LI__J_shunt_ar_pl_dmdiaz",
+          "LI__J_shunt_ar_pl_oxaz",
+          "LI__J_shunt_ar_pl_oxazglu",
+          "LI__J_shunt_ar_pl_tem",
+          "LI__J_shunt_ar_pl_temglu",
+          "LI__J_shunt_po_pl_diaz",
+          "LI__J_shunt_po_pl_dmdiaz",
+          "LI__J_shunt_po_pl_oxaz",
+          "LI__J_shunt_po_pl_oxazglu",
+          "LI__J_shunt_po_pl_tem",
+          "LI__J_shunt_po_pl_temglu"
         ]
-      }
+      },
+      "frozen": []
+    },
+    {
+      "id": "dulaglutide_liver",
+      "name": "Liver of Dulaglutide whole-body PBPK/PD model",
+      "layout": "body",
+      "source": "pkdb_models/models/dulaglutide/models/output/models/dulaglutide_body_flat.xml",
+      "sha256": "193486a067d9e2ae078e3f0cb6e16b338843af1cac230989680a48ec90d5f5a7",
+      "removed": {
+        "flows": [
+          "LI__J_in_ar_pl_dul",
+          "LI__J_in_po_pl_dul",
+          "LI__J_out_pl_dul",
+          "LI__J_shunt_ar_pl_dul",
+          "LI__J_shunt_po_pl_dul"
+        ]
+      },
+      "frozen": [
+        "Vli",
+        "f_vas_li"
+      ]
     },
     {
       "id": "edoxaban_liver",
-      "name": "Model for hepatic edoxaban metabolism.",
-      "source": "pkdb_models/models/edoxaban/models/output/models/edoxaban_liver.xml",
-      "sha256": "9a6c6d1004956a7e6512fadb721b5c4ba885db9d0952cbd586c111ec39840294",
+      "name": "Liver of Edoxaban whole-body PBPK model",
+      "layout": "body",
+      "source": "pkdb_models/models/edoxaban/models/output/models/edoxaban_body_flat.xml",
+      "sha256": "fbd909d0a0ce606166c43f65745e3b8929d949ddef97dd8f226282d8fa40adcb",
       "removed": {
-        "compartments": [
-          "Vfeces",
-          "Vlumen"
-        ],
-        "species": [
-          "edo_feces",
-          "m4_lumen",
-          "m6_lumen",
-          "mx_lumen"
-        ],
         "reactions": [
-          "EDOBIFE",
-          "M4BILU",
-          "M6BILU",
-          "MXBILU"
+          "GU__J_bile_edo",
+          "GU__J_bile_edom4",
+          "GU__J_bile_edom6",
+          "GU__J_bile_edomx"
         ],
-        "ports": [
-          "Vfeces_port",
-          "Vlumen_port",
-          "edo_feces_port",
-          "m4_lumen_port",
-          "m6_lumen_port",
-          "mx_lumen_port"
+        "flows": [
+          "LI__J_in_ar_pl_edo",
+          "LI__J_in_ar_pl_edom4",
+          "LI__J_in_ar_pl_edom6",
+          "LI__J_in_ar_pl_edomx",
+          "LI__J_in_po_pl_edo",
+          "LI__J_in_po_pl_edom4",
+          "LI__J_in_po_pl_edom6",
+          "LI__J_in_po_pl_edomx",
+          "LI__J_out_pl_edo",
+          "LI__J_out_pl_edom4",
+          "LI__J_out_pl_edom6",
+          "LI__J_out_pl_edomx",
+          "LI__J_shunt_ar_pl_edo",
+          "LI__J_shunt_ar_pl_edom4",
+          "LI__J_shunt_ar_pl_edom6",
+          "LI__J_shunt_ar_pl_edomx",
+          "LI__J_shunt_po_pl_edo",
+          "LI__J_shunt_po_pl_edom4",
+          "LI__J_shunt_po_pl_edom6",
+          "LI__J_shunt_po_pl_edomx"
         ]
-      }
-    },
-    {
-      "id": "ee_lng_liver",
-      "name": "Model for the hepatic metabolism of ethinylestradiol and levonorgestrel",
-      "source": "pkdb_models/models/ethinylestradiol/models/output/models/ee_lng_liver.xml",
-      "sha256": "75f30182ff5967414564ba174d6f2d70d2c0214584e1afd782cc9d283360a67d",
-      "removed": {
-        "compartments": [
-          "Vfeces"
-        ],
-        "species": [
-          "eem_feces",
-          "lngm_feces"
-        ],
-        "reactions": [
-          "EEMBIFE",
-          "LNGMBIFE"
-        ],
-        "ports": [
-          "Vfeces_port",
-          "eem_feces_port",
-          "lngm_feces_port"
-        ]
-      }
+      },
+      "frozen": []
     },
     {
       "id": "empagliflozin_liver",
-      "name": "Model for the hepatic metabolism of empagliflozin.",
-      "source": "pkdb_models/models/empagliflozin/models/output/models/empagliflozin_liver.xml",
-      "sha256": "ee9b9c5de8e6aa7ee0269d6ba475a91367e6c95744e17db6372bc4a6136da28c",
-      "removed": {}
+      "name": "Liver of Empagliflozin PBPK/PD model",
+      "layout": "body",
+      "source": "pkdb_models/models/empagliflozin/models/output/models/empagliflozin_body_flat.xml",
+      "sha256": "016d8559a7a9133f6d48a2b7ff5cd747530d60e772c375acb8c32bb1d6b842c6",
+      "removed": {
+        "flows": [
+          "LI__J_in_ar_pl_eg",
+          "LI__J_in_ar_pl_emp",
+          "LI__J_in_po_pl_eg",
+          "LI__J_in_po_pl_emp",
+          "LI__J_out_pl_eg",
+          "LI__J_out_pl_emp",
+          "LI__J_shunt_ar_pl_eg",
+          "LI__J_shunt_ar_pl_emp",
+          "LI__J_shunt_po_pl_eg",
+          "LI__J_shunt_po_pl_emp"
+        ]
+      },
+      "frozen": []
     },
     {
       "id": "enalapril_liver",
-      "name": "Model for hepatic enalapril metabolism.",
-      "source": "pkdb_models/models/enalapril/models/output/models/enalapril_liver.xml",
-      "sha256": "6613901a5cc74e39aa4f0a125698f0bd90acf73be76260048eb0e8e46458c66c",
-      "removed": {}
+      "name": "Liver of Enalapril PBPK model",
+      "layout": "body",
+      "source": "pkdb_models/models/enalapril/models/output/models/enalapril_body_flat.xml",
+      "sha256": "5b32226dd914e559349d8c0b43eaeac2ae5f8b402c669df9fb2cfbc2694e0389",
+      "removed": {
+        "flows": [
+          "LI__J_in_ar_pl_eat",
+          "LI__J_in_ar_pl_ena",
+          "LI__J_in_po_pl_eat",
+          "LI__J_in_po_pl_ena",
+          "LI__J_out_pl_eat",
+          "LI__J_out_pl_ena",
+          "LI__J_shunt_ar_pl_eat",
+          "LI__J_shunt_ar_pl_ena",
+          "LI__J_shunt_po_pl_eat",
+          "LI__J_shunt_po_pl_ena"
+        ]
+      },
+      "frozen": []
+    },
+    {
+      "id": "ethinylestradiol_liver",
+      "name": "Liver of Ethinylestradiol and levonorgestrel PBPK/PD model",
+      "layout": "body",
+      "source": "pkdb_models/models/ethinylestradiol/models/output/models/ethinylestradiol_body_flat.xml",
+      "sha256": "980eeab4b964425f4413713a2ea8f76315be66fc13d44881ba62e1fbabee8260",
+      "removed": {
+        "reactions": [
+          "GU__J_bile_eem",
+          "GU__J_bile_lngm"
+        ],
+        "flows": [
+          "LI__J_in_ar_pl_ee",
+          "LI__J_in_ar_pl_eem",
+          "LI__J_in_ar_pl_lng",
+          "LI__J_in_ar_pl_lngm",
+          "LI__J_in_po_pl_ee",
+          "LI__J_in_po_pl_eem",
+          "LI__J_in_po_pl_lng",
+          "LI__J_in_po_pl_lngm",
+          "LI__J_out_pl_ee",
+          "LI__J_out_pl_eem",
+          "LI__J_out_pl_lng",
+          "LI__J_out_pl_lngm",
+          "LI__J_shunt_ar_pl_ee",
+          "LI__J_shunt_ar_pl_eem",
+          "LI__J_shunt_ar_pl_lng",
+          "LI__J_shunt_ar_pl_lngm",
+          "LI__J_shunt_po_pl_ee",
+          "LI__J_shunt_po_pl_eem",
+          "LI__J_shunt_po_pl_lng",
+          "LI__J_shunt_po_pl_lngm"
+        ]
+      },
+      "frozen": [
+        "fu_lng"
+      ]
     },
     {
       "id": "gdeobdtpa_liver",
       "name": "Model for Gd-EOB-DTPA elimination in the liver",
+      "layout": "liver",
       "source": "pkdb_models/models/gdeobdtpa/models/output/models/gdeobdtpa_liver.xml",
-      "sha256": "6e116213a1b1645281271ac536d595bdec0e061f3081e7af2c800fb5d0f616db",
+      "sha256": "8824f14b50a1217d97c279c7aa6e57f1fb347eed9d83ceabb01a5a446d58539d",
       "removed": {
         "compartments": [
           "Vlumen"
@@ -266,421 +645,663 @@
           "Vlumen_port",
           "ged_lumen_port"
         ]
-      }
+      },
+      "frozen": []
+    },
+    {
+      "id": "glimepiride_liver",
+      "name": "Liver of Glimepiride body model",
+      "layout": "body",
+      "source": "pkdb_models/models/glimepiride/models/output/models/glimepiride_body_flat.xml",
+      "sha256": "0335fc627af08a0006a0ba28f79a6418130244d87fe93f49e24edb4b55196696",
+      "removed": {
+        "reactions": [
+          "GU__J_bile_gli_m1",
+          "GU__J_bile_gli_m2"
+        ],
+        "flows": [
+          "LI__J_in_ar_pl_gli",
+          "LI__J_in_ar_pl_gli_m1",
+          "LI__J_in_ar_pl_gli_m2",
+          "LI__J_in_po_pl_gli",
+          "LI__J_in_po_pl_gli_m1",
+          "LI__J_in_po_pl_gli_m2",
+          "LI__J_out_pl_gli",
+          "LI__J_out_pl_gli_m1",
+          "LI__J_out_pl_gli_m2",
+          "LI__J_shunt_ar_pl_gli",
+          "LI__J_shunt_ar_pl_gli_m1",
+          "LI__J_shunt_ar_pl_gli_m2",
+          "LI__J_shunt_po_pl_gli",
+          "LI__J_shunt_po_pl_gli_m1",
+          "LI__J_shunt_po_pl_gli_m2"
+        ]
+      },
+      "frozen": []
     },
     {
       "id": "glucose_liver",
       "name": "Koenig Human Glucose Metabolism",
+      "layout": "liver",
       "source": "pkdb_models/models/glucose/models/output/models/glucose_liver.xml",
-      "sha256": "3f5402973b90ac1e3d34d6b44c96c467cdfe746056e874d26fa2ef6e42cf2eda",
-      "removed": {}
+      "sha256": "a3d9a5d90e242fa35064e4ebe3330890ef94b017e127749e3fbe66a306d5b242",
+      "removed": {},
+      "frozen": []
     },
     {
       "id": "icg_liver",
-      "name": "model for icg elimination by the liver",
-      "source": "pkdb_models/models/icg/models/output/models/icg_liver.xml",
-      "sha256": "41e5831a7407de9511078388a4c96e7ea9c11eab3f53adf91ae89799fb36fed5",
+      "name": "Liver of Indocyanine green body model",
+      "layout": "body",
+      "source": "pkdb_models/models/icg/models/output/models/icg_body_flat.xml",
+      "sha256": "84c46bf8f5b18a2c8b6e2fafd9a38f842d2f150a7837521843bc7931d842f1da",
       "removed": {
-        "compartments": [
-          "Vfeces"
-        ],
-        "species": [
-          "icg_feces"
-        ],
         "reactions": [
-          "ICGLI2BI"
+          "GU__J_bile_icg"
         ],
-        "parameters": [
-          "ICGLI2BI_k"
-        ],
-        "ports": [
-          "Vfeces_port",
-          "icg_feces_port"
+        "flows": [
+          "LI__J_in_ar_pl_icg",
+          "LI__J_in_po_pl_icg",
+          "LI__J_out_pl_icg",
+          "LI__J_shunt_ar_pl_icg",
+          "LI__J_shunt_po_pl_icg"
         ]
-      }
+      },
+      "frozen": []
+    },
+    {
+      "id": "lenvatinib_liver",
+      "name": "Liver of Lenvatinib body model",
+      "layout": "body",
+      "source": "pkdb_models/models/lenvatinib/models/output/models/lenvatinib_body_flat.xml",
+      "sha256": "79afdc59137753619ad71425cce7a42ac41693738e181110217a00b12065f08f",
+      "removed": {
+        "reactions": [
+          "GU__J_bile_lvn_m2",
+          "GU__J_bile_lvn_mx"
+        ],
+        "flows": [
+          "LI__J_in_ar_pl_lvn",
+          "LI__J_in_ar_pl_lvn_m2",
+          "LI__J_in_ar_pl_lvn_mx",
+          "LI__J_in_po_pl_lvn",
+          "LI__J_in_po_pl_lvn_m2",
+          "LI__J_in_po_pl_lvn_mx",
+          "LI__J_out_pl_lvn",
+          "LI__J_out_pl_lvn_m2",
+          "LI__J_out_pl_lvn_mx",
+          "LI__J_shunt_ar_pl_lvn",
+          "LI__J_shunt_ar_pl_lvn_m2",
+          "LI__J_shunt_ar_pl_lvn_mx",
+          "LI__J_shunt_po_pl_lvn",
+          "LI__J_shunt_po_pl_lvn_m2",
+          "LI__J_shunt_po_pl_lvn_mx"
+        ]
+      },
+      "frozen": []
     },
     {
       "id": "limax_liver",
       "name": "LiMAx liver model",
+      "layout": "liver",
       "source": "pkdb_models/models/limax/models/output/models/limax_liver.xml",
-      "sha256": "139a2dda9bcdcccbc4db9ecdca1f2cb2f0d916c3d862c0b92e69ba33468eb5f1",
-      "removed": {}
+      "sha256": "81f7bb85d9dedc072b7021fd8de88ee11d01b4a92ae0f7258fe1d5e2a4e870b2",
+      "removed": {},
+      "frozen": []
     },
     {
       "id": "losartan_liver",
-      "name": "Model for hepatic losartan metabolism.",
-      "source": "pkdb_models/models/losartan/models/output/models/losartan_liver.xml",
-      "sha256": "14a78e5601379672240d44b3d458c969e7332e771ce2e17d2a2755832964ffe8",
+      "name": "Liver of Losartan whole-body PBPK/PD model",
+      "layout": "body",
+      "source": "pkdb_models/models/losartan/models/output/models/losartan_body_flat.xml",
+      "sha256": "e036ea7d595e20d3f48b6036ae9a58ff6e1b47220eda2dcb802b697ef8bc39cd",
       "removed": {
-        "compartments": [
-          "Vlumen"
-        ],
-        "species": [
-          "e3174_lumen",
-          "l158_lumen"
-        ],
         "reactions": [
-          "E3174EHC",
-          "L158EHC"
+          "GU__J_bile_e3174",
+          "GU__J_bile_l158"
         ],
-        "ports": [
-          "Vlumen_port",
-          "e3174_lumen_port",
-          "l158_lumen_port"
+        "flows": [
+          "LI__J_in_ar_pl_e3174",
+          "LI__J_in_ar_pl_l158",
+          "LI__J_in_ar_pl_los",
+          "LI__J_in_po_pl_e3174",
+          "LI__J_in_po_pl_l158",
+          "LI__J_in_po_pl_los",
+          "LI__J_out_pl_e3174",
+          "LI__J_out_pl_l158",
+          "LI__J_out_pl_los",
+          "LI__J_shunt_ar_pl_e3174",
+          "LI__J_shunt_ar_pl_l158",
+          "LI__J_shunt_ar_pl_los",
+          "LI__J_shunt_po_pl_e3174",
+          "LI__J_shunt_po_pl_l158",
+          "LI__J_shunt_po_pl_los"
         ]
-      }
+      },
+      "frozen": []
     },
     {
       "id": "metoprolol_liver",
-      "name": "Metoprolol liver model",
-      "source": "pkdb_models/models/metoprolol/models/output/models/metoprolol_liver.xml",
-      "sha256": "6819bcb414d8e005a08c1efa24f5acf0ac78690f4f6f525573ee10f02e987bee",
-      "removed": {}
+      "name": "Liver of Metoprolol PBPK/PD model",
+      "layout": "body",
+      "source": "pkdb_models/models/metoprolol/models/output/models/metoprolol_body_flat.xml",
+      "sha256": "9b8d0a46092c112e7f06edb6cbe99ac863e7ca3cb96841f998f13d5540d0765a",
+      "removed": {
+        "flows": [
+          "LI__J_in_ar_pl_mam",
+          "LI__J_in_ar_pl_met",
+          "LI__J_in_ar_pl_metoh",
+          "LI__J_in_po_pl_mam",
+          "LI__J_in_po_pl_met",
+          "LI__J_in_po_pl_metoh",
+          "LI__J_out_pl_mam",
+          "LI__J_out_pl_met",
+          "LI__J_out_pl_metoh",
+          "LI__J_shunt_ar_pl_mam",
+          "LI__J_shunt_ar_pl_met",
+          "LI__J_shunt_ar_pl_metoh",
+          "LI__J_shunt_po_pl_mam",
+          "LI__J_shunt_po_pl_met",
+          "LI__J_shunt_po_pl_metoh"
+        ]
+      },
+      "frozen": []
     },
     {
       "id": "midazolam_liver",
-      "name": "Model for the hepatic metabolism of midazolam",
-      "source": "pkdb_models/models/midazolam/models/output/models/midazolam_liver.xml",
-      "sha256": "96482b9af62de84014139cee1d24f0b3ba6022549bf9e5e1940b9e1aff377538",
-      "removed": {}
+      "name": "Liver of Midazolam PBPK model",
+      "layout": "body",
+      "source": "pkdb_models/models/midazolam/models/output/models/midazolam_body_flat.xml",
+      "sha256": "4fa35d4de68c263d6ddbd23e79f284a9927f50d6ace61f0286d39b28ecb1e35e",
+      "removed": {
+        "flows": [
+          "LI__J_in_ar_pl_mid",
+          "LI__J_in_ar_pl_mid1oh",
+          "LI__J_in_ar_pl_mid1ohglu",
+          "LI__J_in_po_pl_mid",
+          "LI__J_in_po_pl_mid1oh",
+          "LI__J_in_po_pl_mid1ohglu",
+          "LI__J_out_pl_mid",
+          "LI__J_out_pl_mid1oh",
+          "LI__J_out_pl_mid1ohglu",
+          "LI__J_shunt_ar_pl_mid",
+          "LI__J_shunt_ar_pl_mid1oh",
+          "LI__J_shunt_ar_pl_mid1ohglu",
+          "LI__J_shunt_po_pl_mid",
+          "LI__J_shunt_po_pl_mid1oh",
+          "LI__J_shunt_po_pl_mid1ohglu"
+        ]
+      },
+      "frozen": []
     },
     {
       "id": "montelukast_liver",
-      "name": "Model for hepatic montelukast metabolism.",
-      "source": "pkdb_models/models/montelukast/models/output/models/montelukast_liver.xml",
-      "sha256": "3de559cb711089ab388c236d5651a8a4f1e9958ea02c0eb46db921da41fbe2db",
+      "name": "Liver of Montelukast PBPK model",
+      "layout": "body",
+      "source": "pkdb_models/models/montelukast/models/output/models/montelukast_body_flat.xml",
+      "sha256": "6a206bdbb8a45e5c2a7eb6cd9a2e48544c19d97a4be47869881ac90bf0f4eaee",
       "removed": {
-        "compartments": [
-          "Vlumen"
-        ],
-        "species": [
-          "m1_lumen",
-          "m4_lumen",
-          "m5a_lumen",
-          "m5b_lumen",
-          "m6_lumen",
-          "mon_lumen"
-        ],
         "reactions": [
-          "M1BILU",
-          "M4BILU",
-          "M5ABILU",
-          "M5BBILU",
-          "M6BILU",
-          "MONBILU"
+          "GU__J_bile_m1",
+          "GU__J_bile_m4",
+          "GU__J_bile_m5a",
+          "GU__J_bile_m5b",
+          "GU__J_bile_m6",
+          "GU__J_bile_mon"
         ],
-        "ports": [
-          "Vlumen_port",
-          "m1_lumen_port",
-          "m4_lumen_port",
-          "m5a_lumen_port",
-          "m5b_lumen_port",
-          "m6_lumen_port",
-          "mon_lumen_port"
+        "flows": [
+          "LI__J_in_ar_pl_m1",
+          "LI__J_in_ar_pl_m4",
+          "LI__J_in_ar_pl_m5a",
+          "LI__J_in_ar_pl_m5b",
+          "LI__J_in_ar_pl_m6",
+          "LI__J_in_ar_pl_mon",
+          "LI__J_in_po_pl_m1",
+          "LI__J_in_po_pl_m4",
+          "LI__J_in_po_pl_m5a",
+          "LI__J_in_po_pl_m5b",
+          "LI__J_in_po_pl_m6",
+          "LI__J_in_po_pl_mon",
+          "LI__J_out_pl_m1",
+          "LI__J_out_pl_m4",
+          "LI__J_out_pl_m5a",
+          "LI__J_out_pl_m5b",
+          "LI__J_out_pl_m6",
+          "LI__J_out_pl_mon",
+          "LI__J_shunt_ar_pl_m1",
+          "LI__J_shunt_ar_pl_m4",
+          "LI__J_shunt_ar_pl_m5a",
+          "LI__J_shunt_ar_pl_m5b",
+          "LI__J_shunt_ar_pl_m6",
+          "LI__J_shunt_ar_pl_mon",
+          "LI__J_shunt_po_pl_m1",
+          "LI__J_shunt_po_pl_m4",
+          "LI__J_shunt_po_pl_m5a",
+          "LI__J_shunt_po_pl_m5b",
+          "LI__J_shunt_po_pl_m6",
+          "LI__J_shunt_po_pl_mon"
         ]
-      }
+      },
+      "frozen": []
     },
     {
       "id": "morphine_liver",
-      "name": "Model for the hepatic metabolism of morphine.",
-      "source": "pkdb_models/models/morphine/models/output/models/morphine_liver.xml",
-      "sha256": "8f506d44f883440fd28342a3b892c1d287b130f48ae126a5dafd8ac03d0b9e20",
+      "name": "Liver of Morphine whole-body PBPK model",
+      "layout": "body",
+      "source": "pkdb_models/models/morphine/models/output/models/morphine_body_flat.xml",
+      "sha256": "88ef39473b9036def26e60d08f5b4ed1830d0248e58b77409500303494fc1bbe",
       "removed": {
-        "compartments": [
-          "Vlumen"
-        ],
-        "species": [
-          "m3g_lumen",
-          "m6g_lumen"
-        ],
         "reactions": [
-          "M3GBILU",
-          "M6GBILU"
+          "GU__J_bile_m3g",
+          "GU__J_bile_m6g"
         ],
-        "ports": [
-          "Vlumen_port",
-          "m3g_lumen_port",
-          "m6g_lumen_port"
+        "flows": [
+          "LI__J_in_ar_pl_m3g",
+          "LI__J_in_ar_pl_m6g",
+          "LI__J_in_ar_pl_mor",
+          "LI__J_in_ar_pl_nmor",
+          "LI__J_in_po_pl_m3g",
+          "LI__J_in_po_pl_m6g",
+          "LI__J_in_po_pl_mor",
+          "LI__J_in_po_pl_nmor",
+          "LI__J_out_pl_m3g",
+          "LI__J_out_pl_m6g",
+          "LI__J_out_pl_mor",
+          "LI__J_out_pl_nmor",
+          "LI__J_shunt_ar_pl_m3g",
+          "LI__J_shunt_ar_pl_m6g",
+          "LI__J_shunt_ar_pl_mor",
+          "LI__J_shunt_ar_pl_nmor",
+          "LI__J_shunt_po_pl_m3g",
+          "LI__J_shunt_po_pl_m6g",
+          "LI__J_shunt_po_pl_mor",
+          "LI__J_shunt_po_pl_nmor"
         ]
-      }
+      },
+      "frozen": []
     },
     {
       "id": "omeprazole_liver",
-      "name": "Model for omeprazole metabolism in the liver",
-      "source": "pkdb_models/models/omeprazole/models/output/models/omeprazole_liver.xml",
-      "sha256": "d21da3acd6cef9911aa3560cd3503706dfa2b4e8950bf2c11a33471cef59a2da",
+      "name": "Liver of Omeprazole PBPK model",
+      "layout": "body",
+      "source": "pkdb_models/models/omeprazole/models/output/models/omeprazole_body_flat.xml",
+      "sha256": "27215e3508528a853c3123d9be0128f7e3107fbe6087efaeaad90d02932ee88c",
       "removed": {
-        "compartments": [
-          "Vlumen"
-        ],
-        "species": [
-          "omeoth_lumen"
-        ],
         "reactions": [
-          "OMEOTHBILU"
+          "GU__J_bile_omeoth"
         ],
-        "ports": [
-          "Vlumen_port",
-          "omeoth_lumen_port"
+        "flows": [
+          "LI__J_in_ar_pl_omeoh",
+          "LI__J_in_ar_pl_omeoth",
+          "LI__J_in_ar_pl_omesul",
+          "LI__J_in_ar_pl_rome",
+          "LI__J_in_ar_pl_some",
+          "LI__J_in_po_pl_omeoh",
+          "LI__J_in_po_pl_omeoth",
+          "LI__J_in_po_pl_omesul",
+          "LI__J_in_po_pl_rome",
+          "LI__J_in_po_pl_some",
+          "LI__J_out_pl_omeoh",
+          "LI__J_out_pl_omeoth",
+          "LI__J_out_pl_omesul",
+          "LI__J_out_pl_rome",
+          "LI__J_out_pl_some",
+          "LI__J_shunt_ar_pl_omeoh",
+          "LI__J_shunt_ar_pl_omeoth",
+          "LI__J_shunt_ar_pl_omesul",
+          "LI__J_shunt_ar_pl_rome",
+          "LI__J_shunt_ar_pl_some",
+          "LI__J_shunt_po_pl_omeoh",
+          "LI__J_shunt_po_pl_omeoth",
+          "LI__J_shunt_po_pl_omesul",
+          "LI__J_shunt_po_pl_rome",
+          "LI__J_shunt_po_pl_some"
         ]
-      }
+      },
+      "frozen": []
     },
     {
-      "id": "pravastatin_liver_all",
-      "name": "Model for pravastatin and cholesterol metabolism in the liver",
-      "source": "pkdb_models/models/pravastatin/models/output/models/pravastatin_liver_all.xml",
-      "sha256": "044ea3546ea5cb17fbd7d9d215d7742c82f6684d18f914344b8f125a55abd4b6",
+      "id": "pravastatin_liver",
+      "name": "Liver of Pravastatin PBPK model with its cholesterol pharmacodynamics",
+      "layout": "body",
+      "source": "pkdb_models/models/pravastatin/models/output/models/pravastatin_body_flat.xml",
+      "sha256": "654049f42e0fa9016940cd53093766aef393cdaac9aab4b3d07076f00c67030f",
       "removed": {
-        "compartments": [
-          "Vlumen"
-        ],
-        "species": [
-          "pra_lumen"
-        ],
         "reactions": [
-          "PRABILU"
+          "GU__J_bile_pra"
         ],
-        "ports": [
-          "Vlumen_port",
-          "pra_lumen_port"
+        "flows": [
+          "LI__J_in_ar_pl_pra",
+          "LI__J_in_po_pl_pra",
+          "LI__J_out_pl_pra",
+          "LI__J_shunt_ar_pl_pra",
+          "LI__J_shunt_po_pl_pra"
         ]
-      }
-    },
-    {
-      "id": "pravastatin_liver_cholesterol",
-      "name": "Model for cholesterol metabolism in the liver",
-      "source": "pkdb_models/models/pravastatin/models/output/models/pravastatin_liver_cholesterol.xml",
-      "sha256": "d95c37753c1497a08e775e535fc75992b29f036b89712164b03f193f93fc3441",
-      "removed": {
-        "compartments": [
-          "Vlumen"
-        ],
-        "ports": [
-          "Vlumen_port"
-        ]
-      }
-    },
-    {
-      "id": "pravastatin_liver_pravastatin",
-      "name": "Model for pravastatin elimination in the liver",
-      "source": "pkdb_models/models/pravastatin/models/output/models/pravastatin_liver_pravastatin.xml",
-      "sha256": "555900b5090a28efe85b4a2d797a59422102ceffa0a9546c8ab0ddee8116d5a6",
-      "removed": {
-        "compartments": [
-          "Vlumen"
-        ],
-        "species": [
-          "pra_lumen"
-        ],
-        "reactions": [
-          "PRABILU"
-        ],
-        "ports": [
-          "Vlumen_port",
-          "pra_lumen_port"
-        ]
-      }
+      },
+      "frozen": []
     },
     {
       "id": "ramipril_liver",
-      "name": "Model for hepatic ramipril metabolism.",
-      "source": "pkdb_models/models/ramipril/models/output/models/ramipril_liver.xml",
-      "sha256": "982099cfa7a6fa630eeebd30a2b66c01d0e9a8d3d24b604ec240fb91cf3a892f",
-      "removed": {}
+      "name": "Liver of Ramipril PBPK model",
+      "layout": "body",
+      "source": "pkdb_models/models/ramipril/models/output/models/ramipril_body_flat.xml",
+      "sha256": "fcb4f474cc4e8f5ec2344e37130381cadf06dd1dbb16e6ab475ebc5f3f3d5590",
+      "removed": {
+        "flows": [
+          "LI__J_in_ar_pl_rat",
+          "LI__J_in_ar_pl_ratmet",
+          "LI__J_in_ar_pl_ril",
+          "LI__J_in_po_pl_rat",
+          "LI__J_in_po_pl_ratmet",
+          "LI__J_in_po_pl_ril",
+          "LI__J_out_pl_rat",
+          "LI__J_out_pl_ratmet",
+          "LI__J_out_pl_ril",
+          "LI__J_shunt_ar_pl_rat",
+          "LI__J_shunt_ar_pl_ratmet",
+          "LI__J_shunt_ar_pl_ril",
+          "LI__J_shunt_po_pl_rat",
+          "LI__J_shunt_po_pl_ratmet",
+          "LI__J_shunt_po_pl_ril"
+        ]
+      },
+      "frozen": []
+    },
+    {
+      "id": "rapamycin_liver",
+      "name": "Liver of Rapamycin body model",
+      "layout": "body",
+      "source": "pkdb_models/models/rapamycin/models/output/models/rapamycin_body_flat.xml",
+      "sha256": "304a4ce600b11b9f95721a2c428a49c6e984f69ca5f575dbf0e25ab251af8602",
+      "removed": {
+        "reactions": [
+          "GU__J_bile_rap_m"
+        ],
+        "flows": [
+          "LI__J_in_ar_pl_rap",
+          "LI__J_in_ar_pl_rap_m",
+          "LI__J_in_po_pl_rap",
+          "LI__J_in_po_pl_rap_m",
+          "LI__J_out_pl_rap",
+          "LI__J_out_pl_rap_m",
+          "LI__J_shunt_ar_pl_rap",
+          "LI__J_shunt_ar_pl_rap_m",
+          "LI__J_shunt_po_pl_rap",
+          "LI__J_shunt_po_pl_rap_m"
+        ]
+      },
+      "frozen": []
     },
     {
       "id": "regorafenib_liver",
-      "name": "Model for hepatic regorafenib metabolism.",
-      "source": "pkdb_models/models/regorafenib/models/output/models/regorafenib_liver.xml",
-      "sha256": "19a18ef9d6fe8a457731c2f10bfb53a283c87cec409ceff73a4101916373a01c",
+      "name": "Liver of Regorafenib PBPK model",
+      "layout": "body",
+      "source": "pkdb_models/models/regorafenib/models/output/models/regorafenib_body_flat.xml",
+      "sha256": "9b22815d4bdefba5bc2caffb82f86a1f317c995717d48f46b07da2a85f72f5c7",
       "removed": {
-        "compartments": [
-          "Vlumen"
-        ],
-        "species": [
-          "m7_lumen",
-          "mox_lumen",
-          "reg_lumen"
-        ],
         "reactions": [
-          "M2BILU",
-          "M7BILU",
-          "MOXBILU"
+          "GU__J_bile_reg_m2",
+          "GU__J_bile_reg_m7",
+          "GU__J_bile_reg_mox"
         ],
-        "ports": [
-          "Vlumen_port",
-          "m7_lumen_port",
-          "mox_lumen_port",
-          "reg_lumen_port"
+        "flows": [
+          "LI__J_in_ar_pl_reg",
+          "LI__J_in_ar_pl_reg_m2",
+          "LI__J_in_ar_pl_reg_m5",
+          "LI__J_in_ar_pl_reg_m7",
+          "LI__J_in_ar_pl_reg_m8",
+          "LI__J_in_ar_pl_reg_mox",
+          "LI__J_in_po_pl_reg",
+          "LI__J_in_po_pl_reg_m2",
+          "LI__J_in_po_pl_reg_m5",
+          "LI__J_in_po_pl_reg_m7",
+          "LI__J_in_po_pl_reg_m8",
+          "LI__J_in_po_pl_reg_mox",
+          "LI__J_out_pl_reg",
+          "LI__J_out_pl_reg_m2",
+          "LI__J_out_pl_reg_m5",
+          "LI__J_out_pl_reg_m7",
+          "LI__J_out_pl_reg_m8",
+          "LI__J_out_pl_reg_mox",
+          "LI__J_shunt_ar_pl_reg",
+          "LI__J_shunt_ar_pl_reg_m2",
+          "LI__J_shunt_ar_pl_reg_m5",
+          "LI__J_shunt_ar_pl_reg_m7",
+          "LI__J_shunt_ar_pl_reg_m8",
+          "LI__J_shunt_ar_pl_reg_mox",
+          "LI__J_shunt_po_pl_reg",
+          "LI__J_shunt_po_pl_reg_m2",
+          "LI__J_shunt_po_pl_reg_m5",
+          "LI__J_shunt_po_pl_reg_m7",
+          "LI__J_shunt_po_pl_reg_m8",
+          "LI__J_shunt_po_pl_reg_mox"
         ]
-      }
+      },
+      "frozen": []
     },
     {
       "id": "rivaroxaban_liver",
-      "name": "Model for hepatic rivaroxaban metabolism.",
-      "source": "pkdb_models/models/rivaroxaban/models/output/models/rivaroxaban_liver.xml",
-      "sha256": "5fca2ec28bd7c57dbad1de0d54c9d0ccbfb9c43ba9881f19ea5cbf118ee24cbd",
+      "name": "Liver of Rivaroxaban whole-body PBPK model",
+      "layout": "body",
+      "source": "pkdb_models/models/rivaroxaban/models/output/models/rivaroxaban_body_flat.xml",
+      "sha256": "c9332233997ce17c098ae66d935c9ba12e5fd4bba7c109988a157e2c69267f09",
       "removed": {
-        "compartments": [
-          "Vlumen"
-        ],
-        "species": [
-          "rx_lumen"
-        ],
         "reactions": [
-          "RXEXEHC"
+          "GU__J_bile_rx"
         ],
-        "ports": [
-          "Vlumen_port",
-          "rx_lumen_port"
+        "flows": [
+          "LI__J_in_ar_pl_riv",
+          "LI__J_in_ar_pl_rx",
+          "LI__J_in_po_pl_riv",
+          "LI__J_in_po_pl_rx",
+          "LI__J_out_pl_riv",
+          "LI__J_out_pl_rx",
+          "LI__J_shunt_ar_pl_riv",
+          "LI__J_shunt_ar_pl_rx",
+          "LI__J_shunt_po_pl_riv",
+          "LI__J_shunt_po_pl_rx"
         ]
-      }
+      },
+      "frozen": []
     },
     {
       "id": "semaglutide_liver",
-      "name": "Model for the hepatic metabolism of SNAC",
-      "source": "pkdb_models/models/semaglutide/models/output/models/semaglutide_liver.xml",
-      "sha256": "daa143d6a5f2e8b9126f6dc9d3852f933c7e3de4fd44d8529ba2b6ec21f8fafc",
-      "removed": {}
+      "name": "Liver of Semaglutide PBPK model",
+      "layout": "body",
+      "source": "pkdb_models/models/semaglutide/models/output/models/semaglutide_body_flat.xml",
+      "sha256": "b9ef55a2d5c92bfdcab81c14b38b3e2f643c7c02caab2a77a02e75066f5883d3",
+      "removed": {
+        "flows": [
+          "LI__J_in_ar_pl_sem",
+          "LI__J_in_ar_pl_snac",
+          "LI__J_in_ar_pl_snacmet",
+          "LI__J_in_po_pl_sem",
+          "LI__J_in_po_pl_snac",
+          "LI__J_in_po_pl_snacmet",
+          "LI__J_out_pl_sem",
+          "LI__J_out_pl_snac",
+          "LI__J_out_pl_snacmet",
+          "LI__J_shunt_ar_pl_sem",
+          "LI__J_shunt_ar_pl_snac",
+          "LI__J_shunt_ar_pl_snacmet",
+          "LI__J_shunt_po_pl_sem",
+          "LI__J_shunt_po_pl_snac",
+          "LI__J_shunt_po_pl_snacmet"
+        ]
+      },
+      "frozen": []
     },
     {
       "id": "simvastatin_liver",
-      "name": "Model for simvastatin and cholesterol metabolism in the liver",
-      "source": "pkdb_models/models/simvastatin/models/output/models/simvastatin_liver.xml",
-      "sha256": "2e773c0b861cd42df95bd212bf06cdfca18132405853b6986ce0c656d4265a37",
+      "name": "Liver of Simvastatin PBPK model with its cholesterol pharmacodynamics",
+      "layout": "body",
+      "source": "pkdb_models/models/simvastatin/models/output/models/simvastatin_body_flat.xml",
+      "sha256": "3e06b9609cb29f7fd7ce36e72ab731e830bf566ce6ef67b49b769491a4bea471",
       "removed": {
-        "compartments": [
-          "Vlumen"
-        ],
-        "species": [
-          "simmets_lumen"
-        ],
         "reactions": [
-          "SIMMETSBILU"
+          "GU__J_bile_simmets"
         ],
-        "ports": [
-          "Vlumen_port",
-          "simmets_lumen_port"
+        "flows": [
+          "LI__J_in_ar_pl_simacid",
+          "LI__J_in_ar_pl_simmets",
+          "LI__J_in_ar_pl_simva",
+          "LI__J_in_po_pl_simacid",
+          "LI__J_in_po_pl_simmets",
+          "LI__J_in_po_pl_simva",
+          "LI__J_out_pl_simacid",
+          "LI__J_out_pl_simmets",
+          "LI__J_out_pl_simva",
+          "LI__J_shunt_ar_pl_simacid",
+          "LI__J_shunt_ar_pl_simmets",
+          "LI__J_shunt_ar_pl_simva",
+          "LI__J_shunt_po_pl_simacid",
+          "LI__J_shunt_po_pl_simmets",
+          "LI__J_shunt_po_pl_simva"
         ]
-      }
-    },
-    {
-      "id": "simvastatin_liver_base",
-      "name": "Model for base liver elements",
-      "source": "pkdb_models/models/simvastatin/models/output/models/simvastatin_liver_base.xml",
-      "sha256": "f27328e81eccac7eeae4865056a0b017b29df6b3c89c64675acec8c97e17e6e9",
-      "removed": {
-        "compartments": [
-          "Vlumen"
-        ],
-        "ports": [
-          "Vlumen_port"
-        ]
-      }
-    },
-    {
-      "id": "simvastatin_liver_cholesterol",
-      "name": "Model for cholesterol metabolism in the liver",
-      "source": "pkdb_models/models/simvastatin/models/output/models/simvastatin_liver_cholesterol.xml",
-      "sha256": "4d13ad15eb94ca5e391c1aa03d422cc8d7e786a6726ef4f42b8ed8a4630b49f4",
-      "removed": {
-        "compartments": [
-          "Vlumen"
-        ],
-        "ports": [
-          "Vlumen_port"
-        ]
-      }
-    },
-    {
-      "id": "simvastatin_liver_simvastatin",
-      "name": "Model for simvastatin metabolism in the liver",
-      "source": "pkdb_models/models/simvastatin/models/output/models/simvastatin_liver_simvastatin.xml",
-      "sha256": "bf04d38cc57480f727dec50aea5fba6d064f9f068ff90a37392a970b85b3bf4f",
-      "removed": {
-        "compartments": [
-          "Vlumen"
-        ],
-        "species": [
-          "simmets_lumen"
-        ],
-        "reactions": [
-          "SIMMETSBILU"
-        ],
-        "ports": [
-          "Vlumen_port",
-          "simmets_lumen_port"
-        ]
-      }
+      },
+      "frozen": []
     },
     {
       "id": "sorafenib_liver",
-      "name": "Model for hepatic sorafenib metabolism.",
-      "source": "pkdb_models/models/sorafenib/models/output/models/sorafenib_liver.xml",
-      "sha256": "102a8fb1351bd5770756b6082261b83a4681ebd4e4efc531b2cafd471166cc2b",
+      "name": "Liver of Sorafenib PBPK model",
+      "layout": "body",
+      "source": "pkdb_models/models/sorafenib/models/output/models/sorafenib_body_flat.xml",
+      "sha256": "b9378d51f2baf28c7d7f4a39a41bf1f65e9f45f3596a68d8c678bb0258686e83",
       "removed": {
-        "compartments": [
-          "Vlumen"
-        ],
-        "species": [
-          "m2_lumen",
-          "sg_lumen"
-        ],
         "reactions": [
-          "M2BILU",
-          "SGBILU"
+          "GU__J_bile_m2",
+          "GU__J_bile_sg"
         ],
-        "ports": [
-          "Vlumen_port",
-          "m2_lumen_port",
-          "sg_lumen_port"
+        "flows": [
+          "LI__J_in_ar_pl_m2",
+          "LI__J_in_ar_pl_sg",
+          "LI__J_in_ar_pl_sor",
+          "LI__J_in_po_pl_m2",
+          "LI__J_in_po_pl_sg",
+          "LI__J_in_po_pl_sor",
+          "LI__J_out_pl_m2",
+          "LI__J_out_pl_sg",
+          "LI__J_out_pl_sor",
+          "LI__J_shunt_ar_pl_m2",
+          "LI__J_shunt_ar_pl_sg",
+          "LI__J_shunt_ar_pl_sor",
+          "LI__J_shunt_po_pl_m2",
+          "LI__J_shunt_po_pl_sg",
+          "LI__J_shunt_po_pl_sor"
         ]
-      }
+      },
+      "frozen": []
     },
     {
       "id": "talinolol_liver",
-      "name": "Model for talinolol elimination in the liver",
-      "source": "pkdb_models/models/talinolol/models/output/models/talinolol_liver.xml",
-      "sha256": "192db86c7be82a043bb6cb4f06fbaeffe4715e7db50cf12b68c708fbc2c541ff",
+      "name": "Liver of Talinolol PBPK model",
+      "layout": "body",
+      "source": "pkdb_models/models/talinolol/models/output/models/talinolol_body_flat.xml",
+      "sha256": "38ff95c8b879d5b9de547583d380ff9bbbd15eb9ef1c024b518a4027eb069e34",
       "removed": {
-        "compartments": [
-          "Vduodenum"
-        ],
-        "species": [
-          "tal_duodenum"
-        ],
         "reactions": [
-          "TALEHC"
+          "GU__J_bile_tal"
         ],
-        "parameters": [
-          "f_EHC"
-        ],
-        "ports": [
-          "Vduodenum_port",
-          "tal_duodenum_port"
+        "flows": [
+          "LI__J_in_ar_pl_tal",
+          "LI__J_in_po_pl_tal",
+          "LI__J_out_pl_tal",
+          "LI__J_shunt_ar_pl_tal",
+          "LI__J_shunt_po_pl_tal"
         ]
-      }
+      },
+      "frozen": []
     },
     {
       "id": "tirzepatide_liver",
-      "name": "Model for the biliary excretion of the tirzepatide metabolites.",
-      "source": "pkdb_models/models/tirzepatide/models/output/models/tirzepatide_liver.xml",
-      "sha256": "c58148d214ef9a295c6c69071b882c5a1ca782b4f95c98cb004f2f31624984a3",
+      "name": "Liver of Tirzepatide whole-body PBPK model",
+      "layout": "body",
+      "source": "pkdb_models/models/tirzepatide/models/output/models/tirzepatide_body_flat.xml",
+      "sha256": "147c3d09b14d34ba4285ec96e7fd5f4f14a9f3d228c635a3df5f9879f23ca6e2",
       "removed": {
-        "compartments": [
-          "Vlumen"
-        ],
-        "species": [
-          "tm_lumen"
-        ],
         "reactions": [
-          "TMBILU"
+          "GU__J_bile_tm"
         ],
-        "ports": [
-          "Vlumen_port",
-          "tm_lumen_port"
+        "flows": [
+          "LI__J_in_ar_pl_tir",
+          "LI__J_in_ar_pl_tm",
+          "LI__J_in_po_pl_tir",
+          "LI__J_in_po_pl_tm",
+          "LI__J_out_pl_tir",
+          "LI__J_out_pl_tm",
+          "LI__J_shunt_ar_pl_tir",
+          "LI__J_shunt_ar_pl_tm",
+          "LI__J_shunt_po_pl_tir",
+          "LI__J_shunt_po_pl_tm"
         ]
-      }
+      },
+      "frozen": []
+    },
+    {
+      "id": "torasemide_liver",
+      "name": "Liver of Torasemide body model",
+      "layout": "body",
+      "source": "pkdb_models/models/torasemide/models/output/models/torasemide_body_flat.xml",
+      "sha256": "e268ad95356951f99d2cbe89f291543c7d23ecc747bdbe569f71ac863c70a131",
+      "removed": {
+        "reactions": [
+          "GU__J_bile_tor_mx"
+        ],
+        "flows": [
+          "LI__J_in_ar_pl_tor",
+          "LI__J_in_ar_pl_tor_m1",
+          "LI__J_in_ar_pl_tor_m3",
+          "LI__J_in_ar_pl_tor_m5",
+          "LI__J_in_ar_pl_tor_mx",
+          "LI__J_in_po_pl_tor",
+          "LI__J_in_po_pl_tor_m1",
+          "LI__J_in_po_pl_tor_m3",
+          "LI__J_in_po_pl_tor_m5",
+          "LI__J_in_po_pl_tor_mx",
+          "LI__J_out_pl_tor",
+          "LI__J_out_pl_tor_m1",
+          "LI__J_out_pl_tor_m3",
+          "LI__J_out_pl_tor_m5",
+          "LI__J_out_pl_tor_mx",
+          "LI__J_shunt_ar_pl_tor",
+          "LI__J_shunt_ar_pl_tor_m1",
+          "LI__J_shunt_ar_pl_tor_m3",
+          "LI__J_shunt_ar_pl_tor_m5",
+          "LI__J_shunt_ar_pl_tor_mx",
+          "LI__J_shunt_po_pl_tor",
+          "LI__J_shunt_po_pl_tor_m1",
+          "LI__J_shunt_po_pl_tor_m3",
+          "LI__J_shunt_po_pl_tor_m5",
+          "LI__J_shunt_po_pl_tor_mx"
+        ]
+      },
+      "frozen": []
+    }
+  ],
+  "excluded": [
+    {
+      "id": "hctz_liver",
+      "source": "pkdb_models/models/hctz/models/output/models/hctz_body_flat.xml",
+      "reason": "the liver has neither a metabolism nor a transport: its substances distribute into it and nothing more"
+    },
+    {
+      "id": "inulin_liver",
+      "source": "pkdb_models/models/inulin/models/output/models/inulin_body_flat.xml",
+      "reason": "the liver has neither a metabolism nor a transport: its substances distribute into it and nothing more"
+    },
+    {
+      "id": "liraglutide_liver",
+      "source": "pkdb_models/models/liraglutide/models/output/models/liraglutide_body_flat.xml",
+      "reason": "the liver has neither a metabolism nor a transport: its substances distribute into it and nothing more"
+    },
+    {
+      "id": "lisinopril_liver",
+      "source": "pkdb_models/models/lisinopril/models/output/models/lisinopril_body_flat.xml",
+      "reason": "the liver has neither a metabolism nor a transport: its substances distribute into it and nothing more"
+    },
+    {
+      "id": "lixisenatide_liver",
+      "source": "pkdb_models/models/lixisenatide/models/output/models/lixisenatide_body_flat.xml",
+      "reason": "the liver has neither a metabolism nor a transport: its substances distribute into it and nothing more"
     }
   ]
 }

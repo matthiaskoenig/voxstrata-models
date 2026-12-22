@@ -2,6 +2,10 @@
 
 python -m voxstrata_models.pkdb sync [--source PATH] [--check] [--models A,B]
 python -m voxstrata_models.pkdb list
+
+`sync` writes the models which are new or changed, removes the ones which are gone
+and lists the ones without a liver to import; `list` prints the imported models
+with what drains their bile in pkdb_models, and the excluded ones.
 """
 
 import argparse
@@ -37,18 +41,20 @@ def _sync(source: Path, only: list[str] | None, check: bool) -> int:
     ):
         for model_id in ids:
             print(f"{model_id} {verb} {label}")
+    for model_id, reason in result.excluded.items():
+        print(f"{model_id} is excluded: {reason}")
     for model_id, reason in result.failed.items():
         print(f"{model_id} failed: {reason}", file=sys.stderr)
     print(
         f"{len(result.added)} added, {len(result.updated)} updated, "
         f"{len(result.removed)} removed, {len(result.unchanged)} unchanged, "
-        f"{len(result.failed)} failed"
+        f"{len(result.excluded)} excluded, {len(result.failed)} failed"
     )
     return 1 if result.failed or (check and result.changed) else 0
 
 
 def _list() -> int:
-    """Print the imported models and what their translation removed."""
+    """Print the imported models with the removed reactions, and the excluded ones."""
     content = manifest()
     print(f"pkdb_models at {content['revision']}")
     for entry in content["models"]:
@@ -56,6 +62,8 @@ def _list() -> int:
         reactions = removed.get("reactions", [])
         note = f"  without {', '.join(reactions)}" if reactions else ""
         print(f"pkdb.{entry['id']}{note}")
+    for excluded in content["excluded"]:
+        print(f"excluded {excluded['id']}: {excluded['reason']}")
     return 0
 
 

@@ -29,6 +29,11 @@ LIVER: list[dict[str, Any]] = [
 ]
 
 
+#: the volumes of the liver of caffeine, a liver of the PBPK library without cells:
+#: plasma, merged tissue and the capacities of the blood of its substances
+CAFFEINE: dict[str, Any] = {"Vpl": None, "Vti": None, "Vpl_caf": None, "Vpl_px": None}
+
+
 def composition(**data: object) -> Composition:
     """Get a composition of the library, valid for the schema."""
     document = {"schema": "voxstrata.model-composition/1", "id": "liver"} | data
@@ -73,29 +78,79 @@ def test_the_liver_template_is_the_typical_liver() -> None:
 
 
 def test_a_pbpk_liver_maps_onto_the_liver_template() -> None:
-    """The blood of a PBPK liver is the plasma of the voxel when there is no blood."""
+    """The volumes of a liver of the PBPK library are the phases of the voxel."""
     draft = composition(
         instances=[{"id": "icg", "model": "pkdb.icg_liver"}], phases=LIVER
     )
     built = build(draft)
     known = {p["id"]: p for p in LIVER}
     suggested = suggest_mapping(draft, built.flat, known)
+    assert suggested == {
+        "Vpl": "plasma",
+        "Vis": "interstitial_fluid",
+        "Vic": "hepatocyte",
+        "Vbile": "bile",
+    }
+
+    mapped = composition(
+        instances=[{"id": "icg", "model": "pkdb.icg_liver"}],
+        phases=LIVER,
+        mapping=suggested,
+    )
+    built = build(mapped)
+    assert built.messages == []
+    model = built.flat
+    assert suggest_mapping(mapped, model, known) == {}
+    # the fractions of the template are the sizes of the compartments
+    assert real(model, "Vpl", "size") == pytest.approx(0.058)
+    assert real(model, "Vis", "size") == pytest.approx(0.049)
+    assert real(model, "Vic", "size") == pytest.approx(0.78)
+    assert real(model, "Vbile", "size") == pytest.approx(0.004)
+    assert real(model, "Vvoxel", "size") == pytest.approx(1.0)
+
+
+def test_a_hand_written_liver_maps_onto_the_liver_template() -> None:
+    """The blood of a hand-written liver is the plasma when there is no blood."""
+    draft = composition(
+        instances=[{"id": "ged", "model": "pkdb.gdeobdtpa_liver"}], phases=LIVER
+    )
+    known = {p["id"]: p for p in LIVER}
+    suggested = suggest_mapping(draft, build(draft).flat, known)
     assert suggested["Vext"] == "plasma"
     assert suggested["Vli"] == "hepatocyte"
     assert suggested["Vbi"] == "bile"
 
     mapped = composition(
-        instances=[{"id": "icg", "model": "pkdb.icg_liver"}],
+        instances=[{"id": "ged", "model": "pkdb.gdeobdtpa_liver"}],
         phases=LIVER,
         mapping={k: v for k, v in suggested.items() if k in ("Vext", "Vli", "Vbi")},
     )
     model = build(mapped).flat
-    assert suggest_mapping(mapped, model, known).keys().isdisjoint(mapped.mapping)
-    # the fractions of the template are the sizes of the compartments
     assert real(model, "Vext", "size") == pytest.approx(0.058)
     assert real(model, "Vli", "size") == pytest.approx(0.78)
     assert real(model, "Vbi", "size") == pytest.approx(0.004)
-    assert real(model, "Vvoxel", "size") == pytest.approx(1.0)
+
+
+def test_the_merged_tissue_of_a_pbpk_liver_is_subdivided_or_the_cells() -> None:
+    """The merged tissue is interstitium and cells, without them it is the cells."""
+    known = {p["id"]: p for p in LIVER}
+    # a liver with cells and a substance in the merged tissue
+    mixed = composition(
+        instances=[{"id": "m", "model": "pkdb.apixaban_liver"}], phases=LIVER
+    )
+    model = build(mixed).flat
+    assert parts(model, "Vti") == ("Vic", "Vis")
+    assert suggest_mapping(mixed, model, known)["Vti"] == ["Vic", "Vis"]
+    # a liver without cells: the capacity of the blood of a substance is its plasma
+    merged = composition(
+        instances=[{"id": "m", "model": "pkdb.caffeine_liver"}], phases=LIVER
+    )
+    assert suggest_mapping(merged, build(merged).flat, known) == {
+        "Vpl": "plasma",
+        "Vti": "hepatocyte",
+        "Vpl_caf": "plasma",
+        "Vpl_px": "plasma",
+    }
 
 
 def test_the_liver_volume_is_subdivided_into_cell_and_fat() -> None:
@@ -206,16 +261,16 @@ def test_the_top_model_has_an_id_of_its_own() -> None:
     [
         (
             [{"id": "a", "phase_key": "lipid", "part_of": "nowhere"}],
-            {"Vext": None, "Vli": None, "Vbi": None},
+            CAFFEINE,
             "unknown-phase",
         ),
-        (LIVER, {"Vext": None, "Vli": ["Vnone", "Vext"], "Vbi": None}, "unknown-part"),
+        (LIVER, CAFFEINE | {"Vti": ["Vnone", "Vpl"]}, "unknown-part"),
         (
             [
                 {"id": "a", "phase_key": "hepatocyte", "value": 0.1},
                 {"id": "b", "phase_key": "lipid", "part_of": "a", "value": 0.2},
             ],
-            {"Vext": None, "Vli": "a", "Vbi": None},
+            CAFFEINE | {"Vti": "a"},
             "phase-value",
         ),
     ],
@@ -263,5 +318,5 @@ def test_the_service_gives_templates_and_suggestions(tmp_path: Path) -> None:
             }
         }
     )
-    assert built["suggestions"]["Vbi"] == "bile"
+    assert built["suggestions"]["Vbile"] == "bile"
     assert built["phases"][0]["value"] == pytest.approx(0.058)
