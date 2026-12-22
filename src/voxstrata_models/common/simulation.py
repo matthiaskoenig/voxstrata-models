@@ -60,7 +60,7 @@ POINT_RELATIVE_TOLERANCE = 1e-10
 #: |[S]|`), are within 5.8e-6 of their scale against a simulation at 1e-12 (the
 #: states within about 1e-8) and the records of the scripts before the switch to
 #: the engine core hold (sbmlsim-compare, `records/before-switch/pkdb_models/tpm`,
-#: no finding of iri, fat, acetaminophen and tumor growth); at 1e-8 the exchange
+#: no finding for IRI and fat); at 1e-8 the exchange
 #: rates of the iri liver (`o2_ext'`) are 8.7e-4 off and the records have 61
 #: findings, at 1e-6 the rates are about 1e-1 off; it is the relative tolerance of
 #: a point
@@ -279,8 +279,6 @@ class CellModel:
             not isfinite(inputs["Vvoxel"]) or inputs["Vvoxel"] <= 0
         ):
             raise ValueError("Vvoxel must be finite and positive.")
-        if "phi_ext" in inputs and not 0 < inputs["phi_ext"] < 1:
-            raise ValueError("phi_ext must be strictly between zero and one.")
         self._restart(inputs)
         self.set_values(overrides)
 

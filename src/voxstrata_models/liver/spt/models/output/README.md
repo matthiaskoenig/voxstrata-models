@@ -1,18 +1,9 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.10590204.svg)](https://doi.org/10.5281/zenodo.10590204)
 
 # SPT model
-This repository provides the SPT model.
-
-The model is distributed as [SBML](http://sbml.org) available from [`spt_body_flat.xml`](./models/spt_body_flat.xml).
-
-### Comp submodels
-The liver submodel is available from [`spt_liver.xml`](./models/spt_liver.xml).
-
-The kidney submodel is available from [`spt_kidney.xml`](./models/spt_kidney.xml).
-
-The intestine submodel is available from [`spt_intestine.xml`](./models/spt_intestine.xml).
-
-The whole-body submodel is available from [`spt_body.xml`](./models/spt_body.xml).
+The archive contains the [liver cell model](./models/spt_liver.xml),
+[its deterministic variant](./models/spt_liver_cell.xml) and
+[the perfused model](./models/spt_liver_perfusion.xml).
 
 ## How to cite
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.10590204.svg)](https://doi.org/10.5281/zenodo.10590204)

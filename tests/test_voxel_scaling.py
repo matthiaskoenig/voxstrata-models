@@ -16,16 +16,8 @@ MODELS = {
 }
 
 
-#: Models whose canaliculi are inside the tissue fraction rather than beside it.
-#:
-#: hcc_ged has no bile field to scale Vbi with, so its canaliculi are a share of the
-#: patch's own tissue (Vbi = f_bile_tissue * Vli) and are already counted in
-#: f_voxel_tissue. Blood, tissue and lumen fill the voxel without them.
-BILE_INSIDE_THE_TISSUE = frozenset({"hcc_ged"})
-
-
 @pytest.mark.parametrize(
-    "name", [*sorted(MODELS), "droplets_iri_liver", "droplets_spt_liver", "hcc_ged"]
+    "name", [*sorted(MODELS), "droplets_iri_liver", "droplets_spt_liver"]
 )
 def test_voxel_scaling(name: str, composed_models: dict[str, Path]) -> None:
     """Changing size scales amounts and rates but preserves composition over time."""
@@ -48,7 +40,7 @@ def test_voxel_scaling(name: str, composed_models: dict[str, Path]) -> None:
                 inputs[key] = 0.001
             else:
                 extensive.append(key)
-        elif key.startswith("f_") or key in {"necrosis", "tumor"}:
+        elif key.startswith("f_") or key == "necrosis":
             intensive.append(key)
     for species in model.getListOfSpecies():
         sid = species.getId()
@@ -57,40 +49,17 @@ def test_voxel_scaling(name: str, composed_models: dict[str, Path]) -> None:
         else:
             extensive.append(sid)
             intensive.append(f"[{sid}]")
-        # Give initially empty transport and pharmacology models a nonzero pulse.
-        if sid in {"apap_ext", "S_ext", "ged_ext", "lvn_ext", "icg_ext", "tfg_ext"}:
-            inputs[f"[{sid}]"] = 0.1
-    if model.getParameter("tissue_fraction"):
-        inputs["tissue_fraction"] = 0.6
-    if model.getParameter("f_tpm"):
-        inputs["f_tpm"] = 1.0
+        if sid == "S_ext":
+            inputs["[S_ext]"] = 0.1
 
     cell = load_model(path, absolute_tolerance=1e-22, relative_tolerance=1e-11)
     columns = intensive + extensive
     cell.reset(inputs)
     baseline = cell.simulate(0, 0.01, 2, columns)
     tissue = "Vcell" if "Vcell" in extensive else "Vli"
-    fluid, fraction = (
-        ("Vblood", "f_voxel_blood")
-        if "Vblood" in extensive
-        else ("Vext", "f_voxel_ext")
-    )
-    occupied = baseline[fluid] + baseline[tissue]
-    if "f_voxel_lumen" in intensive:
-        occupied += baseline["f_voxel_lumen"] * reference
-    if "Vbi" in extensive:
-        occupied += baseline["Vbi"]
-        np.testing.assert_allclose(
-            baseline["f_voxel_bile"], baseline["Vbi"] / reference
-        )
-    if name in BILE_INSIDE_THE_TISSUE:
-        occupied -= baseline["Vbi"]
-    np.testing.assert_allclose(occupied, reference)
-    np.testing.assert_allclose(baseline[fraction], baseline[fluid] / reference)
-    if name != "hcc_lenvatinib":
-        np.testing.assert_allclose(
-            baseline["f_voxel_tissue"], baseline["Vli"] / reference
-        )
+    np.testing.assert_allclose(baseline["Vext"] + baseline[tissue], reference)
+    np.testing.assert_allclose(baseline["f_voxel_ext"], baseline["Vext"] / reference)
+    np.testing.assert_allclose(baseline["f_voxel_tissue"], baseline["Vli"] / reference)
     for factor in (2, 10):
         cell.reset({**inputs, "Vvoxel": factor * reference})
         resized = cell.simulate(0, 0.01, 2, columns)
@@ -125,18 +94,8 @@ def test_voxel_size_is_an_initialization_input() -> None:
 
 def test_phase_fraction_and_concentration_follow_initialization_order() -> None:
     """Apply a concentration to the resized plasma volume, regardless of key order."""
-    cell = load_model(MODELS["hcc_lenvatinib"])
-    cell.reset({"[lvn_ext]": 0.1, "phi_ext": 0.25, "Vvoxel": 2e-9})
-    assert cell.value("Vext") == pytest.approx(5e-10, abs=1e-22)
-    assert cell.value("lvn_ext") == pytest.approx(5e-11, abs=1e-22)
-    with pytest.raises(ValueError, match="phi_ext"):
-        cell.reset({"phi_ext": 1.0})
-
-
-def test_reset_recomputes_tumor_populations() -> None:
-    """Changing both seed and resistance must update the derived HCC populations."""
-    cell = load_model(MODELS["hcc_lenvatinib"])
-    cell.reset({"f_tumor_initial": 0.5, "f_res_tumor": 0.2})
-    assert cell.value("f_tumor") == pytest.approx(0.5)
-    assert cell.value("f_sensitive") == pytest.approx(0.4)
-    assert cell.value("f_resistant") == pytest.approx(0.1)
+    cell = load_model(MODELS["spt_liver"])
+    fraction = cell.value("f_voxel_ext")
+    cell.reset({"[S_ext]": 0.1, "Vvoxel": 2e-9})
+    assert cell.value("Vext") == pytest.approx(2e-9 * fraction, abs=1e-22)
+    assert cell.value("S_ext") == pytest.approx(2e-10 * fraction, abs=1e-22)

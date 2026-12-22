@@ -1,13 +1,11 @@
 # Voxel identity and neighborhoods
 
-One liver voxel can contain malignant cells, debris, fluid and background
+One liver voxel can contain hepatocytes, debris, fluid and background
 tissue. Keep a single record of **how much space each occupies**. Describe
 cell identity, drug response and interactions separately.
 
-The Python package validates composition and interprets HCC results. The
-native solver reads neighborhood signals from SBML states when requested
-in a study. Image inference, invasion and cell-level mechanics are separate
-modeling choices discussed below.
+The Python package validates composition and evaluates volume fractions.
+A spatial simulator can use selected SBML states as neighborhood signals.
 
 ## Count occupied volume once
 
@@ -19,12 +17,12 @@ to the sum.
 
 | Question | Representation | Example |
 | --- | --- | --- |
-| Where is it? | Organ, anatomical region or spatial mask | Liver, tumor margin |
+| Where is it? | Organ, anatomical region or spatial mask | Liver, periportal zone |
 | What occupies space? | Local volume owner and [material key](phase-keys.md) where resolved | `hepatocyte`, `interstitial_fluid` |
-| Which cells? | Population, cell type and lineage | Malignant hepatocyte population, clone A |
+| Which cells? | Population, cell type and lineage | Periportal hepatocytes |
 | What is their current state? | Phenotype, viability or activity | Proliferating, injured |
-| What responds to treatment? | Response class or parameters tied to a named drug | Lenvatinib-sensitive |
-| What remains after death? | Retained material with a source population | Tumor-derived debris |
+| What responds to treatment? | Response class or parameters tied to a named drug | Sensitive to drug A |
+| What remains after death? | Retained material with a source population | Hepatocyte-derived debris |
 
 Anatomical masks can overlap. A lineage can persist across changes in
 phenotype. A response to one drug does not determine the response to
@@ -53,53 +51,35 @@ renormalizing. Use `fraction` for one pool, `select` to sum matching
 leaves and `conditional` to divide by an ancestor's volume. An empty
 ancestor gives an undefined conditional share (`NaN`).
 
-## Example from the HCC study
+## Example with injured hepatocytes
 
-In a seeded [HCC voxel](../models/hcc.md), extracellular fluid occupies
-20% of the voxel. Viable tumor initially occupies 20% of the remaining
-80%. Its resistant share is about 35.32%. The resulting **whole-voxel**
-composition is 20% extracellular fluid, 10.348% sensitive tumor, 5.652%
-resistant tumor, 0% dead tumor and 64% background liver.
-
-The HCC study generator writes `composition.json` beside the input SBML.
-The Python driver checks and copies this file alongside `result.zarr`
-after a successful run. Reports include a copy with the analysis outputs.
-The HCC reader rejects conflicting definitions. For older stores with no
-sidecar it uses the packaged HCC definition. These descriptions add no
-solver states.
-
-For a well-mixed run at 4 nM, select a cohort by intersecting attributes.
+Suppose fluid occupies 20% of a voxel and hepatocytes occupy the rest.
+If a quarter of those hepatocytes are injured, their share of the whole
+voxel is 20%. Define the cell group once and query either denominator.
 
 ```python
-from voxstrata_models.liver.hcc import COMPOSITION, run_timecourse
+from voxstrata_models.identities import CompositionDefinition, Identity, VolumePool
 
-trace = run_timecourse(4e-6, days=1, steps=1)  # mM
-state = COMPOSITION.evaluate(trace.to_dict("list"))
-print(state.fraction("viable_tumor")[0])  # 0.16 of voxel
-print(state.conditional("viable_tumor", "tissue")[0])  # 0.20 of tissue
-sensitive = state.select(
-    phase_key="hepatocyte",
-    population="hcc",
-    viability="viable",
-    response=("lenvatinib", "sensitive"),
+composition = CompositionDefinition(
+    id="liver",
+    voxel_compartment="Vvoxel",
+    identities={"injury": Identity("Injured hepatocytes", phenotype=("injured",))},
+    pools=(
+        VolumePool("fluid", "material", fraction_symbol="f_fluid", phase_key="plasma"),
+        VolumePool("cells", "group"),
+        VolumePool("healthy", "material", "cells", "f_healthy", "hepatocyte"),
+        VolumePool("injured", "material", "cells", "f_injured", "hepatocyte", "injury"),
+    ),
 )
-print(sensitive[0])  # about 0.10348 of voxel
+state = composition.evaluate({"f_fluid": 0.2, "f_healthy": 0.6, "f_injured": 0.2})
+print(state.fraction("injured"))  # 0.2
+print(state.conditional("injured", "cells"))  # 0.25
 ```
-
-Both live cohorts use `hepatocyte`. A filter for sorafenib sensitivity matches
-zero volume because that response is unspecified. This does not establish
-resistance. Only sensitive killing populates the retained
-dead pool, so its `source_identity` is `hcc_sensitive`. Clearance and
-resistant regression restore background capacity. The key
-`necrotic_material` records debris without specifying a death mechanism.
-Reversible injury alone creates no debris. Tracking dry mass or solute
-requires separate release and removal balances. See
-[Ateshian's reactive mixture formulation](https://pubmed.ncbi.nlm.nih.gov/17206407/).
 
 ## Image uncertainty and partial volume
 
-A classifier assigning 70% probability to a tumor label could describe
-uncertainty between two pure states. A measured tumor fraction of 70%
+A classifier assigning 70% probability to an injury label could describe
+uncertainty between two pure states. A measured injured cell fraction of 70%
 describes an occupied share on a specified denominator. Even when their
 means agree, the predicted dynamics can differ. For logistic growth
 proportional to `f * (1 - f)`, both pure states give zero growth, whereas
@@ -108,25 +88,24 @@ the mixed state gives a factor of 0.21.
 For an image-derived initialization, retain the label definitions, atlas
 or image coordinates, resolution, observation model and uncertainty source.
 Normalize label probabilities only across mutually exclusive alternatives.
-Keep overlapping findings such as malignancy and necrosis separate.
+Keep overlapping findings such as lipid accumulation and injury separate.
 [Van Leemput et al.](https://doi.org/10.1109/TMI.2002.806587) model partial
 volume and spatial context in MRI segmentation.
 
 `LabelPosterior` stores marginal probabilities and their source. Its
 `mean_composition` method weights one physical composition per label.
 Each template maps every **leaf ID** to its whole-voxel share. This
-computes a deterministic expectation. For example, a 70% chance of the
-seed composition above and a 30% chance of no tumor give an expected
-viable tumor share of `0.7 * 0.16 = 0.112`.
+computes a deterministic expectation. A 70% chance of the composition above
+and a 30% chance of healthy tissue give an expected injured share of 14%.
 
 ```python
 from voxstrata_models.identities import LabelPosterior
 
-labels = LabelPosterior({"lesion": 0.7, "normal": 0.3}, source="illustration")
-seed = {p.id: float(state.fraction(p.id)[0]) for p in COMPOSITION.leaves}
-normal = {**seed, "sensitive": 0.0, "resistant": 0.0, "background_liver": 0.8}
-mean = labels.mean_composition(COMPOSITION, {"lesion": seed, "normal": normal})
-print(mean.fraction("viable_tumor"))  # 0.112
+labels = LabelPosterior({"injury": 0.7, "normal": 0.3}, source="illustration")
+injury = {p.id: float(state.fraction(p.id)) for p in composition.leaves}
+normal = {"fluid": 0.2, "healthy": 0.8, "injured": 0.0}
+mean = labels.mean_composition(composition, {"injury": injury, "normal": normal})
+print(round(float(mean.fraction("injured")), 2))  # 0.14
 ```
 
 For uncertainty propagation beyond this API, sample coherent maps from
@@ -157,15 +136,15 @@ The [avascular CPU adapter](https://github.com/matthiaskoenig/voxstrata/blob/2fb
 reads a dimensionless SBML parameter governed by a rate rule, with values
 in `[0, 1]`. It writes a neighbor mean and optional support fraction to
 independent dimensionless parameters. The following **study fragment**
-requires an extended model. The shipped HCC model has neither target.
+requires a model that declares both targets.
 
 ```json
 {
   "voxel": {
     "neighborhoods": [{
-      "occupancy": "f_sensitive",
+      "occupancy": "f_injured",
       "operator": "face_contact",
-      "target": "neighbor_sensitive",
+      "target": "neighbor_injured",
       "support_target": "neighbor_support",
       "blocked_faces": [{"voxel": [1, 2, 3], "axis": "x"}]
     }]
@@ -173,7 +152,7 @@ requires an extended model. The shipped HCC model has neither target.
 }
 ```
 
-Here `f_sensitive` uses the same tissue denominator everywhere. The adapter
+Here `f_injured` uses the same tissue denominator everywhere. The adapter
 rejects assignment readouts. Authors must verify physical meaning because
 even an image probability could pass a numerical bounds check. Targets
 cannot participate in initialization or be prescribed by `cells.parameters`.
@@ -190,19 +169,12 @@ The example blocks contact between zero-based voxels `[1, 2, 3]` and
 
 Both exclude the receiving voxel. If no neighbors contribute, support and
 mean are zero. Positive support with zero mean indicates that neighbors
-are present but contain no sensitive cells. Inputs update after initialization
+are present but contain no injured cells. Inputs update after initialization
 and after synchronized reaction steps. They stay fixed during each local
 integration. Check this lag by reducing `cells.split_step` at fixed
 output times.
 
 ## Model choices and scaling
-
-See [Exclusive HCC states](exclusive-hcc.md) for a model with
-one tissue state per site, clonal division and stochastic death.
-
-The [spatial HCC study](../studies/hcc-lenvatinib.md) couples local
-fractions through drug transport. It has no tumor invasion term. The
-following alternatives are research options beyond this implementation.
 
 | Question | Model to consider |
 | --- | --- |
@@ -218,10 +190,9 @@ neighbors per voxel. For larger studies, batch voxels sharing equations,
 reuse offsets and consider a transported mediator for long-range signals.
 Check a sealed barrier, a uniform field and grid refinement at fixed
 physical range.
-Measure solver time and output costs separately as in the
-[grid benchmarks](../studies/hcc-benchmarks.md).
+Measure solver time and output costs separately.
 The native adapter has a separate [uniform-state overhead benchmark](https://github.com/matthiaskoenig/voxstrata/blob/2fbd73195ac8278c5b8df4ee88b6cf520d93a4c0/docs/methods/voxel/cells.md#measured-cost-on-a-uniform-grid)
-with recorded timings and a reproduction script; it does not estimate HCC cost.
+with recorded timings and a reproduction script.
 
 ## Architecture for additional tissues
 
@@ -256,8 +227,7 @@ Compute derived groups and identity sums on demand. The Python snapshots
 retain one leaf buffer and accumulate requested sums without retaining a
 grid field for every possible identity query. The current native viewer can
 display stored SBML readouts; it does not yet interpret `composition.json`
-or automatically construct its groups. The sidecar stays beside the native
-store and analysis for a later semantic viewer adapter.
+or automatically construct its groups.
 
 An additional route is to derive **subvoxel closure functions** from detailed
 cell simulations or histology. A small table or fitted function can estimate

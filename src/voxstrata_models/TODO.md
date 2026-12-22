@@ -10,10 +10,6 @@ Open issues of the cell models. Delete fixed items. See also `liver/fat/TODO.md`
   `pkdb_models/misc`: they import `voxstrata_models.common` and `fat` imports `voxstrata_models.liver.iri`.
   Changes to shared code and coupled models must be validated against all model families.
 
-## acetaminophen
-
-- [ ] Check whether the coupling needs tangents of the internal species, only the import has one.
-
 ## fat
 
 - [ ] `tgd` is a species and the target of an assignment rule.

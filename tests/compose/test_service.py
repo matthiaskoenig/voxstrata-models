@@ -35,13 +35,8 @@ SPT = "fat/models/droplets_spt_liver.composition.json"
 
 @pytest.fixture
 def root(tmp_path: Path) -> Path:
-    """Get a root with the compositions of the fat and hcc_ged packages."""
-    for package in ("fat", "hcc_ged"):
-        target = tmp_path / package / "models"
-        target.mkdir(parents=True)
-        for path in (FIXTURES / package / "models").glob("*.composition.json"):
-            shutil.copy(path, target)
-    shutil.copy(FIXTURES / "hcc_ged" / "composition.json", tmp_path / "hcc_ged")
+    """Copy the fat compositions into a temporary editor workspace."""
+    shutil.copytree(FIXTURES / "fat", tmp_path / "fat")
     return tmp_path
 
 
@@ -84,7 +79,7 @@ def test_library_and_catalog(root: Path) -> None:
         "parameters": {},
     }
     kinds = {m["kind"] for m in models}
-    assert kinds == {"metabolism", "tissue", "adaptor", "block"}
+    assert kinds == {"metabolism", "adaptor", "block"}
     keys = {p["key"] for p in call(service, "phases.catalog")["result"]}
     assert {"plasma", "hepatocyte", "bile"} <= keys
 
@@ -243,14 +238,25 @@ def test_open_validate_build_save_round_trip(root: Path) -> None:
     assert load(root / SPT).to_json() == data
 
 
-def test_hcc_phases_come_from_the_source(root: Path) -> None:
-    """A phase source gives its pools as phases."""
+def test_phases_come_from_the_source(root: Path) -> None:
+    """Resolve an external pool relative to the composition file."""
     service = Service(root)
-    path = "hcc_ged/models/hcc_ged.composition.json"
-    data = call(service, "composition.open", path=path)["result"]["composition"]
-    result = call(service, "composition.validate", composition=data, path=path)
-    assert result["result"]["messages"] == []
-    assert "porous_blood" in {p["id"] for p in result["result"]["phases"]}
+    data = call(service, "composition.open", path=SPT)["result"]["composition"]
+    data["phases"] = [p for p in data["phases"] if p["id"] != "plasma"]
+    data["phase_source"] = "../pools.json"
+    pool = {
+        "id": "plasma",
+        "phase_key": "plasma",
+        "kind": "material",
+        "fraction_symbol": "f_voxel_ext",
+    }
+    (root / "fat" / "pools.json").write_text(
+        json.dumps({"pools": [pool]}), encoding="utf-8"
+    )
+    result = call(service, "composition.validate", composition=data, path=SPT)["result"]
+    assert result["messages"] == []
+    plasma = next(p for p in result["phases"] if p["id"] == "plasma")
+    assert plasma["fraction"] == "f_voxel_ext"
 
 
 def test_messages_of_a_broken_composition(root: Path) -> None:

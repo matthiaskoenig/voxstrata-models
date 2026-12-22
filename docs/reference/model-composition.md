@@ -3,12 +3,11 @@
 A composition combines library models into one SBML model through the SBML
 `comp` package, maps the compartments of that model onto the phases of a
 voxel and declares the fields which set its inputs. The package provides the individual models and
-adaptors. The test suite builds three compositions from JSON fixtures under
+adaptors. The test suite builds two compositions from JSON fixtures under
 `tests/data/compose/` and compares their simulations with reference data.
 
 - `fat/models/droplets_iri_liver.composition.json`
 - `fat/models/droplets_spt_liver.composition.json`
-- `hcc_ged/models/hcc_ged.composition.json`
 
 `voxstrata_models.compose` builds a composition in four steps:
 
@@ -39,11 +38,11 @@ the indentation of a model a factory writes.
 `voxstrata_models.compose.LIBRARY` lists the composable models. Each has an
 id `<package>.<model>`, a short name, a description and a class (`Kind`):
 
-| Class | Meaning | Models |
+| Class | Meaning | Examples |
 | --- | --- | --- |
-| `metabolism` | Biochemistry and transport of substances in a cell. | `acetaminophen.apap_liver_minimal_11`, `fat.fat_liver`, `fat.droplets_liver`, `gdeobdtpa.gdeobdtpa_liver`, `icg.icg_liver`, `iri.iri_liver`, `spt.spt_liver`, `spt.spt_liver_tumor` |
-| `tissue` | Populations, growth and volume fractions of the voxel. | `tumor_growth.tumor_growth_liver`, `hcc.hcc_lenvatinib`, `hcc_exclusive.hcc_exclusive`, `hcc_vascular.hcc_vascular` |
-| `adaptor` | Coupling of two specific models which a join cannot express. | `fat.beta_oxidation_atp`, `hcc_ged.identity_transport` |
+| `metabolism` | Biochemistry and transport of substances in a cell. | `fat.fat_liver`, `fat.droplets_liver`, `iri.iri_liver`, `spt.spt_liver`, `pkdb.acetaminophen_liver`, `pkdb.gdeobdtpa_liver`, `pkdb.icg_liver` |
+| `tissue` | Populations, growth and volume fractions of the voxel. | No current library entries |
+| `adaptor` | Coupling of two specific models which a join cannot express. | `fat.beta_oxidation_atp` |
 | `block` | A generic, reusable building block parametrized by the ids it joins. | `blocks.necrosis_combine`, `blocks.transport`, `blocks.conversion`, `blocks.decay` |
 
 Adaptors and blocks couple other models. Their copies of elements which other
@@ -119,7 +118,7 @@ species which are the same substance (`BQB_IS`) in joined compartments.
 | `joins` | Each join is one element of the flat model, and it replaces the elements of its `members` (`<instance>.<id>`). By default, the members are every instance with an element of that id. The element of the top model is a copy of the element of the `keep` instance and replaces the element of every member alike (comp `replacedElement`). The rules and initial assignments of the element are deleted in every member but the `keep` instance, whose rules define the element. A reaction or a function definition cannot be copied into the top model, there the element of the `keep` instance replaces a placeholder (`replacedBy`). A join with one member renames an element. A joined species brings its kept compartment into the join. |
 | `auto_join` | Ids which several instances share, and which no join names, are joined automatically. `equal` requires equal definitions; notes, annotations, metaids and SBO terms do not count. `first` keeps the definition of the first instance. |
 | `phases` | The phases of the composed model, with a key of the [phase catalog](phase-keys.md) and the symbol of their voxel fraction. A `value` is the predefined voxel fraction of the phase, see [Phases of the liver](#phases-of-the-liver). `part_of` names the phase a phase takes its volume from. `states` maps the states of its cells onto symbols of the flat model, see [States of the cells](#states-of-the-cells). |
-| `phase_source` | A `voxstrata.composition/1` file, relative to the composition. Its material and group pools are phases too (`hcc_ged`). |
+| `phase_source` | A `voxstrata.composition/1` file, relative to the composition. Its material and group pools are phases too. |
 | `mapping` | Maps each flat compartment id to a phase, to the list of the compartments it is subdivided into, or to `null` if the compartment is no phase volume. A subdivided compartment is the sum of its parts, which carry the phases: `Vli` of the fat models is `["Vcell", "Vfat"]`. Every litre compartment except `Vvoxel` must be listed. |
 | `fields` | External numerical information of a voxel which sets inputs of the flat model, see [Fields](#fields). |
 | `layout` | Node positions and the active view of the editor. Python ignores it. |
@@ -194,8 +193,7 @@ the hepatocytes without lipid `Vcell` and their lipid `Vfat`
 (`Vli = Vcell + Vfat`). The species of the cell are in `Vcell`, so the lipid
 does not dilute them. `Vli` is mapped onto its parts, `Vcell` onto the
 hepatocytes and `Vfat` onto the lipid. In the fat models the lipid is a
-variable of the model and grows on top of the reference voxel; in
-acetaminophen it is a constant volume which a value sizes.
+variable of the model and grows on top of the reference voxel.
 
 ### States of the cells
 
@@ -203,7 +201,7 @@ The cells of a phase can be in a state other than healthy. A state is no model
 and no phase of its own: the cell model has a symbol which is the fraction of
 the phase in the state, between 0 and 1, and its equations change with it, as
 with `necrosis` of the cell models. The phase names these symbols by the
-states of the catalog (`necrotic`, `tumor`):
+catalog state, for example `necrotic`.
 
 ```json
 {"id": "hepatocyte", "phase_key": "hepatocyte", "states": {"necrotic": "necrosis"}}
@@ -392,7 +390,7 @@ workspace. Edits there leave the reference fixtures unchanged.
 ```bash
 cd editor && npm ci && npm run build && cd ..
 mkdir -p build/compositions
-cp -R tests/data/compose/fat tests/data/compose/hcc_ged build/compositions/
+cp -R tests/data/compose/fat build/compositions/
 uv run python -m voxstrata_models.compose serve --root build/compositions
 ```
 

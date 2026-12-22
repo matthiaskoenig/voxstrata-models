@@ -251,10 +251,13 @@ def test_model_with_its_copy_has_each_element_once(model: str) -> None:
 
 @pytest.mark.parametrize("fat", ["fat.fat_liver", "fat.droplets_liver"])
 def test_fixed_tissue_rejects_growing_liver(fat: str) -> None:
-    """HCC fixes Vli at initialization while retained lipid increases it."""
-    for first, second in ((fat, "hcc.hcc_lenvatinib"), ("hcc.hcc_lenvatinib", fat)):
+    """An initial assignment conflicts with the growing liver volume."""
+    fixed = part("fixed")
+    fixed.assignments = [InitialAssignment("Vli", "1.5 litre", U.liter)]
+    models = {**library(fixed), fat: LIBRARY[fat]}
+    for first, second in ((fat, "fixed"), ("fixed", fat)):
         with pytest.raises(CompositionError, match=r"\bVli\b"):
-            plan(composition(f"a:{first}", f"b:{second}"), LIBRARY)
+            plan(composition(f"a:{first}", f"b:{second}"), models)
 
 
 def test_auto_join_first_keeps_the_first_definition() -> None:
@@ -412,27 +415,19 @@ def test_necrosis_combines_three_causes(tmp_path: Path) -> None:
 
 def test_all_cell_models_compose(tmp_path: Path) -> None:
     """The biochemical models compose with the droplets on the volume of the cell."""
-    cells = [
-        "acetaminophen.apap_liver_minimal_11",
-        "gdeobdtpa.gdeobdtpa_liver",
-        "icg.icg_liver",
-        "iri.iri_liver",
-        "spt.spt_liver",
-        "tumor_growth.tumor_growth_liver",
-    ]
+    cells = ["iri.iri_liver", "spt.spt_liver"]
     instances = [{"id": "droplets", "model": "fat.droplets_liver"}]
     instances.extend({"id": m.split(".")[1], "model": m} for m in cells)
     instances.append(
         {
             "id": "necrosis",
             "model": "blocks.necrosis_combine",
-            "args": {"causes": ["fat", "apap", "iri", "spt"]},
+            "args": {"causes": ["fat", "iri", "spt"]},
         }
     )
     members = [
         "droplets.Vcell",
-        "apap_liver_minimal_11.Vcell",
-        *(f"{m.split('.')[1]}.Vli" for m in cells[1:]),
+        *(f"{m.split('.')[1]}.Vli" for m in cells),
     ]
     c = Composition.from_json(
         {
@@ -448,16 +443,12 @@ def test_all_cell_models_compose(tmp_path: Path) -> None:
                 {"id": "plasma", "phase_key": "plasma", "fraction": "f_voxel_ext"},
                 {"id": "cell", "phase_key": "hepatocyte"},
                 {"id": "lipid", "phase_key": "lipid"},
-                {"id": "bile", "phase_key": "bile", "fraction": "f_voxel_bile"},
             ],
             "mapping": {
                 "Vext": "plasma",
                 "Vcell": "cell",
                 "Vfat": "lipid",
                 "Vli": None,
-                "Vbi": "bile",
-                "Vbil": None,
-                "Vfeces": None,
             },
         }
     )
@@ -639,12 +630,12 @@ def test_flat_model_keeps_math_and_annotations() -> None:
     assert (flat.history() is None) == (source.history() is None)
 
 
-def test_flat_model_keeps_the_nested_product_of_a_model() -> None:
+def test_flat_model_keeps_the_nested_expression_of_a_model() -> None:
     """The kinetic law of a model is in the flat model as its SBML states it."""
-    entry = LIBRARY["gdeobdtpa.gdeobdtpa_liver"]
-    stated = instance_document(entry).math("GEDIM_OATP1B1")
+    entry = LIBRARY["pkdb.gdeobdtpa_liver"]
+    stated = instance_document(entry).math("J_is_ged")
     assert stated is not None
-    assert "* (fu_ged * ged_ext) /" in sbml.mathml_formula(stated)
+    assert "* (Cpl_ged - Cis_ged / K_int_pls_ged)" in sbml.mathml_formula(stated)
     built = build(
         Composition.from_json(
             {
@@ -654,7 +645,7 @@ def test_flat_model_keeps_the_nested_product_of_a_model() -> None:
             }
         )
     )
-    assert sbml.mathml_formula(built.flat.math("GEDIM_OATP1B1") or "") == (
+    assert sbml.mathml_formula(built.flat.math("J_is_ged") or "") == (
         sbml.mathml_formula(stated)
     )
 

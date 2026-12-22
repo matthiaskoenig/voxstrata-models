@@ -107,7 +107,7 @@ study-specific choices.
 
 Three proposed tests make these distinctions observable.
 
-1. **Liver contrast agent.** In the [gadoxetate example](../voxel-model-concept.md#gadolinium-contrast-agent-and-the-bile-phase),
+1. **Liver contrast agent.** In the [gadoxetate example](../voxel-model-concept.md#contrast-agents-and-the-bile-phase),
    close the vascular and biliary boundaries and pulse the plasma pool. Track
    the sum of plasma, hepatocyte and bile amounts. Reopen the bile outlet.
    The decrease in total amount must equal integrated export if all other

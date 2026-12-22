@@ -6,8 +6,11 @@ from typing import Any
 
 import jsonschema
 import pytest
+from sbmlutils.factory import Compartment, Model
 
+from voxstrata_models.common import templates
 from voxstrata_models.common.document import real
+from voxstrata_models.compose import Kind, LibraryModel
 from voxstrata_models.compose.build import build, phase_values
 from voxstrata_models.compose.format import Composition, CompositionError
 from voxstrata_models.compose.matching import parts, suggest_mapping
@@ -195,23 +198,24 @@ def test_a_part_takes_its_volume_from_its_phase() -> None:
     assert values["lipid"] == pytest.approx(0.08)
     assert sum(values.values()) == pytest.approx(0.939)
 
-    # the constant fat of acetaminophen is sized, the cell is what is left
+    # Size both constant compartments using the remaining cell and lipid fractions.
+    model = Model("sample", units=templates.U, model_units=templates.model_units)
+    model.compartments = [
+        Compartment(sid, value=1.0, unit=templates.U.liter) for sid in ("Vcell", "Vfat")
+    ]
+    entry = LibraryModel("sample", Kind.METABOLISM, "sample", "sample", model)
     mapped = composition(
-        instances=[{"id": "apap", "model": "acetaminophen.apap_liver_minimal_11"}],
+        instances=[{"id": "sample", "model": entry.id}],
         phases=phases,
-        mapping={
-            "Vext": "plasma",
-            "Vcell": "hepatocyte",
-            "Vfat": "lipid",
-            "Vli": ["Vcell", "Vfat"],
-        },
+        mapping={"Vcell": "hepatocyte", "Vfat": "lipid"},
     )
-    built = build(mapped)
-    model = built.flat
-    assert real(model, "Vcell", "size") == pytest.approx(0.70)
-    assert real(model, "Vfat", "size") == pytest.approx(0.08)
+    built = build(mapped, library={entry.id: entry})
+    assert not built.errors
+    flat = built.flat
+    assert real(flat, "Vcell", "size") == pytest.approx(0.70)
+    assert real(flat, "Vfat", "size") == pytest.approx(0.08)
     # the model does not fill the voxel, whose volume is stated
-    assert real(model, "Vvoxel", "size") == pytest.approx(1.0)
+    assert real(flat, "Vvoxel", "size") == pytest.approx(1.0)
 
 
 def test_the_states_of_a_phase_are_symbols_of_the_model() -> None:

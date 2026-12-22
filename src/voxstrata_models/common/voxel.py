@@ -24,7 +24,11 @@ EXTENSIVE_RATE_UNITS = frozenset({U.mmole_per_min.sid, U.l_per_min.sid})
 #: organ and bile
 LIBRARY_VOLUMES = ("Vpl", "Vbc", "Vis", "Vic", "Vti", "Vor", "Vbile")
 #: the volumes with a share of the voxel, with the label of the share
-SHARES = (("Vext", "ext"), ("Vli", "tissue"), ("Vbi", "bile"))
+SHARES = {
+    "ext": ("Vext", "Vpl"),
+    "tissue": ("Vli", "Vic", "Vti"),
+    "bile": ("Vbi", "Vbile"),
+}
 #: the notes of the reference voxel
 VOXEL_NOTES = (
     '<body xmlns="http://www.w3.org/1999/xhtml">'
@@ -103,7 +107,7 @@ def add_voxel_reference(doc: sbml.CompDocument, reference: float | None = None) 
         return False
 
     # Count the cell once. Fat models calculate Vli from the cytosol and
-    # growing lipid, whereas APAP has a separately specified lipid volume.
+    # growing lipid. Count separately specified lipid volumes only once.
     leaves = ["Vext", "Vcell" if "Vcell" in volumes else "Vli"]
     if "Vfat" in volumes and flag(doc, "Vfat", "constant"):
         leaves.append("Vfat")
@@ -154,8 +158,11 @@ def add_voxel_reference(doc: sbml.CompDocument, reference: float | None = None) 
     )
     doc.set_notes(VOXEL_NOTES, VOXEL)
     doc.set_annotation(VOXEL_ANNOTATION, VOXEL)
-    for sid, label in SHARES:
-        if sid in volumes:
+    for label, candidates in SHARES.items():
+        # PBPK models can have both Vic and the aggregate Vti. Report only
+        # the hepatocyte fraction when interstitium has its own volume.
+        sid = next((key for key in candidates if key in volumes), None)
+        if sid is not None:
             name = f"{sid} relative to reference voxel volume"
             doc.add_element(
                 "parameter",

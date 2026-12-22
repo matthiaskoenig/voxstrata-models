@@ -27,37 +27,7 @@ Tests compare trajectories at different voxel volumes. These local-model tests
 use identical concentration histories. Changing the geometry of a spatial study
 can change drug penetration and therefore the exposure history.
 
-## HCC composition
-
-The continuous HCC model sets `Vext = phi_ext * Vvoxel` and
-`Vli = (1-phi_ext) * Vvoxel`. The original `f_sensitive`, `f_resistant`,
-`f_dead` and `f_liver` states use `Vli` as denominator. The additional
-`f_voxel_*` readouts use `Vvoxel` and include extracellular fluid. Their
-five disjoint leaves sum to one.
-
-`V_sensitive`, `V_resistant`, `V_dead` and `V_liver` give absolute tissue
-phase volumes. `J_growth_sensitive`, `J_growth_resistant`,
-`J_regression_resistant`, `J_kill_sensitive` and `J_clear_dead` give volume
-transfer rates in L/min. Fraction derivatives retain their per-minute units.
-
-```python
-from voxstrata_models.liver.hcc import run_timecourse
-
-small = run_timecourse(4e-6, voxel_liters=1e-9)
-large = run_timecourse(4e-6, voxel_liters=8e-9)
-```
-
-The runs have identical concentrations and fraction trajectories. The second
-has eight times the phase volumes and volume-transfer rates.
-
-In the [exclusive HCC model](exclusive-hcc.md), `Vli` is the capacity of
-the patch. A cleared site contains fluid in that space. The actual drug
-compartment is `Vext = (f_voxel_ext + f_voxel_vacant) * Vvoxel`. Adding
-`Vli` to `Vext` would double-count the replacement fluid in cleared sites.
-Use the six material leaves in that model's `composition.json` for the
-physical volume budget.
-
-## Legacy biochemical models
+## Biochemical models
 
 The shared factory adds the voxel reference after composition. Its default
 value preserves each model's original fluid, cell and optional bile volumes
@@ -80,8 +50,10 @@ not scaled: it follows what it is calculated from, as the liver volume `Vli`
 follows the cells.
 
 `f_voxel_ext`, `f_voxel_tissue` and, where present, `f_voxel_bile` expose
-the corresponding ratios of the volumes `Vext`, `Vli` and `Vbi`. Tissue is an aggregate in these legacy models,
-rather than an extra leaf beside its resolved constituents.
+the corresponding volume ratios. Native models report `Vext` and `Vli`.
+Imported PBPK models report `Vpl`, `Vic` (or merged `Vti`) and `Vbile`.
+When cells and interstitium have separate volumes, the tissue readout
+counts the cells only. The aggregate volume adds no extra phase.
 
 ```python
 from voxstrata_models.common.simulation import load_model
@@ -106,6 +78,4 @@ Their ratios are not renormalized.
 
 The native engine evaluates the local model at normalized voxel volume one
 and converts extensive quantities to physical units using the geometric volume.
-Dimensionless readouts are invariant under this normalization. The HCC study
-binds `cells.volumes.voxel` to `Vvoxel` and keeps `phi_ext` consistent with the
-field's porosity. Native output images include the derived whole-voxel fractions.
+Dimensionless readouts are invariant under this normalization.

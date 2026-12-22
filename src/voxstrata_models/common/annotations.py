@@ -112,30 +112,4 @@ species: dict[str, list[tuple[BQB, str]]] = {
     "ast": [
         (BQB.IS, "ncit/C25202"),
     ],
-    # drugs
-    "sor": [
-        (BQB.IS, "chebi/CHEBI:50924"),  # sorafenib
-    ],
-    "apap": [
-        (BQB.IS, "chebi/CHEBI:46195"),
-        (BQB.IS, "ncit/C198"),
-        (BQB.IS, "inchikey/RZVAJINKPMORJF-UHFFFAOYSA-N"),
-    ],
-    "napqi": [
-        (BQB.IS, "chebi/CHEBI:29132"),
-        (BQB.IS, "inchikey/URNSECGXFRDEDC-UHFFFAOYSA-N"),
-    ],
-    "bil": [
-        (BQB.IS, "inchikey/BPYKTIZUTYGOLE-IFADSCNNSA-N"),
-        (BQB.IS, "chebi/CHEBI:16990"),
-        (BQB.IS, "ncit/C305"),
-    ],
-    "cft": [
-        (BQB.IS_VERSION_OF, "ncit/C3262"),  # Neoplasm
-    ],
-    "icg": [
-        (BQB.IS, "inchikey/MOFVSTNWEDAEEK-UHFFFAOYSA-M"),
-        (BQB.IS, "chebi/CHEBI:31696"),
-        (BQB.IS, "ncit/C65913"),
-    ],
 }

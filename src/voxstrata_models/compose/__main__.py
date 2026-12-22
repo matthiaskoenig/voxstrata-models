@@ -2,6 +2,7 @@
 
 python -m voxstrata_models.compose library
 python -m voxstrata_models.compose inventory iri.iri_liver
+python -m voxstrata_models.compose voxel pkdb.icg_liver -o out
 python -m voxstrata_models.compose equations spt.spt_liver
 python -m voxstrata_models.compose equations path/to/x.composition.json
 python -m voxstrata_models.compose validate path/to/x.composition.json
@@ -19,7 +20,8 @@ from voxstrata_models.compose.build import build, write
 from voxstrata_models.compose.equations import markdown
 from voxstrata_models.compose.format import CompositionError, Level, Message, load
 from voxstrata_models.compose.inventory import inventory
-from voxstrata_models.compose.library import LIBRARY, instance_document
+from voxstrata_models.compose.library import LIBRARY, Kind, instance_document
+from voxstrata_models.liver.adaptation import build_voxel
 
 #: the root of the composition files the server serves by default
 PACKAGE_ROOT = Path(voxstrata_models.__file__).parent
@@ -64,6 +66,18 @@ def main(argv: list[str] | None = None) -> int:
     )
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("library", help="list the library models")
+    p = commands.add_parser("voxel", help="export a standalone liver model for a voxel")
+    p.add_argument(
+        "model",
+        choices=sorted(
+            key for key, entry in LIBRARY.items() if entry.kind == Kind.METABOLISM
+        ),
+        metavar="MODEL",
+    )
+    p.add_argument(
+        "--volume", type=float, default=1.0, help="voxel volume in litres (default 1)"
+    )
+    p.add_argument("-o", "--output", type=Path, default=Path())
     p = commands.add_parser("inventory", help="the inventory of a library model")
     p.add_argument("model", choices=sorted(LIBRARY), metavar="MODEL")
     p.add_argument("--args", default="{}", help="arguments of the model, as JSON")
@@ -87,6 +101,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "library":
             _print([entry.to_json() for entry in LIBRARY.values()])
+        elif args.command == "voxel":
+            built = build_voxel(args.model, volume=args.volume)
+            _report(built.messages)
+            sys.stdout.write(f"{write(built, args.output)}\n")
         elif args.command == "inventory":
             _print(inventory(args.model, json.loads(args.args)))
         elif args.command == "equations":

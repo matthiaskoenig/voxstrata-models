@@ -1,7 +1,7 @@
 """SPT model factory.
 
 Creates the liver cell model, its cell variant without `comp` and `distrib`, the
-liver perfusion model and the liver tumor model, their ODEs and the COMBINE archive.
+liver perfusion model, their ODEs and the COMBINE archive.
 """
 
 from pathlib import Path
@@ -24,7 +24,6 @@ from voxstrata_models.liver.spt.models.spt_liver import (
     model_spt_liver_cell,
 )
 from voxstrata_models.liver.spt.models.spt_liver_perfusion import model_spt_perfusion
-from voxstrata_models.liver.spt.models.spt_liver_tumor import model_spt_liver_tumor
 
 
 def create_spt_models(model_output_dir: Path) -> dict[str, dict[str, Any]]:
@@ -60,7 +59,6 @@ def create_spt_models(model_output_dir: Path) -> dict[str, dict[str, Any]]:
         [model_spt_liver],
         [model_spt_liver, model_spt_perfusion],
         [model_spt_liver_cell],
-        [model_spt_liver_tumor],
     ]:
         sid = models[-1].sid
         sbml_path = create_sbml(models, model_output_dir)

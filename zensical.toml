@@ -11,18 +11,12 @@ nav = [
   { "Installation" = "installation.md" },
   { "Models" = [
     { "Model guide" = "models/index.md" },
-    { "Acetaminophen" = "models/acetaminophen.md" },
     { "Fat and lipid droplets" = "models/fat.md" },
-    { "Gd-EOB-DTPA" = "models/gdeobdtpa.md" },
-    { "HCC tissue fractions" = "models/hcc.md" },
-    { "Indocyanine green" = "models/icg.md" },
     { "Ischemia-reperfusion injury" = "models/iri.md" },
     { "SPT" = "models/spt.md" },
-    { "Tumor growth" = "models/tumor_growth.md" },
   ] },
   { "Reports" = [
     { "Standard reports" = "reports/index.md" },
-    { "Acetaminophen" = "reports/acetaminophen/index.md" },
     { "Fat and lipid droplets" = [
       { "Fat and lipid droplets" = "reports/fat/index.md" },
       { "Triglycerides" = "reports/fat/fat_liver.md" },
@@ -30,11 +24,6 @@ nav = [
       { "Lipid droplets" = "reports/fat/droplets_liver.md" },
       { "Droplets, fixed inputs" = "reports/fat/droplets_liver_fixed.md" },
     ] },
-    { "Gd-EOB-DTPA" = "reports/gdeobdtpa/index.md" },
-    { "HCC tissue fractions" = "reports/hcc/index.md" },
-    { "Exclusive HCC patch hazards" = "reports/hcc_exclusive/index.md" },
-    { "Vascular HCC patch hazards" = "reports/hcc_vascular/index.md" },
-    { "Indocyanine green" = "reports/icg/index.md" },
     { "Ischemia-reperfusion injury" = [
       { "Ischemia-reperfusion injury" = "reports/iri/index.md" },
       { "Liver" = "reports/iri/iri_liver.md" },
@@ -45,14 +34,7 @@ nav = [
       { "Liver" = "reports/spt/spt_liver.md" },
       { "Cell variant" = "reports/spt/spt_liver_cell.md" },
       { "Perfusion" = "reports/spt/spt_liver_perfusion.md" },
-      { "Tumor" = "reports/spt/spt_liver_tumor.md" },
     ] },
-    { "Tumor growth" = "reports/tumor_growth/index.md" },
-  ] },
-  { "Studies" = [
-    { "HCC and lenvatinib" = "studies/hcc-lenvatinib.md" },
-    { "HCC with convection" = "studies/hcc-convection.md" },
-    { "Grid-size benchmarks" = "studies/hcc-benchmarks.md" },
   ] },
   { "Voxel model concept" = "voxel-model-concept.md" },
   { "Research" = [
@@ -63,8 +45,6 @@ nav = [
   { "Reference" = [
     { "Phase and property keys" = "reference/phase-keys.md" },
     { "Identity and neighborhoods" = "reference/identity-neighborhoods.md" },
-    { "Exclusive HCC states" = "reference/exclusive-hcc.md" },
-    { "Vascular HCC patches" = "reference/vascular-hcc.md" },
     { "Voxel volume and scaling" = "reference/voxel-volume.md" },
     { "Model composition" = "reference/model-composition.md" },
     { "Liver models of pkdb_models" = "reference/pkdb-import.md" },

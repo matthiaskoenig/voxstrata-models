@@ -82,10 +82,6 @@ def test_species_annotations_one_entry() -> None:
         "P",
         "T",
         "protein",
-        "apap",
-        "napqi",
-        "bil",
-        "icg",
     ]
     for sid in ids:
         assert annotations.species[sid], sid

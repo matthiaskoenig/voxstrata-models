@@ -15,18 +15,7 @@ MODELS = sorted(path.parents[1].name for path in LIVER.glob("*/models/factory.py
 def test_tpm_models_exist() -> None:
     """Every supported tissue model family has a factory."""
     assert not list(TPM.rglob("*.composition.json"))
-    assert MODELS == [
-        "acetaminophen",
-        "fat",
-        "gdeobdtpa",
-        "hcc",
-        "hcc_exclusive",
-        "hcc_vascular",
-        "icg",
-        "iri",
-        "spt",
-        "tumor_growth",
-    ]
+    assert MODELS == ["fat", "iri", "spt"]
 
 
 @pytest.mark.parametrize("model", MODELS)

@@ -1,1 +1,0 @@
-"""Point simulations for gadoxetate."""

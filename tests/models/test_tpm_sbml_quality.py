@@ -52,7 +52,7 @@ def test_models_found() -> None:
     """The SBML files of the cell models are found."""
     assert "droplets_liver" in IDS
     assert "spt_liver" in IDS
-    assert "gdeobdtpa_liver" in IDS
+    assert "iri_liver" in IDS
 
 
 def test_elements_have_names(model: libsbml.Model) -> None:
@@ -198,17 +198,6 @@ def test_parameters_without_rule_are_constant(model: libsbml.Model) -> None:
     assert changed == []
 
 
-def test_acetaminophen_states_its_creators() -> None:
-    """The creators of the acetaminophen model are in its SBML."""
-    path = next(p for p in SBML_PATHS if p.stem == "apap_liver_minimal_11")
-    model = model_of(path)
-    history = model.getModelHistory()
-    names = {
-        history.getCreator(k).getFamilyName() for k in range(history.getNumCreators())
-    }
-    assert "Küttner" in names
-
-
 def test_spt_protein_has_a_branch_for_every_pattern() -> None:
     """The branch of the random initialization tests pattern 5."""
     path = next(p for p in SBML_PATHS if p.stem == "spt_liver")
@@ -216,10 +205,3 @@ def test_spt_protein_has_a_branch_for_every_pattern() -> None:
     formula = libsbml.formulaToL3String(model.getRuleByVariable("protein").getMath())
     assert formula.count("pattern - 5") == 1
     assert formula.count("pattern - 4") == 1
-
-
-def test_spt_tumor_declares_no_unused_package() -> None:
-    """The liver tumor model uses no distribution and declares no distrib package."""
-    path = next(p for p in SBML_PATHS if p.stem == "spt_liver_tumor")
-    document = libsbml.readSBMLFromFile(str(path))
-    assert not document.isPackageEnabled("distrib")

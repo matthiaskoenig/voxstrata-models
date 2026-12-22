@@ -9,8 +9,7 @@ The models are available as SBML (Systems Biology Markup Language) in
 
 - Liver cell model: [`spt_liver.xml`](./models/output/models/spt_liver.xml)
 - Perfused liver: [`spt_liver_perfusion.xml`](./models/output/models/spt_liver_perfusion.xml)
-- Liver tumor: [`spt_liver_tumor.xml`](./models/output/models/spt_liver_tumor.xml)
-- ODEs of the models as markdown: [`spt_liver.md`](./models/output/models/spt_liver.md), [`spt_liver_perfusion.md`](./models/output/models/spt_liver_perfusion.md), [`spt_liver_tumor.md`](./models/output/models/spt_liver_tumor.md); the random initial protein value of the liver model (`uniform`) is listed as unsupported
+- ODEs of the models as markdown: [`spt_liver.md`](./models/output/models/spt_liver.md), [`spt_liver_perfusion.md`](./models/output/models/spt_liver_perfusion.md); the random initial protein value of the liver model (`uniform`) is listed as unsupported
 - model overview cytoscape [`./models/output/figures/spt_liver.png`](./models/output/figures/spt_liver.png)
 
 The simulations in [`./simulations`](./simulations) write their results to `./results`.

@@ -14,58 +14,102 @@ from voxstrata_models.identities import (
     LabelPosterior,
     VolumePool,
 )
-from voxstrata_models.liver.hcc import (
-    COMPOSITION,
-    COMPOSITION_PATH,
-    MODEL_PATH,
-    run_timecourse,
-)
 from voxstrata_models.phases import PhaseDefinition
 
+COMPOSITION = CompositionDefinition(
+    id="sample",
+    voxel_compartment="Vvoxel",
+    identities={
+        "responsive": Identity(
+            "Responsive cells",
+            organ="liver",
+            lineage="hepatic",
+            phenotype=("active",),
+            population="cells",
+            viability="viable",
+            responses={"stimulus": "sensitive"},
+        ),
+        "other": Identity("Other cells", population="cells", viability="viable"),
+        "debris": Identity("Debris", source_identity="responsive"),
+        "background": Identity("Background tissue"),
+    },
+    pools=(
+        VolumePool(
+            "extracellular_fluid",
+            "material",
+            fraction_symbol="f_voxel_ext",
+            phase_key="plasma",
+        ),
+        VolumePool("tissue", "group"),
+        VolumePool("viable_cells", "group", parent="tissue"),
+        VolumePool(
+            "sensitive",
+            "material",
+            parent="viable_cells",
+            fraction_symbol="f_voxel_sensitive",
+            phase_key="hepatocyte",
+            identity="responsive",
+        ),
+        VolumePool(
+            "resistant",
+            "material",
+            parent="viable_cells",
+            fraction_symbol="f_voxel_resistant",
+            phase_key="hepatocyte",
+            identity="other",
+        ),
+        VolumePool(
+            "dead",
+            "aggregate",
+            parent="tissue",
+            fraction_symbol="f_voxel_dead",
+            identity="debris",
+        ),
+        VolumePool(
+            "background_liver",
+            "aggregate",
+            parent="tissue",
+            fraction_symbol="f_voxel_liver",
+            identity="background",
+        ),
+    ),
+)
 
-def test_shipped_hcc_ownership_and_timecourse() -> None:
-    """Existing SBML trajectories resolve into materials and biological cohorts."""
-    definition = CompositionDefinition.from_json(COMPOSITION_PATH.read_text())
-    assert definition.to_dict() == COMPOSITION.to_dict()
-    assert (
-        CompositionDefinition.from_json(json.dumps(definition.to_dict())) == definition
+
+def test_ownership_and_timecourse() -> None:
+    """Resolve a series of physical fractions into materials and biological cohorts."""
+    definition = CompositionDefinition.from_json(json.dumps(COMPOSITION.to_dict()))
+    assert definition == COMPOSITION
+    snapshot = definition.evaluate(
+        {
+            "f_voxel_ext": [0.2, 0.2],
+            "f_voxel_sensitive": [0.1, 0.04],
+            "f_voxel_resistant": [0.06, 0.06],
+            "f_voxel_dead": [0, 0.06],
+            "f_voxel_liver": [0.64, 0.64],
+        }
     )
-    document = libsbml.readSBMLFromFile(str(MODEL_PATH))
-    definition.validate_sbml(document.getModel())
-    frame = run_timecourse(4e-6, days=10, steps=10)
-    snapshot = definition.evaluate(frame.to_dict("list"))
     np.testing.assert_allclose(snapshot.fraction("tissue"), 0.8)
-    np.testing.assert_allclose(snapshot.fraction("viable_tumor"), 0.8 * frame.f_viable)
+    np.testing.assert_allclose(snapshot.fraction("viable_cells"), [0.16, 0.1])
+    np.testing.assert_allclose(snapshot.select(phase_key="hepatocyte"), [0.16, 0.1])
     np.testing.assert_allclose(
-        snapshot.select(phase_key="hepatocyte"), 0.8 * frame.f_viable
-    )
-    np.testing.assert_allclose(
-        snapshot.select(population="hcc", viability="viable"), 0.8 * frame.f_viable
+        snapshot.select(population="cells", viability="viable"), [0.16, 0.1]
     )
     np.testing.assert_allclose(
         snapshot.select(
             organ="liver",
-            lineage="hepatocellular",
-            phenotype="malignant",
-            response=("lenvatinib", "sensitive"),
+            lineage="hepatic",
+            phenotype="active",
+            response=("stimulus", "sensitive"),
         ),
-        0.8 * frame.f_sensitive,
+        [0.1, 0.04],
     )
-    np.testing.assert_allclose(snapshot.select(response=("sorafenib", "sensitive")), 0)
+    np.testing.assert_allclose(snapshot.select(response=("other", "sensitive")), 0)
+    np.testing.assert_allclose(snapshot.select(identity="background"), 0.64)
     np.testing.assert_allclose(
-        snapshot.select(identity="liver_background"), 0.8 * frame.f_liver
+        snapshot.conditional("sensitive", "viable_cells"), [0.625, 0.4]
     )
-    np.testing.assert_allclose(
-        snapshot.conditional("sensitive", "viable_tumor"),
-        frame.f_sensitive / frame.f_viable,
-    )
-    # Background is an unresolved physical aggregate, not a pure hepatocyte phase.
-    assert snapshot.select(phase_key="hepatocyte")[0] == pytest.approx(0.16)
-    assert snapshot.fraction("background_liver")[0] == pytest.approx(0.64)
-    assert definition.identities["hcc_sensitive"].responses == {
-        "lenvatinib": "sensitive"
-    }
-    assert definition.identities["hcc_retained_dead"].source_identity == "hcc_sensitive"
+    assert definition.identities["debris"].source_identity == "responsive"
 
 
 def test_immutable_grid_snapshot_and_empty_parent() -> None:
@@ -79,7 +123,7 @@ def test_immutable_grid_snapshot_and_empty_parent() -> None:
     snapshot = COMPOSITION.evaluate(readouts)
     readouts["f_voxel_liver"][:] = 0
     np.testing.assert_allclose(snapshot.fraction("background_liver"), 0.8)
-    assert np.isnan(snapshot.conditional("sensitive", "viable_tumor")).all()
+    assert np.isnan(snapshot.conditional("sensitive", "viable_cells")).all()
     with pytest.raises(ValueError, match="read-only"):
         snapshot.fractions[0, 0, 0] = 0
     with pytest.raises(TypeError):
@@ -242,8 +286,19 @@ def test_strict_portable_contract(override: dict[str, object]) -> None:
 
 
 def test_sbml_binding_validation() -> None:
-    document = libsbml.readSBMLFromFile(str(MODEL_PATH))
-    model = document.getModel()
+    document = libsbml.SBMLDocument(3, 2)
+    model = document.createModel()
+    voxel = model.createCompartment()
+    voxel.setId("Vvoxel")
+    voxel.setSize(1)
+    voxel.setUnits("litre")
+    voxel.setConstant(True)
+    for leaf in COMPOSITION.leaves:
+        parameter = model.createParameter()
+        parameter.setId(leaf.fraction_symbol)
+        parameter.setUnits("dimensionless")
+    # Keep the libSBML derived unit cache separate from the mutations below.
+    COMPOSITION.validate_sbml(model.clone())
     model.getCompartment("Vvoxel").setConstant(False)
     with pytest.raises(ValueError, match="voxel compartment"):
         COMPOSITION.validate_sbml(model)
@@ -255,35 +310,35 @@ def test_sbml_binding_validation() -> None:
 
 def test_posterior_is_not_occupied_volume() -> None:
     posterior = LabelPosterior(
-        {"hcc_region": [0.7, 0], "background": [0.3, 1]},
+        {"region": [0.7, 0], "background": [0.3, 1]},
         source="Illustrative two-label image model",
     )
-    tumor = {
+    sample = {
         "extracellular_fluid": 0.2,
         "sensitive": 0.1,
         "resistant": 0.06,
         "dead": 0.0,
         "background_liver": 0.64,
     }
-    healthy = {**tumor, "sensitive": 0.0, "resistant": 0.0, "background_liver": 0.8}
+    background = {**sample, "sensitive": 0.0, "resistant": 0.0, "background_liver": 0.8}
     snapshot = posterior.mean_composition(
-        COMPOSITION, {"hcc_region": tumor, "background": healthy}
+        COMPOSITION, {"region": sample, "background": background}
     )
-    np.testing.assert_allclose(snapshot.fraction("viable_tumor"), [0.112, 0])
+    np.testing.assert_allclose(snapshot.fraction("viable_cells"), [0.112, 0])
     np.testing.assert_allclose(snapshot.select(), 1)
     # For nonlinear growth E[f(1-f)] differs from E[f] * (1-E[f]).
-    mean = float(snapshot.fraction("viable_tumor")[0])
+    mean = float(snapshot.fraction("viable_cells")[0])
     assert pytest.approx(mean * (1 - mean)) != 0.7 * 0.16 * 0.84
     with pytest.raises(ValueError, match="one composition template"):
-        posterior.mean_composition(COMPOSITION, {"hcc_region": tumor})
+        posterior.mean_composition(COMPOSITION, {"region": sample})
     with pytest.raises(ValueError, match="every physical leaf"):
         posterior.mean_composition(
-            COMPOSITION, {"hcc_region": {"sensitive": 1}, "background": healthy}
+            COMPOSITION, {"region": {"sensitive": 1}, "background": background}
         )
     with pytest.raises(ValueError, match="sum to one"):
         posterior.mean_composition(
             COMPOSITION,
-            {"hcc_region": {**tumor, "sensitive": 0.7}, "background": healthy},
+            {"region": {**sample, "sensitive": 0.7}, "background": background},
         )
 
 

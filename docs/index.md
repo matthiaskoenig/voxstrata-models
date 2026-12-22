@@ -2,23 +2,19 @@
 
 How much tracer stays in a hepatocyte, how quickly does it reach bile, and
 what happens to local metabolism if oxygen delivery falls? These models
-simulate the changes over time at a single point in liver tissue. Each
-family provides a Python factory and equations in the Systems Biology
-Markup Language (SBML).
+simulate the changes over time at a single point in liver tissue. The
+library provides standalone models in the Systems Biology Markup Language
+(SBML).
 
 - **Choose a model** in the [model guide](models/index.md). Start with
   [SPT](models/spt.md) for a two-compartment transport example or
-  [Gd-EOB-DTPA](models/gdeobdtpa.md) to include bile storage.
+  the [imported liver models](reference/pkdb-import.md) for specific tracers.
 - **Inspect a run** in the [standard reports](reports/index.md). Use the
   SBML download to explore the same model in a compatible simulator.
 - **Run a model locally** with the [installation guide](installation.md).
   The package works independently of the spatial simulator.
-- **Study changing tissue fractions** in the
-  [avascular HCC and lenvatinib example](studies/hcc-lenvatinib.md), with native
-  diffusion on a 30 × 30 × 30 grid.
-- **Follow individual patch identities** in the
-  [exclusive HCC model](reference/exclusive-hcc.md), with stochastic
-  division, drug response and clearance in the browser.
+- **Build a voxel model** with the [composition editor](reference/model-composition.md#editor).
+  Join model components, map compartments to tissue phases and define field inputs.
 
 ## From a point to a tissue
 

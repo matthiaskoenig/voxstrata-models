@@ -26,9 +26,6 @@ Homepage = "https://github.com/matthiaskoenig/voxstrata-models"
 Issues = "https://github.com/matthiaskoenig/voxstrata-models/issues"
 Documentation = "https://matthiaskoenig.github.io/voxstrata-models/"
 
-[project.optional-dependencies]
-spatial = ["zarr>=3.4.2"]
-
 [dependency-groups]
 dev = [
     "jsonschema>=4.26.0",
@@ -46,7 +43,6 @@ exclude = [
     "**/*.pyc",
     "**/*.omex",
     "**/results/**",
-    "**/apap_liver_minimal_11.md",
     "**/spt_liver_zonated__*",
     "site/**",
     "docs/reports/**",
@@ -55,13 +51,6 @@ exclude = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/voxstrata_models"]
-
-# Preserve the tumor growth figure linked from the model README.
-[tool.hatch.build.targets.wheel.force-include]
-"src/voxstrata_models/liver/tumor_growth/results/tumor_growth_equation.svg" = "voxstrata_models/liver/tumor_growth/results/tumor_growth_equation.svg"
-
-[tool.hatch.build.targets.sdist.force-include]
-"src/voxstrata_models/liver/tumor_growth/results/tumor_growth_equation.svg" = "src/voxstrata_models/liver/tumor_growth/results/tumor_growth_equation.svg"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -18,8 +18,6 @@ import pandas as pd
 from sbmlsim.plot.chart import Chart, ChartAxis
 
 from voxstrata_models.common.simulation import load_model
-from voxstrata_models.liver.hcc_exclusive import HAZARDS, VOXEL_PHASES
-from voxstrata_models.liver.hcc_vascular import VOXEL_PHASES as VASCULAR_PHASES
 
 PACKAGE = Path(__file__).parent
 REPOSITORY = "https://github.com/matthiaskoenig/voxstrata-models"
@@ -35,90 +33,13 @@ class Scenario:
     changes: dict[str, float] = field(default_factory=dict)
     end: float = 30
     conserved: tuple[str, ...] = ()
-    states: tuple[str, ...] = ()
-    state_sum: tuple[str, ...] = ()
-    plot_time_factor: float = 1.0
-    plot_time_unit: str | None = None
-    state_title: str = "State"
-    state_volume: str | None = None
-    notes: str = ""
 
 
 FAMILIES = {
-    "acetaminophen": Scenario(
-        "Acetaminophen metabolism",
-        ("apap_ext", "apap", "napqi"),
-        ("APAPIM", "APAPD", "NAPQIDETOX"),
-        {"[apap_ext]": 1},
-    ),
     "fat": Scenario(
         "Fatty acid uptake and lipid storage",
         ("ffa_ext", "ffa", "dg", "tg"),
         ("FFAIM", "BOX", "TGSYN"),
-    ),
-    "gdeobdtpa": Scenario(
-        "Gadoxetate uptake and biliary secretion",
-        ("ged_ext", "ged", "ged_bi"),
-        ("GEDIM_OATP1B1", "GEDIM_OATP1B3", "GEDEX2PL", "GEDEX"),
-        {"[ged_ext]": 0.1},
-        conserved=("ged_ext", "ged", "ged_bi"),
-    ),
-    "hcc": Scenario(
-        "HCC tissue fractions under lenvatinib",
-        ("lvn_ext",),
-        (
-            "J_growth_sensitive",
-            "J_growth_resistant",
-            "J_regression_resistant",
-            "J_kill_sensitive",
-            "J_clear_dead",
-        ),
-        {"[lvn_ext]": 4e-6},
-        end=168 * 24 * 60,
-        states=(
-            "f_voxel_ext",
-            "f_voxel_sensitive",
-            "f_voxel_resistant",
-            "f_voxel_dead",
-            "f_voxel_liver",
-        ),
-        state_sum=(
-            "f_voxel_ext",
-            "f_voxel_sensitive",
-            "f_voxel_resistant",
-            "f_voxel_dead",
-            "f_voxel_liver",
-        ),
-        plot_time_factor=1 / (24 * 60),
-        plot_time_unit="day",
-        state_title="Voxel volume fraction",
-        state_volume="Vvoxel",
-        notes="The transferred thyroid-cancer fit is an illustrative HCC parameterization. "
-        "Fractions include extracellular fluid and use the whole voxel volume as denominator.",
-    ),
-    "hcc_exclusive": Scenario(
-        "Exclusive HCC patch hazards under lenvatinib",
-        ("lvn_ext",),
-        HAZARDS,
-        {"[lvn_ext]": 4e-6, "state_code": 1.0},
-        end=28 * 1440,
-        states=tuple(f"integral_{hazard}" for hazard in HAZARDS),
-        state_sum=VOXEL_PHASES,
-        plot_time_factor=1 / 1440,
-        plot_time_unit="day",
-        state_title="Integrated hazard",
-        state_volume="Vvoxel",
-        notes="This point simulation holds a sensitive patch at 4 nM. "
-        "It integrates all potential hazards for the host to select by state and contact. "
-        "Only the spatial event scheduler changes identity. "
-        "The transferred kinetics are illustrative for HCC.",
-    ),
-    "icg": Scenario(
-        "Indocyanine green transport",
-        ("icg_ext", "icg", "icg_bi"),
-        ("ICGIM", "ICGLI2CA", "ICGLI2BI"),
-        {"[icg_ext]": 0.01},
-        conserved=("icg_ext", "icg", "icg_bi", "icg_feces"),
     ),
     "iri": Scenario(
         "Ischemia-reperfusion injury",
@@ -132,22 +53,7 @@ FAMILIES = {
         {"[S_ext]": 1},
         conserved=("S_ext", "S", "P", "P_ext"),
     ),
-    "tumor_growth": Scenario(
-        "Tumor growth",
-        ("cft",),
-        ("CFT_PRODUCTION",),
-        {"cft_Vmax": 0.06, "cft_max": 9.8e-7},
-        end=300,
-    ),
 }
-FAMILIES["hcc_vascular"] = replace(
-    FAMILIES["hcc_exclusive"],
-    title="HCC patch hazards under fixed vascular exposure",
-    state_sum=VASCULAR_PHASES,
-    notes="The local patch sees a constant 4 nM free lenvatinib concentration in porous blood. "
-    "The host chooses applicable events. Clearance leaves interstitial fluid and preserves perfused blood volume. "
-    "The transferred thyroid cancer kinetics are illustrative for HCC.",
-)
 VARIANTS = {
     "fat_liver": replace(FAMILIES["fat"], title="Hepatic fat accumulation"),
     "fat_liver_fixed": replace(
@@ -169,12 +75,6 @@ VARIANTS = {
     ),
     "spt_liver_perfusion": replace(
         FAMILIES["spt"], title="Substrate transport with perfusion", conserved=()
-    ),
-    "spt_liver_tumor": Scenario(
-        "Tumor factor secretion",
-        ("tfg_ext",),
-        ("TFGSEC",),
-        {"tumor_init": 1, "[sor_ext]": 1},
     ),
 }
 
@@ -198,23 +98,21 @@ def _plot(
         ("Amount", tuple(dict.fromkeys((*scenario.species, *scenario.conserved)))),
         ("Process rate", scenario.rates),
     ]
-    states = scenario.states or tuple(
-        key for key in ("necrosis", "ltx", "tumor") if key in units
-    )
+    states = tuple(key for key in ("necrosis", "ltx") if key in units)
     if states:
-        panels.append((scenario.state_title, states))
+        panels.append(("State", states))
     chart = Chart(590, 250 * len(panels), rows=len(panels))
     for row, (title, columns) in enumerate(panels):
         (unit,) = {units[col] for col in columns}
         ax = chart.plot(
             row,
             0,
-            x=ChartAxis(label=f"Time [{scenario.plot_time_unit or units['time']}]"),
+            x=ChartAxis(label=f"Time [{units['time']}]"),
             y=ChartAxis(label=f"{title} [{unit}]"),
         )
         for i, col in enumerate(columns):
             ax.curve(
-                df["time"] * scenario.plot_time_factor,
+                df["time"],
                 df[col],
                 label=col.strip("[]"),
                 color=f"C{i}",
@@ -245,10 +143,7 @@ def _report(path: Path, family: str, scenario: Scenario, dest: Path) -> None:
     model = doc.getModel()
     units = _units(model)
     cell = load_model(path)
-    if family in {"hcc_exclusive", "hcc_vascular"}:
-        cell.reset(scenario.changes)
-    else:
-        cell.set_values(scenario.changes)
+    cell.set_values(scenario.changes)
     steps = 120
     df = cell.simulate(0, scenario.end, steps, list(units))
     if not np.isfinite(df.to_numpy()).all():
@@ -267,10 +162,7 @@ def _report(path: Path, family: str, scenario: Scenario, dest: Path) -> None:
         "seed": cell.seed,
         "solver": cell.settings,
         "units": units,
-        "figure_time": {
-            "unit": scenario.plot_time_unit or units["time"],
-            "factor_from_native": scenario.plot_time_factor,
-        },
+        "figure_time": {"unit": units["time"], "factor_from_native": 1.0},
         "versions": {
             "python": platform.python_version(),
             **{
@@ -313,59 +205,6 @@ def _report(path: Path, family: str, scenario: Scenario, dest: Path) -> None:
         "This illustrative run does not assess agreement with experimental data.",
         f"![{scenario.title} over time]({sid}.svg)",
     ]
-    if scenario.notes:
-        sections.insert(-1, scenario.notes)
-    if scenario.plot_time_factor != 1:
-        sections.insert(
-            -1,
-            f"The figure displays time in {scenario.plot_time_unit}; "
-            f"the CSV retains the native {units['time']} time unit.",
-        )
-    if family in {"hcc_exclusive", "hcc_vascular"}:
-        from voxstrata_models.liver.hcc_exclusive.reference import isolated_patches
-
-        count, seed = 100_000, 42
-        ensemble = isolated_patches(df, count=count, seed=seed)
-        ensemble.to_csv(dest / "isolated.csv", index=False)
-        last = ensemble.iloc[-1]
-        metadata["isolated"] = {"count": count, "seed": seed}
-        sections.extend(
-            [
-                "## Isolated patch events",
-                f"An independent continuous-time check starts {count:,} isolated sensitive "
-                f"patches at constant exposure with random seed {seed}. Each draws exponential "
-                "waiting times from the SBML rates. No division target is available. "
-                "These are counts across realizations, each with a single identity.",
-                f"At day {scenario.end / 1440:g}, {int(last.sensitive):,} are sensitive, "
-                f"{int(last.resistant):,} are resistant, {int(last.dead):,} retain dead material "
-                f"and {int(last.vacant):,} are cleared. "
-                "[Download counts over time (CSV)](isolated.csv).",
-            ]
-        )
-    if scenario.state_sum:
-        fractions = df[list(scenario.state_sum)]
-        drift = float((fractions.sum(axis=1) - 1).abs().max())
-        lower = float(fractions.min().min())
-        upper = float(fractions.max().max())
-        if drift > 1e-8 or lower < -1e-8 or upper > 1 + 1e-8:
-            raise ValueError(f"Invalid tissue fractions in {sid}")
-        fraction_balance: dict[str, object] = {
-            "states": scenario.state_sum,
-            "max_abs_drift": drift,
-            "minimum": lower,
-            "maximum": upper,
-        }
-        if scenario.state_volume:
-            fraction_balance["volume_compartment"] = scenario.state_volume
-        metadata["fraction_balance"] = fraction_balance
-        sections.extend(
-            [
-                "## Volume fraction balance",
-                f"The dimensionless fractions `{' + '.join(scenario.state_sum)}` sum to one. "
-                f"The largest absolute deviation is {drift:.3g}. "
-                "See the model guide for the volume closure and configurable parameters.",
-            ]
-        )
     if scenario.conserved:
         total = df[list(scenario.conserved)].sum(axis=1)
         initial = float(total.iloc[0])

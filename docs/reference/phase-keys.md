@@ -49,7 +49,7 @@ catalog_version: 2
 phases:
   blood: {phase_key: plasma}
   hepatocyte: {phase_key: hepatocyte, population_id: hepatocyte, phenotype: healthy}
-  tumor: {phase_key: hepatocyte, population_id: tumor_cells, phenotype: malignant}
+  injured: {phase_key: hepatocyte, population_id: injured_cells, phenotype: injured}
 ```
 
 Here `blood` names a local pool. Its `phase_key` specifies plasma storage.

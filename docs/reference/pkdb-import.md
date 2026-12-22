@@ -3,7 +3,7 @@
 A PBPK model of pkdb_models has a liver with the metabolism and the
 transporters of its substances. `voxstrata_models.pkdb` imports every liver
 as a metabolism model of the tissue. The imported models are tracked in
-`src/voxstrata_models/liver/pkpd` and are models of the
+`src/voxstrata_models/liver/pbpkpd` and are models of the
 [composition library](model-composition.md), `pkdb.<model>_liver`: the editor
 lists them under metabolism, with their information and equations.
 
@@ -24,6 +24,51 @@ are not imported.
 Both layouts follow one rule: what is outside of the liver is no part of the
 tissue. The feces, the intestinal lumen and the enterohepatic circulation are
 removed. The bile stays a phase of the model.
+
+## Export one model for a voxel
+
+Use the same export command for a native factory and an imported model.
+The `--volume` argument sets `Vvoxel` in litres. Its default is one litre.
+
+```bash
+uv run python -m voxstrata_models.compose voxel pkdb.acetaminophen_liver --volume 1e-9 -o build/voxels
+uv run python -m voxstrata_models.compose voxel pkdb.icg_liver --volume 1e-9 -o build/voxels
+uv run python -m voxstrata_models.compose voxel pkdb.gdeobdtpa_liver --volume 1e-9 -o build/voxels
+uv run python -m voxstrata_models.compose voxel fat.droplets_liver --volume 1e-9 -o build/voxels
+```
+
+The exporter writes `<model>_voxel.xml` and leaves the imported SBML and
+factory defaults intact. The native entries are `iri.iri_liver`, `fat.fat_liver`,
+`fat.droplets_liver` and `spt.spt_liver`. In Python, use
+`voxstrata_models.liver.adaptation.build_voxel(model, volume=1e-9).flat`.
+For a custom phase distribution, edit the composition returned by
+`voxel_composition(model)` before calling `voxstrata_models.compose.build`.
+
+The adaptation uses the [liver template](model-composition.md#phases-of-the-liver)
+and the composition builder. Phase fractions set independent volumes.
+The shared [voxel rules](voxel-volume.md) scale absolute exchange rates and
+reference volumes at initialization. Concentrations, rate constants and
+kinetic parameters per litre retain their units and values. The equations
+determine lipid volume from stored triglycerides, so the template reserves
+no fixed lipid fraction. Glucose cytosol and mitochondria share hepatocyte
+space. The LiMAx bicarbonate reservoir has no tissue phase.
+
+## Upstream issues to track
+
+The [pinned pkdb_models revision](https://github.com/matthiaskoenig/pkdb_models/tree/4aa59b463effe7288532ff3cde7b614837d6545f/pkdb_models/models)
+supplies all three drug models through flat body files. These are the
+interface differences to check when updating that revision.
+
+| Model | Input and readout | Upstream follow-up |
+| --- | --- | --- |
+| Acetaminophen | `[Cpl_apap]`, `[Cti_apap]`, `C_napqi_adducts` | The liver has merged tissue and no necrosis trigger or uptake derivative. Confirm the injury and tangent interface before using either in a coupling. |
+| ICG | `[Cpl_icg]`, `[Cic_icg]`, `[Cbile_icg]` | Bilirubin inhibition uses the parameter `C_bilirubin`. Confirm how a time-varying plasma bilirubin field should drive this parameter. |
+| Gadoxetate | `[Cpl_ged]`, `[Cic_ged]`, `[Cbile_ged]` | Both standalone and body-derived sources exist. Check their parameterization and provenance before switching the source. The importer prioritizes the flat body. |
+
+The ICG and gadoxetate models at that revision lack explicit basolateral and
+apical membrane compartments. Track membrane annotations upstream. The
+importer keeps the transport reactions and removes gut drainage, so a host
+that needs biliary outflow must supply it.
 
 ## Liver of the PBPK library
 
@@ -77,8 +122,7 @@ body calculates the volumes from follows them instead:
   `Vli * f_vas_li * BP_<s>`. This is no physical volume. It follows the
   plasma, `Vpl_<s> = Vpl * BP_<s> / (1 - HCT)`, and no phase sizes it. Its
   species are plasma concentrations, so it maps onto the plasma.
-- **Membranes.** The liver with cells of a coming release of pkpdsim has the
-  membranes `Vbaso` and `Vapical`, in which the transports across them are
+- **Membranes.** A liver with explicit cell membranes can use `Vbaso` and `Vapical`, in which the transports across them are
   located. They are imported when the model has them and are no phase
   volume. The models of pkdb_models do not have them yet.
 

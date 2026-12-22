@@ -10,7 +10,6 @@ import pandas as pd
 import pytest
 
 from voxstrata_models import reports
-from voxstrata_models.liver.gdeobdtpa.simulations.pulse import run_pulse
 
 
 def test_reports_cover_packaged_models(tmp_path: Path) -> None:
@@ -51,28 +50,20 @@ def test_reports_cover_packaged_models(tmp_path: Path) -> None:
         np.testing.assert_allclose(
             frame["time"], np.linspace(run["start"], run["end"], run["steps"] + 1)
         )
+        assert ("balance" in run) == (xml.stem in {"spt_liver", "spt_liver_cell"})
         if "balance" in run:
             total = frame[run["balance"]["species"]].sum(axis=1)
             np.testing.assert_allclose(total, run["balance"]["initial"], rtol=1e-9)
             assert run["balance"]["max_abs_drift"] < 1e-9
 
 
-def test_gadoxetate_pulse(tmp_path: Path) -> None:
-    reports.generate_reports(tmp_path, ["gdeobdtpa"])
-    assert sorted(p.name for p in tmp_path.iterdir()) == ["gdeobdtpa", "index.md"]
-    base = tmp_path / "gdeobdtpa/gdeobdtpa_liver"
-    run = json.loads(base.with_suffix(".json").read_text())
-    frame = pd.read_csv(base.with_suffix(".csv"))
-    expected = run_pulse()
-    np.testing.assert_allclose(frame[expected.columns], expected, atol=1e-14)
-    for species, volume in (("ged_ext", "Vext"), ("ged", "Vli"), ("ged_bi", "Vbi")):
-        assert run["units"][species] == "mmole"
-        assert run["units"][f"[{species}]"] == "mmole/litre"
-        np.testing.assert_allclose(
-            frame[species], frame[f"[{species}]"] * frame[volume], atol=1e-14
-        )
-    assert run["units"]["GEDEX"] == "mmole/min"
-    assert frame["GEDEX"].max() > 0
+def test_selected_family(tmp_path: Path) -> None:
+    reports.generate_reports(tmp_path, ["iri"])
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["index.md", "iri"]
+    assert {p.stem for p in (tmp_path / "iri").glob("*.xml")} == {
+        "iri_liver",
+        "iri_perfusion",
+    }
 
 
 def test_invalid_destination_and_selection(tmp_path: Path) -> None:
@@ -83,35 +74,13 @@ def test_invalid_destination_and_selection(tmp_path: Path) -> None:
     assert not list(tmp_path.iterdir())
 
 
-def test_hcc_fraction_report(tmp_path: Path) -> None:
-    reports.generate_reports(tmp_path, ["hcc"])
-    base = tmp_path / "hcc/hcc_lenvatinib"
-    run = json.loads(base.with_suffix(".json").read_text())
-    frame = pd.read_csv(base.with_suffix(".csv"))
-    fractions = frame[run["fraction_balance"]["states"]]
-    np.testing.assert_allclose(fractions.sum(axis=1), 1, atol=1e-10)
-    assert fractions.min().min() >= -1e-10
-    assert fractions.max().max() <= 1 + 1e-10
-    assert frame["f_viable"].iloc[-1] < frame["f_viable"].iloc[0]
-    assert run["figure_time"] == {"unit": "day", "factor_from_native": 1 / 1440}
-    assert frame["time"].iloc[-1] == 168 * 1440
-    assert run["fraction_balance"]["volume_compartment"] == "Vvoxel"
-    np.testing.assert_allclose(frame["Vvoxel"], 1e-9)
-    np.testing.assert_allclose(frame["f_voxel_ext"], 0.2)
-    for phase in ("sensitive", "resistant", "dead", "liver"):
-        np.testing.assert_allclose(
-            frame[f"f_voxel_{phase}"], frame[f"V_{phase}"] / frame["Vvoxel"]
-        )
-        np.testing.assert_allclose(frame[f"f_voxel_{phase}"], frame[f"f_{phase}"] * 0.8)
-
-
 def test_failed_build_preserves_previous_reports(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     index = tmp_path / "index.md"
     index.write_text("previous")
-    monkeypatch.setitem(reports.VARIANTS, "icg_liver", reports.FAMILIES["spt"])
-    with pytest.raises(RuntimeError, match="icg/icg_liver"):
-        reports.generate_reports(tmp_path, ["gdeobdtpa", "icg"])
+    monkeypatch.setitem(reports.VARIANTS, "iri_liver", reports.FAMILIES["spt"])
+    with pytest.raises(RuntimeError, match="iri/iri_liver"):
+        reports.generate_reports(tmp_path, ["fat", "iri"])
     assert index.read_text() == "previous"
     assert list(tmp_path.iterdir()) == [index]

@@ -20,23 +20,13 @@ flowchart LR
 
 The following baseline refers to Voxstrata at `eb161a3b` and this repository at `3e3827e`. Everything after this section proposes a contract. The descriptor below is illustrative and cannot be loaded as a study today.
 
-The subsequent [HCC lenvatinib study](studies/hcc-lenvatinib.md) implements a
-first subset: native avascular diffusion, spherical initialization of SBML
-fraction states, and changing sensitive, resistant, dead and background tissue
-occupancy within a fixed storage volume. Its explicit `Vvoxel` compartment and
-whole-voxel fraction readouts follow the implemented
-[voxel-volume convention](reference/voxel-volume.md). The study records the exact
-native engine revision with its input hashes.
+Shared factories scale model exports according to the
+[voxel-volume convention](reference/voxel-volume.md).
 The [composition contract](reference/identity-neighborhoods.md) now records
-material leaves, unresolved aggregates and biological identity for HCC.
+material leaves, unresolved aggregates and biological identity.
 The native engine adds opt-in frozen neighborhood inputs on avascular CPU
 grids. Changing fluid storage, automatic material feedback and the general
 organ manifest proposed below remain future work.
-
-Shared factories now scale all active exports from a voxel reference. Composition
-rejects conflicting fixed-volume initialization and growing-volume laws before
-export. Combining the fixed-volume HCC profile with a growing lipid geometry
-requires a common allocation law.
 
 | Available today | What to keep or add |
 | --- | --- |
@@ -51,15 +41,15 @@ Let `H` be the geometric voxel volume in litres and `theta` its tissue fraction.
 
 Use the [standard phase keys](reference/phase-keys.md) for material identity. Local instance names such as `blood` and `hepatocyte` remain model-specific: the `phase_key` is `plasma` for plasma-equivalent blood storage and `cell` for a hepatocyte population. These keys classify material; they do not activate a new simulator law or field.
 
-Use a hierarchy with **only leaves contributing to the sum**. A phase is a material with a volume budget. A population identifies a biological cohort. Phenotype and drug-specific response describe that cohort separately. A process defines a rate. An SBML compartment gives the space in which a species is measured. These concepts can be related without requiring one compartment per phase. The implemented [identity and neighborhood contract](reference/identity-neighborhoods.md) binds HCC readouts to this hierarchy and keeps image uncertainty separate from physical composition.
+Use a hierarchy with **only leaves contributing to the sum**. A phase is a material with a volume budget. A population identifies a biological cohort. Phenotype and drug-specific response describe that cohort separately. A process defines a rate. An SBML compartment gives the space in which a species is measured. These concepts can be related without requiring one compartment per phase. The implemented [identity and neighborhood contract](reference/identity-neighborhoods.md) binds SBML readouts to this hierarchy and keeps image uncertainty separate from physical composition.
 
 | Proposed leaf or group | Accounting and behavior | Default display |
 | --- | --- | --- |
 | Microvascular blood | Mobile tissue fluid. Declare whether concentrations refer to whole blood or plasma. A plasma-only storage fraction needs a specified mapping to blood volume. | Red `#C7474B` |
 | Interstitial fluid | Extracellular fluid outside the microvasculature, with independent storage and solute exchange. | Light blue `#75B9E6` |
 | Lymph | Optional separate drainage space with its own flow. In a lumped model use one shared fluid pool and an outlet, with no second volume for lymph. | Teal `#008B82` |
-| Bile | Explicit third fluid/storage phase in the GD-EOB-DTPA liver model, with a distinct outflow network. | Olive `#879A34` |
-| Viable cell material | Partition by population, e.g. hepatocytes and malignant cells. Track reversible injury or activity within each population. | Blue `#3766AC`, malignant purple `#913A97` |
+| Bile | Separate storage phase for biliary secretion with its own outflow network. | Olive `#879A34` |
+| Viable cell material | Partition by population, e.g. hepatocytes and stellate cells. Track reversible injury or activity within each population. | Blue `#3766AC` |
 | Fat | Intracellular lipid can be a child of a population alongside its non-lipid material. An independently deposited extracellular pool would need its own leaf. | Gold `#E9B634` |
 | Necrotic material | Debris retained after death, with separate release and clearance kinetics. | Charcoal `#494949` |
 | Extracellular matrix | Represent collagen as a constituent of matrix, or partition matrix into distinct materials. Scar can be a matrix maturation state or an exclusive mature matrix leaf. | Matrix tan `#C69D79`, scar brown `#864820` |
@@ -71,7 +61,7 @@ For example, a cell envelope containing lipid occupies `Vnonlipid + Vlipid`. Use
 Use one directed transfer per process. For a volume-preserving conversion with rate `q >= 0` in L/s, subtract `q` from the donor derivative and add it to the recipient. In a fixed tissue volume this gives `dfi/dt = dVi/dt / Vt`. For different material densities, track mass transfer in g/s, convert using phase densities and account for the resulting volume mismatch. A volume balance alone cannot demonstrate mass conservation.
 
 * **Death.** In a fixed cohort with baseline volume `V0`, the existing irreversible `necrosis` fraction can give `Vdead = V0 * necrosis` and `Vlive = V0 - Vdead` before clearance. Use the existing activity factor once. With turnover, use death incidence to transfer current live material to debris. Allocate lipid and each intracellular solute to retained, released or explicitly degraded pools. Derive viable capacity from surviving material. Never apply the old death factor again to that capacity.
-* **Clearance and replacement.** Remove debris into declared products or an outlet. Fluid can fill the vacated volume. Regeneration, tumor expansion and matrix deposition each need a source of material and space. Model compression, displacement or limitation as an explicit choice. Scar maturation transfers existing matrix unless there is also new synthesis.
+* **Clearance and replacement.** Remove debris into declared products or an outlet. Fluid can fill the vacated volume. Regeneration and matrix deposition each need a source of material and space. Model compression, displacement or limitation as an explicit choice. Scar maturation transfers existing matrix unless there is also new synthesis.
 * **Saturation.** Initially assume incompressible constituents and a fixed tissue volume. Permit one designated balancing fluid with `Vfluid = Vt - sum(other Vi)` only when a matching fluid flux and its solute cargo are accounted for. A sealed voxel must close internally. If space runs out, limit the responsible rate by a declared law or reject the step. Renormalizing fractions would hide a missing flux.
 * **Later deformation.** A mechanics profile may supply updated `Vt` and pressure. Then `dfi/dt = (dVi/dt - fi * dVt/dt) / Vt`. Declare connected porosity for each network separately from total fluid content. Compressible storage requires a pressure-volume law and a consistent fluid balance.
 
@@ -168,42 +158,16 @@ Extend this baseline with distinct experiments. Each row describes a hypothesis 
 | Steatosis | Use the [fat model](https://github.com/matthiaskoenig/voxstrata-models/blob/main/src/voxstrata_models/liver/fat/models/model_fat.py), where `Vli = Vcell + Vfat`. Change lipid supply, then withdraw it. | Compare TG, intracellular fat fraction and occupied tissue volume. In fixed geometry require explicit displacement or a volume constraint before coupling this growing compartment. |
 | Ischemia and reperfusion | Reduce oxygen delivery, then restore it with the [IRI model](https://github.com/matthiaskoenig/voxstrata-models/blob/main/src/voxstrata_models/liver/iri/models/iri_liver.py). Compare against an unperturbed control. | Measure ATP minimum, lactate export, ROS trajectory and irreversible injury. Distinguish recovery of surviving cells from removal of debris. |
 | Fibrosis and scar | Add a proposed matrix synthesis, degradation and maturation module. Vary deposition with and without material feedback. | Track precursor consumption, matrix volume, displaced fluid and pressure-flow response. Compare to independent material measurements. |
-| Cancer | Introduce a malignant population with its own capacity, growth, substrate demand and death. Keep the [existing logistic cft model](https://github.com/matthiaskoenig/voxstrata-models/blob/main/src/voxstrata_models/liver/tumor_growth/models/tumor_growth_liver.py) as a scalar benchmark. | Test absence of spontaneous growth from zero seed, competition for space and supply, and viable versus necrotic tumor burden. `cft` is a fluid concentration and needs a calibrated mapping before it can indicate occupied volume. |
 
-### Gadolinium contrast agent and the bile phase
+### Contrast agents and the bile phase
 
-The [GD-EOB-DTPA liver model](https://github.com/matthiaskoenig/voxstrata-models/blob/main/src/voxstrata_models/liver/gdeobdtpa/README.md) provides the concrete three-phase reference: plasma (`Vext`, `ged_ext`), hepatocytes (`Vli`, `ged`) and bile (`Vbi`, `ged_bi`). The intact gadoxetate chelate enters cells through OATP1B1 and OATP1B3, returns to plasma through MRP3 and is secreted into bile through MRP2. This model describes the contrast agent, rather than free gadolinium ions. It starts from the [GD-EOB-DTPA liver model in pkdb_models](https://github.com/matthiaskoenig/pkdb_models/blob/750fbe733f/pkdb_models/models/gdeobdtpa/models/ged_model_liver.py) and retains its adopted transport capacities and Michaelis constants.
-
-The local model removes the intestinal pass-through `GEDBIEX`, `ged_lumen` and `Vlumen`. Secreted agent remains in finite bile storage until the simulator transports it. This follows the simulator's existing [bile variant](https://github.com/matthiaskoenig/voxstrata/blob/eb161a3b/scripts/models/bile_variant.py), with the newer source calibration. There is no local bile washout to apply a second time alongside the host's bile flow.
-
-For tissue volume `Vt`, require `phi > 0`, `beta > 0` and `phi + beta < 1`. Assign `Vext = phi * Vt`, `Vbi = beta * Vt` and `Vli = (1 - phi - beta) * Vt`. In a closed pulse, conserve `Vext * c_ged_ext + Vli * c_ged + Vbi * c_ged_bi`. A coupled run closes that balance with blood and bile boundary exchange.
-
-The following illustrative contract extends the two-phase example; it is not a new implemented manifest parser:
-
-```yaml
-schema: voxel-model/1
-id: liver.gdeobdtpa.fixed
-version: 0.1.0
-profile: closed-fixed/1
-sbml: {file: gdeobdtpa_liver.xml, model: gdeobdtpa_liver, time: min, amount: mmol, volume: L}
-phases:
-  blood: {phase_key: plasma, fraction: phi, compartment: Vext, material: fluid.plasma}
-  hepatocyte: {phase_key: hepatocyte, population_id: hepatocyte, fraction: "1 - phi - beta", compartment: Vli, material: cell.liver}
-  bile: {phase_key: bile, fraction: beta, compartment: Vbi, material: fluid.bile}
-bindings:
-  - {mode: linked, field: ged, target: ged_ext, phase: blood, unit: mmol/L}
-  - {mode: linked, field: ged_bile, target: ged_bi, phase: bile, unit: mmol/L}
-processes:
-  uptake_1B1: {reaction: GEDIM_OATP1B1, positive: blood_to_cell}
-  uptake_1B3: {reaction: GEDIM_OATP1B3, positive: blood_to_cell}
-  return_to_plasma: {reaction: GEDEX2PL, positive: cell_to_blood}
-  biliary_secretion: {reaction: GEDEX, positive: cell_to_bile}
-views: [composition, exchange, bile_accumulation, balance]
-scenarios: [plasma_pulse, uptake_disabled, biliary_export_disabled]
-domain: liver.gdeobdtpa.reference/1
-```
-
-The reference report shows the three compartment amounts and concentrations and the four process rates. The baseline check is a closed plasma pulse: uptake reduces the plasma pool and biliary secretion increases the bile pool while total chelate amount stays constant. Disabling uptake or MRP2 isolates those mechanisms. Changing bile volume at fixed amount changes its concentration, without creating or removing agent. Whole-domain tests add bile drainage through its dedicated field and outlet.
+Use the [imported liver model](reference/pkdb-import.md)
+`pkdb.gdeobdtpa_liver` as a starting point for gadoxetate transport.
+Before coupling to a bile field, map each storage compartment to a phase
+and identify which secretion and outflow terms the host supplies.
+Count each flux once. In a closed pulse, check that the sum of the
+compartment amounts stays constant. With drainage, add the cumulative
+amount at the outlet to that balance.
 
 ## Standard views and evaluation
 
@@ -229,7 +193,7 @@ A versioned **application domain** specifies organ and region, phenotype, model 
 | Coupling | Match the isolated and zero-flow voxel. Test a known boundary pulse, two voxels exchanging one solute, no duplicate perfusion, changing storage with constant amount, and failed-step rollback. Refine the time step and compare CPU and CUDA where supported. |
 | Tissue | Test a homogeneous region and a zonated lobule. Close the whole-domain balance including vessels, inlet, outlet and reaction sources. Refine the grid and compare regional observables and flow with and without feedback. |
 
-**Delivery order.** First package SPT and its fixed-volume reference, then add the three-phase GD-EOB-DTPA reference with explicit bile storage and blood/bile exchange; retain ICG as a complementary tracer after checking its compatibility. Next evaluate fat and IRI independently and together in isolated physical volumes. Introduce a conservative remodeling adapter only after selecting the fluid closure and validating its balance. Add matrix and tumor modules with feedback disabled and enabled in paired studies. Keep short deterministic cases in routine tests and publish larger domain scans with model releases.
+**Delivery order.** First package SPT and its fixed-volume reference, then check the imported gadoxetate and ICG models for compatibility with host blood and bile transport. Next evaluate fat and IRI independently and together in isolated physical volumes. Introduce a conservative remodeling adapter only after selecting the fluid closure and validating its balance. Test matrix deposition with feedback disabled and enabled in paired studies. Keep short deterministic cases in routine tests and publish larger domain scans with model releases.
 
 **Kidney specialization.** Retain the same state, exchange and report contracts. Define separate region profiles and replace hepatic populations and bile bindings with appropriate epithelial populations, interstitium, vascular and tubular fluid spaces. Represent tubular luminal flow as a distinct network. Give filtration and reabsorption explicit donors, recipients, water and solute transfers. Verify a closed balance over vascular inflow, venous return, tubular outflow and tissue storage before adding pathology. Kidney-specific kinetics, transport geometry and validation data need their own domain definitions.
 

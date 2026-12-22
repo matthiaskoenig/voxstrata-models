@@ -119,13 +119,6 @@ class LibraryModel:
 
 _ENTRIES = [
     LibraryModel(
-        "acetaminophen.apap_liver_minimal_11",
-        Kind.METABOLISM,
-        "Acetaminophen hepatocyte",
-        "Acetaminophen metabolism in a hepatocyte.",
-        "voxstrata_models.liver.acetaminophen.models.apap_liver_minimal:model_apap_liver_minimal",
-    ),
-    LibraryModel(
         "fat.fat_liver",
         Kind.METABOLISM,
         "Liver fat",
@@ -138,20 +131,6 @@ _ENTRIES = [
         "Lipid droplets of the liver",
         "Triglyceride pool of the liver with four classes of lipid droplets.",
         "voxstrata_models.liver.fat.models.model_fat:model_droplets_liver",
-    ),
-    LibraryModel(
-        "gdeobdtpa.gdeobdtpa_liver",
-        Kind.METABOLISM,
-        "Gadoxetate liver",
-        "Gadoxetate transport across plasma, hepatocytes and bile.",
-        "voxstrata_models.liver.gdeobdtpa.models.model_liver:model_liver",
-    ),
-    LibraryModel(
-        "icg.icg_liver",
-        Kind.METABOLISM,
-        "Indocyanine green liver",
-        "Indocyanine green transport in the liver.",
-        "voxstrata_models.liver.icg.models.model_liver:model_liver",
     ),
     LibraryModel(
         "iri.iri_liver",
@@ -168,53 +147,11 @@ _ENTRIES = [
         "voxstrata_models.liver.spt.models.spt_liver:model_spt_liver",
     ),
     LibraryModel(
-        "spt.spt_liver_tumor",
-        Kind.METABOLISM,
-        "SPT hepatocyte with tumor",
-        "SPT hepatocyte with a tumor cell population.",
-        "voxstrata_models.liver.spt.models.spt_liver_tumor:model_spt_liver_tumor",
-    ),
-    LibraryModel(
-        "tumor_growth.tumor_growth_liver",
-        Kind.TISSUE,
-        "Tumor growth",
-        "Logistic tumor growth in liver tissue.",
-        "voxstrata_models.liver.tumor_growth.models.tumor_growth_liver:model_tumor_growth",
-    ),
-    LibraryModel(
-        "hcc.hcc_lenvatinib",
-        Kind.TISSUE,
-        "HCC under lenvatinib",
-        "Sensitive, resistant and dead tumor fractions of a voxel under lenvatinib.",
-        "voxstrata_models.liver.hcc.models.hcc_lenvatinib:model_hcc_lenvatinib",
-    ),
-    LibraryModel(
-        "hcc_exclusive.hcc_exclusive",
-        Kind.TISSUE,
-        "Exclusive HCC patch",
-        "Exclusive HCC patch of a voxel with event hazards.",
-        "voxstrata_models.liver.hcc_exclusive.models.hcc_exclusive:model_hcc_exclusive",
-    ),
-    LibraryModel(
-        "hcc_vascular.hcc_vascular",
-        Kind.TISSUE,
-        "Vascular HCC patch",
-        "Exclusive HCC patch with fixed vessel-tree perfusion.",
-        "voxstrata_models.liver.hcc_vascular.models.hcc_vascular:model_hcc_vascular",
-    ),
-    LibraryModel(
         "fat.beta_oxidation_atp",
         Kind.ADAPTOR,
         "Beta-oxidation ATP",
         "Couples the beta-oxidation of the droplets to oxygen and ATP of IRI.",
         "voxstrata_models.liver.fat.models.adaptor_beta_oxidation:model_beta_oxidation_atp",
-    ),
-    LibraryModel(
-        "hcc_ged.identity_transport",
-        Kind.ADAPTOR,
-        "Identity transport",
-        "Gadoxetate transport which follows the identity of an HCC patch.",
-        "voxstrata_models.liver.hcc_vascular.models.adaptor_identity_transport:model_identity_transport",
     ),
     LibraryModel(
         "blocks.necrosis_combine",

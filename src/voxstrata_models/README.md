@@ -3,6 +3,10 @@
 The `liver` package contains cell models for perfusion and tissue mechanics.
 The `common` package provides shared model and simulation code.
 
+The `liver/pbpkpd` directory holds imported SBML and its manifest.
+Use [voxel adaptation](../../docs/reference/pkdb-import.md#export-one-model-for-a-voxel)
+to export an individual model through the shared library.
+
 ## Simulating a point
 
 A point of a tissue simulation is a `CellModel` of `common.simulation` on the engine
@@ -66,6 +70,5 @@ two models means the same thing, and a composition joins it once.
   `liver/fat/README.md` and the test fixtures under `tests/data/compose/fat/`.
 - Adaptors and blocks: a flux or rule between two specific composed models is an
   adaptor of the package, whose placeholders the composition joins with the elements
-  of the other models (`liver.fat.models.adaptor_beta_oxidation`,
-  `liver.hcc_vascular.models.adaptor_identity_transport`); a generic coupling is a block of
-  `compose.blocks`, parametrized by the ids it joins.
+  of the other models (see `liver.fat.models.adaptor_beta_oxidation`).
+  Generic coupling blocks in `compose.blocks` take the IDs to join as parameters.

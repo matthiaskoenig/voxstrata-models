@@ -1,7 +1,7 @@
 """The composed models simulate like the hand-built models they replaced.
 
-`tests/data/compose` holds trajectories of the hand-built `droplets_iri_liver`,
-`droplets_spt_liver` and `hcc_ged`, recorded before they became compositions, and
+`tests/data/compose` holds trajectories of the hand-built `droplets_iri_liver` and
+`droplets_spt_liver`, recorded before they became compositions, and
 the scenarios they were recorded with.
 """
 
