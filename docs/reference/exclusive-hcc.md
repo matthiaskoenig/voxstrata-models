@@ -92,7 +92,7 @@ raises this fraction from 0.2 to 1 at the default porosity. Occupation
 of V returns it to 0.2. No healthy patch appears spontaneously.
 
 The six disjoint readouts in `composition.json` sum to one. The base
-fluid and replacement fluid both use `plasma`. Exclude
+fluid and replacement fluid both use `interstitial_fluid`. Exclude
 `phi_mobile` and `f_voxel_tissue` from that sum since they overlap
 the leaves. The latter is the patch capacity even at V.
 

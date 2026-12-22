@@ -37,7 +37,7 @@ from voxstrata_models.compose.format import Composition, CompositionError, save
 from voxstrata_models.compose.inventory import info, inventory, model_inventory
 from voxstrata_models.compose.library import LIBRARY, LibraryModel, instance_document
 from voxstrata_models.compose.matching import suggest_mapping
-from voxstrata_models.phases import PHASES, TEMPLATES
+from voxstrata_models.phases import PHASES, STATES, TEMPLATES
 
 #: the suffix of a composition file
 SUFFIX = ".composition.json"
@@ -149,6 +149,13 @@ class Service:
             for key, d in PHASES.items()
         ]
 
+    def phases_states(self, _params: dict[str, Any]) -> list[dict[str, Any]]:
+        """List the states of the cells of a phase of the catalog."""
+        return [
+            {"key": key, "description": d.description, "color": d.color}
+            for key, d in STATES.items()
+        ]
+
     def phases_templates(self, _params: dict[str, Any]) -> list[dict[str, Any]]:
         """List the templates of the catalog: the typical phases of a tissue."""
         return [
@@ -156,6 +163,7 @@ class Service:
                 "id": key,
                 "name": t.name,
                 "description": t.description,
+                "reference": t.reference,
                 "phases": [asdict(phase) for phase in t.phases],
             }
             for key, t in TEMPLATES.items()
@@ -252,6 +260,7 @@ class Service:
             "library.inventory": self.library_inventory,
             "library.equations": self.library_equations,
             "phases.catalog": self.phases_catalog,
+            "phases.states": self.phases_states,
             "phases.templates": self.phases_templates,
             "composition.list": self.composition_list,
             "composition.open": self.composition_open,

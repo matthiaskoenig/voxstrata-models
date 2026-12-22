@@ -8,6 +8,7 @@ flat model. `docs/reference/model-composition.md` describes the format,
 """
 
 import json
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
@@ -122,6 +123,9 @@ class Phase:
             onto the phase. The value of a phase with parts includes its parts.
         part_of: the phase this one takes its volume from, e.g. the hepatocytes
             for their lipid.
+        states: the states of the cells of the phase other than healthy, a state
+            of the catalog onto the symbol of the flat model which is the
+            fraction of the phase in the state, e.g. `necrotic` onto `necrosis`.
     """
 
     id: str
@@ -130,6 +134,7 @@ class Phase:
     name: str | None = None
     value: float | None = None
     part_of: str | None = None
+    states: Mapping[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -296,6 +301,19 @@ class Composition:
                     )
                 )
                 continue
+            states = item.get("states", {})
+            if not isinstance(states, dict) or not all(
+                isinstance(symbol, str) for symbol in states.values()
+            ):
+                messages.append(
+                    error(
+                        "phase",
+                        f"The states of phase '{item['id']}' are states onto "
+                        "symbols of the model.",
+                        item["id"],
+                    )
+                )
+                continue
             phases.append(
                 Phase(
                     item["id"],
@@ -304,6 +322,7 @@ class Composition:
                     item.get("name"),
                     None if value is None else float(value),
                     item.get("part_of"),
+                    dict(states),
                 )
             )
 
@@ -388,6 +407,7 @@ class Composition:
                 **({"name": p.name} if p.name is not None else {}),
                 **({"value": p.value} if p.value is not None else {}),
                 **({"part_of": p.part_of} if p.part_of is not None else {}),
+                **({"states": dict(p.states)} if p.states else {}),
             }
             for p in self.phases
         ]

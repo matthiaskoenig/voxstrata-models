@@ -26,10 +26,12 @@ from voxstrata_models.compose.format import (
     warning,
 )
 from voxstrata_models.compose.library import LIBRARY, LibraryModel
-from voxstrata_models.phases import is_valid_phase_key
+from voxstrata_models.phases import STATES, is_valid_phase_key
 
 #: the compartment of the whole voxel, which is no phase
 VOXEL_COMPARTMENT = VOXEL
+#: the volume of a voxel whose compartments are sized as its fractions, in litre
+UNIT_VOXEL = 1.0
 
 
 @dataclass
@@ -80,7 +82,7 @@ def build(
     comp = comp_document(resolved)
     flat = flatten(comp, list(resolved.submodels.values()))
     sized = size_phases(composition, flat)
-    add_voxel_reference(flat)
+    add_voxel_reference(flat, UNIT_VOXEL if fills_by_fractions(composition) else None)
     messages = [
         *resolved.messages,
         *sized,
@@ -108,6 +110,7 @@ def phases(
             "name": p.name,
             "value": p.value,
             "part_of": p.part_of,
+            "states": dict(p.states),
         }
         for p in composition.phases
     }
@@ -146,6 +149,17 @@ def phase_values(composition: Composition) -> dict[str, float]:
         if phase.value is not None and phase.part_of in own:
             own[phase.part_of] -= phase.value
     return own
+
+
+def fills_by_fractions(composition: Composition) -> bool:
+    """Whether the compartments of a composition are sized as fractions of a voxel.
+
+    This holds when every phase a compartment is mapped onto has a value: the sizes
+    are then fractions of a voxel of one litre, which the model need not fill, since
+    a phase of the voxel can be without a compartment.
+    """
+    mapped = {p for p in composition.mapping.values() if isinstance(p, str)}
+    return bool(mapped) and mapped <= phase_values(composition).keys()
 
 
 def size_phases(composition: Composition, model: sbml.CompDocument) -> list[Message]:
@@ -231,6 +245,25 @@ def check_phases(
                     phase["id"],
                 )
             )
+        for state, symbol in phase.get("states", {}).items():
+            if state not in STATES:
+                messages.append(
+                    error(
+                        "phase-state",
+                        f"The phase '{phase['id']}' has the unknown state '{state}': "
+                        f"the states are {', '.join(STATES)}.",
+                        phase["id"],
+                    )
+                )
+            elif model.element(symbol) is None:
+                messages.append(
+                    warning(
+                        "phase-state",
+                        f"The symbol '{symbol}' of the state '{state}' of the phase "
+                        f"'{phase['id']}' is no element of the model.",
+                        phase["id"],
+                    )
+                )
         fraction = phase.get("fraction")
         if fraction and model.element(fraction) is None:
             messages.append(

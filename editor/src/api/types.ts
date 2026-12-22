@@ -178,6 +178,8 @@ export interface Phase {
   value?: number;
   /** the phase this one takes its volume from */
   part_of?: string;
+  /** a state of its cells onto the symbol which is the fraction of the phase in it */
+  states?: Record<string, string>;
 }
 
 /** what a compartment is mapped onto: a phase, its parts, or null for no phase volume */
@@ -237,6 +239,7 @@ export interface ResolvedPhase {
   name: string | null;
   value?: number | null;
   part_of?: string | null;
+  states?: Record<string, string>;
   kind?: string;
   parent?: string | null;
 }
@@ -246,7 +249,16 @@ export interface PhaseTemplate {
   id: string;
   name: string;
   description: string;
+  /** where the fractions come from */
+  reference: string;
   phases: { id: string; phase_key: string; name: string; value: number }[];
+}
+
+/** a state of the cells of a phase other than healthy, `phases.states` */
+export interface CellState {
+  key: string;
+  description: string;
+  color: string;
 }
 
 export interface BuildResult {

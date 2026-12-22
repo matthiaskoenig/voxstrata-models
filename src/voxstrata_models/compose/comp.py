@@ -197,6 +197,17 @@ def plan(
                     instance.id,
                 )
             )
+    for sid, document in documents.items():
+        if document.model_attribute("id") == composition.id:
+            messages.append(
+                error(
+                    "id",
+                    f"The id '{composition.id}' of the composition is the id of the "
+                    f"model of the instance '{sid}': the top model needs an id of "
+                    "its own.",
+                    sid,
+                )
+            )
     if messages:
         raise CompositionError(messages)
 

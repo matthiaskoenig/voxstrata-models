@@ -20,7 +20,7 @@ to the sum.
 | Question | Representation | Example |
 | --- | --- | --- |
 | Where is it? | Organ, anatomical region or spatial mask | Liver, tumor margin |
-| What occupies space? | Local volume owner and [material key](phase-keys.md) where resolved | `hepatocyte`, `plasma` |
+| What occupies space? | Local volume owner and [material key](phase-keys.md) where resolved | `hepatocyte`, `interstitial_fluid` |
 | Which cells? | Population, cell type and lineage | Malignant hepatocyte population, clone A |
 | What is their current state? | Phenotype, viability or activity | Proliferating, injured |
 | What responds to treatment? | Response class or parameters tied to a named drug | Lenvatinib-sensitive |

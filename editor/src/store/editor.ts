@@ -16,6 +16,7 @@ import type {
   LibraryInfo,
   LibraryModel,
   Message,
+  CellState,
   PhaseTemplate,
   ResolvedPhase,
   View,
@@ -113,6 +114,7 @@ export const useEditor = defineStore("editor", () => {
   /** the mapping the service suggests for the compartments which are not mapped */
   const mappingSuggestions = ref<Record<string, string | string[]>>({});
   const templates = ref<PhaseTemplate[]>([]);
+  const cellStates = ref<CellState[]>([]);
   /** the compartments of the phases view which list all their species */
   const expandedVolumes = ref<Set<string>>(new Set());
   const flat = ref<Inventory | null>(null);
@@ -182,6 +184,7 @@ export const useEditor = defineStore("editor", () => {
       name: p.name ?? null,
       value: p.value ?? null,
       part_of: p.part_of ?? null,
+      states: p.states ?? {},
     }));
     const ids = new Set(own.map((p) => p.id));
     return [...own, ...resolvedPhases.value.filter((p) => !ids.has(p.id))];
@@ -219,15 +222,17 @@ export const useEditor = defineStore("editor", () => {
   async function connect(to: Transport): Promise<void> {
     transport.value = to;
     try {
-      const [models, keys, typical, listed] = await Promise.all([
+      const [models, keys, typical, states, listed] = await Promise.all([
         rpc().call<LibraryModel[]>("library.list"),
         rpc().call<CatalogPhase[]>("phases.catalog"),
         rpc().call<PhaseTemplate[]>("phases.templates"),
+        rpc().call<CellState[]>("phases.states"),
         rpc().call<CompositionFile[]>("composition.list"),
       ]);
       library.value = models;
       catalog.value = keys;
       templates.value = typical;
+      cellStates.value = states;
       files.value = listed;
       problem.value = null;
     } catch (error) {
@@ -541,6 +546,7 @@ export const useEditor = defineStore("editor", () => {
     species,
     mappingSuggestions,
     templates,
+    cellStates,
     expandedVolumes,
     toggleVolume,
     // state

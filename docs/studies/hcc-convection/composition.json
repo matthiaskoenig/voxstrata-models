@@ -56,7 +56,7 @@
       "id": "extracellular_fluid",
       "kind": "material",
       "fraction_symbol": "f_voxel_ext",
-      "phase_key": "plasma"
+      "phase_key": "interstitial_fluid"
     },
     {
       "id": "tissue",

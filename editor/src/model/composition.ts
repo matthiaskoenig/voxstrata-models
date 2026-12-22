@@ -554,6 +554,11 @@ export function updatePhase(
     if (!updated.name) delete updated.name;
     if (updated.value === undefined || Number.isNaN(updated.value)) delete updated.value;
     if (!updated.part_of) delete updated.part_of;
+    if (updated.states) {
+      const states = Object.fromEntries(Object.entries(updated.states).filter(([, s]) => s));
+      if (Object.keys(states).length) updated.states = states;
+      else delete updated.states;
+    }
     return updated;
   });
   if (patch.id && patch.id !== id && next.mapping) {

@@ -147,7 +147,7 @@ function add(key: CatalogPhase): void {
             v-for="p in t.phases"
             :key="p.id"
             :style="{ flex: p.value, background: editor.colorOf(p.phase_key) }"
-            :title="`${p.id}: ${p.value * 100} %`"
+            :title="`${p.id}: ${Number((p.value * 100).toPrecision(3))} %`"
           />
         </div>
         <ul class="tlist">
@@ -161,6 +161,7 @@ function add(key: CatalogPhase): void {
         <p class="hint muted">
           Further phases such as lipid are parts of the hepatocytes and take their volume from them.
         </p>
+        <p class="hint muted reference">{{ t.reference }}</p>
       </div>
     </template>
     <h5 class="section-title">Add a phase</h5>

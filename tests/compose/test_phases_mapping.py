@@ -56,10 +56,20 @@ def test_compartments_match_by_name_and_annotation() -> None:
 
 
 def test_the_liver_template_is_the_typical_liver() -> None:
-    """The template has the plasma, the hepatocytes and the bile, which fill the voxel."""
+    """The template has the fluids and the hepatocytes of the parenchyma, with a source.
+
+    The rest of the voxel are the cells which are no hepatocytes, without a phase.
+    """
     template = TEMPLATES["liver"]
-    assert [p.phase_key for p in template.phases] == ["plasma", "hepatocyte", "bile"]
-    assert sum(p.value for p in template.phases) == pytest.approx(1.0)
+    assert [p.phase_key for p in template.phases] == [
+        "plasma",
+        "erythrocyte",
+        "interstitial_fluid",
+        "hepatocyte",
+        "bile",
+    ]
+    assert sum(p.value for p in template.phases) == pytest.approx(0.939)
+    assert "Blouin" in template.reference
 
 
 def test_a_pbpk_liver_maps_onto_the_liver_template() -> None:
@@ -82,9 +92,9 @@ def test_a_pbpk_liver_maps_onto_the_liver_template() -> None:
     model = build(mapped).flat
     assert suggest_mapping(mapped, model, known).keys().isdisjoint(mapped.mapping)
     # the fractions of the template are the sizes of the compartments
-    assert real(model, "Vext", "size") == pytest.approx(0.21)
+    assert real(model, "Vext", "size") == pytest.approx(0.058)
     assert real(model, "Vli", "size") == pytest.approx(0.78)
-    assert real(model, "Vbi", "size") == pytest.approx(0.01)
+    assert real(model, "Vbi", "size") == pytest.approx(0.004)
     assert real(model, "Vvoxel", "size") == pytest.approx(1.0)
 
 
@@ -130,7 +140,7 @@ def test_a_part_takes_its_volume_from_its_phase() -> None:
     values = phase_values(composition(instances=[], phases=phases))
     assert values["hepatocyte"] == pytest.approx(0.70)
     assert values["lipid"] == pytest.approx(0.08)
-    assert sum(values.values()) == pytest.approx(1.0)
+    assert sum(values.values()) == pytest.approx(0.939)
 
     # the constant fat of acetaminophen is sized, the cell is what is left
     mapped = composition(
@@ -147,6 +157,48 @@ def test_a_part_takes_its_volume_from_its_phase() -> None:
     model = built.flat
     assert real(model, "Vcell", "size") == pytest.approx(0.70)
     assert real(model, "Vfat", "size") == pytest.approx(0.08)
+    # the model does not fill the voxel, whose volume is stated
+    assert real(model, "Vvoxel", "size") == pytest.approx(1.0)
+
+
+def test_the_states_of_a_phase_are_symbols_of_the_model() -> None:
+    """A state of the cells of a phase names the symbol which is its fraction."""
+    hepatocyte = {"id": "hepatocyte", "phase_key": "hepatocyte"}
+    built = build(
+        composition(
+            instances=[{"id": "iri", "model": "iri.iri_liver"}],
+            phases=[hepatocyte | {"states": {"necrotic": "necrosis"}}],
+        )
+    )
+    assert built.composition.to_json()["phases"][0]["states"] == {
+        "necrotic": "necrosis"
+    }
+    assert not [m for m in built.messages if m.code == "phase-state"]
+
+    missing = build(
+        composition(
+            instances=[{"id": "iri", "model": "iri.iri_liver"}],
+            phases=[hepatocyte | {"states": {"necrotic": "nowhere"}}],
+        )
+    )
+    assert [m.code for m in missing.messages if m.code == "phase-state"] == [
+        "phase-state"
+    ]
+
+
+def test_the_top_model_has_an_id_of_its_own() -> None:
+    """A composition cannot have the id of the model of one of its instances."""
+    with pytest.raises(CompositionError) as raised:
+        build(
+            Composition.from_json(
+                {
+                    "schema": "voxstrata.model-composition/1",
+                    "id": "iri_liver",
+                    "instances": [{"id": "iri", "model": "iri.iri_liver"}],
+                }
+            )
+        )
+    assert [m.code for m in raised.value.messages] == ["id"]
 
 
 @pytest.mark.parametrize(
@@ -200,7 +252,7 @@ def test_the_service_gives_templates_and_suggestions(tmp_path: Path) -> None:
     service = Service(tmp_path)
     templates = service.phases_templates({})
     assert [t["id"] for t in templates] == ["liver"]
-    assert templates[0]["phases"][0]["value"] == pytest.approx(0.21)
+    assert templates[0]["phases"][0]["value"] == pytest.approx(0.058)
     built = service.composition_build(
         {
             "composition": {
@@ -212,4 +264,4 @@ def test_the_service_gives_templates_and_suggestions(tmp_path: Path) -> None:
         }
     )
     assert built["suggestions"]["Vbi"] == "bile"
-    assert built["phases"][0]["value"] == pytest.approx(0.21)
+    assert built["phases"][0]["value"] == pytest.approx(0.058)

@@ -14,6 +14,8 @@ class PhaseKey(StrEnum):
 
     BLOOD = auto()
     PLASMA = auto()
+    ERYTHROCYTE = auto()
+    INTERSTITIAL_FLUID = auto()
     BILE = auto()
     HEPATOCYTE = auto()
     LIPID = auto()
@@ -55,7 +57,20 @@ class PhaseTemplate:
 
     name: str
     description: str
+    reference: str
     phases: tuple[TemplatePhase, ...]
+
+
+@dataclass(frozen=True)
+class StateDefinition:
+    """A state of the cells of a phase other than healthy, with its display color.
+
+    A phase states the symbol of a model which is the fraction of the phase in
+    the state, in [0, 1]. What is in no state is healthy.
+    """
+
+    description: str
+    color: str
 
 
 @dataclass(frozen=True)
@@ -91,9 +106,16 @@ TEMPLATES: MappingProxyType[str, PhaseTemplate] = MappingProxyType(
         key: PhaseTemplate(
             name=entry["name"],
             description=entry["description"],
+            reference=entry["reference"],
             phases=tuple(TemplatePhase(**phase) for phase in entry["phases"]),
         )
         for key, entry in _catalog["templates"].items()
+    }
+)
+STATES: MappingProxyType[str, StateDefinition] = MappingProxyType(
+    {
+        key: StateDefinition(description=entry["description"], color=entry["color"])
+        for key, entry in _catalog["states"].items()
     }
 )
 PROPERTIES: MappingProxyType[str, PropertyDefinition] = MappingProxyType(

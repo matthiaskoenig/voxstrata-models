@@ -28,7 +28,7 @@
     }
   },
   "pools": [
-    {"id": "extracellular_fluid", "kind": "material", "phase_key": "plasma", "fraction_symbol": "f_voxel_ext"},
+    {"id": "extracellular_fluid", "kind": "material", "phase_key": "interstitial_fluid", "fraction_symbol": "f_voxel_ext"},
     {"id": "tissue", "kind": "group"},
     {"id": "tumor_derived", "kind": "group", "parent": "tissue"},
     {"id": "viable_tumor", "kind": "group", "parent": "tumor_derived"},

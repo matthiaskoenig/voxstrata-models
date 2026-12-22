@@ -20,7 +20,7 @@
     "plasma": {
       "description": "Liquid component of blood.",
       "color": "#E88375",
-      "accounting": "If only plasma is represented, specify its mapping to vascular volume. Never add plasma to inclusive blood volume. Without a separate extravascular fluid it stands for the whole mobile fluid of the tissue.",
+      "accounting": "If only plasma is represented, specify its mapping to vascular volume. Never add plasma to inclusive blood volume. Without a separate interstitial fluid it stands for the whole mobile fluid of the tissue.",
       "names": [
         "plasma",
         "sinusoid"
@@ -41,6 +41,43 @@
         "mesh:D045604",
         "ncit:C13236"
       ]
+    },
+    "erythrocyte": {
+      "description": "Red blood cells: the cellular part of the blood into which substances distribute.",
+      "color": "#9B2F33",
+      "accounting": "Count erythrocytes only next to plasma, as the hematocrit share of a vascular volume. Never add them to inclusive blood volume.",
+      "names": [
+        "erythrocyte",
+        "red blood cell",
+        "rbc"
+      ],
+      "annotations": [
+        "CL:0000232",
+        "BTO:0000424",
+        "FMA:62845",
+        "ncit:C12521"
+      ],
+      "related_names": [],
+      "related_annotations": []
+    },
+    "interstitial_fluid": {
+      "description": "Extravascular fluid between the vessels and the cells, in the liver the space of Disse.",
+      "color": "#75B9E6",
+      "accounting": "Exclude the plasma, the bile and water assigned to other materials.",
+      "names": [
+        "interstitial",
+        "interstitium",
+        "disse",
+        "perisinusoidal"
+      ],
+      "annotations": [
+        "UBERON:0000913",
+        "ncit:C120839",
+        "UBERON:0006729",
+        "ncit:C33309"
+      ],
+      "related_names": [],
+      "related_annotations": []
     },
     "bile": {
       "description": "Fluid in a biliary space.",
@@ -138,13 +175,26 @@
   "templates": {
     "liver": {
       "name": "Liver",
-      "description": "The typical composition of a liver voxel: the plasma of the sinusoids, the hepatocytes and the bile. Further phases such as lipid are parts of the hepatocytes and take their volume from them.",
+      "description": "The typical composition of a voxel of liver parenchyma: the blood of the sinusoids as plasma and erythrocytes, the interstitial fluid of the space of Disse, the hepatocytes and the bile of the canaliculi. Further phases such as lipid are parts of the hepatocytes and take their volume from them. The remaining 0.06 are the cells which are no hepatocytes (endothelial, Kupffer and stellate cells).",
+      "reference": "Blouin A, Bolender RP, Weibel ER. Distribution of organelles and membranes between hepatocytes and nonhepatocytes in the rat liver parenchyma. A stereological study. J Cell Biol. 1977;72(2):441-455. doi:10.1083/jcb.72.2.441. Volume fractions of rat liver parenchyma: hepatocytes 0.78, nonhepatocytes 0.063, sinusoidal lumen 0.106, space of Disse 0.049, bile canaliculi 0.004. The lumen of the sinusoids is split by a hematocrit of 0.45, the value of large vessels, which is an upper bound for the sinusoids.",
       "phases": [
         {
           "id": "plasma",
           "phase_key": "plasma",
           "name": "plasma of the sinusoids",
-          "value": 0.21
+          "value": 0.058
+        },
+        {
+          "id": "erythrocyte",
+          "phase_key": "erythrocyte",
+          "name": "erythrocytes of the sinusoids",
+          "value": 0.048
+        },
+        {
+          "id": "interstitial_fluid",
+          "phase_key": "interstitial_fluid",
+          "name": "interstitial fluid of the space of Disse",
+          "value": 0.049
         },
         {
           "id": "hepatocyte",
@@ -156,9 +206,19 @@
           "id": "bile",
           "phase_key": "bile",
           "name": "bile of the canaliculi",
-          "value": 0.01
+          "value": 0.004
         }
       ]
+    }
+  },
+  "states": {
+    "necrotic": {
+      "description": "Dead cells of the phase which are not yet removed.",
+      "color": "#494949"
+    },
+    "tumor": {
+      "description": "Malignant cells of the phase.",
+      "color": "#8B4FA8"
     }
   },
   "properties": {

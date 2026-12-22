@@ -77,7 +77,7 @@ field links rather than a separate phase-manifest parser.
 
 | Local component | Standard phase key | Distinguishing metadata |
 | --- | --- | --- |
-| Extracellular fluid | `plasma` | Free extracellular lenvatinib storage |
+| Extracellular fluid | `interstitial_fluid` | Free extracellular lenvatinib storage |
 | Sensitive tumor | `hepatocyte` | HCC population, lenvatinib-sensitive response |
 | Resistant tumor | `hepatocyte` | HCC population, lenvatinib-resistant response |
 | Dead tumor | `necrotic_material` | Retained tumor debris |

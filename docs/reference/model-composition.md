@@ -113,10 +113,11 @@ species which are the same substance (`BQB_IS`) in joined compartments.
 
 | Field | Meaning |
 | --- | --- |
+| `id` | The id of the composition, which is the SBML id of the flat model and the key of the model in a voxel. It is given by the user and is not the id of the model of an instance (code `id`). |
 | `instances` | Submodels in precedence order. `args` are passed to a parametrized model, such as a block. |
 | `joins` | Each join is one element of the flat model, and it replaces the elements of its `members` (`<instance>.<id>`). By default, the members are every instance with an element of that id. The element of the top model is a copy of the element of the `keep` instance and replaces the element of every member alike (comp `replacedElement`). The rules and initial assignments of the element are deleted in every member but the `keep` instance, whose rules define the element. A reaction or a function definition cannot be copied into the top model, there the element of the `keep` instance replaces a placeholder (`replacedBy`). A join with one member renames an element. A joined species brings its kept compartment into the join. |
 | `auto_join` | Ids which several instances share, and which no join names, are joined automatically. `equal` requires equal definitions; notes, annotations, metaids and SBO terms do not count. `first` keeps the definition of the first instance. |
-| `phases` | The phases of the composed model, with a key of the [phase catalog](phase-keys.md) and the symbol of their voxel fraction. A `value` is the predefined voxel fraction of the phase, see [Phases of the liver](#phases-of-the-liver). `part_of` names the phase a phase takes its volume from. |
+| `phases` | The phases of the composed model, with a key of the [phase catalog](phase-keys.md) and the symbol of their voxel fraction. A `value` is the predefined voxel fraction of the phase, see [Phases of the liver](#phases-of-the-liver). `part_of` names the phase a phase takes its volume from. `states` maps the states of its cells onto symbols of the flat model, see [States of the cells](#states-of-the-cells). |
 | `phase_source` | A `voxstrata.composition/1` file, relative to the composition. Its material and group pools are phases too (`hcc_ged`). |
 | `mapping` | Maps each flat compartment id to a phase, to the list of the compartments it is subdivided into, or to `null` if the compartment is no phase volume. A subdivided compartment is the sum of its parts, which carry the phases: `Vli` of the fat models is `["Vcell", "Vfat"]`. Every litre compartment except `Vvoxel` must be listed. |
 | `fields` | External numerical information of a voxel which sets inputs of the flat model, see [Fields](#fields). |
@@ -158,10 +159,14 @@ same rules and reports each problem as a message with a `level` (`error` or
 
 ## Phases of the liver
 
-A typical liver voxel is plasma, hepatocytes and bile. The `liver` template of
-the [phase catalog](phase-keys.md#typical-composition-of-the-liver) has these
-three phases with predefined voxel fractions (0.21, 0.78 and 0.01), and a new
-composition of the editor starts with them.
+A typical voxel of liver parenchyma is the blood of the sinusoids as plasma and
+erythrocytes, the interstitial fluid of the space of Disse, hepatocytes and
+bile. The `liver` template of the
+[phase catalog](phase-keys.md#typical-composition-of-the-liver) has these five
+phases with predefined voxel fractions from the stereology of the liver
+(0.058, 0.048, 0.049, 0.78 and 0.004), and a new composition of the editor
+starts with them. The rest of the voxel are the cells which are no
+hepatocytes, which have no phase.
 
 The `value` of a phase sizes the compartment which is mapped onto it: the
 compartment takes the fraction as its size before the flat model is scaled to
@@ -169,10 +174,17 @@ its voxel, so the fractions of the typical liver replace the sizes the
 submodels come with. This holds for one constant compartment per phase. A
 compartment which a rule calculates keeps its rule.
 
+A model need not have a compartment for every phase: a liver model without
+erythrocytes and interstitial fluid leaves these phases without a compartment
+and maps its extracellular compartment onto the plasma. When every phase a
+compartment is mapped onto has a value, the sizes are fractions of a voxel of
+one litre and `Vvoxel` is 1, so `f_voxel_ext` is the fraction of the phase.
+Otherwise the reference voxel is the sum of the volumes of the model.
+
 A further phase is a part of another: the lipid is a part of the hepatocytes
 (`"part_of": "hepatocyte"`). The value of a phase includes its parts, so a
-part with a value takes its volume from the phase and the voxel stays full:
-with 0.08 lipid the hepatocytes without lipid are 0.70.
+part with a value takes its volume from the phase and adds nothing to the
+voxel: with 0.08 lipid the hepatocytes without lipid are 0.70.
 
 The liver volume `Vli` of a model with fat is subdivided the same way, into
 the hepatocytes without lipid `Vcell` and their lipid `Vfat`
@@ -181,6 +193,23 @@ does not dilute them. `Vli` is mapped onto its parts, `Vcell` onto the
 hepatocytes and `Vfat` onto the lipid. In the fat models the lipid is a
 variable of the model and grows on top of the reference voxel; in
 acetaminophen it is a constant volume which a value sizes.
+
+### States of the cells
+
+The cells of a phase can be in a state other than healthy. A state is no model
+and no phase of its own: the cell model has a symbol which is the fraction of
+the phase in the state, between 0 and 1, and its equations change with it, as
+with `necrosis` of the cell models. The phase names these symbols by the
+states of the catalog (`necrotic`, `tumor`):
+
+```json
+{"id": "hepatocyte", "phase_key": "hepatocyte", "states": {"necrotic": "necrosis"}}
+```
+
+What is in no state is healthy. A visualization of a voxel reads the symbols
+of the states and the colors of the catalog (`phases.states`). A state which
+is unknown is an error, a symbol which is no element of the flat model a
+warning (`phase-state`).
 
 ### Matching by name and annotation
 
@@ -381,7 +410,8 @@ page such as the webview of voxstrata Studio. The methods:
 | `library.inventory {model, args}` | The inventory of a model: compartments, species, parameters, reactions, rules and ports. |
 | `library.equations {model, args?}` | The equations of a model, see below. |
 | `phases.catalog` | The phase keys of the catalog with their colors. |
-| `phases.templates` | The typical phases of a tissue with their voxel fractions. |
+| `phases.states` | The states of the cells of a phase with their colors. |
+| `phases.templates` | The typical phases of a tissue with their voxel fractions and their reference. |
 | `composition.list` | The composition files under the root. |
 | `composition.open {path}` | A composition file. |
 | `composition.validate {composition, path?}` | The messages and the phases. |

@@ -306,6 +306,7 @@ function patchPhase(patch: {
   name?: string;
   value?: number;
   part_of?: string;
+  states?: Record<string, string>;
 }): void {
   const p = ownPhase.value;
   if (!p) return;
@@ -313,6 +314,20 @@ function patchPhase(patch: {
     return;
   editor.apply((c) => updatePhase(c, p.id, patch), `Change phase ${p.id}`);
   if (patch.id) editor.select({ type: "phase", id: patch.id });
+}
+
+/** the symbols a state of the cells can be: what the flat model calculates or holds */
+const stateSymbols = computed(() =>
+  [
+    ...(editor.flat?.parameters ?? []).map((p) => p.id),
+    ...(editor.flat?.species ?? []).map((s) => s.id),
+  ].sort((a, b) => a.localeCompare(b)),
+);
+
+function setState(key: string, symbol: string): void {
+  const p = ownPhase.value;
+  if (!p || (symbol && !isId(symbol))) return;
+  patchPhase({ states: { ...p.states, [key]: symbol } });
 }
 
 const phaseParts = computed(() =>
@@ -765,6 +780,24 @@ const counts = computed(() => ({
             @change="patchPhase({ name: ($event.target as HTMLInputElement).value })"
           />
         </label>
+        <h5 class="section-title">States of the cells</h5>
+        <p class="desc muted">
+          The symbol of the model which is the fraction of the phase in a state, between 0 and 1.
+          What is in no state is healthy.
+        </p>
+        <label v-for="s in editor.cellStates" :key="s.key" class="row" :title="s.description">
+          <span class="muted state"><i :style="{ background: s.color }" />{{ s.key }}</span>
+          <input
+            class="field mono"
+            list="state-symbols"
+            :value="ownPhase.states?.[s.key] ?? ''"
+            placeholder="no symbol"
+            @change="setState(s.key, ($event.target as HTMLInputElement).value.trim())"
+          />
+        </label>
+        <datalist id="state-symbols">
+          <option v-for="id in stateSymbols" :key="id" :value="id" />
+        </datalist>
       </template>
       <template v-else>
         <div class="kv">
@@ -775,6 +808,9 @@ const counts = computed(() => ({
         </div>
         <div v-if="phase.parent" class="kv">
           <span>In</span><span class="mono">{{ phase.parent }}</span>
+        </div>
+        <div v-for="(symbol, key) in phase.states ?? {}" :key="key" class="kv">
+          <span>{{ key }}</span><span class="mono">{{ symbol }}</span>
         </div>
         <p class="desc muted">
           A pool of <span class="mono">{{ doc?.phase_source }}</span>.
@@ -1011,6 +1047,19 @@ const counts = computed(() => ({
   flex-direction: column;
   gap: 4px;
   margin: 8px 2px;
+}
+
+.state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.state i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
 }
 
 .member,

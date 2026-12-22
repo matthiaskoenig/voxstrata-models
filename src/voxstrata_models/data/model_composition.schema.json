@@ -64,7 +64,13 @@
           "fraction": {"$ref": "#/$defs/sid", "description": "Symbol of the voxel fraction of the phase."},
           "name": {"type": "string"},
           "value": {"type": "number", "minimum": 0, "maximum": 1, "description": "Predefined voxel fraction of the phase, its parts included; it sizes the compartment mapped onto the phase."},
-          "part_of": {"$ref": "#/$defs/sid", "description": "The phase this one takes its volume from."}
+          "part_of": {"$ref": "#/$defs/sid", "description": "The phase this one takes its volume from."},
+          "states": {
+            "type": "object",
+            "propertyNames": {"enum": ["necrotic", "tumor"]},
+            "additionalProperties": {"$ref": "#/$defs/sid"},
+            "description": "States of the cells of the phase other than healthy: a state onto the symbol of the flat model which is the fraction of the phase in the state."
+          }
         }
       }
     },

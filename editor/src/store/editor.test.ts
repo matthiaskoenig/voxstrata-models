@@ -63,6 +63,8 @@ class FakeService implements Transport {
           return [{ key: "plasma", description: "", color: "#E88375" }];
         case "phases.templates":
           return [];
+        case "phases.states":
+          return [{ key: "necrotic", description: "", color: "#494949" }];
         case "composition.list":
           return Object.keys(this.files).map((path) => ({ path }));
         case "composition.open":

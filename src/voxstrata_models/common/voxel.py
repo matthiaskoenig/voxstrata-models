@@ -97,7 +97,7 @@ def _add_math(
         doc.copy_element(sid, source=source, by="initial_assignment")
 
 
-def add_voxel_reference(doc: sbml.CompDocument) -> None:
+def add_voxel_reference(doc: sbml.CompDocument, reference: float | None = None) -> None:
     """Scale a model to the reference voxel volume `Vvoxel`, in place.
 
     Voxel size is an initialization input. Existing volume and rate ids remain
@@ -107,6 +107,10 @@ def add_voxel_reference(doc: sbml.CompDocument) -> None:
 
     Args:
         doc: the SBML model, changed in place.
+        reference: the volume of the reference voxel in litre, by default the sum
+            of the leaf volumes of the model. A model whose volumes are fractions
+            of a voxel which it does not fill, since phases of the voxel have no
+            compartment, states the voxel.
 
     Raises:
         ValueError: if a leaf volume of the reference has no size, or the model has
@@ -127,7 +131,8 @@ def add_voxel_reference(doc: sbml.CompDocument) -> None:
     leaves = [sid for sid in leaves if sid in volumes]
     if not leaves:
         raise ValueError("No volume of the voxel reference: Vext, Vli or Vcell.")
-    reference = sum(_size(doc, sid) for sid in leaves)
+    if reference is None:
+        reference = sum(_size(doc, sid) for sid in leaves)
     scale = f"({VOXEL} / ({_literal(reference)} {LITRE}))"
 
     rules: dict[str, tuple[str, str]] = {}
@@ -178,8 +183,7 @@ def add_voxel_reference(doc: sbml.CompDocument) -> None:
             for name in ("sboTerm", "name", "value", "units")
             if (value := doc.attribute(sid, name)) is not None
         }
-        # a rate without a name is named after none, as the factories did
-        attributes["name"] = f"{attributes.get('name')} at reference voxel size"
+        attributes["name"] = f"{attributes.get('name') or sid} at reference voxel size"
         attributes["constant"] = "true"
         doc.add_element("parameter", f"{sid}_ref", attributes=attributes)
         initial[sid] = f"{sid}_ref * {scale}"

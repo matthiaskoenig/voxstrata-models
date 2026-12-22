@@ -28,8 +28,8 @@
   },
   "pools": [
     {"id": "fluid", "kind": "group"},
-    {"id": "extracellular_fluid", "kind": "material", "parent": "fluid", "phase_key": "plasma", "fraction_symbol": "f_voxel_ext"},
-    {"id": "replacement_fluid", "kind": "material", "parent": "fluid", "phase_key": "plasma", "fraction_symbol": "f_voxel_vacant"},
+    {"id": "extracellular_fluid", "kind": "material", "parent": "fluid", "phase_key": "interstitial_fluid", "fraction_symbol": "f_voxel_ext"},
+    {"id": "replacement_fluid", "kind": "material", "parent": "fluid", "phase_key": "interstitial_fluid", "fraction_symbol": "f_voxel_vacant"},
     {"id": "tissue", "kind": "group"},
     {"id": "background_liver", "kind": "material", "parent": "tissue", "phase_key": "hepatocyte", "identity": "liver_background", "fraction_symbol": "f_voxel_liver"},
     {"id": "tumor_derived", "kind": "group", "parent": "tissue"},

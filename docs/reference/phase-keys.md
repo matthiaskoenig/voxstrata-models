@@ -61,6 +61,8 @@ injury state, mechanics and display override without introducing a new key.
 | --- | --- |
 | `blood` | Whole blood, or a parent whose plasma and formed elements are counted separately. |
 | `plasma` | Liquid blood fraction. Exclude it from any remaining vascular leaf. |
+| `erythrocyte` | Red blood cells, the hematocrit share of a vascular volume, counted only next to plasma. |
+| `interstitial_fluid` | Fluid between the vessels and the cells, in the liver the space of Disse. Exclude plasma and bile. |
 | `bile` | Biliary storage excluding separately represented ducts. |
 | `hepatocyte` | Inclusive hepatocytes, or the residual cell material after splitting out constituents such as lipid. |
 | `lipid` | A distinct intracellular or extracellular lipid pool. Identify its host or location. |
@@ -73,9 +75,8 @@ occupy 40% of tissue and lipid occupies 10% of those cells, the split gives
 subtotal. This arithmetic example supplies no biological defaults.
 
 Catalog version 2 reduces the keys to what the liver models use. It has no
-`interstitial_fluid`, `lymph` and `tubular_fluid`: the `plasma` stands for the
-whole mobile fluid of the tissue. `cell` is `hepatocyte`, and
-`extracellular_matrix` and `scar_matrix` are one `matrix`.
+`lymph` and `tubular_fluid`. `cell` is `hepatocyte`, and `extracellular_matrix`
+and `scar_matrix` are one `matrix`.
 
 ## Typical composition of the liver
 
@@ -84,14 +85,24 @@ fractions of the voxel (`TEMPLATES`). The `liver` template is:
 
 | Phase | Key | Voxel fraction |
 | --- | --- | --- |
-| `plasma` | `plasma` | 0.21 |
+| `plasma` | `plasma` | 0.058 |
+| `erythrocyte` | `erythrocyte` | 0.048 |
+| `interstitial_fluid` | `interstitial_fluid` | 0.049 |
 | `hepatocyte` | `hepatocyte` | 0.78 |
-| `bile` | `bile` | 0.01 |
+| `bile` | `bile` | 0.004 |
 
-The plasma stands for the sinusoids and the remaining extracellular space, the
-bile for the canaliculi. The fractions are defaults to start from, not
+The fractions are the volume fractions of rat liver parenchyma of Blouin,
+Bolender and Weibel (J Cell Biol 1977, 72(2):441-455,
+[doi:10.1083/jcb.72.2.441](https://doi.org/10.1083/jcb.72.2.441)): hepatocytes
+0.78, sinusoidal lumen 0.106, space of Disse 0.049, bile canaliculi 0.004 and
+the cells which are no hepatocytes (endothelial, Kupffer and stellate cells)
+0.063, which have no phase. The lumen of the sinusoids is split into plasma and
+erythrocytes by a hematocrit of 0.45, the value of large vessels and an upper
+bound for the sinusoids. The fractions are defaults to start from, not
 measurements of a specific liver. A further phase such as `lipid` is a part of
 the hepatocytes: it takes its volume from them and does not add to the voxel.
+A model without an interstitial compartment maps its extracellular compartment
+onto the plasma.
 
 ## Matching compartments
 

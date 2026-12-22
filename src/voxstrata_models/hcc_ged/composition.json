@@ -77,7 +77,7 @@
       "id": "replacement_fluid",
       "kind": "material",
       "parent": "fluid",
-      "phase_key": "plasma",
+      "phase_key": "interstitial_fluid",
       "fraction_symbol": "f_voxel_vacant"
     },
     {

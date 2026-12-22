@@ -25,6 +25,7 @@ import {
   setMapping,
   suggestions,
   uniqueId,
+  updatePhase,
 } from "./composition";
 
 const GLC = [{ qualifier: "BQB_IS", resource: "https://identifiers.org/CHEBI:4167" }];
@@ -429,5 +430,20 @@ describe("fields", () => {
       ["Vli", true],
     ]);
     expect(topElements([], volumes).every((e) => e.own)).toBe(true);
+  });
+});
+
+describe("states of a phase", () => {
+  it("keeps the states with a symbol and drops the empty ones", () => {
+    const c: Composition = {
+      schema: SCHEMA,
+      id: "c",
+      instances: [],
+      phases: [{ id: "hepatocyte", phase_key: "hepatocyte" }],
+    };
+    const set = updatePhase(c, "hepatocyte", { states: { necrotic: "necrosis", tumor: "" } });
+    expect(set.phases?.[0]?.states).toEqual({ necrotic: "necrosis" });
+    const cleared = updatePhase(set, "hepatocyte", { states: { necrotic: "" } });
+    expect(cleared.phases?.[0]).toEqual({ id: "hepatocyte", phase_key: "hepatocyte" });
   });
 });
