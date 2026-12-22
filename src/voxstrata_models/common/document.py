@@ -6,6 +6,9 @@ attribute as its text.
 
 from sbmlsim_core import sbml
 
+#: the spaces of a level of the SBML which is written
+INDENT = 2
+
 
 def flag(doc: sbml.CompDocument, sid: str, name: str) -> bool:
     """Whether a boolean attribute of an element is set and true."""

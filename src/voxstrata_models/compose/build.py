@@ -8,7 +8,7 @@ from typing import Any
 
 from sbmlsim_core import sbml
 
-from voxstrata_models.common.document import flag, ids, real
+from voxstrata_models.common.document import INDENT, flag, ids, real
 from voxstrata_models.common.voxel import VOXEL, add_voxel_reference, number
 from voxstrata_models.compose.comp import (
     Plan,
@@ -335,7 +335,7 @@ def write_flat(doc: sbml.CompDocument, path: Path) -> Path:
         ValueError: if the written model has validation errors.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
-    text = doc.to_xml()
+    text = doc.to_xml(indent=INDENT)
     path.write_text(text, encoding="utf-8")
     errors = [
         f"{finding['code']}: {' '.join(finding['message'].split())}"
@@ -368,7 +368,7 @@ def write(built: Built, output_dir: Path, comp: bool = False) -> Path:
     flat = write_flat(built.flat, output_dir / f"{sid}.xml")
     if comp:
         (output_dir / f"{sid}_comp.xml").write_text(
-            built.comp.to_xml(), encoding="utf-8"
+            built.comp.to_xml(indent=INDENT), encoding="utf-8"
         )
     return flat
 

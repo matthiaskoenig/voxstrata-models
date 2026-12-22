@@ -1,6 +1,6 @@
 # Lipid droplets of the liver coupled with SPT
 
-Model `droplets_spt_liver`, SBML Level 3 Version 2, read from droplets\_spt\_liver.xml, written by sbmlsim-core 0.104.0.
+Model `droplets_spt_liver`, SBML Level 3 Version 2, read from droplets\_spt\_liver.xml, written by sbmlsim-core 0.105.0.
 
 Lipid droplets of the liver with SPT
 

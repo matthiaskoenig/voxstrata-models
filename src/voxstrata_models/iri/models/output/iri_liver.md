@@ -1,6 +1,6 @@
 # Model for hepatic ischemia reperfusion injury (IRI)
 
-Model `iri_liver`, SBML Level 3 Version 2, read from iri\_liver.xml, written by sbmlsim-core 0.104.0.
+Model `iri_liver`, SBML Level 3 Version 2, read from iri\_liver.xml, written by sbmlsim-core 0.105.0.
 
 Phenomenological model for hepatic metabolism of relevant for IRI in SBML format.
 

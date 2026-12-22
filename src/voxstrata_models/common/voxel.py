@@ -76,7 +76,7 @@ def _is_input(doc: sbml.CompDocument, sid: str) -> bool:
     )
 
 
-def add_voxel_reference(doc: sbml.CompDocument, reference: float | None = None) -> None:
+def add_voxel_reference(doc: sbml.CompDocument, reference: float | None = None) -> bool:
     """Scale a model to the reference voxel volume `Vvoxel`, in place.
 
     Voxel size is an initialization input. Existing volume and rate ids remain
@@ -91,13 +91,16 @@ def add_voxel_reference(doc: sbml.CompDocument, reference: float | None = None) 
             of a voxel which it does not fill, since phases of the voxel have no
             compartment, states the voxel.
 
+    Returns:
+        Whether the model is changed.
+
     Raises:
         ValueError: if a leaf volume of the reference has no size, or the model has
             no leaf volume.
     """
     volumes = ids(doc, "compartment")
     if VOXEL in volumes:
-        return
+        return False
 
     # Count the cell once. Fat models calculate Vli from the cytosol and
     # growing lipid, whereas APAP has a separately specified lipid volume.
@@ -176,3 +179,4 @@ def add_voxel_reference(doc: sbml.CompDocument, reference: float | None = None) 
         doc.add_element("parameter", f"{sid}_ref", attributes=attributes)
         initial[sid] = f"{sid}_ref * {scale}"
     add_math(doc, rules, initial)
+    return True

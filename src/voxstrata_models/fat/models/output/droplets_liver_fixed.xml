@@ -5,8 +5,8 @@
       <p>Created with <a href="https://github.com/matthiaskoenig/sbmlutils">https://github.com/matthiaskoenig/sbmlutils</a>.
 <a href="https://doi.org/10.5281/zenodo.5525390">
         <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.5525390.svg" alt="DOI"/></a></p>
-      </body>
-    </notes>
+    </body>
+  </notes>
   <model metaid="meta_droplets_liver_fixed" id="droplets_liver_fixed" name="Model for hepatic fat accumulation in lipid droplets" substanceUnits="mmole" timeUnits="min" volumeUnits="litre" areaUnits="m2" lengthUnits="metre" extentUnits="mmole">
     <notes>
       <body xmlns="http://www.w3.org/1999/xhtml">
@@ -44,7 +44,7 @@ with the distribution.</li>
           </ul>
           <p>This model is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></body>
-        </notes>
+    </notes>
     <annotation>
       <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
         <rdf:Description rdf:about="#meta_droplets_liver_fixed">
@@ -61,10 +61,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-22T07:35:53Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-22T09:24:50Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-22T07:35:53Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-22T09:24:50Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>
@@ -290,10 +290,24 @@ species of the cell are in this volume, the fat does not dilute them.</p>
         </annotation>
       </compartment>
       <compartment id="Vvoxel" metaid="meta_Vvoxel" sboTerm="SBO:0000290" name="reference liver voxel volume" size="1.6" units="litre" constant="true">
-        <notes><body xmlns="http://www.w3.org/1999/xhtml"><p>Reference plasma, cell and optional bile volume. Growing lipid
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Reference plasma, cell and optional bile volume. Growing lipid
 adds volume beyond this reference. Inflow and collection compartments
-scale with the model but do not contribute to the tissue budget.</p></body></notes>
-        <annotation><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/"><rdf:Description rdf:about="#meta_Vvoxel"><bqbiol:isPartOf><rdf:Bag><rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/></rdf:Bag></bqbiol:isPartOf></rdf:Description></rdf:RDF></annotation>
+scale with the model but do not contribute to the tissue budget.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_Vvoxel">
+              <bqbiol:isPartOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                </rdf:Bag>
+              </bqbiol:isPartOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
       </compartment>
     </listOfCompartments>
     <listOfSpecies>

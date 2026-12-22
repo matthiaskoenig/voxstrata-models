@@ -1,6 +1,6 @@
 # Hepatic transport of Gd-EOB-DTPA with a finite bile phase
 
-Model `gdeobdtpa_liver`, SBML Level 3 Version 2, read from gdeobdtpa\_liver.xml, written by sbmlsim-core 0.104.0.
+Model `gdeobdtpa_liver`, SBML Level 3 Version 2, read from gdeobdtpa\_liver.xml, written by sbmlsim-core 0.105.0.
 
 Gd-EOB-DTPA (gadoxetate) in a liver voxel
 

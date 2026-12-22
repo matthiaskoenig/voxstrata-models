@@ -5,8 +5,8 @@
       <p>Created with <a href="https://github.com/matthiaskoenig/sbmlutils">https://github.com/matthiaskoenig/sbmlutils</a>.
 <a href="https://doi.org/10.5281/zenodo.5525390">
         <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.5525390.svg" alt="DOI"/></a></p>
-      </body>
-    </notes>
+    </body>
+  </notes>
   <model metaid="meta_rivaroxaban_body" id="rivaroxaban_liver" name="Liver of Rivaroxaban whole-body PBPK model" substanceUnits="mmole" timeUnits="min" volumeUnits="litre" areaUnits="m2" lengthUnits="metre" extentUnits="mmole">
     <notes>
       <body xmlns="http://www.w3.org/1999/xhtml">
@@ -23,18 +23,18 @@ dose-dependent bioavailability which the solubility of the drug gives.</p>
 (<code>Kp_riv</code>), flow-limited: the volume of distribution at steady state is about
 50 l. Its metabolites are described together (<code>rx</code>, in rivaroxaban
 equivalents); they do not distribute, their formation limits their kinetics.</p>
-          <p>
+        <p>
             <strong>The metabolism.</strong> One rate carries the hepatic clearance
 (<code>LI__RIV2RX_k</code>, CYP3A4 and CYP2J2 together with a hydrolysis), and the
 metabolites leave the hepatocyte into the bile (<code>LI__RXEXBI_k</code>).</p>
-            <p>
+        <p>
               <strong>The excretion.</strong> The kidney filters the unbound rivaroxaban and secretes it
 through P-glycoprotein and BCRP (<code>KI__RIVSEC_k</code>, which the activity
 <code>KI__f_abcb1</code> scales, so every interaction of the transporter acts on it);
 the metabolites are secreted as well (<code>KI__RXSEC_k</code>, fixed, as in the
 hand-written model: no study measures them in the urine apart from the
 parent).</p>
-              <p>
+        <p>
                 <strong>The intestine.</strong> The segmented intestine absorbs rivaroxaban passively out
 of every segment (<code>ka_riv</code>). The tablet dissolves with a rate which saturates with the
 undissolved amount (<code>DoseDependentDissolution</code>, <code>Ka_dis_riv</code> and
@@ -44,39 +44,39 @@ bioavailability: a dose of 10 mg is absorbed almost completely, a dose of
 the solubility (<code>f_dis_fed_riv</code>) and slows the gastric emptying of the
 library; the undissolved drug which the segments do not dissolve leaves in
 the feces with their transit.</p>
-                <p>
+        <p>
                   <strong>The pharmacodynamics.</strong> The prothrombin time rises linearly with the plasma
 concentration, the activated partial thromboplastin time and the inhibition
 of factor Xa with an Emax model. They are a readout and change nothing of the
 kinetics, so the coagulation model of the package
 (<code>model_coagulation.py</code>) is a PD component which reads the arm vein
 concentration through its input port and has no output.</p>
-                  <p>
+        <p>
                     <strong>What the port changed.</strong>
                   </p>
-                  <ul>
-                    <li>
-                      <p>Every rate reads the unbound concentration of its part, where the
+        <ul>
+          <li>
+            <p>Every rate reads the unbound concentration of its part, where the
 hand-written model wrote the total concentration of a compartment;
 rivaroxaban is bound to 92 %, so its library rates are about thirteen times
 the rates of the hand-written model.</p>
-                    </li>
-                    <li>
-                      <p>The renal clearance is the filtration of the unbound drug with a tubular
+          </li>
+          <li>
+            <p>The renal clearance is the filtration of the unbound drug with a tubular
 secretion, where the hand-written model wrote a multiple of the filtration.</p>
-                    </li>
-                    <li>
-                      <p>The one lumen of the hand-written intestine, with a gastric emptying and a
+          </li>
+          <li>
+            <p>The one lumen of the hand-written intestine, with a gastric emptying and a
 transit of the undissolved dose of its own, is the eleven segments of the
 library with their transit, their areas and their undissolved amount
 (<code>Asolid_&lt;seg&gt;_riv</code>).</p>
-                    </li>
-                    <li>
-                      <p>The saturable dissolution, which the hand-written model wrote as an amount
+          </li>
+          <li>
+            <p>The saturable dissolution, which the hand-written model wrote as an amount
 per time (<code>Vmax_dis * D/(D + Km_dis)</code>), is the dose-dependent dissolution
 of the library (<code>k*dose50/(dose50 + D)</code>) with the same two constants.</p>
-                    </li>
-                    <li>
+          </li>
+          <li>
                       <p>The coagulation model, which the factory merged into the whole-body model,
 is a PD component with a declared port.</p>
                       <p>The content of this model has been carefully created in a manual research effort.</p>
@@ -96,10 +96,60 @@ with the distribution.</li>
                       </ul>
                       <p>This model is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></li>
-                    </ul>
-                  </body>
-                </notes>
-    <annotation><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#"><rdf:Description rdf:about="#meta_rivaroxaban_body"><dcterms:creator><rdf:Bag><rdf:li rdf:parseType="Resource"><vCard4:hasName rdf:parseType="Resource"><vCard4:family-name>Casabianca</vCard4:family-name><vCard4:given-name>Elisabetta</vCard4:given-name></vCard4:hasName><vCard4:hasEmail>elisabetta.casabianca.11@gmail.com</vCard4:hasEmail><vCard4:organization-name>Faculty of Pharmacy, Université Grenoble Alpes, Grenoble, France</vCard4:organization-name></rdf:li><rdf:li rdf:parseType="Resource"><vCard4:hasName rdf:parseType="Resource"><vCard4:family-name>Myshkina</vCard4:family-name><vCard4:given-name>Mariia</vCard4:given-name></vCard4:hasName><vCard4:hasEmail>mariia.myshkina@hu-berlin.de</vCard4:hasEmail><vCard4:organization-name>Humboldt-Universität zu Berlin, Faculty of Life Sciences, Department of Biology, Institute of Theoretical Biology, Systems Medicine of the Liver</vCard4:organization-name></rdf:li><rdf:li rdf:parseType="Resource"><vCard4:hasName rdf:parseType="Resource"><vCard4:family-name>König</vCard4:family-name><vCard4:given-name>Matthias</vCard4:given-name></vCard4:hasName><vCard4:hasEmail>matthias.koenig@uni-luebeck.de</vCard4:hasEmail><vCard4:organization-name>University of Lübeck, Lübeck, Germany; University Hospital Schleswig-Holstein, Campus Lübeck, First Department of Medicine, Lübeck, Germany; Humboldt-Universität zu Berlin, Faculty of Life Sciences, Department of Biology, Institute of Theoretical Biology, Berlin, Germany</vCard4:organization-name></rdf:li></rdf:Bag></dcterms:creator><dcterms:created rdf:parseType="Resource"><dcterms:W3CDTF>2026-12-21T11:57:22Z</dcterms:W3CDTF></dcterms:created><dcterms:modified rdf:parseType="Resource"><dcterms:W3CDTF>2026-12-21T11:57:22Z</dcterms:W3CDTF></dcterms:modified><bqbiol:hasTaxon><rdf:Bag><rdf:li rdf:resource="https://identifiers.org/taxonomy:9606"/></rdf:Bag></bqbiol:hasTaxon><bqbiol:hasProperty><rdf:Bag><rdf:li rdf:resource="https://identifiers.org/mamo:MAMO_0000046"/><rdf:li rdf:resource="https://identifiers.org/ncit:C15299"/></rdf:Bag></bqbiol:hasProperty></rdf:Description></rdf:RDF></annotation>
+        </ul>
+      </body>
+    </notes>
+    <annotation>
+      <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#">
+        <rdf:Description rdf:about="#meta_rivaroxaban_body">
+          <dcterms:creator>
+            <rdf:Bag>
+              <rdf:li rdf:parseType="Resource">
+                <vCard4:hasName rdf:parseType="Resource">
+                  <vCard4:family-name>Casabianca</vCard4:family-name>
+                  <vCard4:given-name>Elisabetta</vCard4:given-name>
+                </vCard4:hasName>
+                <vCard4:hasEmail>elisabetta.casabianca.11@gmail.com</vCard4:hasEmail>
+                <vCard4:organization-name>Faculty of Pharmacy, Université Grenoble Alpes, Grenoble, France</vCard4:organization-name>
+              </rdf:li>
+              <rdf:li rdf:parseType="Resource">
+                <vCard4:hasName rdf:parseType="Resource">
+                  <vCard4:family-name>Myshkina</vCard4:family-name>
+                  <vCard4:given-name>Mariia</vCard4:given-name>
+                </vCard4:hasName>
+                <vCard4:hasEmail>mariia.myshkina@hu-berlin.de</vCard4:hasEmail>
+                <vCard4:organization-name>Humboldt-Universität zu Berlin, Faculty of Life Sciences, Department of Biology, Institute of Theoretical Biology, Systems Medicine of the Liver</vCard4:organization-name>
+              </rdf:li>
+              <rdf:li rdf:parseType="Resource">
+                <vCard4:hasName rdf:parseType="Resource">
+                  <vCard4:family-name>König</vCard4:family-name>
+                  <vCard4:given-name>Matthias</vCard4:given-name>
+                </vCard4:hasName>
+                <vCard4:hasEmail>matthias.koenig@uni-luebeck.de</vCard4:hasEmail>
+                <vCard4:organization-name>University of Lübeck, Lübeck, Germany; University Hospital Schleswig-Holstein, Campus Lübeck, First Department of Medicine, Lübeck, Germany; Humboldt-Universität zu Berlin, Faculty of Life Sciences, Department of Biology, Institute of Theoretical Biology, Berlin, Germany</vCard4:organization-name>
+              </rdf:li>
+            </rdf:Bag>
+          </dcterms:creator>
+          <dcterms:created rdf:parseType="Resource">
+            <dcterms:W3CDTF>2026-12-21T11:57:22Z</dcterms:W3CDTF>
+          </dcterms:created>
+          <dcterms:modified rdf:parseType="Resource">
+            <dcterms:W3CDTF>2026-12-21T11:57:22Z</dcterms:W3CDTF>
+          </dcterms:modified>
+          <bqbiol:hasTaxon>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/taxonomy:9606"/>
+            </rdf:Bag>
+          </bqbiol:hasTaxon>
+          <bqbiol:hasProperty>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/mamo:MAMO_0000046"/>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C15299"/>
+            </rdf:Bag>
+          </bqbiol:hasProperty>
+        </rdf:Description>
+      </rdf:RDF>
+    </annotation>
     <listOfUnitDefinitions>
       <unitDefinition id="l_per_min" name="l/min">
         <listOfUnits>

@@ -14,6 +14,7 @@ from sbmlutils.factory import Document, Model
 from sbmlutils.io.sbml import validate_sbml, write_sbml
 
 from voxstrata_models.common.cell import declare_calculated_parameters
+from voxstrata_models.common.document import INDENT
 from voxstrata_models.common.voxel import add_voxel_reference
 
 type Results = dict[str, dict[str, Any]]
@@ -80,18 +81,27 @@ def create_sbml(model: Model | list[Model], output_dir: Path) -> Path:
         merged.notes = parts[-1].notes
     created = Document(model=merged, sbml_level=3, sbml_version=2).create_sbml()
     doc = sbml.CompDocument(str(write_sbml(created)))
-    add_voxel_reference(doc)
-    return write_document(doc, output_dir / f"{parts[-1].sid}.xml")
+    # a model with a voxel of its own stays the text sbmlutils wrote
+    indent = INDENT if add_voxel_reference(doc) else None
+    return write_document(doc, output_dir / f"{parts[-1].sid}.xml", indent)
 
 
-def write_document(doc: sbml.CompDocument, path: Path) -> Path:
+def write_document(
+    doc: sbml.CompDocument, path: Path, indent: int | None = INDENT
+) -> Path:
     """Write an SBML document and validate the written file.
+
+    Args:
+        doc: the document.
+        path: the file.
+        indent: the spaces of a level of the written XML, None for the text of the
+            document as it is.
 
     Raises:
         ValueError: if the written file has validation errors.
     """
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(doc.to_xml(), encoding="utf-8")
+    path.write_text(doc.to_xml(indent=indent), encoding="utf-8")
     validation = validate_sbml(path)
     if not validation.is_valid():
         raise ValueError(

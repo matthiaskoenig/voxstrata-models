@@ -5,8 +5,8 @@
       <p>Created with <a href="https://github.com/matthiaskoenig/sbmlutils">https://github.com/matthiaskoenig/sbmlutils</a>.
 <a href="https://doi.org/10.5281/zenodo.5525390">
         <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.5525390.svg" alt="DOI"/></a></p>
-      </body>
-    </notes>
+    </body>
+  </notes>
   <model metaid="meta_edoxaban_body" id="edoxaban_liver" name="Liver of Edoxaban whole-body PBPK model" substanceUnits="mmole" timeUnits="min" volumeUnits="litre" areaUnits="m2" lengthUnits="metre" extentUnits="mmole">
     <notes>
       <body xmlns="http://www.w3.org/1999/xhtml">
@@ -26,14 +26,14 @@ to 80 %), M6 (<code>m6</code>, CYP3A4) and the other metabolites together (<code
 and the unidentified ones, counted in edoxaban equivalents because the
 studies measure them as radioactivity, Bathala2012); none of them
 distributes, their formation limits their kinetics.</p>
-          <p>
+        <p>
             <strong>The metabolism.</strong> One rate carries the hydrolysis to M4
 (<code>LI__EDO2M4_k</code>, CES1), and the two other pathways are multiples of it
 (<code>EDO2M6_f</code> for CYP3A4, <code>EDO2MX_f</code> for the rest): the plasma concentrations
 of the metabolites give the ratio of the formation and the elimination of
 each one, not the share of its pathway, so the multiples are those of the
 hand-written model and are not fitted apart.</p>
-            <p>
+        <p>
               <strong>The excretion.</strong> The kidney filters the unbound edoxaban and secretes it
 through P-glycoprotein (<code>KI__EDOSEC_k</code>, which the activity <code>KI__f_abcb1</code>
 scales, so every interaction of the transporter acts on it); M4 is secreted
@@ -41,7 +41,7 @@ as well (<code>KI__M4SEC_k</code>), M6 is reabsorbed in part (<code>f_reabsorbed
 other metabolites are filtered alone. Each substance leaves the hepatocyte
 into the bile (<code>LI__EDOEXBI_k</code>, <code>LI__M4EXBI_k</code>, <code>LI__M6EXBI_k</code>,
 <code>LI__MXEXBI_k</code>), which drains into the duodenum.</p>
-              <p>
+        <p>
                 <strong>The intestine.</strong> The segmented intestine absorbs edoxaban out of every
 segment (<code>ka_edo</code>) through P-glycoprotein (<code>ka_protein</code>, so an inhibitor
 raises the absorption as it lowers the secretion), the colon with the factor
@@ -49,36 +49,36 @@ raises the absorption as it lowers the secretion), the colon with the factor
 <code>fabs_edo</code> in the fasted state and <code>FED_f_absorption</code> times it in the fed
 state. Food slows the dissolution (<code>FED_f_dissolution</code>) and the gastric
 emptying of the library.</p>
-                <p>
+        <p>
                   <strong>The pharmacodynamics.</strong> The prothrombin time and the activated partial
 thromboplastin time follow the plasma concentration of edoxaban with an Emax
 model relative to the reference of a study. They are a readout and change
 nothing of the kinetics, so the coagulation model of the package
 (<code>model_coagulation.py</code>) is a PD component which reads the arm vein
 concentration through its input port and has no output.</p>
-                  <p>
+        <p>
                     <strong>What the port changed.</strong>
                   </p>
-                  <ul>
-                    <li>
-                      <p>Every rate reads the unbound concentration of its part, where the
+        <ul>
+          <li>
+            <p>Every rate reads the unbound concentration of its part, where the
 hand-written model wrote the total concentration of a compartment.</p>
-                    </li>
-                    <li>
-                      <p>The renal clearance is the filtration of the unbound drug with a tubular
+          </li>
+          <li>
+            <p>The renal clearance is the filtration of the unbound drug with a tubular
 secretion or a reabsorption, where the hand-written model wrote a multiple
 of the filtration.</p>
-                    </li>
-                    <li>
-                      <p>The one lumen of the hand-written intestine, with a colon of its own, is
+          </li>
+          <li>
+            <p>The one lumen of the hand-written intestine, with a colon of its own, is
 the eleven segments of the library with their transit and their areas, and
 the colonic absorption is a factor of the absorption rate.</p>
-                    </li>
-                    <li>
-                      <p>The deep pool of the rest of the body is the slow pool of the library,
+          </li>
+          <li>
+            <p>The deep pool of the rest of the body is the slow pool of the library,
 over the tissue of every organ.</p>
-                    </li>
-                    <li>
+          </li>
+          <li>
                       <p>The coagulation model, which the factory merged into the whole-body model,
 is a PD component with a declared port.</p>
                       <p>The content of this model has been carefully created in a manual research effort.</p>
@@ -98,10 +98,52 @@ with the distribution.</li>
                       </ul>
                       <p>This model is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></li>
-                    </ul>
-                  </body>
-                </notes>
-    <annotation><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#"><rdf:Description rdf:about="#meta_edoxaban_body"><dcterms:creator><rdf:Bag><rdf:li rdf:parseType="Resource"><vCard4:hasName rdf:parseType="Resource"><vCard4:family-name>Babaeva</vCard4:family-name><vCard4:given-name>Mariia</vCard4:given-name></vCard4:hasName><vCard4:hasEmail>mariia.babaeva@charite.de</vCard4:hasEmail><vCard4:organization-name>Charité University Medicine Berlin, Master Molecular Medicine</vCard4:organization-name></rdf:li><rdf:li rdf:parseType="Resource"><vCard4:hasName rdf:parseType="Resource"><vCard4:family-name>König</vCard4:family-name><vCard4:given-name>Matthias</vCard4:given-name></vCard4:hasName><vCard4:hasEmail>matthias.koenig@uni-luebeck.de</vCard4:hasEmail><vCard4:organization-name>University of Lübeck, Lübeck, Germany; University Hospital Schleswig-Holstein, Campus Lübeck, First Department of Medicine, Lübeck, Germany; Humboldt-Universität zu Berlin, Faculty of Life Sciences, Department of Biology, Institute of Theoretical Biology, Berlin, Germany</vCard4:organization-name></rdf:li></rdf:Bag></dcterms:creator><dcterms:created rdf:parseType="Resource"><dcterms:W3CDTF>2026-12-21T11:55:37Z</dcterms:W3CDTF></dcterms:created><dcterms:modified rdf:parseType="Resource"><dcterms:W3CDTF>2026-12-21T11:55:37Z</dcterms:W3CDTF></dcterms:modified><bqbiol:hasTaxon><rdf:Bag><rdf:li rdf:resource="https://identifiers.org/taxonomy:9606"/></rdf:Bag></bqbiol:hasTaxon><bqbiol:hasProperty><rdf:Bag><rdf:li rdf:resource="https://identifiers.org/mamo:MAMO_0000046"/><rdf:li rdf:resource="https://identifiers.org/ncit:C15299"/></rdf:Bag></bqbiol:hasProperty></rdf:Description></rdf:RDF></annotation>
+        </ul>
+      </body>
+    </notes>
+    <annotation>
+      <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#">
+        <rdf:Description rdf:about="#meta_edoxaban_body">
+          <dcterms:creator>
+            <rdf:Bag>
+              <rdf:li rdf:parseType="Resource">
+                <vCard4:hasName rdf:parseType="Resource">
+                  <vCard4:family-name>Babaeva</vCard4:family-name>
+                  <vCard4:given-name>Mariia</vCard4:given-name>
+                </vCard4:hasName>
+                <vCard4:hasEmail>mariia.babaeva@charite.de</vCard4:hasEmail>
+                <vCard4:organization-name>Charité University Medicine Berlin, Master Molecular Medicine</vCard4:organization-name>
+              </rdf:li>
+              <rdf:li rdf:parseType="Resource">
+                <vCard4:hasName rdf:parseType="Resource">
+                  <vCard4:family-name>König</vCard4:family-name>
+                  <vCard4:given-name>Matthias</vCard4:given-name>
+                </vCard4:hasName>
+                <vCard4:hasEmail>matthias.koenig@uni-luebeck.de</vCard4:hasEmail>
+                <vCard4:organization-name>University of Lübeck, Lübeck, Germany; University Hospital Schleswig-Holstein, Campus Lübeck, First Department of Medicine, Lübeck, Germany; Humboldt-Universität zu Berlin, Faculty of Life Sciences, Department of Biology, Institute of Theoretical Biology, Berlin, Germany</vCard4:organization-name>
+              </rdf:li>
+            </rdf:Bag>
+          </dcterms:creator>
+          <dcterms:created rdf:parseType="Resource">
+            <dcterms:W3CDTF>2026-12-21T11:55:37Z</dcterms:W3CDTF>
+          </dcterms:created>
+          <dcterms:modified rdf:parseType="Resource">
+            <dcterms:W3CDTF>2026-12-21T11:55:37Z</dcterms:W3CDTF>
+          </dcterms:modified>
+          <bqbiol:hasTaxon>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/taxonomy:9606"/>
+            </rdf:Bag>
+          </bqbiol:hasTaxon>
+          <bqbiol:hasProperty>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/mamo:MAMO_0000046"/>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C15299"/>
+            </rdf:Bag>
+          </bqbiol:hasProperty>
+        </rdf:Description>
+      </rdf:RDF>
+    </annotation>
     <listOfUnitDefinitions>
       <unitDefinition id="l_per_min" name="l/min">
         <listOfUnits>

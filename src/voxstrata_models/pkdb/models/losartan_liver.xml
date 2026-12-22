@@ -5,8 +5,8 @@
       <p>Created with <a href="https://github.com/matthiaskoenig/sbmlutils">https://github.com/matthiaskoenig/sbmlutils</a>.
 <a href="https://doi.org/10.5281/zenodo.5525390">
         <img src="https://zenodo.org/badge/DOI/10.5281/zenodo.5525390.svg" alt="DOI"/></a></p>
-      </body>
-    </notes>
+    </body>
+  </notes>
   <model metaid="meta_losartan_body" id="losartan_liver" name="Liver of Losartan whole-body PBPK/PD model" substanceUnits="mmole" timeUnits="min" volumeUnits="litre" areaUnits="m2" lengthUnits="metre" extentUnits="mmole">
     <notes>
       <body xmlns="http://www.w3.org/1999/xhtml">
@@ -25,7 +25,7 @@ as plasma water). The partitions of the parent and of EXP3174 are fitted; the
 hand-written model partitioned between the tissue and the <strong>blood</strong>, the
 library between the tissue and the plasma, so the converted values carry the
 blood to plasma ratio (<code>models/conversion.py</code>).</p>
-          <p>
+        <p>
             <strong>The chemistry.</strong> CYP2C9 and CYP3A4 oxidize losartan in the hepatocyte to
 EXP3174 (<code>LOS2E3174</code>) and to the other metabolites (<code>LOS2L158</code>); EXP3174 and
 the other metabolites leave the hepatocyte into the bile (<code>E3174EXBI</code>,
@@ -33,34 +33,34 @@ the other metabolites leave the hepatocyte into the bile (<code>E3174EXBI</code>
 the import of the hand-written model is twelve times its export - which is an
 apical transport of its own, where losartan and the other metabolites cross
 freely (<code>ps_liver</code>, fast).</p>
-            <p>
+        <p>
               <strong>The kidney.</strong> The hand-written model wrote a multiple of the filtration
 into the urine for each substance. The library filters the unbound drug, so
 the excess of losartan (68-fold) and of EXP3174 (110-fold) is a tubular
 secretion, and what the other metabolites lack (0.39-fold) is a reabsorption
 from the filtrate.</p>
-              <p>
+        <p>
                 <strong>The pharmacodynamics.</strong> The RAAS model is a PD component
 (<code>models/component.py</code>) which reads the arm vein concentration of EXP3174
 through an input port and writes nothing back: the blood pressure is a
 readout, and no process of the whole-body model depends on it.</p>
-                <p>
+        <p>
                   <strong>What the port changed.</strong>
                 </p>
-                <ul>
-                  <li>
-                    <p>Every rate reads the unbound concentration of its part, where the
+        <ul>
+          <li>
+            <p>Every rate reads the unbound concentration of its part, where the
 hand-written model read the concentration of the cell and scaled it by
 <code>BW/BW_ref</code>; the library carries the scaling in the volume of the organ.</p>
-                  </li>
-                  <li>
-                    <p>The absorption is the segmented intestine of the library, where the
+          </li>
+          <li>
+            <p>The absorption is the segmented intestine of the library, where the
 hand-written model had one gut compartment with an OATP2B1 uptake.</p>
-                  </li>
-                  <li>
-                    <p>The partitions are on the plasma, not on the blood.</p>
-                  </li>
-                  <li>
+          </li>
+          <li>
+            <p>The partitions are on the plasma, not on the blood.</p>
+          </li>
+          <li>
                     <p>The RAAS submodel, which the factory merged into the whole-body model and
 whose species <code>e3174</code> the flattening joined with the venous plasma
 concentration, is a PD component with a declared port: the port of the
@@ -83,10 +83,60 @@ with the distribution.</li>
                     </ul>
                     <p>This model is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
 implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></li>
-                  </ul>
-                </body>
-              </notes>
-    <annotation><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#"><rdf:Description rdf:about="#meta_losartan_body"><dcterms:creator><rdf:Bag><rdf:li rdf:parseType="Resource"><vCard4:hasName rdf:parseType="Resource"><vCard4:family-name>Tensil</vCard4:family-name><vCard4:given-name>Ennie</vCard4:given-name></vCard4:hasName><vCard4:hasEmail>ennie@tensil.de</vCard4:hasEmail><vCard4:organization-name>Charité Berlin</vCard4:organization-name></rdf:li><rdf:li rdf:parseType="Resource"><vCard4:hasName rdf:parseType="Resource"><vCard4:family-name>Myshkina</vCard4:family-name><vCard4:given-name>Mariia</vCard4:given-name></vCard4:hasName><vCard4:hasEmail>mariia.myshkina@hu-berlin.de</vCard4:hasEmail><vCard4:organization-name>Humboldt-Universität zu Berlin, Faculty of Life Sciences, Department of Biology, Institute of Theoretical Biology, Systems Medicine of the Liver</vCard4:organization-name></rdf:li><rdf:li rdf:parseType="Resource"><vCard4:hasName rdf:parseType="Resource"><vCard4:family-name>König</vCard4:family-name><vCard4:given-name>Matthias</vCard4:given-name></vCard4:hasName><vCard4:hasEmail>matthias.koenig@uni-luebeck.de</vCard4:hasEmail><vCard4:organization-name>University of Lübeck, Lübeck, Germany; University Hospital Schleswig-Holstein, Campus Lübeck, First Department of Medicine, Lübeck, Germany; Humboldt-Universität zu Berlin, Faculty of Life Sciences, Department of Biology, Institute of Theoretical Biology, Berlin, Germany</vCard4:organization-name></rdf:li></rdf:Bag></dcterms:creator><dcterms:created rdf:parseType="Resource"><dcterms:W3CDTF>2026-12-21T12:36:36Z</dcterms:W3CDTF></dcterms:created><dcterms:modified rdf:parseType="Resource"><dcterms:W3CDTF>2026-12-21T12:36:36Z</dcterms:W3CDTF></dcterms:modified><bqbiol:hasTaxon><rdf:Bag><rdf:li rdf:resource="https://identifiers.org/taxonomy:9606"/></rdf:Bag></bqbiol:hasTaxon><bqbiol:hasProperty><rdf:Bag><rdf:li rdf:resource="https://identifiers.org/mamo:MAMO_0000046"/><rdf:li rdf:resource="https://identifiers.org/ncit:C15299"/></rdf:Bag></bqbiol:hasProperty></rdf:Description></rdf:RDF></annotation>
+        </ul>
+      </body>
+    </notes>
+    <annotation>
+      <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#">
+        <rdf:Description rdf:about="#meta_losartan_body">
+          <dcterms:creator>
+            <rdf:Bag>
+              <rdf:li rdf:parseType="Resource">
+                <vCard4:hasName rdf:parseType="Resource">
+                  <vCard4:family-name>Tensil</vCard4:family-name>
+                  <vCard4:given-name>Ennie</vCard4:given-name>
+                </vCard4:hasName>
+                <vCard4:hasEmail>ennie@tensil.de</vCard4:hasEmail>
+                <vCard4:organization-name>Charité Berlin</vCard4:organization-name>
+              </rdf:li>
+              <rdf:li rdf:parseType="Resource">
+                <vCard4:hasName rdf:parseType="Resource">
+                  <vCard4:family-name>Myshkina</vCard4:family-name>
+                  <vCard4:given-name>Mariia</vCard4:given-name>
+                </vCard4:hasName>
+                <vCard4:hasEmail>mariia.myshkina@hu-berlin.de</vCard4:hasEmail>
+                <vCard4:organization-name>Humboldt-Universität zu Berlin, Faculty of Life Sciences, Department of Biology, Institute of Theoretical Biology, Systems Medicine of the Liver</vCard4:organization-name>
+              </rdf:li>
+              <rdf:li rdf:parseType="Resource">
+                <vCard4:hasName rdf:parseType="Resource">
+                  <vCard4:family-name>König</vCard4:family-name>
+                  <vCard4:given-name>Matthias</vCard4:given-name>
+                </vCard4:hasName>
+                <vCard4:hasEmail>matthias.koenig@uni-luebeck.de</vCard4:hasEmail>
+                <vCard4:organization-name>University of Lübeck, Lübeck, Germany; University Hospital Schleswig-Holstein, Campus Lübeck, First Department of Medicine, Lübeck, Germany; Humboldt-Universität zu Berlin, Faculty of Life Sciences, Department of Biology, Institute of Theoretical Biology, Berlin, Germany</vCard4:organization-name>
+              </rdf:li>
+            </rdf:Bag>
+          </dcterms:creator>
+          <dcterms:created rdf:parseType="Resource">
+            <dcterms:W3CDTF>2026-12-21T12:36:36Z</dcterms:W3CDTF>
+          </dcterms:created>
+          <dcterms:modified rdf:parseType="Resource">
+            <dcterms:W3CDTF>2026-12-21T12:36:36Z</dcterms:W3CDTF>
+          </dcterms:modified>
+          <bqbiol:hasTaxon>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/taxonomy:9606"/>
+            </rdf:Bag>
+          </bqbiol:hasTaxon>
+          <bqbiol:hasProperty>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/mamo:MAMO_0000046"/>
+              <rdf:li rdf:resource="https://identifiers.org/ncit:C15299"/>
+            </rdf:Bag>
+          </bqbiol:hasProperty>
+        </rdf:Description>
+      </rdf:RDF>
+    </annotation>
     <listOfUnitDefinitions>
       <unitDefinition id="l_per_min" name="l/min">
         <listOfUnits>

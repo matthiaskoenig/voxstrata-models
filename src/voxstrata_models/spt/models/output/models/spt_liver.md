@@ -1,6 +1,6 @@
 # Model for hepatic S -&gt; P + T metabolism in the liver
 
-Model `spt_liver`, SBML Level 3 Version 2, read from spt\_liver.xml, written by sbmlsim-core 0.104.0.
+Model `spt_liver`, SBML Level 3 Version 2, read from spt\_liver.xml, written by sbmlsim-core 0.105.0.
 
 Model for hepatic metabolism of substrate (S) to product (P) and toxic byproduct (T) encoded in SBML format.
 

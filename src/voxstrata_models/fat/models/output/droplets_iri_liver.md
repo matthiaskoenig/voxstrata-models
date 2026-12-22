@@ -1,6 +1,6 @@
 # Lipid droplets of the liver coupled with ischemia-reperfusion injury
 
-Model `droplets_iri_liver`, SBML Level 3 Version 2, read from droplets\_iri\_liver.xml, written by sbmlsim-core 0.104.0.
+Model `droplets_iri_liver`, SBML Level 3 Version 2, read from droplets\_iri\_liver.xml, written by sbmlsim-core 0.105.0.
 
 Lipid droplets of the liver with ischemia-reperfusion injury
 

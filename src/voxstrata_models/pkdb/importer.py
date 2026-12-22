@@ -40,6 +40,7 @@ from typing import TypedDict
 from sbmlsim.simulator import Simulator
 from sbmlsim_core import sbml
 
+from voxstrata_models.common.document import INDENT
 from voxstrata_models.pkdb import body
 from voxstrata_models.pkdb.body import Excluded, TranslationError
 
@@ -400,7 +401,7 @@ def convert(source: Source) -> tuple[str, Entry]:
         "removed": removed.to_json(),
         "frozen": frozen,
     }
-    return document.to_xml(), entry
+    return document.to_xml(indent=INDENT), entry
 
 
 def revision(checkout: Path) -> str | None:
