@@ -3,8 +3,7 @@
 A reference simulation of 60 days of the healthy fasting state (0.5 mM plasma
 FFA and 500 pM insulin, the calibrated scenario of the model) and scans of
 insulin, the protein of the droplet synthesis and plasma FFA, with constant
-plasma FFA and insulin (`droplets_liver_fixed.xml`) in the volumes of a point of
-a finite element model.
+plasma FFA and insulin (`droplets_liver_fixed.xml`) in one tissue voxel.
 
 The figures are charts of sbmlsim, drawn by the renderer of sbmlsim-core in the
 sizes of the former matplotlib figures; the droplet classes are stacked bars.
@@ -112,7 +111,7 @@ def set_initial_model_changes(r: simulation.CellModel) -> None:
     Args:
         r: the model.
     """
-    # volume of the FEM point (volume to simulate, i.e. fluid + solid phase)
+    # Total voxel volume (fluid and solid phases)
     vol_point = 1.0302e-12  # [l]
     f_fluid = 0.3  # [dimensionless] fluid fraction
 

@@ -4,7 +4,13 @@ import { Handle, Position, useVueFlow } from "@vue-flow/core";
 import { computed, nextTick, watch } from "vue";
 
 import type { Port, PortKind } from "../../api/types";
-import { joinOf } from "../../model/composition";
+import {
+  joinOf,
+  suggestPrefix,
+  setPrefix as namespaceInstance,
+  isId,
+  flatId,
+} from "../../model/composition";
 import { KIND_COLOR, PORT_LABEL, comparePorts, portHandle } from "../../model/ui";
 import { useEditor } from "../../store/editor";
 import PortShape from "./PortShape.vue";
@@ -45,7 +51,14 @@ function shownJoin(port: Port): boolean {
 }
 
 const groups = computed(() => {
-  const kinds: PortKind[] = ["compartment", "species", "input", "output"];
+  const kinds: PortKind[] = [
+    "compartment",
+    "species",
+    "input",
+    "output",
+    "reaction",
+    "functionDefinition",
+  ];
   const ports = inventory.value?.ports ?? [];
   return kinds
     .map((k) => {
@@ -53,7 +66,11 @@ const groups = computed(() => {
       const all = ports
         .filter((p) => p.kind === k)
         .sort((a, b) =>
-          comparePorts({ kind: k, id: joinedAs(a) ?? a.id }, { kind: k, id: joinedAs(b) ?? b.id }),
+          comparePorts(
+            { kind: k, id: displayId(a) },
+            { kind: k, id: displayId(b) },
+            editor.phaseOrder,
+          ),
         );
       const shown = props.data.expanded
         ? all
@@ -63,26 +80,31 @@ const groups = computed(() => {
     .filter((g) => g.all.length > 0);
 });
 
+const suggestion = computed(() =>
+  instance.value && editor.doc ? suggestPrefix(editor.doc, instance.value) : "",
+);
+function setPrefix(raw: string) {
+  const prefix = raw.trim() || undefined;
+  editor.apply(
+    (c) => namespaceInstance(c, props.data.instance, prefix, editor.inventories, editor.kinds),
+    "Set prefix of " + props.data.instance,
+  );
+}
+function displayId(p: Port) {
+  return flatId(
+    editor.joins,
+    { instance: props.data.instance, element: p.id },
+    editor.doc ?? undefined,
+  );
+}
 const hidden = computed(() => groups.value.reduce((n, g) => n + g.all.length - g.shown.length, 0));
-
-function phaseOf(port: Port): string | null | undefined {
-  if (port.kind !== "compartment") return undefined;
-  const flat = joinedAs(port) ?? port.id;
-  const mapped = editor.doc?.mapping?.[flat];
-  // a subdivided volume is on no phase itself
-  return Array.isArray(mapped) ? undefined : mapped;
-}
-
-function phaseColor(phase: string): string {
-  return editor.colorOf(editor.phases.find((p) => p.id === phase)?.phase_key);
-}
 
 const selected = computed(
   () => editor.selection?.type === "instance" && editor.selection.id === props.data.instance,
 );
 
 watch(
-  () => [groups.value.map((g) => g.shown.length).join(","), props.data.expanded],
+  () => [groups.value.flatMap((g) => g.shown.map((p) => p.id)).join(","), props.data.expanded],
   async () => {
     await nextTick();
     updateNodeInternals([props.id]);
@@ -98,7 +120,7 @@ watch(
   >
     <header class="hd">
       <span class="kind" />
-      <span class="title mono">{{ data.instance }}</span>
+      <span class="title mono" :data-sbml-model="data.instance">{{ data.instance }}</span>
       <span
         v-if="instance?.model.startsWith('pkdb.')"
         class="src"
@@ -107,6 +129,39 @@ watch(
       >
       <span class="model mono muted">{{ instance?.model }}</span>
     </header>
+    <div v-if="instance" class="namespace nodrag" @click.stop>
+      <label class="muted" :for="'prefix-' + instance.id">Prefix</label>
+      <input
+        :id="'prefix-' + instance.id"
+        :name="'prefix-' + instance.id"
+        class="field mono"
+        :class="{ invalid: instance.prefix && !isId(instance.prefix) }"
+        :value="instance.prefix ?? ''"
+        :placeholder="suggestion"
+        spellcheck="false"
+        :title="
+          instance.prefix
+            ? 'Private symbols use ' + instance.prefix + '__ID. Clear to allow automatic joins.'
+            : 'No prefix. Use the suggestion to isolate private symbols.'
+        "
+        @change="setPrefix(($event.target as HTMLInputElement).value)"
+        @keydown.enter="($event.target as HTMLInputElement).blur()"
+      />
+      <button
+        class="toggle"
+        :title="instance.prefix ? 'Clear prefix' : 'Use ' + suggestion + '__ for private symbols'"
+        @click="setPrefix(instance.prefix ? '' : suggestion)"
+      >
+        {{ instance.prefix ? "Clear" : "Use" }}
+      </button>
+      <button
+        class="comp"
+        :aria-label="'SBML comp for ' + instance.id"
+        @click="editor.compScope = instance.id"
+      >
+        Comp
+      </button>
+    </div>
     <div v-if="failure" class="failure">
       <PhWarning :size="13" /> <span>{{ failure.message }}</span>
     </div>
@@ -122,7 +177,8 @@ watch(
             joined: joinedAs(port) || port.kind === 'compartment',
             suggested: suggestedPorts.has(port.id),
           }"
-          :title="port.units ? `${port.id} [${port.units}]` : port.id"
+          :data-sbml="port.id"
+          :data-sbml-instance="data.instance"
         >
           <Handle
             :id="portHandle(data.instance, port.id, 'l')"
@@ -131,18 +187,19 @@ watch(
             :class="`h-${port.kind}`"
           />
           <PortShape :kind="port.kind" />
-          <span class="pid mono">{{ port.id }}</span>
+          <span class="pid mono" :title="displayId(port)">{{ port.id }}</span>
+          <i
+            v-if="Object.values({ ...inventory.comp_ports, ...instance?.ports }).includes(port.id)"
+            class="port-mark"
+            title="Declared SBML comp port"
+          />
+          <span v-if="port.name && port.name !== port.id" class="sbml-name muted">{{
+            port.name
+          }}</span>
           <span v-if="joinedAs(port) && joinedAs(port) !== port.id" class="as mono muted">
             as {{ joinedAs(port) }}
           </span>
           <span class="fill" />
-          <span
-            v-if="phaseOf(port)"
-            class="swatch"
-            :style="{ background: phaseColor(phaseOf(port) as string) }"
-            :title="`on the phase ${phaseOf(port)}`"
-          />
-          <span v-else-if="phaseOf(port) === null" class="swatch none" title="no phase volume" />
           <Handle
             :id="portHandle(data.instance, port.id, 'r')"
             type="source"
@@ -160,6 +217,44 @@ watch(
 </template>
 
 <style scoped>
+.namespace {
+  display: flex;
+  align-items: center;
+  padding: 4px 8px;
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 10px;
+}
+.namespace input {
+  flex: 1;
+  min-width: 0;
+  height: 21px;
+  font-size: 11px;
+  padding: 2px 6px;
+}
+.namespace button {
+  color: #91b8ff;
+  font-size: 10px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 3px;
+}
+.namespace button:hover {
+  color: var(--text);
+}
+.namespace .comp {
+  background: #81aaf11a;
+  border-radius: 4px;
+  padding: 3px 6px;
+}
+.port-mark {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: #91b8ff;
+}
 .node {
   width: 260px;
   border: 1px solid var(--line);
@@ -241,6 +336,8 @@ watch(
 }
 
 .pid {
+  flex-shrink: 0;
+  max-width: 55%;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -258,10 +355,6 @@ watch(
 
 .fill {
   flex: 1;
-}
-
-.swatch.none {
-  border: 1px solid var(--faint);
 }
 
 .more {

@@ -8,7 +8,7 @@ metadata conventions. Existing SBML compartments and simulations are unchanged.
 ## Using the catalog
 
 The installed package contains `voxstrata_models/data/phase_catalog.json`.
-Its top-level fields are `catalog_version`, `phases` and `properties`.
+Its top-level fields are `catalog_version`, `phases`, `templates`, `states` and `properties`.
 Record the catalog version alongside a model description. The Python mappings
 are read-only.
 
@@ -45,7 +45,7 @@ illustrates the [voxel model concept](../voxel-model-concept.md) with a
 plasma-equivalent pool and two cell populations.
 
 ```yaml
-catalog_version: 2
+catalog_version: 3
 phases:
   blood: {phase_key: plasma}
   hepatocyte: {phase_key: hepatocyte, population_id: hepatocyte, phenotype: healthy}
@@ -66,13 +66,17 @@ injury state, mechanics and display override without introducing a new key.
 | `bile` | Biliary storage excluding separately represented ducts. |
 | `hepatocyte` | Inclusive hepatocytes, or the residual cell material after splitting out constituents such as lipid. |
 | `lipid` | A distinct intracellular or extracellular lipid pool. Identify its host or location. |
-| `necrotic_material` | Retained debris removed from its source pool. Injury alone adds no volume. |
 | `matrix` | Extracellular matrix on a stated hydration basis, scar included. Track the maturation of scar on the matrix. |
 
 Count only disjoint leaves on a common denominator. For example, if cells
 occupy 40% of tissue and lipid occupies 10% of those cells, the split gives
 4% tissue lipid and 36% residual cell material. The inclusive 40% is a
 subtotal. This arithmetic example supplies no biological defaults.
+
+Catalog version 3 removes `necrotic_material`. For injury, map the
+[`necrotic` state](model-composition.md#states-of-the-cells) of the affected
+cell phase to its dead fraction. If an older model tracks a separate physical
+pool of debris, use a namespaced material key for that pool.
 
 Catalog version 2 reduces the keys to what the liver models use. It has no
 `lymph` and `tubular_fluid`. `cell` is `hepatocyte`, and `extracellular_matrix`
@@ -112,7 +116,21 @@ matched (`match_phase_keys`): `names` and `annotations` are specific, the
 hepatocytes and the blood for the plasma. An ontology term of what the
 compartment is (`bqbiol:is`, `bqbiol:isVersionOf`) counts most, a word of its
 name next, a broader term least. The [model composition](model-composition.md)
-suggests the mapping of the compartments onto the phases with it.
+editor applies unique ontology matches to newly added models and phases.
+Name matching is available as a suggestion. The automatic mapping uses
+the same rules as standalone liver export.
+
+A liver intracellular compartment (`PBPKO:02011`) maps to hepatocytes.
+For an anatomical tissue, a liver parent supplies the missing context.
+Cytosol (`GO:0005829`) and mitochondria (`GO:0005739`) with a hepatocyte
+or a liver parent map to hepatocytes, as in the glucose liver. Parentage
+alone does not give an identity. A lipid droplet stays lipid inside a hepatocyte.
+
+The editor resolves SBO and PBPKO titles with pymetadata. Other short
+display names come from `data/annotation_titles.json`, keyed by the
+identifiers used in the model annotations and phase catalog. These labels
+include common names and protein symbols. Unknown terms retain their
+identifiers. The original annotation resources and qualifiers remain intact.
 
 ## Property keys
 

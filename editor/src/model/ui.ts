@@ -1,12 +1,30 @@
 // Ids of the nodes and handles of the views, and the drag data of the library.
 
-import type { Kind, PortKind } from "../api/types";
+import type { Kind, PortKind, TreeId } from "../api/types";
 
 /** the drag data of a library model */
 export const MODEL_MIME = "application/x-voxstrata-model";
 
 /** the color of the fields, apart from the kinds of models and the phase keys */
 export const FIELD_COLOR = "var(--field)";
+
+/** Shared section accents on the board and in its dock. */
+export const BOARD_COLORS = {
+  models: "#81aaf1",
+  domains: "#59c4b5",
+  phases: "#f58b76",
+  fields: FIELD_COLOR,
+  inspector: "#caabf2",
+};
+
+export const TREE_COLORS: Record<TreeId, string> = {
+  A: "#fa796c",
+  P: "#59ccd0",
+  V: "#83a8ff",
+  B: "#ccda62",
+};
+
+export type BoardFocus = "all" | "models" | "phases" | "domains" | "fields";
 
 export type Side = "l" | "r";
 
@@ -80,7 +98,6 @@ export function joinable(a: PortKind, b: PortKind): boolean {
 
 export const KIND_COLOR: Record<string, string> = {
   metabolism: "var(--kind-metabolism)",
-  tissue: "var(--kind-tissue)",
   adaptor: "var(--kind-adaptor)",
   block: "var(--kind-block)",
 };
@@ -91,11 +108,6 @@ export const KINDS: { id: Kind; label: string; description: string }[] = [
     id: "metabolism",
     label: "Metabolism",
     description: "Biochemistry and transport of substances in a cell.",
-  },
-  {
-    id: "tissue",
-    label: "Tissue",
-    description: "Populations, growth and volume fractions of the voxel.",
   },
   {
     id: "adaptor",
@@ -122,18 +134,20 @@ export const PORT_LABEL: Record<PortKind, string> = {
   species: "Species",
   input: "Inputs",
   output: "Outputs",
+  reaction: "Reactions",
+  functionDefinition: "Functions",
 };
 
 /** a region of the containment view: the voxel, a phase, or the volumes on none */
 export interface RegionData {
   kind: "voxel" | "phase" | "none" | "unmapped" | "parts";
   phase?: string;
+  phaseKey?: string | null;
   title: string;
   subtitle?: string;
   color?: string;
   width: number;
   height: number;
-  active?: boolean;
 }
 
 /** where a library model comes from */
@@ -142,13 +156,13 @@ export type Source = "package" | "pkdb";
 export const SOURCES: { id: Source; label: string; badge: string; description: string }[] = [
   {
     id: "package",
-    label: "Tissue models",
-    badge: "TPM",
-    description: "The models of the package: the cell, tissue and coupling models.",
+    label: "Liver models",
+    badge: "Native",
+    description: "Liver metabolism models defined in this package.",
   },
   {
     id: "pkdb",
-    label: "PBPK liver models",
+    label: "Liver models",
     badge: "PBPK",
     description:
       "The liver submodels of the PBPK models of pkdb_models: the metabolism and the " +
@@ -160,19 +174,30 @@ export function sourceOf(model: { package: string }): Source {
   return model.package === "pkdb" ? "pkdb" : "package";
 }
 
-const PORT_ORDER: PortKind[] = ["compartment", "species", "input", "output"];
+const PORT_ORDER: PortKind[] = [
+  "compartment",
+  "species",
+  "input",
+  "output",
+  "reaction",
+  "functionDefinition",
+];
 
 /**
- * Compare two ports for the order they are listed in: by kind, then by the id of
- * the element of the top model they are a member of. The instances and the top
- * model list by the same order, so that the edges between them cross least.
+ * Sort both ends of a connection by the top-level compartment's phase,
+ * then by its shared ID. Unassigned compartments follow the mapped ones.
  */
 export function comparePorts(
   a: { kind: PortKind; id: string },
   b: { kind: PortKind; id: string },
+  phaseOrder: ReadonlyMap<string, number>,
 ): number {
   return (
     PORT_ORDER.indexOf(a.kind) - PORT_ORDER.indexOf(b.kind) ||
+    (a.kind === "compartment"
+      ? (phaseOrder.get(a.id) ?? Number.MAX_SAFE_INTEGER) -
+        (phaseOrder.get(b.id) ?? Number.MAX_SAFE_INTEGER)
+      : 0) ||
     a.id.localeCompare(b.id, "en", { numeric: true, sensitivity: "base" }) ||
     (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
   );

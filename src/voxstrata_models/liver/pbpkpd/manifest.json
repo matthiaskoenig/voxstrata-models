@@ -1,11 +1,10 @@
 {
-  "format": "voxstrata.pkdb-import/2",
-  "revision": "4aa59b463effe7288532ff3cde7b614837d6545f",
+  "format": "voxstrata.pkdb-import/3",
+  "revision": "57c420096fc5e2178741f6b6c5ec5cdaf5b0fc52",
   "models": [
     {
       "id": "acetaminophen_liver",
       "name": "Liver of Acetaminophen body model",
-      "layout": "body",
       "source": "pkdb_models/models/acetaminophen/models/output/models/acetaminophen_body_flat.xml",
       "sha256": "343311cf20bb015fdae93bdb317c88c7d176cb020956539a5db56ffe5ef8b3e6",
       "removed": {
@@ -42,7 +41,6 @@
     {
       "id": "albuterol_liver",
       "name": "Liver of Albuterol body model",
-      "layout": "body",
       "source": "pkdb_models/models/albuterol/models/output/models/albuterol_body_flat.xml",
       "sha256": "f82c824bdcd837f7a233c1dae2c6b3bdd59c74e74da529b2fee052b6d77f54b6",
       "removed": {
@@ -74,9 +72,8 @@
     {
       "id": "aliskiren_liver",
       "name": "Liver of Aliskiren body model",
-      "layout": "body",
       "source": "pkdb_models/models/aliskiren/models/output/models/aliskiren_body_flat.xml",
-      "sha256": "009c0cdb8fb0d80afbc02421dafe74efafcb3fee183c00558af46a9deb37f393",
+      "sha256": "7c84cb8b827f278dcab79a03f0a6ba8bdb1a8384640ad28c73c602e614ef9ae9",
       "removed": {
         "reactions": [
           "GU__J_bile_ali"
@@ -99,9 +96,8 @@
     {
       "id": "apixaban_liver",
       "name": "Liver of Apixaban body model",
-      "layout": "body",
       "source": "pkdb_models/models/apixaban/models/output/models/apixaban_body_flat.xml",
-      "sha256": "29bd8bfc12408834cc8b7dffb432f591d52e9a4efef954403b17ecab8a536b19",
+      "sha256": "142a650fb8f866872d441336579b48c8898460517f0e56d565b78a58baea15ca",
       "removed": {
         "reactions": [
           "GU__J_bile_api_m1",
@@ -136,7 +132,6 @@
     {
       "id": "atorvastatin_liver",
       "name": "Liver of Atorvastatin body model",
-      "layout": "body",
       "source": "pkdb_models/models/atorvastatin/models/output/models/atorvastatin_body_flat.xml",
       "sha256": "50f1288749675813ea19efc304dcf328c0373b61da43ea957daa755a8acb38cc",
       "removed": {
@@ -183,7 +178,6 @@
     {
       "id": "caffeine_liver",
       "name": "Liver of Caffeine body model",
-      "layout": "body",
       "source": "pkdb_models/models/caffeine/models/output/models/caffeine_body_flat.xml",
       "sha256": "bd26e326fecffabbbdd7b78172819caeef9ffc724360cc66f1f99ffb09c73acb",
       "removed": {
@@ -205,7 +199,6 @@
     {
       "id": "canagliflozin_liver",
       "name": "Liver of Canagliflozin PBPK/PD model",
-      "layout": "body",
       "source": "pkdb_models/models/canagliflozin/models/output/models/canagliflozin_body_flat.xml",
       "sha256": "a2a0b6c12b9c35dc5178b639ec6db060173d9488d44c8fea94768c63af65b9e5",
       "removed": {
@@ -242,9 +235,8 @@
     {
       "id": "captopril_liver",
       "name": "Liver of Captopril PBPK model",
-      "layout": "body",
       "source": "pkdb_models/models/captopril/models/output/models/captopril_body_flat.xml",
-      "sha256": "e40010c81afd4a2b31a4d94d40466fff68baac75d97c918f7caefc04b2f01b28",
+      "sha256": "922d1197b8f8c05b3ab3b6eb27be8019178aa9f65b06971318c260063d2b0612",
       "removed": {
         "reactions": [
           "GU__J_bile_capss"
@@ -272,7 +264,6 @@
     {
       "id": "chlorzoxazone_liver",
       "name": "Liver of Chlorzoxazone PBPK model",
-      "layout": "body",
       "source": "pkdb_models/models/chlorzoxazone/models/output/models/chlorzoxazone_body_flat.xml",
       "sha256": "cea12e8b36e6a6ed5ef4669dae4abf159741b30a281d37c3cfa2bac594c97c9f",
       "removed": {
@@ -304,7 +295,6 @@
     {
       "id": "codeine_liver",
       "name": "Liver of Codeine PBPK model",
-      "layout": "body",
       "source": "pkdb_models/models/codeine/models/output/models/codeine_body_flat.xml",
       "sha256": "faa368f3d473d52c6a77f2a406eea369ce27b38d3c0aff4516e704a1bb3d0cce",
       "removed": {
@@ -361,7 +351,6 @@
     {
       "id": "creatinine_liver",
       "name": "Liver of Creatinine body model",
-      "layout": "body",
       "source": "pkdb_models/models/creatinine/models/output/models/creatinine_body_flat.xml",
       "sha256": "d46eb437ee4d81f5ce0938a4c951587a80abfdeafba707e06fbc5188cc6caec2",
       "removed": {
@@ -383,9 +372,8 @@
     {
       "id": "dapagliflozin_liver",
       "name": "Liver of Dapagliflozin PBPK/PD model",
-      "layout": "body",
       "source": "pkdb_models/models/dapagliflozin/models/output/models/dapagliflozin_body_flat.xml",
-      "sha256": "b73182229fa291e285445ce6994244e67dc42aba925a25929eda7cb4a9976907",
+      "sha256": "c45386c8880cf2e99df09d4467bd34bffcc20fc5acc5a8d6df2262d18aa4f4c5",
       "removed": {
         "flows": [
           "LI__J_in_ar_pl_d3g",
@@ -410,7 +398,6 @@
     {
       "id": "dextromethorphan_liver",
       "name": "Liver of Dextromethorphan PBPK model",
-      "layout": "body",
       "source": "pkdb_models/models/dextromethorphan/models/output/models/dextromethorphan_body_flat.xml",
       "sha256": "012b0a51ad112c7f782b15998d5aeca0d39a40418c1e426254ba29789dc005c5",
       "removed": {
@@ -442,7 +429,6 @@
     {
       "id": "diazepam_liver",
       "name": "Liver of Diazepam PBPK model",
-      "layout": "body",
       "source": "pkdb_models/models/diazepam/models/output/models/diazepam_body_flat.xml",
       "sha256": "97bdc284e38d0b438ff3377bcb79523d2ba78261a106b69ca7a542b9b824a9a8",
       "removed": {
@@ -487,7 +473,6 @@
     {
       "id": "dulaglutide_liver",
       "name": "Liver of Dulaglutide whole-body PBPK/PD model",
-      "layout": "body",
       "source": "pkdb_models/models/dulaglutide/models/output/models/dulaglutide_body_flat.xml",
       "sha256": "193486a067d9e2ae078e3f0cb6e16b338843af1cac230989680a48ec90d5f5a7",
       "removed": {
@@ -507,9 +492,8 @@
     {
       "id": "edoxaban_liver",
       "name": "Liver of Edoxaban whole-body PBPK model",
-      "layout": "body",
       "source": "pkdb_models/models/edoxaban/models/output/models/edoxaban_body_flat.xml",
-      "sha256": "fbd909d0a0ce606166c43f65745e3b8929d949ddef97dd8f226282d8fa40adcb",
+      "sha256": "301e86d34cfcc4e1c60a6f1a203ef98e5500bf3ef4b4792f6d0c19d5d87d23df",
       "removed": {
         "reactions": [
           "GU__J_bile_edo",
@@ -545,9 +529,8 @@
     {
       "id": "empagliflozin_liver",
       "name": "Liver of Empagliflozin PBPK/PD model",
-      "layout": "body",
       "source": "pkdb_models/models/empagliflozin/models/output/models/empagliflozin_body_flat.xml",
-      "sha256": "016d8559a7a9133f6d48a2b7ff5cd747530d60e772c375acb8c32bb1d6b842c6",
+      "sha256": "9aac1ddc682342d550668273df86a4caf82b084ff0145ebb40a90b674baf91ac",
       "removed": {
         "flows": [
           "LI__J_in_ar_pl_eg",
@@ -567,9 +550,8 @@
     {
       "id": "enalapril_liver",
       "name": "Liver of Enalapril PBPK model",
-      "layout": "body",
       "source": "pkdb_models/models/enalapril/models/output/models/enalapril_body_flat.xml",
-      "sha256": "5b32226dd914e559349d8c0b43eaeac2ae5f8b402c669df9fb2cfbc2694e0389",
+      "sha256": "5277fc146e30f4127e11a394d5024ced9fba65de0f8a65c484c0e16fc7d0cf3d",
       "removed": {
         "flows": [
           "LI__J_in_ar_pl_eat",
@@ -589,7 +571,6 @@
     {
       "id": "ethinylestradiol_liver",
       "name": "Liver of Ethinylestradiol and levonorgestrel PBPK/PD model",
-      "layout": "body",
       "source": "pkdb_models/models/ethinylestradiol/models/output/models/ethinylestradiol_body_flat.xml",
       "sha256": "980eeab4b964425f4413713a2ea8f76315be66fc13d44881ba62e1fbabee8260",
       "removed": {
@@ -627,7 +608,6 @@
     {
       "id": "gdeobdtpa_liver",
       "name": "Liver of Gd-EOB-DTPA body model",
-      "layout": "body",
       "source": "pkdb_models/models/gdeobdtpa/models/output/models/gdeobdtpa_body_flat.xml",
       "sha256": "cf34bf810853bd2059d89992ac046acf1877c94f653e4898a1bec4900a1e33c0",
       "removed": {
@@ -647,9 +627,8 @@
     {
       "id": "glimepiride_liver",
       "name": "Liver of Glimepiride body model",
-      "layout": "body",
       "source": "pkdb_models/models/glimepiride/models/output/models/glimepiride_body_flat.xml",
-      "sha256": "0335fc627af08a0006a0ba28f79a6418130244d87fe93f49e24edb4b55196696",
+      "sha256": "aa876701586c6d2d2a7c5c169c39bf0da1397393d503a6026fad4d4a751a98c8",
       "removed": {
         "reactions": [
           "GU__J_bile_gli_m1",
@@ -677,19 +656,60 @@
     },
     {
       "id": "glucose_liver",
-      "name": "Koenig Human Glucose Metabolism",
-      "layout": "liver",
-      "source": "pkdb_models/models/glucose/models/output/models/glucose_liver.xml",
-      "sha256": "a3d9a5d90e242fa35064e4ebe3330890ef94b017e127749e3fbe66a306d5b242",
-      "removed": {},
+      "name": "Liver of Whole body glucose metabolism",
+      "source": "pkdb_models/models/glucose/models/output/models/glucose_body_flat.xml",
+      "sha256": "cc839590c06d6ee7e1a2669f09a453ac363c60d37cac82e387c1c76a8064d1e0",
+      "removed": {
+        "flows": [
+          "LI__J_in_ar_pl_cpep",
+          "LI__J_in_ar_pl_gip",
+          "LI__J_in_ar_pl_glc",
+          "LI__J_in_ar_pl_glp1",
+          "LI__J_in_ar_pl_glu",
+          "LI__J_in_ar_pl_ins",
+          "LI__J_in_ar_pl_lac",
+          "LI__J_in_ar_pl_som",
+          "LI__J_in_po_pl_cpep",
+          "LI__J_in_po_pl_gip",
+          "LI__J_in_po_pl_glc",
+          "LI__J_in_po_pl_glp1",
+          "LI__J_in_po_pl_glu",
+          "LI__J_in_po_pl_ins",
+          "LI__J_in_po_pl_lac",
+          "LI__J_in_po_pl_som",
+          "LI__J_out_pl_cpep",
+          "LI__J_out_pl_gip",
+          "LI__J_out_pl_glc",
+          "LI__J_out_pl_glp1",
+          "LI__J_out_pl_glu",
+          "LI__J_out_pl_ins",
+          "LI__J_out_pl_lac",
+          "LI__J_out_pl_som",
+          "LI__J_shunt_ar_pl_cpep",
+          "LI__J_shunt_ar_pl_gip",
+          "LI__J_shunt_ar_pl_glc",
+          "LI__J_shunt_ar_pl_glp1",
+          "LI__J_shunt_ar_pl_glu",
+          "LI__J_shunt_ar_pl_ins",
+          "LI__J_shunt_ar_pl_lac",
+          "LI__J_shunt_ar_pl_som",
+          "LI__J_shunt_po_pl_cpep",
+          "LI__J_shunt_po_pl_gip",
+          "LI__J_shunt_po_pl_glc",
+          "LI__J_shunt_po_pl_glp1",
+          "LI__J_shunt_po_pl_glu",
+          "LI__J_shunt_po_pl_ins",
+          "LI__J_shunt_po_pl_lac",
+          "LI__J_shunt_po_pl_som"
+        ]
+      },
       "frozen": []
     },
     {
       "id": "icg_liver",
       "name": "Liver of Indocyanine green body model",
-      "layout": "body",
       "source": "pkdb_models/models/icg/models/output/models/icg_body_flat.xml",
-      "sha256": "84c46bf8f5b18a2c8b6e2fafd9a38f842d2f150a7837521843bc7931d842f1da",
+      "sha256": "ce71323860609b49deabdc716fdd390aa9336181f8db76967c5256128b8d5f82",
       "removed": {
         "reactions": [
           "GU__J_bile_icg"
@@ -707,7 +727,6 @@
     {
       "id": "lenvatinib_liver",
       "name": "Liver of Lenvatinib body model",
-      "layout": "body",
       "source": "pkdb_models/models/lenvatinib/models/output/models/lenvatinib_body_flat.xml",
       "sha256": "79afdc59137753619ad71425cce7a42ac41693738e181110217a00b12065f08f",
       "removed": {
@@ -737,17 +756,33 @@
     },
     {
       "id": "limax_liver",
-      "name": "LiMAx liver model",
-      "layout": "liver",
-      "source": "pkdb_models/models/limax/models/output/models/limax_liver.xml",
-      "sha256": "81f7bb85d9dedc072b7021fd8de88ee11d01b4a92ae0f7258fe1d5e2a4e870b2",
-      "removed": {},
+      "name": "Liver of LiMAx body model",
+      "source": "pkdb_models/models/limax/models/output/models/limax_body_flat.xml",
+      "sha256": "9cffeffcbca19d4afb54b1ecbb19f73cf945a49ecf8a2e0bdb668070db800db1",
+      "removed": {
+        "flows": [
+          "LI__J_in_ar_pl_apap",
+          "LI__J_in_ar_pl_co2c13",
+          "LI__J_in_ar_pl_metc13",
+          "LI__J_in_po_pl_apap",
+          "LI__J_in_po_pl_co2c13",
+          "LI__J_in_po_pl_metc13",
+          "LI__J_out_pl_apap",
+          "LI__J_out_pl_co2c13",
+          "LI__J_out_pl_metc13",
+          "LI__J_shunt_ar_pl_apap",
+          "LI__J_shunt_ar_pl_co2c13",
+          "LI__J_shunt_ar_pl_metc13",
+          "LI__J_shunt_po_pl_apap",
+          "LI__J_shunt_po_pl_co2c13",
+          "LI__J_shunt_po_pl_metc13"
+        ]
+      },
       "frozen": []
     },
     {
       "id": "losartan_liver",
       "name": "Liver of Losartan whole-body PBPK/PD model",
-      "layout": "body",
       "source": "pkdb_models/models/losartan/models/output/models/losartan_body_flat.xml",
       "sha256": "e036ea7d595e20d3f48b6036ae9a58ff6e1b47220eda2dcb802b697ef8bc39cd",
       "removed": {
@@ -778,9 +813,8 @@
     {
       "id": "metoprolol_liver",
       "name": "Liver of Metoprolol PBPK/PD model",
-      "layout": "body",
       "source": "pkdb_models/models/metoprolol/models/output/models/metoprolol_body_flat.xml",
-      "sha256": "9b8d0a46092c112e7f06edb6cbe99ac863e7ca3cb96841f998f13d5540d0765a",
+      "sha256": "438f34afd42464459f8174ef99219251cdd6c1c483c8bcc6cb007122749af98f",
       "removed": {
         "flows": [
           "LI__J_in_ar_pl_mam",
@@ -805,7 +839,6 @@
     {
       "id": "midazolam_liver",
       "name": "Liver of Midazolam PBPK model",
-      "layout": "body",
       "source": "pkdb_models/models/midazolam/models/output/models/midazolam_body_flat.xml",
       "sha256": "4fa35d4de68c263d6ddbd23e79f284a9927f50d6ace61f0286d39b28ecb1e35e",
       "removed": {
@@ -832,7 +865,6 @@
     {
       "id": "montelukast_liver",
       "name": "Liver of Montelukast PBPK model",
-      "layout": "body",
       "source": "pkdb_models/models/montelukast/models/output/models/montelukast_body_flat.xml",
       "sha256": "6a206bdbb8a45e5c2a7eb6cd9a2e48544c19d97a4be47869881ac90bf0f4eaee",
       "removed": {
@@ -882,7 +914,6 @@
     {
       "id": "morphine_liver",
       "name": "Liver of Morphine whole-body PBPK model",
-      "layout": "body",
       "source": "pkdb_models/models/morphine/models/output/models/morphine_body_flat.xml",
       "sha256": "88ef39473b9036def26e60d08f5b4ed1830d0248e58b77409500303494fc1bbe",
       "removed": {
@@ -918,7 +949,6 @@
     {
       "id": "omeprazole_liver",
       "name": "Liver of Omeprazole PBPK model",
-      "layout": "body",
       "source": "pkdb_models/models/omeprazole/models/output/models/omeprazole_body_flat.xml",
       "sha256": "27215e3508528a853c3123d9be0128f7e3107fbe6087efaeaad90d02932ee88c",
       "removed": {
@@ -958,9 +988,8 @@
     {
       "id": "pravastatin_liver",
       "name": "Liver of Pravastatin PBPK model with its cholesterol pharmacodynamics",
-      "layout": "body",
       "source": "pkdb_models/models/pravastatin/models/output/models/pravastatin_body_flat.xml",
-      "sha256": "654049f42e0fa9016940cd53093766aef393cdaac9aab4b3d07076f00c67030f",
+      "sha256": "62c735f19e357c07f6b0f64a50312c9b969bc1959c2dae1b6e2c10f08d8eb3ff",
       "removed": {
         "reactions": [
           "GU__J_bile_pra"
@@ -978,9 +1007,8 @@
     {
       "id": "ramipril_liver",
       "name": "Liver of Ramipril PBPK model",
-      "layout": "body",
       "source": "pkdb_models/models/ramipril/models/output/models/ramipril_body_flat.xml",
-      "sha256": "fcb4f474cc4e8f5ec2344e37130381cadf06dd1dbb16e6ab475ebc5f3f3d5590",
+      "sha256": "6baa19e49ac45af5899f788adf71076d3744cc8b99208341c6be1bf072019882",
       "removed": {
         "flows": [
           "LI__J_in_ar_pl_rat",
@@ -1005,9 +1033,8 @@
     {
       "id": "rapamycin_liver",
       "name": "Liver of Rapamycin body model",
-      "layout": "body",
       "source": "pkdb_models/models/rapamycin/models/output/models/rapamycin_body_flat.xml",
-      "sha256": "304a4ce600b11b9f95721a2c428a49c6e984f69ca5f575dbf0e25ab251af8602",
+      "sha256": "69609e5d73f0db78fb970ba0a9c753ee2c1a9e275d0e0a36e607db5d2a397d55",
       "removed": {
         "reactions": [
           "GU__J_bile_rap_m"
@@ -1030,9 +1057,8 @@
     {
       "id": "regorafenib_liver",
       "name": "Liver of Regorafenib PBPK model",
-      "layout": "body",
       "source": "pkdb_models/models/regorafenib/models/output/models/regorafenib_body_flat.xml",
-      "sha256": "9b22815d4bdefba5bc2caffb82f86a1f317c995717d48f46b07da2a85f72f5c7",
+      "sha256": "3d0ee29a35efc360283314c464b224bddf2bbd2d46b9bbb3c6284c86e0522961",
       "removed": {
         "reactions": [
           "GU__J_bile_reg_m2",
@@ -1077,9 +1103,8 @@
     {
       "id": "rivaroxaban_liver",
       "name": "Liver of Rivaroxaban whole-body PBPK model",
-      "layout": "body",
       "source": "pkdb_models/models/rivaroxaban/models/output/models/rivaroxaban_body_flat.xml",
-      "sha256": "c9332233997ce17c098ae66d935c9ba12e5fd4bba7c109988a157e2c69267f09",
+      "sha256": "2a37c9b61ef78060c378e762ae251f2e7cd1db1c9f112df40b1d00b56ac9f2a9",
       "removed": {
         "reactions": [
           "GU__J_bile_rx"
@@ -1102,9 +1127,8 @@
     {
       "id": "semaglutide_liver",
       "name": "Liver of Semaglutide PBPK model",
-      "layout": "body",
       "source": "pkdb_models/models/semaglutide/models/output/models/semaglutide_body_flat.xml",
-      "sha256": "b9ef55a2d5c92bfdcab81c14b38b3e2f643c7c02caab2a77a02e75066f5883d3",
+      "sha256": "a12c0e146df5c8012b1f5549110758c8f7a6a9a16d231b6eb7ba682c2ee2c116",
       "removed": {
         "flows": [
           "LI__J_in_ar_pl_sem",
@@ -1129,7 +1153,6 @@
     {
       "id": "simvastatin_liver",
       "name": "Liver of Simvastatin PBPK model with its cholesterol pharmacodynamics",
-      "layout": "body",
       "source": "pkdb_models/models/simvastatin/models/output/models/simvastatin_body_flat.xml",
       "sha256": "3e06b9609cb29f7fd7ce36e72ab731e830bf566ce6ef67b49b769491a4bea471",
       "removed": {
@@ -1159,7 +1182,6 @@
     {
       "id": "sorafenib_liver",
       "name": "Liver of Sorafenib PBPK model",
-      "layout": "body",
       "source": "pkdb_models/models/sorafenib/models/output/models/sorafenib_body_flat.xml",
       "sha256": "b9378d51f2baf28c7d7f4a39a41bf1f65e9f45f3596a68d8c678bb0258686e83",
       "removed": {
@@ -1190,9 +1212,8 @@
     {
       "id": "talinolol_liver",
       "name": "Liver of Talinolol PBPK model",
-      "layout": "body",
       "source": "pkdb_models/models/talinolol/models/output/models/talinolol_body_flat.xml",
-      "sha256": "38ff95c8b879d5b9de547583d380ff9bbbd15eb9ef1c024b518a4027eb069e34",
+      "sha256": "bc214049c8b10990f3a0814acf19925ce3663765edb3e9cc455e1a271e9e37e3",
       "removed": {
         "reactions": [
           "GU__J_bile_tal"
@@ -1210,9 +1231,8 @@
     {
       "id": "tirzepatide_liver",
       "name": "Liver of Tirzepatide whole-body PBPK model",
-      "layout": "body",
       "source": "pkdb_models/models/tirzepatide/models/output/models/tirzepatide_body_flat.xml",
-      "sha256": "147c3d09b14d34ba4285ec96e7fd5f4f14a9f3d228c635a3df5f9879f23ca6e2",
+      "sha256": "7ecd725944cf80541ff1629efc1cc5d48cb01c29d2865703862e0f0ac3e69844",
       "removed": {
         "reactions": [
           "GU__J_bile_tm"
@@ -1235,7 +1255,6 @@
     {
       "id": "torasemide_liver",
       "name": "Liver of Torasemide body model",
-      "layout": "body",
       "source": "pkdb_models/models/torasemide/models/output/models/torasemide_body_flat.xml",
       "sha256": "e268ad95356951f99d2cbe89f291543c7d23ecc747bdbe569f71ac863c70a131",
       "removed": {

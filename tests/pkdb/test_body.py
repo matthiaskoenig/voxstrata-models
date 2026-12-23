@@ -1,4 +1,8 @@
-"""The liver of the PBPK library is taken out of a body model of pkdb_models."""
+"""The liver of the PBPK library is taken out of a body model of pkdb_models.
+
+The translation of a body model, the synchronization with a checkout and the
+composition of the liver; the imported models are in `test_importer.py`.
+"""
 
 import json
 from pathlib import Path
@@ -474,7 +478,11 @@ def test_the_membranes_come_with_the_liver() -> None:
     translated(without)
     assert document.element("Vbaso") is not None
     assert without.element("Vbaso") is None
-    importer.check_membranes(without, required=False)
+    importer.check_membranes(without)
+    # a membrane without an area is an error
+    document.set_attribute("Vapical", "size", None)
+    with pytest.raises(importer.TranslationError, match="'Vapical' has no area"):
+        importer.check_membranes(document)
 
 
 def test_a_liver_without_metabolism_is_excluded() -> None:
@@ -526,7 +534,8 @@ def test_synchronization_imports_and_excludes(tmp_path: Path) -> None:
     assert not result.failed
     content = json.loads((target / "manifest.json").read_text())
     entry = content["models"][0]
-    assert (entry["id"], entry["layout"]) == ("drug_liver", "body")
+    assert entry["id"] == "drug_liver"
+    assert content["format"] == importer.FORMAT
     assert entry["name"] == "Liver of Drug body model"
     assert entry["source"].endswith("drug/models/output/models/drug_body_flat.xml")
     assert entry["removed"]["reactions"] == ["GU__J_bile_met"]
@@ -553,27 +562,91 @@ def test_synchronization_imports_and_excludes(tmp_path: Path) -> None:
     assert [e["id"] for e in content["excluded"]] == ["drug_liver", "tracer_liver"]
 
 
-def test_the_liver_of_the_library_comes_before_a_liver_submodel(tmp_path: Path) -> None:
-    """A body with the liver of the library is imported, the other sex is none.
+def test_synchronization_adds_updates_and_removes(tmp_path: Path) -> None:
+    """The imported models follow the checkout, and a second run changes nothing."""
+    source = checkout(tmp_path / "pkdb_models", a=body_model(), b=body_model())
+    target = tmp_path / "models"
+    first = importer.synchronize(source, target)
+    assert (first.added, first.changed) == (["a_liver", "b_liver"], True)
+    content = json.loads((target / "manifest.json").read_text())
+    assert [e["id"] for e in content["models"]] == ["a_liver", "b_liver"]
 
-    A liver submodel is imported when the body of its package has no such liver.
-    """
+    again = importer.synchronize(source, target)
+    assert (again.changed, again.unchanged) == (False, ["a_liver", "b_liver"])
+
+    (source / str(DIRECTORY).replace("drug", "b") / "b_body_flat.xml").unlink()
+    changed = body_model()
+    changed.set_attribute("LI__MET_Vmax", "value", "2")
+    checkout(source, a=changed, c=body_model(cells=False))
+    third = importer.synchronize(source, target)
+    assert (third.added, third.updated, third.removed) == (
+        ["c_liver"],
+        ["a_liver"],
+        ["b_liver"],
+    )
+    assert not (target / "b_liver.xml").exists()
+    updated = sbml.CompDocument((target / "a_liver.xml").read_text())
+    assert updated.attribute("MET_Vmax", "value") == "2"
+
+
+def test_check_writes_nothing(tmp_path: Path) -> None:
+    """A check reports the changes and leaves the imported models as they are."""
+    source = checkout(tmp_path / "pkdb_models", a=body_model())
+    target = tmp_path / "models"
+    result = importer.synchronize(source, target, check=True)
+    assert result.added == ["a_liver"]
+    assert not target.exists()
+
+
+def test_selected_models_leave_the_others(tmp_path: Path) -> None:
+    """A synchronization of some models neither changes nor removes the others."""
+    source = checkout(tmp_path / "pkdb_models", a=body_model(), b=body_model())
+    target = tmp_path / "models"
+    importer.synchronize(source, target)
+    (source / str(DIRECTORY).replace("drug", "b") / "b_body_flat.xml").unlink()
+    result = importer.synchronize(source, target, only=["a_liver"])
+    assert not result.changed
+    assert (target / "b_liver.xml").exists()
+    with pytest.raises(KeyError, match="x_liver"):
+        importer.synchronize(source, target, only=["x_liver"])
+
+
+def test_model_which_does_not_translate_keeps_its_import(tmp_path: Path) -> None:
+    """A model which fails is reported, its imported version stays."""
+    source = checkout(tmp_path / "pkdb_models", a=body_model())
+    target = tmp_path / "models"
+    importer.synchronize(source, target)
+    before = (target / "a_liver.xml").read_text()
+    checkout(source, a=body_model(direct=True))
+    result = importer.synchronize(source, target)
+    assert list(result.failed) == ["a_liver"]
+    assert not result.changed
+    assert (target / "a_liver.xml").read_text() == before
+
+
+def test_file_which_is_no_sbml_is_an_error(tmp_path: Path) -> None:
+    """A file which is no SBML model fails its model and no other."""
+    source = checkout(tmp_path / "pkdb_models", a=body_model())
+    directory = source / str(DIRECTORY).replace("drug", "b")
+    directory.mkdir(parents=True)
+    (directory / "b_body_flat.xml").write_text("<html/>")
+    result = importer.synchronize(source, tmp_path / "models")
+    assert result.added == ["a_liver"]
+    assert "no valid SBML model" in result.failed["b_liver"]
+
+
+def test_only_the_flat_body_is_a_source(tmp_path: Path) -> None:
+    """The body of the other sex and a liver model of the package are no sources."""
     source = checkout(tmp_path / "pkdb_models", drug=body_model())
     directory = source / DIRECTORY
     (directory / "drug_body_female_flat.xml").write_text(body_model().to_xml())
-    assert [(s.id, s.layout) for s in importer.sources(source)] == [
-        ("drug_liver", importer.Layout.BODY)
-    ]
     (directory / "drug_liver.xml").write_text("<sbml/>")
-    assert [(s.id, s.layout) for s in importer.sources(source)] == [
-        ("drug_liver", importer.Layout.BODY)
+    (directory / "drug_liver_zonated__10_flat.xml").write_text("<sbml/>")
+    assert [(s.id, s.path.name) for s in importer.sources(source)] == [
+        ("drug_liver", "drug_body_flat.xml")
     ]
-    written = body_model()
-    written.remove_with_dependents(["LI__Vpl"])
-    (directory / "drug_body_flat.xml").write_text(written.to_xml())
-    assert [(s.id, s.layout) for s in importer.sources(source)] == [
-        ("drug_liver", importer.Layout.LIVER)
-    ]
+    with pytest.raises(FileNotFoundError, match="pkdb_models"):
+        importer.sources(tmp_path / "nothing")
 
 
 def test_the_liver_has_the_values_of_the_body(tmp_path: Path) -> None:

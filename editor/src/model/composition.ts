@@ -3,11 +3,13 @@
 // The resolution of joins mirrors voxstrata_models.compose.comp.plan: the service
 // is the authority, these functions give the editor its picture between builds.
 
+import { VOXEL } from "../api/types";
 import { couples } from "./ui";
 import type {
   Field,
   Composition,
   Inventory,
+  Instance,
   Join,
   Kind,
   Mapped,
@@ -72,6 +74,66 @@ export function uniqueId(base: string, taken: Iterable<string>): string {
   }
 }
 
+/** A compact, unique namespace. Existing unprefixed models keep automatic joins. */
+export function suggestPrefix(c: Composition, i: Instance): string {
+  const base = (i.model.split(".").pop() ?? i.id).replace(/_liver$/, "") || i.id;
+  const taken = c.instances
+    .filter((other) => other.id !== i.id)
+    .flatMap((other) => [other.id, other.prefix ?? ""]);
+  return uniqueId(base, [...taken, c.id, ...(c.joins ?? []).map((j) => j.id)]);
+}
+
+/** Expose all joinable SBML classes. Retain the source inventory for undo and deletion editing. */
+export function activeInventory(source: Inventory, i: Instance): Inventory {
+  const declared = { ...source.comp_ports, ...i.ports };
+  const removed = new Set(
+    i.deletions?.map((id) => (id.startsWith("port:") ? declared[id.slice(5)] : id)),
+  );
+  const live = (p: { id: string }) => !removed.has(p.id);
+  return {
+    ...source,
+    compartments: source.compartments.filter(live),
+    species: source.species.filter(live),
+    parameters: source.parameters.filter(live),
+    reactions: source.reactions.filter(live),
+    rules: source.rules.filter(
+      (r) =>
+        !removed.has(r.variable) &&
+        !removed.has((r.kind === "initial" ? "initial:" : "rule:") + r.variable),
+    ),
+    ports: [
+      ...source.ports,
+      ...source.reactions.map((r) => ({ ...r, kind: "reaction" as const, units: null })),
+      ...(source.functions ?? []).map((id) => ({
+        id,
+        kind: "functionDefinition" as const,
+        units: null,
+      })),
+    ].filter(live),
+  };
+}
+
+/** Namespace private symbols without breaking connections already shown on the board. */
+export function setPrefix(
+  c: Composition,
+  id: string,
+  prefix: string | undefined,
+  inventories: Inventories,
+  kinds: Kinds,
+): Composition {
+  const preserve = prefix
+    ? resolveJoins(c, inventories, kinds)
+        .filter((j) => j.automatic && j.members.some((m) => m.instance === id))
+        .map(explicit)
+    : [];
+  const next = preserve.length ? withJoins(c, [...(c.joins ?? []), ...preserve]) : c;
+  return updateInstance(next, id, { prefix });
+}
+
+export function updateInstance(c: Composition, id: string, patch: Partial<Instance>): Composition {
+  return { ...c, instances: c.instances.map((i) => (i.id === id ? { ...i, ...patch } : i)) };
+}
+
 // --- joins -----------------------------------------------------------------
 
 /** Get the explicit and the automatic joins, with their members resolved. */
@@ -93,6 +155,7 @@ export function resolveJoins(
 
   const holders = new Map<string, string[]>();
   for (const instance of composition.instances) {
+    if (instance.prefix) continue;
     for (const port of inventories[instance.id]?.ports ?? []) {
       if (claimed.has(`${instance.id}.${port.id}`)) continue;
       const list = holders.get(port.id) ?? [];
@@ -122,8 +185,9 @@ export function joinOf(joins: ResolvedJoin[], member: Member): ResolvedJoin | un
 }
 
 /** Get the id of the element of a port in the flat model. */
-export function flatId(joins: ResolvedJoin[], member: Member): string {
-  return joinOf(joins, member)?.id ?? member.element;
+export function flatId(joins: ResolvedJoin[], member: Member, composition?: Composition): string {
+  const prefix = composition?.instances.find((i) => i.id === member.instance)?.prefix;
+  return joinOf(joins, member)?.id ?? (prefix ? prefix + "__" + member.element : member.element);
 }
 
 function explicit(join: ResolvedJoin): Join {
@@ -168,7 +232,7 @@ export function connect(
   const into = ja ?? jb;
   const added = ja ? b : a;
   if (into && !into.members.some((m) => m.instance === added.instance)) {
-    const join = explicit(into);
+    const join = { ...(into.index === null ? {} : own[into.index]), ...explicit(into) };
     join.members = [...(join.members ?? []), formatMember(added)];
     if (into.index === null) own.push(join);
     else own[into.index] = join;
@@ -279,6 +343,7 @@ export function disconnect(
     own.splice(index, 1);
   } else {
     own[index] = {
+      replacement: own[index]?.replacement,
       id: join.id,
       members: members.map(formatMember),
       ...(join.keep && join.keep !== member.instance ? { keep: join.keep } : {}),
@@ -287,18 +352,18 @@ export function disconnect(
   return withJoins(composition, own);
 }
 
-/** Make an automatic join explicit, to change its members or its kept instance. */
+/** Freeze one automatic join, or all of them, with the current members and definitions. */
 export function makeExplicit(
   composition: Composition,
   inventories: Inventories,
   kinds: Kinds,
-  id: string,
+  id?: string,
 ): Composition {
-  const join = resolveJoins(composition, inventories, kinds).find(
-    (j) => j.id === id && j.automatic,
+  const matches = resolveJoins(composition, inventories, kinds).filter(
+    (j) => j.automatic && (id === undefined || j.id === id),
   );
-  if (!join) return composition;
-  return withJoins(composition, [...(composition.joins ?? []), explicit(join)]);
+  if (!matches.length) return composition;
+  return withJoins(composition, [...(composition.joins ?? []), ...matches.map(explicit)]);
 }
 
 export function setKeep(composition: Composition, index: number, keep: string | null): Composition {
@@ -310,21 +375,87 @@ export function setKeep(composition: Composition, index: number, keep: string | 
   return withJoins(composition, own);
 }
 
-export function renameJoin(composition: Composition, index: number, id: string): Composition {
+/** Move references only when their original top-level ID disappears.
+ * A merge keeps the surviving compartment's assignment. A split follows
+ * the member that supplied the definition, without duplicating its volume.
+ */
+export function reconcileJoins(
+  before: Composition,
+  after: Composition,
+  inventories: Inventories,
+  kinds: Kinds,
+): Composition {
+  if (
+    (JSON.stringify(before.joins) === JSON.stringify(after.joins) &&
+      before.instances.every((i, k) => i.prefix === after.instances[k]?.prefix)) ||
+    before.instances.length !== after.instances.length
+  )
+    return after;
+  const previous = resolveJoins(before, inventories, kinds);
+  const current = resolveJoins(after, inventories, kinds);
+  const surviving = new Set<string>();
+  const replacements = new Map<string, string>();
+  for (const { id } of before.instances) {
+    for (const port of inventories[id]?.ports ?? []) {
+      const member = { instance: id, element: port.id };
+      const old = joinOf(previous, member);
+      const target = flatId(current, member, after);
+      surviving.add(target);
+      if (!old || (old.keep ?? old.members[0]?.instance) === id)
+        replacements.set(flatId(previous, member, before), target);
+    }
+  }
+  for (const id of surviving) replacements.delete(id);
+  return remapSymbols(after, replacements);
+}
+
+function remapSymbols(composition: Composition, replacements: Map<string, string>): Composition {
+  if (!replacements.size) return composition;
+  const next = clone(composition);
+  const remap = (id: string) => replacements.get(id) ?? id;
+  if (next.mapping) {
+    const mapping: Record<string, Mapped> = {};
+    for (const [id, value] of Object.entries(next.mapping)) {
+      const key = remap(id);
+      if (key !== id && next.mapping[key] !== undefined) continue;
+      if (Array.isArray(value)) {
+        const parts = [...new Set(value.map(remap))].filter((part) => part !== key);
+        if (parts.length || !value.length) mapping[key] = parts;
+      } else mapping[key] = value;
+    }
+    next.mapping = mapping;
+  }
+  for (const phase of next.phases ?? []) {
+    if (phase.fraction) phase.fraction = remap(phase.fraction);
+    if (phase.states)
+      phase.states = Object.fromEntries(
+        Object.entries(phase.states).map(([k, v]) => [k, remap(v)]),
+      );
+  }
+  if (next.ports)
+    next.ports = Object.fromEntries(Object.entries(next.ports).map(([k, v]) => [k, remap(v)]));
+  const assigned = new Set(
+    next.fields?.flatMap((f) => f.targets).filter((t) => !replacements.has(t)),
+  );
+  for (const field of next.fields ?? []) {
+    field.targets = field.targets
+      .filter((t) => !replacements.has(t) || !assigned.has(remap(t)))
+      .map(remap);
+  }
+  return next;
+}
+
+export function renameJoin(
+  composition: Composition,
+  index: number,
+  id: string,
+  members?: Member[],
+): Composition {
   const own = [...(composition.joins ?? [])];
   const join = own[index];
   if (!join || !isId(id) || join.id === id) return composition;
-  own[index] = { ...join, id };
-  const next = withJoins(composition, own);
-  if (next.mapping && join.id in next.mapping) {
-    const mapping: Record<string, Mapped> = {};
-    for (const [key, value] of Object.entries(next.mapping))
-      mapping[key === join.id ? id : key] = Array.isArray(value)
-        ? value.map((part) => (part === join.id ? id : part))
-        : value;
-    next.mapping = mapping;
-  }
-  return next;
+  own[index] = { ...join, id, members: join.members ?? members?.map(formatMember) };
+  return remapSymbols(withJoins(composition, own), new Map([[join.id, id]]));
 }
 
 export function removeJoin(composition: Composition, index: number): Composition {
@@ -353,7 +484,10 @@ export function addInstance(
   const base = model.split(".").pop() ?? model;
   const id = uniqueId(base, allIds(composition, inventories));
   const next = clone(composition);
-  next.instances.push({ id, model });
+  const instance: Instance = { id, model };
+  if (composition.instances.some((i) => i.model === model))
+    instance.prefix = suggestPrefix(composition, instance);
+  next.instances.push(instance);
   if (position) next.layout = placed(next, view, id, position).layout;
   return { composition: next, id };
 }
@@ -375,6 +509,10 @@ export function removeInstance(
 ): Composition {
   const next = clone(composition);
   next.instances = next.instances.filter((i) => i.id !== id);
+  if (next.ports)
+    next.ports = Object.fromEntries(
+      Object.entries(next.ports).filter(([, v]) => !v.startsWith(id + ".")),
+    );
   /** whether an instance which stays has an element, apart from one instance */
   const has = (element: string, apart: string) =>
     next.instances.some(
@@ -500,9 +638,9 @@ export function flatVolumes(
   const volumes = new Map<string, Member[]>();
   for (const instance of composition.instances) {
     for (const c of inventories[instance.id]?.compartments ?? []) {
-      if (c.units !== "litre" || c.id === "Vvoxel") continue;
+      if (c.units !== "litre" || c.id === VOXEL) continue;
       const member = { instance: instance.id, element: c.id };
-      const id = flatId(joins, member);
+      const id = flatId(joins, member, composition);
       volumes.set(id, [...(volumes.get(id) ?? []), member]);
     }
   }
@@ -530,6 +668,8 @@ export function addPhase(
   composition: Composition;
   id: string;
 } {
+  const existing = composition.phases?.find((p) => p.phase_key === phaseKey);
+  if (existing) return { composition, id: existing.id };
   const next = clone(composition);
   const phases = [...(next.phases ?? [])];
   const id = uniqueId(phaseKey.split(".").pop() ?? phaseKey, [
@@ -546,6 +686,11 @@ export function updatePhase(
   id: string,
   patch: Partial<Phase>,
 ): Composition {
+  if (
+    patch.phase_key &&
+    composition.phases?.some((p) => p.id !== id && p.phase_key === patch.phase_key)
+  )
+    return composition;
   const next = clone(composition);
   next.phases = (next.phases ?? []).map((p) => {
     if (p.id !== id) return p;
@@ -567,6 +712,9 @@ export function updatePhase(
     }
   }
   if (patch.id && patch.id !== id) {
+    for (const [domain, phases] of Object.entries(next.domains ?? {})) {
+      if (phases) next.domains![domain] = phases.map((phase) => (phase === id ? patch.id! : phase));
+    }
     next.phases = next.phases.map((p) => (p.part_of === id ? { ...p, part_of: patch.id } : p));
   }
   return next;
@@ -581,6 +729,9 @@ export function removePhase(composition: Composition, id: string): Composition {
       const { part_of: _parent, ...rest } = p;
       return rest;
     });
+  for (const [domain, phases] of Object.entries(next.domains ?? {})) {
+    if (phases) next.domains![domain] = phases.filter((phase) => phase !== id);
+  }
   const mapping: Record<string, Mapped> = {};
   for (const [key, value] of Object.entries(next.mapping ?? {})) {
     if (value !== id) mapping[key] = value;
@@ -604,7 +755,7 @@ export function addTemplate(composition: Composition, template: PhaseTemplate): 
 /** Map the compartments as suggested, those which are mapped already keep theirs. */
 export function applySuggestions(
   composition: Composition,
-  suggestions: Record<string, string | string[]>,
+  suggestions: Record<string, Mapped>,
 ): Composition {
   const next = clone(composition);
   const mapping = { ...(next.mapping ?? {}) };
@@ -646,8 +797,8 @@ export function volumeSpecies(
   const result: Record<string, Map<string, VolumeSpecies>> = {};
   for (const instance of composition.instances) {
     for (const s of inventories[instance.id]?.species ?? []) {
-      const volume = flatId(joins, { instance: instance.id, element: s.compartment });
-      const id = flatId(joins, { instance: instance.id, element: s.id });
+      const volume = flatId(joins, { instance: instance.id, element: s.compartment }, composition);
+      const id = flatId(joins, { instance: instance.id, element: s.id }, composition);
       const species = (result[volume] ??= new Map<string, VolumeSpecies>());
       const known = species.get(id);
       if (known) known.instances.push(instance.id);
@@ -809,7 +960,7 @@ export function fieldTargets(
       const member = { instance: instance.id, element };
       const join = joinOf(joins, member);
       if (join && (join.keep ?? join.members[0]?.instance) !== instance.id) return;
-      const id = flatId(joins, member);
+      const id = flatId(joins, member, composition);
       if (seen.has(id)) return;
       seen.add(id);
       targets.push({ id, ...target });
@@ -897,8 +1048,16 @@ export function suggestions(
   for (const [k, x] of ports.entries()) {
     for (const y of ports.slice(k + 1)) {
       if (x.instance === y.instance || x.port.id === y.port.id) continue;
-      const cx = flatId(joins, { instance: x.instance, element: x.port.compartment ?? "" });
-      const cy = flatId(joins, { instance: y.instance, element: y.port.compartment ?? "" });
+      const cx = flatId(
+        joins,
+        { instance: x.instance, element: x.port.compartment ?? "" },
+        composition,
+      );
+      const cy = flatId(
+        joins,
+        { instance: y.instance, element: y.port.compartment ?? "" },
+        composition,
+      );
       if (cx !== cy) continue;
       const shared = identities(x.port).find((r) => identities(y.port).includes(r));
       if (!shared) continue;

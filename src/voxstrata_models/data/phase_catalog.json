@@ -1,5 +1,5 @@
 {
-  "catalog_version": 2,
+  "catalog_version": 3,
   "phases": {
     "blood": {
       "description": "Whole blood in a vascular space.",
@@ -12,7 +12,8 @@
         "UBERON:0000178",
         "FMA:9670",
         "BTO:0000089",
-        "ncit:C12434"
+        "ncit:C12434",
+        "PBPKO:00464"
       ],
       "related_names": [],
       "related_annotations": []
@@ -28,7 +29,8 @@
       "annotations": [
         "UBERON:0001969",
         "BTO:0000131",
-        "ncit:C13356"
+        "ncit:C13356",
+        "PBPKO:00488"
       ],
       "related_names": [
         "fluid"
@@ -39,7 +41,8 @@
         "BTO:0000089",
         "ncit:C12434",
         "mesh:D045604",
-        "ncit:C13236"
+        "ncit:C13236",
+        "PBPKO:00464"
       ]
     },
     "erythrocyte": {
@@ -91,7 +94,8 @@
       "annotations": [
         "UBERON:0001970",
         "FMA:62971",
-        "ncit:C13192"
+        "ncit:C13192",
+        "PBPKO:02001"
       ],
       "related_names": [],
       "related_annotations": []
@@ -106,7 +110,8 @@
       "annotations": [
         "CL:0000182",
         "BTO:0000575",
-        "FMA:14515"
+        "FMA:14515",
+        "PBPKO:02011"
       ],
       "related_names": [
         "cell",
@@ -118,7 +123,8 @@
         "UBERON:0002107",
         "BTO:0000759",
         "FMA:7197",
-        "ncit:C12392"
+        "ncit:C12392",
+        "PBPKO:00558"
       ]
     },
     "lipid": {
@@ -134,22 +140,6 @@
       "annotations": [
         "GO:0005811",
         "CHEBI:18059"
-      ],
-      "related_names": [],
-      "related_annotations": []
-    },
-    "necrotic_material": {
-      "description": "Retained material from dead cells.",
-      "color": "#494949",
-      "accounting": "Count only retained debris removed from its source pool. An injury fraction alone creates no volume.",
-      "names": [
-        "necrotic",
-        "necrosis",
-        "debris",
-        "dead"
-      ],
-      "annotations": [
-        "GO:0070265"
       ],
       "related_names": [],
       "related_annotations": []

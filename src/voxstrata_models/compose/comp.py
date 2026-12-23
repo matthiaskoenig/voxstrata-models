@@ -17,6 +17,7 @@ kinetic law.
 """
 
 import json
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from textwrap import dedent
@@ -27,9 +28,11 @@ from sbmlsim_core import CompileError, sbml
 from sbmlutils.notes import Notes
 
 from voxstrata_models.compose.format import (
+    ID_PATTERN,
     AutoJoin,
     Composition,
     CompositionError,
+    Instance,
     Message,
     error,
 )
@@ -82,6 +85,7 @@ class ResolvedJoin:
     members: dict[str, str]
     keep: str
     automatic: bool = False
+    replacement: str = "auto"
 
 
 @dataclass
@@ -144,6 +148,36 @@ def element_definitions(document: sbml.CompDocument) -> dict[str, str]:
     return defined
 
 
+def _configure(instance: Instance, doc: sbml.CompDocument) -> set[str]:
+    """Add local ports and resolve explicit deletions before automatic matching."""
+    targets = elements(doc)
+    ports = {p.id: p.id_ref for p in doc.ports()}
+    for name, sid in instance.ports.items():
+        if sid not in targets or sid in ports.values() or name in ports:
+            raise ValueError(
+                f"Unknown or already exposed target or duplicate port: {name} ({sid})."
+            )
+        doc.add_port(sbml.Port(name, id_ref=sid))
+        ports[name] = sid
+    deleted = set()
+    for ref in instance.deletions:
+        kind, _, target = ref.rpartition(":")
+        if kind in ("rule", "initial"):
+            if (
+                doc.element(
+                    target, by="rule" if kind == "rule" else "initial_assignment"
+                )
+                is None
+            ):
+                raise ValueError(f"No {kind} for {target}.")
+            continue
+        sid = ports.get(target) if kind == "port" else target
+        if not sid or sid not in targets or sid in deleted or kind not in ("", "port"):
+            raise ValueError(f"Unknown or duplicate deletion: {ref}.")
+        deleted.add(sid)
+    return deleted
+
+
 def plan(
     composition: Composition, library: Mapping[str, LibraryModel] = LIBRARY
 ) -> Plan:
@@ -164,6 +198,19 @@ def plan(
         )
     messages: list[Message] = []
     documents: dict[str, sbml.CompDocument] = {}
+    prefixes: dict[str, str] = {}
+    deleted: dict[str, set[str]] = {}
+    if not re.fullmatch(ID_PATTERN, composition.id):
+        messages.append(error("id", "The top model needs a valid SBML ID."))
+    for i in composition.instances:
+        if i.prefix:
+            if not re.fullmatch(ID_PATTERN, i.prefix) or i.prefix in prefixes.values():
+                messages.append(
+                    error(
+                        "prefix", f"Prefix '{i.prefix}' must be a unique SBML ID.", i.id
+                    )
+                )
+            prefixes[i.id] = i.prefix
     seen: set[str] = set()
     for instance in composition.instances:
         if instance.id in seen:
@@ -189,6 +236,8 @@ def plan(
             documents[instance.id] = instance_document(
                 library[instance.model], instance.args
             )
+            if documents[instance.id].version == 1:
+                documents[instance.id].set_version(2)
         except (TypeError, ValueError) as err:
             messages.append(
                 error(
@@ -197,6 +246,12 @@ def plan(
                     instance.id,
                 )
             )
+    for item in composition.instances:
+        if item.id in documents:
+            try:
+                deleted[item.id] = _configure(item, documents[item.id])
+            except ValueError as err:
+                messages.append(error("connector", f"{item.id}: {err}", item.id))
     for sid, document in documents.items():
         if document.model_attribute("id") == composition.id:
             messages.append(
@@ -213,7 +268,20 @@ def plan(
 
     order = [i.id for i in composition.instances]
     coupling = {i.id for i in composition.instances if library[i.model].kind.couples}
-    index = {sid: elements(doc) for sid, doc in documents.items()}
+    index = {
+        sid: {k: v for k, v in elements(doc).items() if k not in deleted[sid]}
+        for sid, doc in documents.items()
+    }
+    for name, target in composition.ports.items():
+        instance, _, sid = target.rpartition(".")
+        if instance in deleted and sid in deleted[instance]:
+            messages.append(
+                error(
+                    "deletion",
+                    f"Port '{name}' exposes deleted target '{target}'.",
+                    target,
+                )
+            )
     claimed: dict[tuple[str, str], str] = {}
     joins: list[ResolvedJoin] = []
 
@@ -274,11 +342,17 @@ def plan(
                 )
             )
             continue
-        joins.append(ResolvedJoin(join.id, members, keep))
+        if any(j.id == join.id for j in joins):
+            messages.append(
+                error("duplicate-join", f"Repeated top element '{join.id}'.", join.id)
+            )
+        joins.append(ResolvedJoin(join.id, members, keep, replacement=join.replacement))
 
     targets = {join.id for join in joins}
     shared: dict[str, list[str]] = {}
     for instance in order:
+        if instance in prefixes:
+            continue
         for sid in index[instance]:
             if (instance, sid) not in claimed:
                 shared.setdefault(sid, []).append(instance)
@@ -335,18 +409,35 @@ def plan(
         kept = join.members[join.keep]
         if index[join.keep][kept] == "species":
             compartment = documents[join.keep].attribute(kept, "compartment")
+            if compartment and compartment not in index[join.keep]:
+                raise CompositionError(
+                    [
+                        error(
+                            "deletion",
+                            f"Species '{kept}' needs compartment '{compartment}'.",
+                            join.keep,
+                        )
+                    ]
+                )
             if compartment and (join.keep, compartment) not in by_member:
                 pulled = ResolvedJoin(
-                    compartment, {join.keep: compartment}, join.keep, True
+                    f"{prefixes[join.keep]}__{compartment}"
+                    if join.keep in prefixes
+                    else compartment,
+                    {join.keep: compartment},
+                    join.keep,
+                    True,
                 )
                 joins.append(pulled)
                 by_member[join.keep, compartment] = pulled
     # submodel ids share the namespace of the element ids of the top-level model
-    taken = {sid for ids in index.values() for sid in ids}
-    submodels = {
-        instance: instance if instance not in taken else f"{instance}_submodel"
-        for instance in order
-    }
+    taken = {sid for ids in index.values() for sid in ids} | {j.id for j in joins}
+    submodels: dict[str, str] = {}
+    for instance in order:
+        candidate = prefixes.get(instance, instance)
+        while candidate in taken or candidate in submodels.values():
+            candidate += "_submodel"
+        submodels[instance] = candidate
     return Plan(composition, documents, joins, messages, submodels)
 
 
@@ -478,7 +569,34 @@ def _comp_document(plan: Plan) -> sbml.CompDocument:
     kinds = {join.id: index[join.keep][join.members[join.keep]] for join in plan.joins}
     # the compartments first: a species of the top model names its compartment
     ordered = sorted(plan.joins, key=lambda j: kinds[j.id] != "compartment")
-    deletion = 0
+    deleted: set[tuple[str, str, str]] = set()
+
+    def delete_rule(
+        instance: str, sid: str, by: Literal["rule", "initial_assignment"]
+    ) -> None:
+        key = (instance, sid, by)
+        definition = definitions[instance]
+        if key in deleted or doc.element(sid, by=by, model=definition) is None:
+            return
+        deleted.add(key)
+        metaid = f"{instance}__deleted_{len(deleted)}"
+        doc.set_attribute(sid, "metaid", metaid, by=by, model=definition)
+        doc.add_deletion(plan.submodels[instance], sbml.Deletion(meta_id_ref=metaid))
+
+    for item in plan.composition.instances:
+        for ref in item.deletions:
+            kind, _, target = ref.rpartition(":")
+            if kind in ("rule", "initial"):
+                delete_rule(
+                    item.id, target, "rule" if kind == "rule" else "initial_assignment"
+                )
+            else:
+                deletion = (
+                    sbml.Deletion(port_ref=target)
+                    if kind == "port"
+                    else sbml.Deletion(id_ref=target)
+                )
+                doc.add_deletion(plan.submodels[item.id], deletion)
     for join in ordered:
         kept = join.members[join.keep]
         compartment = None
@@ -489,6 +607,10 @@ def _comp_document(plan: Plan) -> sbml.CompDocument:
         is_definition = _top_element(
             doc, kinds[join.id], kept, definitions[join.keep], join.id, compartment
         )
+        if join.replacement == "replacedElement" and not is_definition:
+            raise ValueError(f"{join.id} requires replacedBy to retain its local math.")
+        if join.replacement == "replacedBy":
+            is_definition = False
         if not is_definition:
             doc.set_replaced_by(
                 join.id,
@@ -511,16 +633,23 @@ def _comp_document(plan: Plan) -> sbml.CompDocument:
                 # the rules of the member with the definition define the element
                 continue
             for by in DELETED:
-                # a rule and an initial assignment have no id: the deletion names
-                # the metaid they get
-                if doc.element(sid, by=by, model=definition) is None:
-                    continue
-                deletion += 1
-                metaid = f"{instance}__deleted_{deletion}"
-                doc.set_attribute(sid, "metaid", metaid, by=by, model=definition)
-                doc.add_deletion(
-                    plan.submodels[instance], sbml.Deletion(meta_id_ref=metaid)
-                )
+                delete_rule(instance, sid, by)
+    for name, target in plan.composition.ports.items():
+        inst, _, sid = target.rpartition(".")
+        if inst and inst not in definitions:
+            raise ValueError(f"Port {name} names unknown instance {inst}.")
+        linked = kept_compartment.get((inst, sid)) if inst else sid
+        if linked is not None:
+            if linked not in kinds:
+                raise ValueError(f"Port {name} needs a top element or instance.symbol.")
+            port = sbml.Port(name, id_ref=linked)
+        else:
+            if sid not in index[inst]:
+                raise ValueError(f"Unknown port target {target}.")
+            port = sbml.Port(
+                name, id_ref=plan.submodels[inst], sbase_ref=sbml.SBaseRef(id_ref=sid)
+            )
+        doc.add_port(port)
     return doc
 
 
@@ -545,7 +674,11 @@ def _problems(comp: sbml.CompDocument) -> list[str]:
     ]
 
 
-def flatten(comp: sbml.CompDocument, instances: list[str]) -> sbml.CompDocument:
+def flatten(
+    comp: sbml.CompDocument,
+    instances: list[str],
+    namespaces: Mapping[str, str] | None = None,
+) -> sbml.CompDocument:
     """Flatten a comp document and give its elements the ids of the submodels back.
 
     The flattening is the one of sbmlsim-core, which gives the ids of the elements
@@ -557,6 +690,7 @@ def flatten(comp: sbml.CompDocument, instances: list[str]) -> sbml.CompDocument:
     Args:
         comp: the comp document.
         instances: the ids of the submodels, whose prefixes are removed.
+        namespaces: explicit flat namespaces by native submodel ID.
 
     Raises:
         CompositionError: for a comp document which cannot be flattened (code
@@ -571,6 +705,8 @@ def flatten(comp: sbml.CompDocument, instances: list[str]) -> sbml.CompDocument:
         except (ValueError, CompileError) as err:
             problems = [" ".join(str(err).split())[:400]]
     if problems:
+        # Prefer specific dangling references over the generic package summary.
+        problems = [m for m in problems if not m.startswith("1090105:")] or problems
         raise CompositionError(
             [
                 error("flatten", f"The composition cannot be flattened: {problem}")
@@ -579,7 +715,34 @@ def flatten(comp: sbml.CompDocument, instances: list[str]) -> sbml.CompDocument:
         )
     flat = sbml.CompDocument(text)
     try:
+        # Normalize shared units and metaids even for namespaced instances.
+        # Shield private symbols and top IDs from recursive prefix stripping.
+        rename: dict[str, str] = {}
+        restore: dict[str, str] = {}
+        reserved = {e.id for e in flat.elements() if e.id}
+        top = set(elements(comp))
+        longest_first = sorted(instances, key=len, reverse=True)
+        for sid in elements(flat):
+            owner = next(
+                (k for k in longest_first if sid.startswith(k + "__")),
+                None,
+            )
+            if owner is None or (sid not in top and owner not in (namespaces or {})):
+                continue
+            temp = f"_protected_{len(rename)}"
+            while temp in reserved or any(temp.startswith(k + "__") for k in instances):
+                temp = "x" + temp
+            rename[sid] = temp
+            restore[temp] = (
+                sid
+                if sid in top
+                else f"{(namespaces or {})[owner]}__{sid[len(owner) + 2 :]}"
+            )
+        if rename:
+            flat.rename_ids(rename)
         flat.remove_id_prefix([f"{instance}__" for instance in instances])
+        if restore:
+            flat.rename_ids(restore)
     except ValueError as err:
         raise CompositionError(
             [

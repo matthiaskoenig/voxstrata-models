@@ -1,6 +1,7 @@
 // Types of the composition format (voxstrata.model-composition/1) and of the
 // JSON-RPC methods of the composition service (voxstrata_models.compose.service).
 
+export const VOXEL = "Vvoxel";
 export const SCHEMA = "voxstrata.model-composition/1";
 
 export type Level = "error" | "warning";
@@ -13,10 +14,10 @@ export interface Message {
 }
 
 /**
- * The classes of library models: metabolism of a cell, tissue of the voxel, an
+ * The classes of library models: metabolism of a cell, an
  * adaptor of two specific models, a generic building block.
  */
-export type Kind = "metabolism" | "tissue" | "adaptor" | "block";
+export type Kind = "metabolism" | "adaptor" | "block";
 
 export interface LibraryModel {
   id: string;
@@ -91,14 +92,18 @@ export interface Equations {
   symbols: Record<string, SymbolInfo>;
 }
 
-export type PortKind = "compartment" | "species" | "input" | "output";
+export type PortKind =
+  "compartment" | "species" | "input" | "output" | "reaction" | "functionDefinition";
 
 export interface Annotation {
+  id?: string;
+  title?: string;
   qualifier: string;
   resource: string;
 }
 
 export interface Port {
+  name?: string;
   id: string;
   kind: PortKind;
   units: string | null;
@@ -106,36 +111,35 @@ export interface Port {
   annotations?: Annotation[];
 }
 
-export interface CompartmentInfo {
+export interface SbmlElement {
   id: string;
   name?: string;
+  sbo?: string;
+  sbo_title?: string;
+  annotations?: Annotation[];
+  calculated?: string;
+}
+
+export interface CompartmentInfo extends SbmlElement {
   size: number | null;
   units: string | null;
   constant: boolean;
-  calculated?: string;
-  annotations?: Annotation[];
 }
 
-export interface SpeciesInfo {
-  id: string;
-  name?: string;
+export interface SpeciesInfo extends SbmlElement {
   compartment: string;
   units: string | null;
   /** whether the species is in amounts, not concentrations */
   only_substance?: boolean;
   initial_concentration?: number;
   initial_amount?: number;
-  annotations?: Annotation[];
 }
 
-export interface ParameterInfo {
-  id: string;
-  name?: string;
+export interface ParameterInfo extends SbmlElement {
   value: number | null;
   units: string | null;
   constant: boolean;
   role: "input" | "output";
-  calculated?: string;
 }
 
 export interface RuleInfo {
@@ -155,15 +159,21 @@ export interface Inventory {
   reactions: { id: string; name?: string }[];
   rules: RuleInfo[];
   ports: Port[];
+  comp_ports?: Record<string, string>;
+  functions?: string[];
 }
 
 export interface Instance {
+  prefix?: string;
+  ports?: Record<string, string>;
+  deletions?: string[];
   id: string;
   model: string;
   args?: Record<string, unknown>;
 }
 
 export interface Join {
+  replacement?: "auto" | "replacedElement" | "replacedBy";
   id: string;
   members?: string[];
   keep?: string;
@@ -216,17 +226,73 @@ export interface Layout {
   [key: string]: unknown;
 }
 
+export type Organ = "liver" | "kidney";
+export type Scale = "tissue" | "body" | Organ;
+export interface BileSettings {
+  mode: "source" | "fasted" | "fed" | "meals";
+  times: number[];
+  duration: number;
+  factor: number;
+}
+export interface BileSystem {
+  settings: BileSettings;
+  signal: string;
+  pool: string;
+  k_bile: number;
+  fed: number | null;
+  law: string;
+  drains: Record<string, { reaction: string; target: string; law: string }>;
+}
+export interface PbpkSpec {
+  bile?: Partial<BileSettings>;
+  liver_tissue?: string;
+  kidney_tissue?: string;
+  model: string;
+  liver: string;
+  kidney: string;
+}
+export interface VesselPort {
+  organ: Organ;
+  tree: TreeId;
+  flow: string;
+  reaction: string;
+  source: string;
+  target: string;
+  law: string;
+  flux?: string;
+  tissue_species?: string;
+  tissue_phase?: string;
+  branches?: { reaction: string; target: string }[];
+}
+export interface PbpkSystem {
+  bile?: BileSystem | null;
+  id: string;
+  ports: VesselPort[];
+  modules: Record<Organ | "body", { reactions: string[]; inputs: string[]; outputs: string[] }>;
+  external_returns: Partial<Record<Organ, { id: string; species: string; direction: string }[]>>;
+  amount_unit: string;
+  time_unit: string;
+  archive?: string;
+}
+
 export interface Composition {
+  ports?: Record<string, string>;
+  pbpk?: PbpkSpec;
   schema: typeof SCHEMA;
   id: string;
   name?: string;
   notes?: string;
+  /** Total voxel volume at initialization, in litres. */
+  Vvoxel?: number;
   instances: Instance[];
   auto_join?: "equal" | "first";
   joins?: Join[];
   phases?: Phase[];
   phase_source?: string | null;
   mapping?: Record<string, Mapped>;
+  /** A missing domain map selects all defaults. Null tracks defaults for one domain. */
+  domains?: Record<string, string[] | null>;
+  domain_library?: string;
   fields?: Field[];
   layout?: Layout;
 }
@@ -266,18 +332,97 @@ export interface BuildResult {
   phases: ResolvedPhase[];
   /** the mapping suggested for the compartments which are not mapped */
   suggestions?: Record<string, string | string[]>;
+  /** Unambiguous ontology matches and structural subdivisions. */
+  defaults?: Record<string, Mapped>;
   flat?: Inventory;
 }
 
 export interface CatalogPhase {
+  annotations?: { id: string; title: string | null }[];
   key: string;
   description: string;
   color: string;
 }
 
 export interface CompositionFile {
+  pbpk?: boolean;
   path: string;
   id?: string;
   name?: string;
   error?: string;
+}
+
+export type VoxelType = "tissue" | "vascular" | "biliary";
+export type Geometry = "channel" | "trees" | "custom";
+
+export type TreeId = "A" | "P" | "V" | "B";
+export interface DomainPreset {
+  id: string;
+  name: string;
+  shape: "cube" | "liver" | "rectangle" | "channel";
+  size: number;
+  trees: TreeId[];
+  edges: Partial<Record<TreeId, number>>;
+  labels: string[];
+  preview: boolean;
+}
+
+export interface DomainPreview {
+  id: string;
+  segments: Partial<Record<TreeId, [number, number, number, number, number, number][]>>;
+}
+
+export interface DomainDefinition {
+  id: string;
+  name: string;
+  type: VoxelType;
+  phase_keys: string[] | null;
+}
+
+export interface DomainResult {
+  domains: {
+    schema: "voxstrata.domains/1" | "voxstrata.domains/2";
+    domain_library?: string;
+    phase_mapping?: Record<string, Record<string, string | null>>;
+    assignments: Record<string, VoxelType>;
+    voxel_types: Partial<
+      Record<
+        VoxelType,
+        {
+          composition?: string;
+          phases: Record<string, string | null>;
+        }
+      >
+    >;
+  };
+  edge_um?: number;
+  reason?: string;
+  archive?: string;
+  runnable?: boolean;
+}
+
+/** One little-endian Float32 grid per field, in time, z, y, x order. */
+export interface VoxelRun {
+  states?: Record<string, string>;
+  saved?: SavedRun;
+  dims: [number, number, number];
+  times: number[];
+  fields: Record<string, string>;
+  residual: number;
+  steps: number;
+}
+
+export type NativeGrid = Exclude<Geometry, "custom">;
+export interface SavedRun {
+  id: string;
+  geometry: NativeGrid;
+  composition: string;
+  created: string;
+  store: string;
+  studio: boolean;
+}
+export interface RunCatalog {
+  examples: { geometry: NativeGrid; composition: Composition }[];
+  available: NativeGrid[];
+  runs: SavedRun[];
 }

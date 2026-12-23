@@ -6,6 +6,9 @@ of a composition (`voxstrata_models.compose`) alike. The model is a `CompDocumen
 of sbmlsim-core (`sbmlsim_core.sbml`).
 """
 
+from collections.abc import Set
+from sys import float_info
+
 from sbmlsim_core import sbml
 from sbmlutils.metadata import SBO
 
@@ -14,6 +17,8 @@ from voxstrata_models.common.templates import U
 
 #: the id of the compartment of the reference voxel
 VOXEL = "Vvoxel"
+#: the reference used when the phases specify fractions of one litre
+UNIT_VOXEL = 1.0
 #: the units of a volume and of a share of the voxel
 LITRE = "litre"
 DIMENSIONLESS = "dimensionless"
@@ -49,6 +54,15 @@ VOXEL_ANNOTATION = {
 }
 
 
+def valid_volume(value: object) -> bool:
+    """Whether a value can initialize the total voxel volume in litres."""
+    return (
+        isinstance(value, (float, int))
+        and not isinstance(value, bool)
+        and 0 < value <= float_info.max
+    )
+
+
 def number(value: float) -> str:
     """Get a number as an attribute states it: with 15 significant digits."""
     return f"{value:.15g}"
@@ -80,7 +94,14 @@ def _is_input(doc: sbml.CompDocument, sid: str) -> bool:
     )
 
 
-def add_voxel_reference(doc: sbml.CompDocument, reference: float | None = None) -> bool:
+def add_voxel_reference(
+    doc: sbml.CompDocument,
+    reference: float | None = None,
+    *,
+    volume: float | None = None,
+    per_volume_rates: Set[str] = frozenset(),
+    groups: tuple[dict[str, str], ...] = (),
+) -> bool:
     """Scale a model to the reference voxel volume `Vvoxel`, in place.
 
     Voxel size is an initialization input. Existing volume and rate ids remain
@@ -94,6 +115,10 @@ def add_voxel_reference(doc: sbml.CompDocument, reference: float | None = None) 
             of the leaf volumes of the model. A model whose volumes are fractions
             of a voxel which it does not fill, since phases of the voxel have no
             compartment, states the voxel.
+        volume: initial physical volume in litres, defaulting to the reference.
+        groups: compartment IDs per source model, mapped to flat IDs.
+        per_volume_rates: capacities for which the kinetics already multiply by
+            a volume ratio, even though the parameter carries absolute rate units.
 
     Returns:
         Whether the model is changed.
@@ -102,21 +127,33 @@ def add_voxel_reference(doc: sbml.CompDocument, reference: float | None = None) 
         ValueError: if a leaf volume of the reference has no size, or the model has
             no leaf volume.
     """
+    if volume is not None and not valid_volume(volume):
+        raise ValueError(f"{VOXEL} volume must be finite and positive.")
     volumes = ids(doc, "compartment")
     if VOXEL in volumes:
         return False
 
     # Count the cell once. Fat models calculate Vli from the cytosol and
     # growing lipid. Count separately specified lipid volumes only once.
-    leaves = ["Vext", "Vcell" if "Vcell" in volumes else "Vli"]
-    if "Vfat" in volumes and flag(doc, "Vfat", "constant"):
-        leaves.append("Vfat")
-    if "Vbi" in volumes:
-        leaves.append("Vbi")
-    # a model without a plasma or a cell volume has the reference of what it has
-    leaves = [sid for sid in leaves if sid in volumes]
-    # a liver of the PBPK library: its volumes which nothing calculates
-    leaves += [sid for sid in LIBRARY_VOLUMES if sid in volumes and _is_input(doc, sid)]
+    if not groups:
+        groups = ({sid: sid for sid in volumes},)
+    leaves: dict[str, None] = {}
+    for group in groups:
+        for local in (
+            "Vext",
+            "Vcell" if "Vcell" in group else "Vli",
+            "Vbi",
+            "Vfat",
+            *LIBRARY_VOLUMES,
+        ):
+            if local not in group:
+                continue
+            sid = group[local]
+            if local == "Vfat" and not flag(doc, sid, "constant"):
+                continue
+            if local in LIBRARY_VOLUMES and not _is_input(doc, sid):
+                continue
+            leaves[sid] = None
     if not leaves:
         raise ValueError(
             "No volume of the voxel reference: Vext, Vli or Vcell, or a volume of "
@@ -124,6 +161,9 @@ def add_voxel_reference(doc: sbml.CompDocument, reference: float | None = None) 
         )
     if reference is None:
         reference = sum(_size(doc, sid) for sid in leaves)
+    if not valid_volume(reference):
+        raise ValueError(f"{VOXEL} reference volume must be finite and positive.")
+    size = reference if volume is None else volume
     scale = f"({VOXEL} / ({_literal(reference)} {LITRE}))"
 
     rules: dict[str, tuple[str, str]] = {}
@@ -141,7 +181,10 @@ def add_voxel_reference(doc: sbml.CompDocument, reference: float | None = None) 
         if doc.attribute(sid, "units") == LITRE and value is not None:
             initial[sid] = f"{_literal(value)} {LITRE} * {scale}"
     rates = [
-        sid for sid in parameters if doc.attribute(sid, "units") in EXTENSIVE_RATE_UNITS
+        sid
+        for sid in parameters
+        if sid not in per_volume_rates
+        and doc.attribute(sid, "units") in EXTENSIVE_RATE_UNITS
     ]
 
     doc.add_element(
@@ -151,7 +194,7 @@ def add_voxel_reference(doc: sbml.CompDocument, reference: float | None = None) 
             "metaid": f"meta_{VOXEL}",
             "sboTerm": _sbo(SBO.PHYSICAL_COMPARTMENT),
             "name": "reference liver voxel volume",
-            "size": number(reference),
+            "size": number(size),
             "units": LITRE,
             "constant": "true",
         },
@@ -161,9 +204,16 @@ def add_voxel_reference(doc: sbml.CompDocument, reference: float | None = None) 
     for label, candidates in SHARES.items():
         # PBPK models can have both Vic and the aggregate Vti. Report only
         # the hepatocyte fraction when interstitium has its own volume.
-        sid = next((key for key in candidates if key in volumes), None)
-        if sid is not None:
-            name = f"{sid} relative to reference voxel volume"
+        members = list(
+            dict.fromkeys(
+                next(group[key] for key in candidates if key in group)
+                for group in groups
+                if any(key in group for key in candidates)
+            )
+        )
+        if members:
+            numerator = " + ".join(members)
+            name = f"{numerator} relative to reference voxel volume"
             doc.add_element(
                 "parameter",
                 f"f_voxel_{label}",
@@ -174,7 +224,7 @@ def add_voxel_reference(doc: sbml.CompDocument, reference: float | None = None) 
                     "constant": "false",
                 },
             )
-            rules[f"f_voxel_{label}"] = (name, f"{sid} / {VOXEL}")
+            rules[f"f_voxel_{label}"] = (name, f"({numerator}) / {VOXEL}")
     for sid in rates:
         attributes = {
             name: value
@@ -185,5 +235,14 @@ def add_voxel_reference(doc: sbml.CompDocument, reference: float | None = None) 
         attributes["constant"] = "true"
         doc.add_element("parameter", f"{sid}_ref", attributes=attributes)
         initial[sid] = f"{sid}_ref * {scale}"
+    # Keep the exported attributes used by inventory readers consistent with
+    # the initial assignments. The assignments retain the original reference
+    # literals and *_ref parameters so later resets always scale exactly once.
+    if size != reference:
+        for sid in initial:
+            attribute = "size" if sid in volumes else "value"
+            original = real(doc, sid, attribute)
+            if original is not None:
+                doc.set_attribute(sid, attribute, number(original * (size / reference)))
     add_math(doc, rules, initial)
     return True

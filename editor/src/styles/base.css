@@ -263,3 +263,13 @@ body.resizing {
   cursor: col-resize;
   user-select: none;
 }
+
+/* Keep the SId visible when a display name is longer than its row. */
+.sbml-name {
+  font: 10px var(--font-sans);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  flex-shrink: 10;
+}

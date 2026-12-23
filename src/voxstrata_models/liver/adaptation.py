@@ -1,11 +1,10 @@
 """Prepare a single native or imported liver model for a voxel."""
 
 from dataclasses import replace
-from math import isfinite
 
 from voxstrata_models.common.document import ids
-from voxstrata_models.common.voxel import VOXEL, number
-from voxstrata_models.compose.build import UNIT_VOXEL, Built, build, phases
+from voxstrata_models.common.voxel import UNIT_VOXEL
+from voxstrata_models.compose.build import Built, build, phases
 from voxstrata_models.compose.format import (
     Composition,
     CompositionError,
@@ -14,7 +13,7 @@ from voxstrata_models.compose.format import (
     error,
 )
 from voxstrata_models.compose.library import LIBRARY, Kind, instance_document
-from voxstrata_models.compose.matching import suggest_mapping
+from voxstrata_models.compose.matching import default_mapping
 from voxstrata_models.phases import TEMPLATES
 
 
@@ -34,8 +33,15 @@ def voxel_composition(model: str) -> Composition:
         )
     document = instance_document(entry)
     compartments = set(ids(document, "compartment"))
+    states = {"necrotic": "necrosis"} if document.element("necrosis", by="rule") else {}
     template = tuple(
-        Phase(p.id, p.phase_key, name=p.name, value=p.value)
+        Phase(
+            p.id,
+            p.phase_key,
+            name=p.name,
+            value=p.value,
+            states=states if p.phase_key == "hepatocyte" else {},
+        )
         for p in TEMPLATES["liver"].phases
     )
     if "Vfat" in compartments:
@@ -49,18 +55,11 @@ def voxel_composition(model: str) -> Composition:
         instances=(Instance("cell", model),),
         phases=template,
     )
-    suggested = suggest_mapping(draft, document, phases(draft))
+    suggested = default_mapping(draft, document, phases(draft))
     mapping: dict[str, str | tuple[str, ...] | None] = {
         sid: tuple(value) if isinstance(value, list) else value
         for sid, value in suggested.items()
     }
-    # The glucose model calculates both volumes from Vli. They occupy
-    # hepatocyte space already included in the phase budget.
-    if model == "pkdb.glucose_liver":
-        mapping.update(Vcyto="hepatocyte", Vmito="hepatocyte")
-    if model == "pkdb.limax_liver":
-        # The bicarbonate reservoir is outside the physical voxel.
-        mapping["Vbic"] = None
     return replace(draft, mapping=mapping)
 
 
@@ -73,12 +72,7 @@ def build_voxel(model: str, *, volume: float = UNIT_VOXEL) -> Built:
     Raises:
         CompositionError: if the volume, model or phase mapping is invalid.
     """
-    if not isfinite(volume) or volume <= 0:
-        raise CompositionError(
-            [error("volume", "Voxel volume must be finite and positive.")]
-        )
-    built = build(voxel_composition(model))
+    built = build(replace(voxel_composition(model), voxel_volume=volume))
     if built.errors:
         raise CompositionError(built.errors)
-    built.flat.set_attribute(VOXEL, "size", number(volume))
     return built

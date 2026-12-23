@@ -17,8 +17,8 @@ a reset as before (a compartment keeps the amounts of its species).
   a grid of times, a point which runs on its own.
 - `CellModel.step` (and `simulate_steps`) advances the state by one step with the
   stepper of sbmlsim-core and **starts the integrator again at every step**, from the
-  state the step before ended in. This is what a coupling (FEBio, Fenics) which
-  changes the state between the steps needs; the old path on roadrunner,
+  state the step before ended in. Voxel transport can change the state between steps.
+  The old path on roadrunner,
   `oneStep(reset=False)`, continued one integration over the steps instead, and a
   coupling which relied on that now gets the restart semantics. A chain of steps
   agrees with one simulation within the tolerance of the integrator times the number

@@ -19,7 +19,7 @@ const selected = computed(
   <div class="card" :class="{ selected }" :style="{ '--kind': KIND_COLOR[kind] ?? 'var(--muted)' }">
     <span class="dot" />
     <span class="body">
-      <span class="sid mono">{{ data.instance }}</span>
+      <span class="sid mono" :data-sbml-model="data.instance">{{ data.instance }}</span>
       <span class="model mono muted">{{ instance?.model }}</span>
     </span>
     <span class="badge">{{ kind }}</span>

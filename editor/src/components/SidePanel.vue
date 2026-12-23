@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import { PhArrowsLeftRight, PhCaretLeft, PhCaretRight } from "@phosphor-icons/vue";
-import { computed, onBeforeUnmount } from "vue";
+import { PhCaretLeft, PhCaretRight } from "@phosphor-icons/vue";
+import { onBeforeUnmount } from "vue";
 
 import { clampWidth } from "../model/panels";
 
 const props = defineProps<{
-  /** the side of the window the panel is on */
-  side: "left" | "right";
   width: number;
   folded: boolean;
   label: string;
@@ -14,7 +12,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   (event: "update:width", width: number): void;
   (event: "update:folded", folded: boolean): void;
-  (event: "swap"): void;
 }>();
 
 let startX = 0;
@@ -22,7 +19,7 @@ let startWidth = 0;
 
 function onMove(event: PointerEvent): void {
   const delta = event.clientX - startX;
-  emit("update:width", clampWidth(startWidth + (props.side === "left" ? delta : -delta)));
+  emit("update:width", clampWidth(startWidth + delta));
 }
 
 function onUp(): void {
@@ -43,28 +40,18 @@ function onDown(event: PointerEvent): void {
 
 function onKey(event: KeyboardEvent): void {
   const step = event.shiftKey ? 40 : 10;
-  const grow = props.side === "left" ? "ArrowRight" : "ArrowLeft";
-  const shrink = props.side === "left" ? "ArrowLeft" : "ArrowRight";
-  if (event.key === grow) emit("update:width", clampWidth(props.width + step));
-  else if (event.key === shrink) emit("update:width", clampWidth(props.width - step));
+
+  if (event.key === "ArrowRight") emit("update:width", clampWidth(props.width + step));
+  else if (event.key === "ArrowLeft") emit("update:width", clampWidth(props.width - step));
   else return;
   event.preventDefault();
 }
-
-/** the caret points to where the panel goes when it folds or opens */
-const caret = computed(() =>
-  (props.side === "left") !== props.folded ? PhCaretLeft : PhCaretRight,
-);
 
 onBeforeUnmount(onUp);
 </script>
 
 <template>
-  <div
-    class="side"
-    :class="[side, { folded }]"
-    :style="{ width: folded ? undefined : `${width}px` }"
-  >
+  <div class="side left" :class="{ folded }" :style="{ width: folded ? undefined : `${width}px` }">
     <div v-show="!folded" class="content"><slot /></div>
     <div class="edge">
       <div
@@ -85,15 +72,7 @@ onBeforeUnmount(onUp);
         :aria-label="folded ? `Show the ${label}` : `Fold the ${label}`"
         @click="emit('update:folded', !folded)"
       >
-        <component :is="caret" :size="11" weight="bold" />
-      </button>
-      <button
-        class="tab swap"
-        title="Move the panels to the other side"
-        aria-label="Move the panels to the other side"
-        @click="emit('swap')"
-      >
-        <PhArrowsLeftRight :size="11" weight="bold" />
+        <component :is="folded ? PhCaretRight : PhCaretLeft" :size="11" weight="bold" />
       </button>
     </div>
   </div>
@@ -109,11 +88,6 @@ onBeforeUnmount(onUp);
 
 .side.left {
   border-right: 1px solid var(--line);
-}
-
-.side.right {
-  flex-direction: row-reverse;
-  border-left: 1px solid var(--line);
 }
 
 .side.folded {
@@ -145,10 +119,6 @@ onBeforeUnmount(onUp);
 
 .side.left .edge {
   right: -5px;
-}
-
-.side.right .edge {
-  left: -5px;
 }
 
 .side.folded .edge {
@@ -202,27 +172,14 @@ onBeforeUnmount(onUp);
   color: var(--muted);
   cursor: pointer;
   opacity: 0;
-  transform: translate(-50%, -100%);
+  transform: translate(-50%, -50%);
   transition: opacity 0.1s;
-}
-
-.tab.swap {
-  height: 22px;
-  transform: translate(-50%, 4px);
 }
 
 .edge:hover .tab,
 .tab:focus-visible,
 .side.folded .tab {
   opacity: 1;
-}
-
-.side.folded .tab.swap {
-  display: none;
-}
-
-.side.folded .tab {
-  transform: translate(-50%, -50%);
 }
 
 .tab:hover {

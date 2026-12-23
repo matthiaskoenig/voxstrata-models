@@ -6,6 +6,8 @@ through `postMessage`. Files are addressed by paths relative to the root of the
 service, the package directory by default, and never leave it.
 
 Methods:
+- `pbpk.list`: names of compatible whole-body models.
+- `pbpk.build`: organ interfaces and optional SBML archive.
 - `library.list`: the library models.
 - `library.info {model, args?}`: the class, the metadata of the SBML, the counts of
   its elements and the units of a library model.
@@ -18,26 +20,65 @@ Methods:
 - `composition.validate {composition, path?}`: the messages of a composition.
 - `composition.build {composition, path?}`: the inventory of the flat model and the
   messages.
+- `domains.library {}`: vessel sets, sizes and available labels.
+- `domains.preview {id}`: normalized preview segments per tree.
+- `domains.catalog {}`: selectable domains and default phase keys.
+- `composition.domains {composition, path?, geometry, assignments?}`: voxel types
+  per domain and a native study archive for supported test geometries.
+- `composition.simulate {composition, geometry}`: run and save a voxel simulation.
+- `runs.list {}`: return small examples, available grids and saved runs.
+- `runs.open {id, field?, time?, depth?}`: return saved grids or launch Studio.
 - `composition.equations {composition, path?}`: the equations of the flat model.
 - `composition.save {path, composition}`: write a composition file; the result has
   the composition as it is written.
 """
 
+import base64
+import io
 import json
 import math
+import subprocess
 import traceback
+import zipfile
 from collections.abc import Callable
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
 
-from voxstrata_models.compose.build import build, phases
+from voxstrata_models.common.document import ids
+from voxstrata_models.common.ontology import title
+from voxstrata_models.compose.build import build, flat_xml, phases
 from voxstrata_models.compose.equations import equations
-from voxstrata_models.compose.format import Composition, CompositionError, save
+from voxstrata_models.compose.format import (
+    Composition,
+    CompositionError,
+    pbpk_spec,
+    save,
+)
 from voxstrata_models.compose.inventory import info, inventory, model_inventory
 from voxstrata_models.compose.library import LIBRARY, LibraryModel, instance_document
-from voxstrata_models.compose.matching import suggest_mapping
+from voxstrata_models.compose.matching import default_mapping, suggest_mapping
+from voxstrata_models.compose.runner import Simulator
+from voxstrata_models.compose.studies import (
+    Geometry,
+    example,
+    injury_example,
+    study_files,
+)
+from voxstrata_models.domain_library import (
+    CHANNEL,
+    RECTANGLE,
+    domain_library,
+    domain_preview,
+)
+from voxstrata_models.domains import (
+    VoxelType,
+    board_domains,
+    domain_catalog,
+    domain_map,
+)
 from voxstrata_models.phases import PHASES, STATES, TEMPLATES
+from voxstrata_models.pkdb import default_source, system
 
 #: the suffix of a composition file
 SUFFIX = ".composition.json"
@@ -67,6 +108,7 @@ class Service:
     """The composition service on the files of a root directory."""
 
     root: Path
+    simulator: Simulator | None = None
 
     def __post_init__(self) -> None:
         """Resolve the root."""
@@ -86,6 +128,8 @@ class Service:
         resolved = (self.root / path).resolve()
         if not resolved.is_relative_to(self.root):
             raise RpcError(INVALID_PARAMS, f"The path '{path}' leaves the root.")
+        if self.simulator and resolved.is_relative_to(self.simulator.results):
+            raise RpcError(INVALID_PARAMS, "Run snapshots are read-only.")
         if not resolved.name.endswith(suffix):
             raise RpcError(INVALID_PARAMS, f"The path '{path}' is no '{suffix}' file.")
         return resolved
@@ -145,7 +189,12 @@ class Service:
     def phases_catalog(self, _params: dict[str, Any]) -> list[dict[str, Any]]:
         """List the phase keys of the catalog."""
         return [
-            {"key": str(key), "description": d.description, "color": d.color}
+            {
+                "key": str(key),
+                "description": d.description,
+                "color": d.color,
+                "annotations": [{"id": t, "title": title(t)} for t in d.annotations],
+            }
             for key, d in PHASES.items()
         ]
 
@@ -173,10 +222,14 @@ class Service:
         """List the composition files under the root."""
         listed = []
         for path in sorted(self.root.rglob(f"*{SUFFIX}")):
+            if self.simulator and path.resolve().is_relative_to(self.simulator.results):
+                continue
             entry: dict[str, Any] = {"path": path.relative_to(self.root).as_posix()}
             try:
                 data = json.loads(path.read_text(encoding="utf-8"))
                 entry.update(id=data.get("id"), name=data.get("name"))
+                if data.get("pbpk"):
+                    entry["pbpk"] = True
             except (OSError, json.JSONDecodeError, AttributeError) as err:
                 entry["error"] = str(err)
             listed.append(entry)
@@ -192,6 +245,17 @@ class Service:
         except json.JSONDecodeError as err:
             raise RpcError(COMPOSITION_ERROR, f"The file is no JSON: {err}") from err
         return {"path": params["path"], "composition": data}
+
+    def composition_export(self, params: dict[str, Any]) -> dict[str, str]:
+        """Validate the current board and export hierarchical and flat SBML."""
+        composition, base = self._composition(params)
+        try:
+            built = build(composition, base)
+            if built.errors:
+                raise CompositionError(built.errors)
+            return {"comp": built.comp.to_xml(indent=2), "flat": flat_xml(built.flat)}
+        except ValueError as err:
+            raise RpcError(COMPOSITION_ERROR, str(err)) from err
 
     def composition_validate(self, params: dict[str, Any]) -> dict[str, Any]:
         """Get the messages of a composition: errors and warnings."""
@@ -220,8 +284,199 @@ class Service:
         result["phases"] = list(known.values())
         result["suggestions"] = suggest_mapping(composition, built.flat, known)
         if flat:
+            result["defaults"] = default_mapping(composition, built.flat, known)
             result["flat"] = model_inventory(built.flat)
         return result
+
+    def _tissue_files(
+        self, params: dict[str, Any], spec: dict[str, Any], result: system.System
+    ) -> dict[str, str]:
+        """Resolve local tissue SBML and the blood species at each vessel root."""
+        files = {}
+        for organ, prefix in (("liver", "LI__"), ("kidney", "KI__")):
+            ref = spec.get(f"{organ}_tissue")
+            if not ref:
+                continue
+            data = params if ref == "@board" else self.composition_open({"path": ref})
+            composition, base = self._composition(data)
+            if composition.domain_library and composition.domain_library != spec[organ]:
+                raise ValueError(
+                    f"{organ} and its tissue board use different vessel sets."
+                )
+            required = {"A", "V", "parenchyma"}
+            if organ == "liver":
+                required.add("P")
+                if any(p["tree"] == "B" for p in result.ports):
+                    required.add("B")
+            selected = composition.domains
+            if selected is not None and not required <= selected.keys():
+                raise ValueError(
+                    f"Enable {', '.join(sorted(required))} on the {organ} tissue board."
+                )
+            labels = required | (
+                {"B"}
+                if organ == "liver" and (selected is None or "B" in selected)
+                else set()
+            )
+            tissue = replace(
+                composition,
+                pbpk=None,
+                domain_library=spec[organ],
+                domains={tag: (selected or {}).get(tag) for tag in sorted(labels)},
+            )
+            if tissue.phase_source and not (
+                base / tissue.phase_source
+            ).resolve().is_relative_to(self.root):
+                raise ValueError("The tissue phase source leaves the editor root.")
+            built = build(tissue, base)
+            if built.errors:
+                raise CompositionError(built.errors)
+            model = built.flat
+            domains = board_domains(tissue, base)
+            species = set(ids(model, "species"))
+            for port in result.ports:
+                if port["organ"] != organ:
+                    continue
+                sid = port["source" if port["tree"] == "V" else "target"].removeprefix(
+                    prefix
+                )
+                if sid not in species:
+                    raise ValueError(
+                        f"{organ} tissue '{composition.id}' needs species '{sid}' for tree {port['tree']}."
+                    )
+                volume = model.attribute(sid, "compartment") or ""
+                phase = tissue.mapping.get(volume)
+                if (
+                    not isinstance(phase, str)
+                    or phase not in domains["phase_mapping"][port["tree"]]
+                ):
+                    raise ValueError(
+                        f"Map {volume} of {sid} to a phase present on tree {port['tree']}."
+                    )
+                if (
+                    port["tree"] == "B"
+                    and domains["phase_mapping"]["B"][phase] != "bile"
+                ):
+                    raise ValueError(f"Map {volume} to a bile phase on tree B.")
+                port["tissue_species"] = sid
+                port["tissue_phase"] = phase
+            files[f"tissues/{organ}/model.xml"] = flat_xml(model)
+            files[f"tissues/{organ}/domains.json"] = json.dumps(domains, indent=2)
+            files[f"tissues/{organ}/composition.json"] = json.dumps(
+                tissue.to_json(), indent=2
+            )
+        return files
+
+    def pbpk_build(self, params: dict[str, Any]) -> dict[str, Any]:
+        """Resolve a known source and optionally export the assembled model."""
+        try:
+            spec = pbpk_spec(params.get("pbpk"))
+            path = system.sources(default_source()).get(spec["model"])
+            if not path:
+                raise ValueError("PBPK source unavailable. Check PKDB_MODELS.")
+            result = system.split(
+                path, spec["liver"], spec["kidney"], bile_settings=spec.get("bile")
+            )
+            tissue_files = self._tissue_files(params, spec, result)
+            response = result.describe()
+            if params.get("archive"):
+                files = result.files() | tissue_files
+                archive = io.BytesIO()
+                with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:
+                    for name, text in files.items():
+                        bundle.writestr(name, text)
+                response["archive"] = base64.b64encode(archive.getvalue()).decode()
+            return response
+        except (ValueError, OSError) as err:
+            raise RpcError(INVALID_PARAMS, str(err)) from err
+
+    def domains_preview(self, params: dict[str, Any]) -> dict[str, Any]:
+        """Get a bounded preview of a known vessel set."""
+        try:
+            return domain_preview(params.get("id", ""))
+        except ValueError as err:
+            raise RpcError(INVALID_PARAMS, str(err)) from err
+
+    def composition_domains(self, params: dict[str, Any]) -> dict[str, Any]:
+        """Resolve domain labels and offer a study for compatible native inputs."""
+        composition, base = self._composition(params)
+        try:
+            if params.get("geometry") == "custom":
+                if "assignments" not in params:
+                    return {"domains": board_domains(composition, base)}
+                labels = params.get("assignments")
+                if not isinstance(labels, dict):
+                    raise ValueError("Provide the assignments of geometry labels.")
+                assignments = {tag: VoxelType(kind) for tag, kind in labels.items()}
+                return {"domains": domain_map(composition, assignments, base)}
+            geometry = Geometry(params.get("geometry"))
+            domains = domain_map(composition, geometry.assignments, base)
+        except ValueError as err:
+            raise RpcError(INVALID_PARAMS, str(err)) from err
+        result = {
+            "domains": domains,
+            "edge_um": geometry.edge_um,
+            "runnable": bool(self.simulator and self.simulator.available(geometry)),
+        }
+        try:
+            files = study_files(geometry, composition)
+        except ValueError as err:
+            return {**result, "runnable": False, "reason": str(err)}
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:
+            for name, text in files.items():
+                bundle.writestr(name, text)
+        return {**result, "archive": base64.b64encode(archive.getvalue()).decode()}
+
+    def runs_list(self, _params: dict[str, Any]) -> dict[str, Any]:
+        """Built-in tissue examples and completed simulations."""
+        return {
+            "available": [
+                g for g in Geometry if self.simulator and self.simulator.available(g)
+            ],
+            "examples": [
+                {
+                    "geometry": g,
+                    "composition": replace(
+                        factory(g),
+                        domain_library=CHANNEL if g == Geometry.CHANNEL else RECTANGLE,
+                    ).to_json(),
+                }
+                for g in Geometry
+                for factory in (example, injury_example)
+            ],
+            "runs": self.simulator.history() if self.simulator else [],
+        }
+
+    def runs_open(self, params: dict[str, Any]) -> dict[str, Any]:
+        """Read a saved simulation or open its field in Studio."""
+        if not self.simulator:
+            raise RpcError(COMPOSITION_ERROR, "Configure the local simulator.")
+        try:
+            if "field" in params:
+                self.simulator.launch(
+                    params.get("id"),
+                    params["field"],
+                    params.get("time"),
+                    params.get("depth"),
+                )
+                return {"launched": True}
+            return self.simulator.reopen(params.get("id"))
+        except (ValueError, KeyError, TypeError, OSError) as err:
+            raise RpcError(COMPOSITION_ERROR, str(err)) from err
+
+    def composition_simulate(self, params: dict[str, Any]) -> dict[str, Any]:
+        """Run a server-configured voxel test with the current composition."""
+        composition, _ = self._composition(params)
+        try:
+            geometry = Geometry(params.get("geometry"))
+            if not self.simulator or not self.simulator.available(geometry):
+                raise ValueError(
+                    "Configure the local voxel simulator for this geometry."
+                )
+            return self.simulator.simulate(geometry, composition)
+        except (ValueError, OSError, subprocess.TimeoutExpired) as err:
+            raise RpcError(COMPOSITION_ERROR, str(err)) from err
 
     def composition_equations(self, params: dict[str, Any]) -> dict[str, Any]:
         """Get the equations of the flat model of a composition.
@@ -255,17 +510,27 @@ class Service:
     def methods(self) -> dict[str, Callable[[dict[str, Any]], Any]]:
         """Get the methods by their JSON-RPC names."""
         return {
+            "pbpk.list": lambda _: list(system.sources(default_source())),
+            "pbpk.build": self.pbpk_build,
             "library.list": self.library_list,
             "library.info": self.library_info,
             "library.inventory": self.library_inventory,
             "library.equations": self.library_equations,
+            "domains.library": lambda _: domain_library(),
+            "domains.preview": self.domains_preview,
+            "domains.catalog": lambda _: domain_catalog(),
             "phases.catalog": self.phases_catalog,
             "phases.states": self.phases_states,
             "phases.templates": self.phases_templates,
             "composition.list": self.composition_list,
             "composition.open": self.composition_open,
+            "composition.export": self.composition_export,
             "composition.validate": self.composition_validate,
             "composition.build": self.composition_build,
+            "composition.domains": self.composition_domains,
+            "composition.simulate": self.composition_simulate,
+            "runs.list": self.runs_list,
+            "runs.open": self.runs_open,
             "composition.equations": self.composition_equations,
             "composition.save": self.composition_save,
         }

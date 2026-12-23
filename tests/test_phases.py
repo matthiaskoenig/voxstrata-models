@@ -11,8 +11,10 @@ from voxstrata_models.phases import (
     CATALOG_VERSION,
     PHASES,
     PROPERTIES,
+    STATES,
     PhaseKey,
     is_valid_phase_key,
+    match_phase_keys,
 )
 
 
@@ -23,13 +25,20 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
     return result
 
 
+def test_necrosis_is_a_cell_state() -> None:
+    """Injury changes the cell state without allocating a separate volume."""
+    assert "necrotic" in STATES
+    assert not is_valid_phase_key("necrotic_material")
+    assert not match_phase_keys("necrosis", ["GO:0070265"])
+
+
 def test_catalog_round_trip() -> None:
     """Every packaged definition is available without losing fields or adding values."""
     catalog = json.loads(
         files("voxstrata_models").joinpath("data", "phase_catalog.json").read_bytes(),
         object_pairs_hook=_unique_object,
     )
-    assert CATALOG_VERSION == catalog["catalog_version"] == 2
+    assert CATALOG_VERSION == catalog["catalog_version"] == 3
     assert set(PhaseKey) == set(PHASES) == set(catalog["phases"])
     phases = {key: asdict(phase) for key, phase in PHASES.items()}
     assert json.loads(json.dumps(phases)) == catalog["phases"]

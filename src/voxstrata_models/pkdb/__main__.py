@@ -9,21 +9,11 @@ with what drains their bile in pkdb_models, and the excluded ones.
 """
 
 import argparse
-import os
 import sys
 from pathlib import Path
 
+from voxstrata_models.pkdb import ENVIRONMENT, default_source
 from voxstrata_models.pkdb.importer import manifest, synchronize
-
-#: the environment variable with the checkout of pkdb_models
-ENVIRONMENT = "PKDB_MODELS"
-
-
-def default_source() -> Path:
-    """Get the checkout of pkdb_models: of the environment, else next to this one."""
-    if os.environ.get(ENVIRONMENT):
-        return Path(os.environ[ENVIRONMENT])
-    return Path(__file__).parents[4] / "pkdb_models"
 
 
 def _sync(source: Path, only: list[str] | None, check: bool) -> int:
@@ -83,7 +73,68 @@ def main(argv: list[str] | None = None) -> int:
     )
     sync.add_argument("--models", default=None, help="only these ids, comma separated")
     commands.add_parser("list", help="list the imported models")
+    partition = commands.add_parser(
+        "split", help="export coupled body, liver and kidney SBML"
+    )
+    partition.add_argument("--source", type=Path, default=default_source())
+    partition.add_argument("--output", type=Path, required=True)
+    partition.add_argument(
+        "--models", help="comma separated IDs, default all compatible bodies"
+    )
+    partition.add_argument("--liver", default="lumped")
+    partition.add_argument("--kidney", default="lumped")
+    partition.add_argument(
+        "--bile-mode", choices=("source", "fasted", "fed", "meals"), default="source"
+    )
+    partition.add_argument(
+        "--bile-factor", type=float, help="Fed to fasted emptying rate ratio"
+    )
+    partition.add_argument(
+        "--meal-times", type=float, nargs="+", help="Meal starts in minutes"
+    )
+    partition.add_argument(
+        "--meal-duration",
+        type=float,
+        help="Duration of each biliary response in minutes",
+    )
     args = parser.parse_args(argv)
+    if args.command == "split":
+        from voxstrata_models.pkdb.bile import settings
+        from voxstrata_models.pkdb.system import sources, split
+
+        options = {
+            "mode": args.bile_mode,
+            "factor": args.bile_factor,
+            "duration": args.meal_duration,
+            "times": args.meal_times,
+        }
+        if args.meal_times and args.bile_mode != "meals":
+            parser.error("--meal-times requires --bile-mode meals")
+        try:
+            bile_settings = settings(
+                {k: v for k, v in options.items() if v is not None}
+            )
+        except ValueError as exc:
+            parser.error(str(exc))
+
+        available = sources(args.source)
+        requested = (
+            [s.strip() for s in args.models.split(",")]
+            if args.models
+            else list(available)
+        )
+        if not requested or set(requested) - available.keys():
+            parser.error("Choose available PBPK sources from " + ", ".join(available))
+        for key in requested:
+            files = split(
+                available[key], args.liver, args.kidney, bile_settings=bile_settings
+            ).files()
+            directory = args.output / key
+            directory.mkdir(parents=True, exist_ok=True)
+            for name, text in files.items():
+                (directory / name).write_text(text, encoding="utf-8")
+            print(directory)
+        return 0
     if args.command == "list":
         return _list()
     only = [m.strip() for m in args.models.split(",")] if args.models else None

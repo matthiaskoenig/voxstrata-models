@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RpcError, type Transport } from "../api/transport";
 import { type Composition, type Inventory, SCHEMA } from "../api/types";
-import { setMapping } from "../model/composition";
+import { renameJoin, setMapping } from "../model/composition";
 import { useEditor } from "./editor";
 
 const FILE: Composition = {
@@ -61,6 +61,8 @@ class FakeService implements Transport {
           ];
         case "phases.catalog":
           return [{ key: "plasma", description: "", color: "#E88375" }];
+        case "domains.library":
+        case "domains.catalog":
         case "phases.templates":
           return [];
         case "phases.states":
@@ -76,6 +78,7 @@ class FakeService implements Transport {
           const c = params.composition as Composition;
           const unmapped = Object.keys(c.mapping ?? {}).length === 0;
           return {
+            defaults: unmapped && c.phases?.length ? { Vext: "plasma" } : {},
             messages: unmapped
               ? [{ level: "error", code: "unmapped", message: "Vext", target: "Vext" }]
               : [],
@@ -115,6 +118,69 @@ describe("editor store", () => {
     await editor.open("x.composition.json");
     return editor;
   }
+
+  it("confirms an automatic join without changing its definition, then saves it", async () => {
+    const editor = await opened();
+    editor.makeManual("Vext");
+    expect(editor.doc?.joins).toEqual([{ id: "Vext", members: ["a.Vext", "b.Vext"], keep: "a" }]);
+    expect(editor.joins[0]?.automatic).toBe(false);
+    editor.undo();
+    expect(editor.joins[0]?.automatic).toBe(true);
+    editor.redo();
+    expect(await editor.save()).toBe(true);
+    await editor.open("x.composition.json");
+    expect(editor.joins[0]).toMatchObject({ automatic: false, keep: "a" });
+  });
+
+  it("keeps the top mapping when a short join is renamed and then removed", async () => {
+    const editor = await opened();
+    editor.apply((c) => ({ ...c, joins: [{ id: "Vext", keep: "a" }] }), "Join");
+    editor.apply((c) => renameJoin(c, 0, "Vmerged", editor.joins[0]?.members), "Rename");
+    expect(editor.volumes.map((v) => v.id)).toEqual(["Vmerged"]);
+    expect(editor.doc?.mapping).toEqual({ Vmerged: "plasma" });
+    editor.select({ type: "join", id: "Vmerged" });
+    editor.removeSelection();
+    expect(editor.doc?.mapping).toEqual({ Vext: "plasma" });
+    editor.undo();
+    expect(editor.doc?.mapping).toEqual({ Vmerged: "plasma" });
+  });
+
+  it("applies annotation defaults when adding models, even before an immediate save", async () => {
+    const editor = await opened();
+    editor.load({ ...FILE, instances: [], mapping: {} }, "example.composition.json");
+    editor.apply((c) => ({ ...c, instances: [{ id: "first", model: "m.a" }] }), "Add model");
+    expect(await editor.save()).toBe(true);
+    expect(service.files["example.composition.json"]?.mapping).toEqual({ Vext: "plasma" });
+    editor.undo();
+    expect(editor.doc?.instances).toHaveLength(0);
+    expect(editor.doc?.mapping).toEqual({});
+    editor.redo();
+    expect(editor.doc?.mapping).toEqual({ Vext: "plasma" });
+    editor.apply((c) => setMapping(c, "Vext", undefined), "Unmap");
+    await editor.build();
+    expect(editor.doc?.mapping).toEqual({});
+  });
+
+  it("maps a new phase without replacing a manual exclusion", async () => {
+    const editor = await opened();
+    editor.load({ ...FILE, phases: [], mapping: {} }, "example.composition.json");
+    editor.apply((c) => ({ ...c, phases: FILE.phases }), "Add plasma");
+    await editor.build();
+    expect(editor.doc?.mapping).toEqual({ Vext: "plasma" });
+    editor.undo();
+    editor.apply((c) => ({ ...c, phases: FILE.phases, mapping: { Vext: null } }), "Exclude volume");
+    await editor.build();
+    expect(editor.doc?.mapping).toEqual({ Vext: null });
+  });
+
+  it("releases a phase key immediately on deletion, before rebuilding", async () => {
+    const editor = await opened();
+    editor.select({ type: "phase", id: "plasma" });
+    editor.removeSelection();
+    expect(editor.hasPhaseKey("plasma")).toBe(false);
+    editor.undo();
+    expect(editor.hasPhaseKey("plasma")).toBe(true);
+  });
 
   it("starts a composition from scratch, which the first save writes", async () => {
     const editor = await opened();

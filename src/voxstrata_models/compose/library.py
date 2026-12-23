@@ -1,11 +1,11 @@
 """The library of composable models.
 
 An entry is a factory model of the package before voxel scaling, the scaling is
-applied to the flat model of a composition (`common.voxel`). The models are abstract
-examples of four classes (`Kind`): metabolism, tissue, adaptor and block models. An
-adaptor couples two specific models in a way a join cannot express, a block is a
-generic model which a composition reuses (`compose.blocks`), e.g. the combination of
-the necrosis causes of several models. The liver models imported from pkdb_models
+applied to the flat model of a composition (`common.voxel`). The library provides
+metabolism models, adaptors and generic building blocks. An adaptor couples two
+specific models in a way a join cannot express. A block is a generic model
+which a composition reuses (`compose.blocks`), e.g. the combination of the
+necrosis causes of several models. The liver models imported from pkdb_models
 (`voxstrata_models.pkdb`) are metabolism models `pkdb.<model>`, read from their SBML.
 """
 
@@ -30,7 +30,6 @@ class Kind(StrEnum):
     """The class of a library model."""
 
     METABOLISM = "metabolism"
-    TISSUE = "tissue"
     ADAPTOR = "adaptor"
     BLOCK = "block"
 
@@ -52,7 +51,6 @@ class Kind(StrEnum):
 #: the descriptions of the classes of the library models
 KIND_DESCRIPTIONS: dict[Kind, str] = {
     Kind.METABOLISM: "Biochemistry and transport of substances in a cell.",
-    Kind.TISSUE: "Populations, growth and volume fractions of the voxel.",
     Kind.ADAPTOR: "Coupling of two specific models which a join cannot express.",
     Kind.BLOCK: "A generic, reusable building block parametrized by the ids it joins.",
 }
@@ -121,28 +119,28 @@ _ENTRIES = [
     LibraryModel(
         "fat.fat_liver",
         Kind.METABOLISM,
-        "Liver fat",
+        "Fat liver",
         "Triglyceride pool of the liver.",
         "voxstrata_models.liver.fat.models.model_fat:model_fat_liver",
     ),
     LibraryModel(
         "fat.droplets_liver",
         Kind.METABOLISM,
-        "Lipid droplets of the liver",
+        "Lipid droplets liver",
         "Triglyceride pool of the liver with four classes of lipid droplets.",
         "voxstrata_models.liver.fat.models.model_fat:model_droplets_liver",
     ),
     LibraryModel(
         "iri.iri_liver",
         Kind.METABOLISM,
-        "Ischemia-reperfusion hepatocyte",
+        "IRI liver",
         "Ischemia-reperfusion injury of the energy metabolism of a hepatocyte.",
         "voxstrata_models.liver.iri.models.iri_liver:model_iri_liver",
     ),
     LibraryModel(
         "spt.spt_liver",
         Kind.METABOLISM,
-        "SPT hepatocyte",
+        "SPT liver",
         "Substrate, product and toxic byproduct in a hepatocyte.",
         "voxstrata_models.liver.spt.models.spt_liver:model_spt_liver",
     ),
@@ -152,6 +150,14 @@ _ENTRIES = [
         "Beta-oxidation ATP",
         "Couples the beta-oxidation of the droplets to oxygen and ATP of IRI.",
         "voxstrata_models.liver.fat.models.adaptor_beta_oxidation:model_beta_oxidation_atp",
+    ),
+    LibraryModel(
+        "blocks.tumor_state",
+        Kind.BLOCK,
+        "Viable tumor fraction",
+        "Shares necrosis_k and necrosis_trigger with the cell model.",
+        "voxstrata_models.compose.blocks:tumor_state",
+        {"initial": "initial viable tumor fraction in [0, 1], default 0.25"},
     ),
     LibraryModel(
         "blocks.necrosis_combine",

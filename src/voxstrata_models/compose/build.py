@@ -9,9 +9,16 @@ from typing import Any
 from sbmlsim_core import sbml
 
 from voxstrata_models.common.document import INDENT, flag, ids, real
-from voxstrata_models.common.voxel import VOXEL, add_voxel_reference, number
+from voxstrata_models.common.voxel import (
+    UNIT_VOXEL,
+    VOXEL,
+    add_voxel_reference,
+    number,
+    valid_volume,
+)
 from voxstrata_models.compose.comp import (
     Plan,
+    _problems,
     comp_document,
     flatten,
     plan,
@@ -20,6 +27,7 @@ from voxstrata_models.compose.fields import check_fields
 from voxstrata_models.compose.format import (
     Composition,
     CompositionError,
+    Instance,
     Level,
     Message,
     error,
@@ -27,11 +35,6 @@ from voxstrata_models.compose.format import (
 )
 from voxstrata_models.compose.library import LIBRARY, LibraryModel
 from voxstrata_models.phases import STATES, is_valid_phase_key
-
-#: the compartment of the whole voxel, which is no phase
-VOXEL_COMPARTMENT = VOXEL
-#: the volume of a voxel whose compartments are sized as its fractions, in litre
-UNIT_VOXEL = 1.0
 
 
 @dataclass
@@ -78,18 +81,84 @@ def build(
     Raises:
         CompositionError: for a composition which cannot be assembled or flattened.
     """
+    volume = composition.voxel_volume
+    if volume is not None and not valid_volume(volume):
+        raise CompositionError(
+            [error("volume", f"{VOXEL} volume must be finite and positive.")]
+        )
     resolved = plan(composition, library)
     comp = comp_document(resolved)
-    flat = flatten(comp, list(resolved.submodels.values()))
-    sized = size_phases(composition, flat)
-    add_voxel_reference(flat, UNIT_VOXEL if fills_by_fractions(composition) else None)
+    namespaces = {
+        resolved.submodels[i.id]: i.prefix for i in composition.instances if i.prefix
+    }
+    flat = flatten(comp, list(resolved.submodels.values()), namespaces)
+    try:
+        sized = size_phases(composition, flat)
+        add_voxel_reference(
+            flat,
+            UNIT_VOXEL if fills_by_fractions(composition) else None,
+            volume=volume,
+            per_volume_rates=_per_volume_rates(resolved),
+            groups=_volume_groups(resolved, flat)
+            if namespaces
+            or any(sid != j.id for j in resolved.joins for sid in j.members.values())
+            else (),
+        )
+    except ValueError as err:
+        raise CompositionError([error("voxel", str(err))]) from err
     messages = [
         *resolved.messages,
+        *(error("flat-sbml", issue) for issue in _problems(flat)),
         *sized,
         *check_phases(composition, flat, base),
         *check_fields(composition, flat),
     ]
     return Built(composition, resolved, comp, flat, messages)
+
+
+def _volume_groups(plan: Plan, flat: sbml.CompDocument) -> tuple[dict[str, str], ...]:
+    """Keep local compartment roles when prefixes or shared volumes change IDs."""
+    # Only the retained definition contributes a volume role. For example,
+    # IRI's Vli can be replaced by Vcell, already part of the fat model's Vli.
+    joined = {
+        (i, s): j.id if i == j.keep else None
+        for j in plan.joins
+        for i, s in j.members.items()
+    }
+    active = set(ids(flat, "compartment"))
+    return tuple(
+        {
+            sid: target
+            for sid in ids(plan.documents[item.id], "compartment")
+            if (target := joined.get((item.id, sid), item.flat_id(sid))) is not None
+            and target in active
+        }
+        for item in plan.composition.instances
+    )
+
+
+def _per_volume_rates(resolved: Plan) -> set[str]:
+    """Resolve the glucose capacities defined per litre of cytosol to flat IDs.
+
+    The glucose kinetics multiply each Vmax by scale = f_cyto * Vcyto / (1 litre).
+    A join can rename the capacity or replace it with another definition.
+    """
+    rates: set[str] = set()
+    for instance in resolved.composition.instances:
+        if instance.model != "pkdb.glucose_liver":
+            continue
+        joined = {
+            j.members[instance.id]: j
+            for j in resolved.joins
+            if instance.id in j.members
+        }
+        for sid in ids(resolved.documents[instance.id], "parameter"):
+            if not sid.endswith("_Vmax"):
+                continue
+            join = joined.get(sid)
+            if join is None or join.keep == instance.id:
+                rates.add(join.id if join else instance.flat_id(sid))
+    return rates
 
 
 def phases(
@@ -223,7 +292,7 @@ def volumes(model: sbml.CompDocument) -> list[str]:
     return [
         sid
         for sid in ids(model, "compartment")
-        if sid != VOXEL_COMPARTMENT
+        if sid != VOXEL
         and model.attribute(sid, "units") == "litre"
         and real(model, sid, "spatialDimensions") in (None, 3.0)
     ]
@@ -235,6 +304,43 @@ def check_phases(
     """Check the phases and the mapping of the compartments of a flat model."""
     messages: list[Message] = []
     known = phases(composition, base)
+
+    def coupled(cell: Instance, block: Instance) -> bool:
+        return (
+            cell.id != block.id
+            and all(
+                composition.symbol(cell, sid) == composition.symbol(block, sid)
+                for sid in ("necrosis_trigger", "necrosis_k")
+            )
+            and model.element(composition.symbol(cell, "necrosis"), by="rule")
+            is not None
+        )
+
+    for block in composition.instances:
+        if block.model != "blocks.tumor_state":
+            continue
+
+        if not any(coupled(cell, block) for cell in composition.instances) or any(
+            model.element(composition.symbol(block, sid), by="rule") is None
+            for sid in ("necrosis_trigger", "tumor")
+        ):
+            messages.append(
+                error(
+                    "tumor-state",
+                    "Join the tumor block to a cell model with a shared necrosis trigger and rate.",
+                    block.id,
+                )
+            )
+    for tag, phase_ids in (composition.domains or {}).items():
+        for sid in phase_ids or ():
+            if sid not in known:
+                messages.append(
+                    error(
+                        "domain-phase",
+                        f"Domain '{tag}' references unknown phase '{sid}'.",
+                        tag,
+                    )
+                )
     for phase in known.values():
         key = phase.get("phase_key")
         if key is not None and not is_valid_phase_key(key):
@@ -328,15 +434,9 @@ def check_phases(
     return messages
 
 
-def write_flat(doc: sbml.CompDocument, path: Path) -> Path:
-    """Write a flat model and validate what is written.
-
-    Raises:
-        ValueError: if the written model has validation errors.
-    """
-    path.parent.mkdir(parents=True, exist_ok=True)
+def flat_xml(doc: sbml.CompDocument) -> str:
+    """Serialize a flat model and reject invalid SBML before export."""
     text = doc.to_xml(indent=INDENT)
-    path.write_text(text, encoding="utf-8")
     errors = [
         f"{finding['code']}: {' '.join(finding['message'].split())}"
         for finding in sbml.validate(text)["findings"]
@@ -344,9 +444,15 @@ def write_flat(doc: sbml.CompDocument, path: Path) -> Path:
     ]
     if errors:
         raise ValueError(
-            f"The SBML written to '{path}' has {len(errors)} error(s): "
-            + "; ".join(errors)
+            f"The flat SBML has {len(errors)} error(s): " + "; ".join(errors)
         )
+    return text
+
+
+def write_flat(doc: sbml.CompDocument, path: Path) -> Path:
+    """Write a validated flat model."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(flat_xml(doc), encoding="utf-8")
     return path
 
 

@@ -2,6 +2,7 @@
 import {
   PhCaretDown,
   PhCaretRight,
+  PhCheck,
   PhFunction,
   PhLinkBreak,
   PhPlus,
@@ -31,6 +32,10 @@ import {
 } from "../model/composition";
 import { KINDS, KIND_COLOR } from "../model/ui";
 import { sanitize } from "../model/notes";
+import ReplacementMode from "./ReplacementMode.vue";
+import PhaseSelect from "./PhaseSelect.vue";
+import PhaseIcon from "./PhaseIcon.vue";
+import PhaseStates from "./PhaseStates.vue";
 import PortShape from "./nodes/PortShape.vue";
 import { useEditor } from "../store/editor";
 
@@ -172,7 +177,10 @@ function renameSelectedJoin(): void {
   const j = join.value;
   if (!j || j.index === null || !isId(joinName.value) || joinName.value === j.id) return;
   const id = joinName.value;
-  editor.apply((c) => renameJoin(c, j.index as number, id), `Rename join ${j.id} to ${id}`);
+  editor.apply(
+    (c) => renameJoin(c, j.index as number, id, j.members),
+    `Rename join ${j.id} to ${id}`,
+  );
   editor.select({ type: "join", id });
 }
 
@@ -224,31 +232,6 @@ const sizeText = computed(() => {
   const info = compartmentInfo.value;
   if (!info || info.size === null) return "calculated";
   return `${Number(info.size.toPrecision(4))} ${info.units ?? ""}`;
-});
-const mappedTo = computed({
-  get: () => {
-    const value = doc.value?.mapping?.[compartment.value?.id ?? ""];
-    return value === undefined
-      ? "__unmapped"
-      : value === null
-        ? "__none"
-        : Array.isArray(value)
-          ? "__parts"
-          : value;
-  },
-  set: (value: string) => {
-    const c = compartment.value;
-    if (!c) return;
-    if (value === "__parts") {
-      // the parts the service suggests, the sum of a rule, or none yet
-      const suggested = editor.mappingSuggestions[c.id];
-      setParts(Array.isArray(suggested) ? suggested : []);
-      return;
-    }
-    const phase = value === "__unmapped" ? undefined : value === "__none" ? null : value;
-    const where = phase === undefined ? "unmapped" : phase === null ? "no phase volume" : phase;
-    editor.apply((d) => setMapping(d, c.id, phase), `Map ${c.id} to ${where}`);
-  },
 });
 /** the compartments a subdivided volume consists of */
 const parts = computed(() => {
@@ -306,28 +289,13 @@ function patchPhase(patch: {
   name?: string;
   value?: number;
   part_of?: string;
-  states?: Record<string, string>;
 }): void {
   const p = ownPhase.value;
-  if (!p) return;
+  if (!p || (patch.phase_key && editor.hasPhaseKey(patch.phase_key, p.id))) return;
   if (patch.id !== undefined && (!isId(patch.id) || editor.phases.some((x) => x.id === patch.id)))
     return;
   editor.apply((c) => updatePhase(c, p.id, patch), `Change phase ${p.id}`);
   if (patch.id) editor.select({ type: "phase", id: patch.id });
-}
-
-/** the symbols a state of the cells can be: what the flat model calculates or holds */
-const stateSymbols = computed(() =>
-  [
-    ...(editor.flat?.parameters ?? []).map((p) => p.id),
-    ...(editor.flat?.species ?? []).map((s) => s.id),
-  ].sort((a, b) => a.localeCompare(b)),
-);
-
-function setState(key: string, symbol: string): void {
-  const p = ownPhase.value;
-  if (!p || (symbol && !isId(symbol))) return;
-  patchPhase({ states: { ...p.states, [key]: symbol } });
 }
 
 const phaseParts = computed(() =>
@@ -442,6 +410,10 @@ const counts = computed(() => ({
       </div>
       <p class="desc mono muted">{{ libraryModel.id }}</p>
       <p class="desc">{{ libraryModel.description }}</p>
+      <p v-if="libraryModel.kind === 'metabolism'" class="desc muted">
+        The top model adds <span class="mono" data-sbml="Vvoxel">Vvoxel</span> to scale this model
+        after composition.
+      </p>
       <p class="desc muted">
         {{ KINDS.find((k) => k.id === libraryModel?.kind)?.description }}
       </p>
@@ -507,7 +479,7 @@ const counts = computed(() => ({
       <h5 class="section-title">Instance</h5>
       <div class="head">
         <span class="dot" :style="{ background: KIND_COLOR[entry?.kind ?? ''] }" />
-        <b class="mono">{{ instance.id }}</b>
+        <b class="mono" :data-sbml-model="instance.id">{{ instance.id }}</b>
         <span class="badge">{{ entry?.kind ?? "unknown" }}</span>
       </div>
       <p class="desc muted">{{ entry?.description ?? "The model is not in the library." }}</p>
@@ -546,18 +518,23 @@ const counts = computed(() => ({
       <template v-if="instanceSuggestions.length > 0">
         <h5 class="section-title">Suggested joins</h5>
         <div v-for="(s, k) in instanceSuggestions" :key="k" class="suggestion">
-          <span class="mono">{{ formatMember(s.a) }} = {{ formatMember(s.b) }}</span>
+          <span class="mono"
+            ><span :data-sbml="s.a.element" :data-sbml-instance="s.a.instance">{{
+              formatMember(s.a)
+            }}</span>
+            =
+            <span :data-sbml="s.b.element" :data-sbml-instance="s.b.instance">{{
+              formatMember(s.b)
+            }}</span></span
+          >
           <button class="btn icon ghost" title="Join" @click="acceptSuggestion(k)">
             <PhPlus :size="12" />
           </button>
         </div>
       </template>
-      <h5 class="section-title">Comp</h5>
-      <p class="desc muted">
-        A <span class="mono">ModelDefinition {{ instance.id }}__model</span> and a
-        <span class="mono">Submodel {{ instance.id }}</span
-        >; the elements it does not join keep their ids in the flat model.
-      </p>
+      <button class="btn wide" @click="editor.compScope = instance.id">
+        SBML ports and deletions
+      </button>
       <button class="btn wide" @click="editor.inspect({ type: 'instance', id: instance.id })">
         <PhFunction :size="13" weight="bold" /> Equations
       </button>
@@ -568,11 +545,19 @@ const counts = computed(() => ({
 
     <!-- join -->
     <template v-else-if="join">
-      <h5 class="section-title">{{ join.automatic ? "Automatic join" : "Join" }}</h5>
+      <h5 class="section-title">{{ join.automatic ? "Automatic join" : "Manual join" }}</h5>
+      <template v-if="join.automatic">
+        <button class="btn wide" @click="editor.makeManual(join.id)">
+          <PhCheck :size="14" /> Make manual
+        </button>
+        <p class="desc muted">Keep these members and the current definition in the composition.</p>
+      </template>
       <label class="row">
         <span class="muted">Id in the flat model</span>
         <input
+          name="join-id"
           v-model="joinName"
+          :data-sbml="join.id"
           class="field mono"
           :class="{ invalid: !isId(joinName) }"
           :disabled="join.automatic"
@@ -583,6 +568,7 @@ const counts = computed(() => ({
         <span class="muted">Definition from</span>
         <select
           class="field mono"
+          name="join-definition"
           :value="join.keep ?? ''"
           @change="setJoinKeep(($event.target as HTMLSelectElement).value)"
         >
@@ -595,7 +581,9 @@ const counts = computed(() => ({
       <h5 class="section-title">Members</h5>
       <div v-for="(m, k) in join.members" :key="formatMember(m)" class="member">
         <span class="dot" :style="{ background: KIND_COLOR[editor.kinds[m.instance] ?? ''] }" />
-        <span class="mono">{{ formatMember(m) }}</span>
+        <span class="mono" :data-sbml="m.element" :data-sbml-instance="m.instance">{{
+          formatMember(m)
+        }}</span>
         <span v-if="m.instance === (join.keep ?? join.members[0]?.instance)" class="badge"
           >definition</span
         >
@@ -604,18 +592,8 @@ const counts = computed(() => ({
           <PhLinkBreak :size="12" />
         </button>
       </div>
-      <h5 class="section-title">Comp</h5>
-      <p class="desc muted">
-        An element <span class="mono">{{ join.id }}</span> of the composed model,
-        <span class="mono">replacedBy {{ join.keep ?? join.members[0]?.instance }}</span
-        >; <span class="mono">replacedElement</span> of the other members, whose rules and initial
-        assignments of the element are <span class="mono">deletion</span>s.
-      </p>
-      <p v-if="join.automatic" class="desc muted">
-        No join of the composition names it: the instances share the id. Changing the kept
-        definition makes it explicit.
-      </p>
-      <button v-else class="btn danger wide" @click="removeSelectedJoin">
+      <ReplacementMode :join="join" />
+      <button v-if="!join.automatic" class="btn danger wide" @click="removeSelectedJoin">
         <PhTrash :size="13" /> Remove the join
       </button>
     </template>
@@ -624,7 +602,8 @@ const counts = computed(() => ({
     <template v-else-if="compartment">
       <h5 class="section-title">Compartment</h5>
       <div class="head">
-        <b class="mono">{{ compartment.id }}</b>
+        <b class="mono" :data-sbml="compartment.id">{{ compartment.id }}</b>
+        <span class="muted" v-if="compartmentInfo?.name">{{ compartmentInfo.name }}</span>
       </div>
       <div class="kv">
         <span>Size</span><span class="mono">{{ sizeText }}</span>
@@ -634,14 +613,7 @@ const counts = computed(() => ({
       </div>
       <label class="row">
         <span class="muted">Phase</span>
-        <select v-model="mappedTo" class="field mono">
-          <option value="__unmapped">unmapped</option>
-          <option value="__none">no phase volume (null)</option>
-          <option value="__parts">subdivided into parts</option>
-          <option v-for="p in editor.phases" :key="p.id" :value="p.id">
-            {{ p.id }} ({{ p.phase_key ?? "group" }})
-          </option>
-        </select>
+        <PhaseSelect :volume="compartment.id" />
       </label>
       <p v-if="compartmentSuggestion" class="desc muted">
         Its name and annotations suggest
@@ -659,29 +631,26 @@ const counts = computed(() => ({
         </p>
         <label v-for="id in partChoices" :key="id" class="check">
           <input type="checkbox" :checked="parts.includes(id)" @change="togglePart(id)" />
-          <span class="mono">{{ id }}</span>
+          <span class="mono" :data-sbml="id">{{ id }}</span>
         </label>
       </template>
       <h5 class="section-title">From</h5>
       <div v-for="m in compartment.members" :key="formatMember(m)" class="member">
         <span class="dot" :style="{ background: KIND_COLOR[editor.kinds[m.instance] ?? ''] }" />
-        <span class="mono">{{ formatMember(m) }}</span>
+        <span class="mono" :data-sbml="m.element" :data-sbml-instance="m.instance">{{
+          formatMember(m)
+        }}</span>
       </div>
       <h5 class="section-title">Species</h5>
       <p v-if="compartmentSpecies.length === 0" class="desc muted">No species is in it.</p>
-      <div
-        v-for="s in compartmentSpecies"
-        :key="s.id"
-        class="member"
-        :title="`from ${s.instances.join(', ')}`"
-      >
+      <div v-for="s in compartmentSpecies" :key="s.id" class="member" :data-sbml="s.id">
         <span
           v-for="i in s.instances"
           :key="i"
           class="dot"
           :style="{ background: KIND_COLOR[editor.kinds[i] ?? ''] }"
         />
-        <span class="mono">{{ s.id }}</span>
+        <span class="mono" :data-sbml="s.id">{{ s.id }}</span>
         <span v-if="s.name" class="muted sname">{{ s.name }}</span>
       </div>
     </template>
@@ -690,15 +659,28 @@ const counts = computed(() => ({
     <template v-else-if="phase">
       <h5 class="section-title">Phase</h5>
       <div class="head">
-        <span class="swatch" :style="{ background: editor.colorOf(phase.phase_key) }" />
+        <PhaseIcon
+          :phase-key="phase.phase_key"
+          :style="{ color: editor.colorOf(phase.phase_key) }"
+        />
         <b class="mono">{{ phase.id }}</b>
         <span v-if="!ownPhase" class="badge">from the source</span>
       </div>
       <template v-if="ownPhase">
+        <PhaseStates
+          v-if="
+            ownPhase.states ||
+            ['hepatocyte', 'erythrocyte'].includes(ownPhase.phase_key) ||
+            ownPhase.phase_key.includes('.')
+          "
+          :phase="ownPhase"
+        />
+        <h5 class="section-title">Phase properties</h5>
         <label class="row">
           <span class="muted">Id</span>
           <input
             class="field mono"
+            name="ownPhase-id"
             :value="ownPhase.id"
             @change="patchPhase({ id: ($event.target as HTMLInputElement).value })"
           />
@@ -707,10 +689,18 @@ const counts = computed(() => ({
           <span class="muted">Phase key</span>
           <select
             class="field mono"
+            name="ownPhase-phase_key"
             :value="ownPhase.phase_key"
             @change="patchPhase({ phase_key: ($event.target as HTMLSelectElement).value })"
           >
-            <option v-for="k in editor.catalog" :key="k.key" :value="k.key">{{ k.key }}</option>
+            <option
+              v-for="k in editor.catalog"
+              :key="k.key"
+              :value="k.key"
+              :disabled="editor.hasPhaseKey(k.key, ownPhase.id)"
+            >
+              {{ k.key }}
+            </option>
             <option
               v-if="!editor.catalog.some((k) => k.key === ownPhase?.phase_key)"
               :value="ownPhase.phase_key"
@@ -729,6 +719,7 @@ const counts = computed(() => ({
             min="0"
             max="1"
             step="0.01"
+            name="ownPhase-value"
             :value="ownPhase.value ?? ''"
             placeholder="from the model"
             @change="
@@ -745,6 +736,7 @@ const counts = computed(() => ({
           <span class="muted" title="The phase this one takes its volume from">Part of</span>
           <select
             class="field mono"
+            name="ownPhase-part_of"
             :value="ownPhase.part_of ?? ''"
             @change="patchPhase({ part_of: ($event.target as HTMLSelectElement).value })"
           >
@@ -767,6 +759,8 @@ const counts = computed(() => ({
           <span class="muted">Fraction symbol</span>
           <input
             class="field mono"
+            :data-sbml="ownPhase.fraction"
+            name="ownPhase-fraction"
             :value="ownPhase.fraction ?? ''"
             placeholder="f_voxel_..."
             @change="patchPhase({ fraction: ($event.target as HTMLInputElement).value })"
@@ -776,28 +770,11 @@ const counts = computed(() => ({
           <span class="muted">Name</span>
           <input
             class="field"
+            name="ownPhase-name"
             :value="ownPhase.name ?? ''"
             @change="patchPhase({ name: ($event.target as HTMLInputElement).value })"
           />
         </label>
-        <h5 class="section-title">States of the cells</h5>
-        <p class="desc muted">
-          The symbol of the model which is the fraction of the phase in a state, between 0 and 1.
-          What is in no state is healthy.
-        </p>
-        <label v-for="s in editor.cellStates" :key="s.key" class="row" :title="s.description">
-          <span class="muted state"><i :style="{ background: s.color }" />{{ s.key }}</span>
-          <input
-            class="field mono"
-            list="state-symbols"
-            :value="ownPhase.states?.[s.key] ?? ''"
-            placeholder="no symbol"
-            @change="setState(s.key, ($event.target as HTMLInputElement).value.trim())"
-          />
-        </label>
-        <datalist id="state-symbols">
-          <option v-for="id in stateSymbols" :key="id" :value="id" />
-        </datalist>
       </template>
       <template v-else>
         <div class="kv">
@@ -810,7 +787,7 @@ const counts = computed(() => ({
           <span>In</span><span class="mono">{{ phase.parent }}</span>
         </div>
         <div v-for="(symbol, key) in phase.states ?? {}" :key="key" class="kv">
-          <span>{{ key }}</span><span class="mono">{{ symbol }}</span>
+          <span>{{ key }}</span><span class="mono" :data-sbml="symbol">{{ symbol }}</span>
         </div>
         <p class="desc muted">
           A pool of <span class="mono">{{ doc?.phase_source }}</span>.
@@ -822,7 +799,7 @@ const counts = computed(() => ({
       <h5 class="section-title">Compartments</h5>
       <p v-if="phaseMapped.length === 0" class="desc muted">No compartment is mapped onto it.</p>
       <div v-for="c in phaseMapped" :key="c" class="member">
-        <span class="mono">{{ c }}</span>
+        <span class="mono" :data-sbml="c">{{ c }}</span>
       </div>
       <button v-if="ownPhase" class="btn danger wide" @click="removeSelectedPhase">
         <PhTrash :size="13" /> Remove the phase
@@ -845,6 +822,7 @@ const counts = computed(() => ({
         <span class="muted">Id</span>
         <input
           class="field mono"
+          name="field-id"
           :value="field.id"
           @change="patchField({ id: ($event.target as HTMLInputElement).value })"
         />
@@ -853,6 +831,7 @@ const counts = computed(() => ({
         <span class="muted">Name</span>
         <input
           class="field"
+          name="field-name"
           :value="field.name ?? ''"
           @change="patchField({ name: ($event.target as HTMLInputElement).value })"
         />
@@ -861,6 +840,7 @@ const counts = computed(() => ({
         <span class="muted">Description</span>
         <textarea
           class="field"
+          name="field-description"
           :value="field.description ?? ''"
           @change="patchField({ description: ($event.target as HTMLTextAreaElement).value })"
         />
@@ -870,6 +850,7 @@ const counts = computed(() => ({
         <input
           class="field mono"
           list="field-units"
+          name="field-unit"
           :value="field.unit ?? ''"
           @change="patchField({ unit: ($event.target as HTMLInputElement).value.trim() })"
         />
@@ -884,6 +865,7 @@ const counts = computed(() => ({
             class="field mono"
             type="number"
             step="any"
+            name="field-min"
             :value="field.min ?? ''"
             @change="patchField({ min: numberOf($event) })"
           />
@@ -894,6 +876,7 @@ const counts = computed(() => ({
             class="field mono"
             type="number"
             step="any"
+            name="field-default"
             :value="field.default ?? ''"
             @change="patchField({ default: numberOf($event) })"
           />
@@ -904,6 +887,7 @@ const counts = computed(() => ({
             class="field mono"
             type="number"
             step="any"
+            name="field-max"
             :value="field.max ?? ''"
             @change="patchField({ max: numberOf($event) })"
           />
@@ -914,11 +898,11 @@ const counts = computed(() => ({
       </p>
       <h5 class="section-title">Sets</h5>
       <p v-if="field.targets.length === 0" class="desc muted">
-        No input yet. Drag from the field to an input, or pick one below.
+        Choose a variable on the Fields card or pick an input below.
       </p>
       <div v-for="t in field.targets" :key="t" class="member">
         <PortShape v-if="targetInfo[t]" :kind="targetInfo[t]!.kind" />
-        <span class="mono">{{ t }}</span>
+        <span class="mono" :data-sbml="t">{{ t }}</span>
         <span class="muted mono small">{{ targetInfo[t]?.instance ?? "not in the model" }}</span>
         <span class="fill" />
         <span class="muted mono small">{{ targetInfo[t]?.units ?? "" }}</span>
@@ -926,7 +910,12 @@ const counts = computed(() => ({
           <PhLinkBreak :size="12" />
         </button>
       </div>
-      <select class="field mono add-target" aria-label="Add an input" @change="addTarget">
+      <select
+        name="inspector-target"
+        class="field mono add-target"
+        aria-label="Add an input"
+        @change="addTarget"
+      >
         <option value="">add an input...</option>
         <optgroup v-for="g in freeTargets" :key="g.instance" :label="g.instance">
           <option v-for="t in g.targets" :key="t.id" :value="t.id">
@@ -947,6 +936,7 @@ const counts = computed(() => ({
         <span class="muted">Id</span>
         <input
           class="field mono"
+          name="composition-id"
           :value="doc.id"
           @change="setDocField('id', ($event.target as HTMLInputElement).value)"
         />
@@ -955,6 +945,7 @@ const counts = computed(() => ({
         <span class="muted">Name</span>
         <input
           class="field"
+          name="composition-name"
           :value="doc.name ?? ''"
           @change="setDocField('name', ($event.target as HTMLInputElement).value)"
         />
@@ -963,6 +954,7 @@ const counts = computed(() => ({
         <span class="muted">Automatic joins</span>
         <select
           class="field"
+          name="composition-auto_join"
           :value="doc.auto_join ?? 'equal'"
           @change="
             editor.apply(
@@ -985,6 +977,9 @@ const counts = computed(() => ({
         <span>Joins</span
         ><span class="mono">{{ counts.joins }} + {{ counts.automatic }} automatic</span>
       </div>
+      <button v-if="counts.automatic" class="btn wide" @click="editor.makeManual()">
+        <PhCheck :size="14" /> Make all joins manual
+      </button>
       <div class="kv">
         <span>Volumes</span><span class="mono">{{ counts.volumes }}</span>
       </div>
@@ -1004,6 +999,7 @@ const counts = computed(() => ({
       <h5 class="section-title">Notes</h5>
       <textarea
         class="field notes"
+        name="composition-notes"
         :value="doc.notes ?? ''"
         @change="setDocField('notes', ($event.target as HTMLTextAreaElement).value)"
       />
@@ -1013,7 +1009,7 @@ const counts = computed(() => ({
 
 <style scoped>
 .insp {
-  width: 300px;
+  height: 100%;
   padding: 0 10px 12px;
   overflow-y: auto;
   background: var(--panel);
@@ -1047,19 +1043,6 @@ const counts = computed(() => ({
   flex-direction: column;
   gap: 4px;
   margin: 8px 2px;
-}
-
-.state {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.state i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex: none;
 }
 
 .member,

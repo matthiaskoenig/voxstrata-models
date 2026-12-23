@@ -5,9 +5,20 @@ import { defineStore } from "pinia";
 import { computed, ref, shallowRef } from "vue";
 
 import { type Transport, RpcError } from "../api/transport";
-import { SCHEMA } from "../api/types";
+import { SCHEMA, VOXEL } from "../api/types";
 import type {
   BuildResult,
+  Scale,
+  PbpkSpec,
+  PbpkSystem,
+  Geometry,
+  DomainResult,
+  DomainDefinition,
+  DomainPreset,
+  DomainPreview,
+  VoxelType,
+  VoxelRun,
+  RunCatalog,
   CatalogPhase,
   Composition,
   CompositionFile,
@@ -23,19 +34,23 @@ import type {
 } from "../api/types";
 import {
   type Inventories,
+  activeInventory,
   type Kinds,
   type ResolvedJoin,
   type Target,
   fieldTargets,
   addTemplate,
+  applySuggestions,
   volumeSpecies,
   topElements,
   flatVolumes,
+  makeExplicit,
   removeField,
   removeInstance,
   removeJoin,
   removePhase,
   resolveJoins,
+  reconcileJoins,
   serialize,
   setMapping,
   suggestions,
@@ -98,7 +113,30 @@ function messageOf(error: unknown): Message {
 
 export const useEditor = defineStore("editor", () => {
   const transport = shallowRef<Transport | null>(null);
+  const scale = ref<Scale>("tissue");
+  const pbpkList = () => rpc().call<string[]>("pbpk.list");
+  const pbpkBuild = (pbpk: PbpkSpec, archive = false) =>
+    rpc().call<PbpkSystem>("pbpk.build", {
+      pbpk,
+      archive,
+      composition: doc.value,
+      path: path.value,
+    });
+  function setPbpk(spec?: PbpkSpec) {
+    apply(
+      (c) => {
+        const { pbpk: old, ...rest } = c;
+        return spec ? { ...rest, pbpk: spec } : rest;
+      },
+      spec ? "Set PBPK model and organ geometries" : "Detach PBPK model",
+    );
+  }
   const library = ref<LibraryModel[]>([]);
+  const domainLibrary = ref<DomainPreset[]>([]);
+  const preset = computed(() =>
+    domainLibrary.value.find((p) => p.id === doc.value?.domain_library),
+  );
+  const domainCatalog = ref<DomainDefinition[]>([]);
   const catalog = ref<CatalogPhase[]>([]);
   const files = ref<CompositionFile[]>([]);
   const path = ref<string | null>(null);
@@ -118,7 +156,16 @@ export const useEditor = defineStore("editor", () => {
   /** the compartments of the phases view which list all their species */
   const expandedVolumes = ref<Set<string>>(new Set());
   const flat = ref<Inventory | null>(null);
+  const voxelVolume = computed(
+    () => doc.value?.Vvoxel ?? flat.value?.compartments.find((c) => c.id === VOXEL)?.size,
+  );
   const building = ref(false);
+  const compScope = ref<string | null>(null);
+  const exportSbml = () =>
+    rpc().call<{ comp: string; flat: string }>("composition.export", {
+      composition: doc.value,
+      ...(path.value ? { path: path.value } : {}),
+    });
   const problem = ref<Message | null>(null);
   const selection = ref<Selection>(null);
   const infos = ref<Record<string, LibraryInfo | Message>>({});
@@ -127,6 +174,15 @@ export const useEditor = defineStore("editor", () => {
   const flatEquations = ref<Equations | Message | null>(null);
   /** the piece the equation overview shows, null while it is closed */
   const inspected = ref<Piece | null>(null);
+  // Apply defaults only to new instances and newly available target phases.
+  // Opening a file, undo and an explicit unmap must never reassign a volume.
+  const newInstances = new Set<string>();
+  const newPhases = new Set<string>();
+  function clearDefaults() {
+    newInstances.clear();
+    newPhases.clear();
+  }
+
   let generation = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -144,7 +200,7 @@ export const useEditor = defineStore("editor", () => {
     );
   });
 
-  const inventories = computed<Inventories>(() => {
+  const sources = computed<Inventories>(() => {
     const result: Inventories = {};
     for (const instance of doc.value?.instances ?? []) {
       const entry = cache.value[inventoryKey(instance.model, instance.args)];
@@ -152,6 +208,15 @@ export const useEditor = defineStore("editor", () => {
     }
     return result;
   });
+
+  const inventories = computed<Inventories>(() =>
+    Object.fromEntries(
+      (doc.value?.instances ?? []).map((i) => {
+        const source = sources.value[i.id];
+        return [i.id, source ? activeInventory(source, i) : undefined];
+      }),
+    ),
+  );
 
   /** the error of an instance whose inventory cannot be built, by instance id */
   const instanceErrors = computed<Record<string, Message>>(() => {
@@ -189,6 +254,32 @@ export const useEditor = defineStore("editor", () => {
     const ids = new Set(own.map((p) => p.id));
     return [...own, ...resolvedPhases.value.filter((p) => !ids.has(p.id))];
   });
+  // Ports and connections share a single lookup, keyed by the top model's IDs.
+  const volumePhases = computed(() => {
+    const ordered = new Map(
+      phases.value.map((p, index) => [p.id, { ...p, index, color: colorOf(p.phase_key) }]),
+    );
+    const mapped = new Map<string, NonNullable<ReturnType<typeof ordered.get>>>();
+    for (const { id } of volumes.value) {
+      const target = doc.value?.mapping?.[id];
+      const phase = typeof target === "string" && ordered.get(target);
+      if (phase) mapped.set(id, phase);
+    }
+    return mapped;
+  });
+  const phaseOrder = computed(
+    () => new Map(Array.from(volumePhases.value, ([id, p]) => [id, p.index])),
+  );
+  function hasPhaseKey(key: string, exceptId?: string): boolean {
+    return phases.value.some((p) => p.phase_key === key && p.id !== exceptId);
+  }
+  const domainMap = computed<Record<string, string[] | null>>(
+    () =>
+      doc.value?.domains ??
+      Object.fromEntries(
+        (preset.value?.labels ?? domainCatalog.value.map((d) => d.id)).map((id) => [id, null]),
+      ),
+  );
   const view = computed<View>(() => doc.value?.layout?.view ?? "wiring");
   const targets = computed<Record<string, Target[]>>(() =>
     doc.value ? fieldTargets(doc.value, inventories.value, joins.value) : {},
@@ -222,15 +313,19 @@ export const useEditor = defineStore("editor", () => {
   async function connect(to: Transport): Promise<void> {
     transport.value = to;
     try {
-      const [models, keys, typical, states, listed] = await Promise.all([
+      const [models, keys, typical, states, listed, definitions, presets] = await Promise.all([
         rpc().call<LibraryModel[]>("library.list"),
         rpc().call<CatalogPhase[]>("phases.catalog"),
         rpc().call<PhaseTemplate[]>("phases.templates"),
         rpc().call<CellState[]>("phases.states"),
         rpc().call<CompositionFile[]>("composition.list"),
+        rpc().call<DomainDefinition[]>("domains.catalog"),
+        rpc().call<DomainPreset[]>("domains.library"),
       ]);
       library.value = models;
       catalog.value = keys;
+      domainCatalog.value = definitions;
+      domainLibrary.value = presets;
       templates.value = typical;
       cellStates.value = states;
       files.value = listed;
@@ -261,6 +356,11 @@ export const useEditor = defineStore("editor", () => {
   }
 
   function load(composition: Composition, at: string | null): void {
+    clearTimeout(timer);
+    generation++;
+    building.value = false;
+    compScope.value = null;
+    clearDefaults();
     doc.value = composition;
     saved.value = serialize(composition);
     path.value = at;
@@ -329,11 +429,17 @@ export const useEditor = defineStore("editor", () => {
   function apply(change: (c: Composition) => Composition, label: string | false): void {
     if (!doc.value) return;
     const before = doc.value;
-    const after = change(before);
+    const after = reconcileJoins(before, change(before), inventories.value, kinds.value);
     if (after === before || serialize(after) === serialize(before)) return;
     if (label !== false) {
       past.value = [...past.value.slice(-HISTORY + 1), { label, state: serialize(before) }];
       future.value = [];
+    }
+    for (const i of after.instances) {
+      if (!before.instances.some((old) => old.id === i.id)) newInstances.add(i.id);
+    }
+    for (const p of after.phases ?? []) {
+      if (!before.phases?.some((old) => old.id === p.id)) newPhases.add(p.id);
     }
     doc.value = after;
     schedule();
@@ -341,6 +447,7 @@ export const useEditor = defineStore("editor", () => {
 
   /** Restore a document of the history in the current view. */
   function restore(state: string): void {
+    clearDefaults();
     const restored = JSON.parse(state) as Composition;
     const shown = view.value;
     doc.value =
@@ -370,6 +477,13 @@ export const useEditor = defineStore("editor", () => {
   function travel(count: number): void {
     while (past.value.length > count && past.value.length > 0) undo();
     while (past.value.length < count && future.value.length > 0) redo();
+  }
+
+  function makeManual(id?: string): void {
+    apply(
+      (c) => makeExplicit(c, inventories.value, kinds.value, id),
+      id === undefined ? "Make all joins manual" : `Make ${id} manual`,
+    );
   }
 
   function setView(next: View): void {
@@ -488,15 +602,69 @@ export const useEditor = defineStore("editor", () => {
   // --- service ---------------------------------------------------------------
 
   function schedule(): void {
+    building.value = true;
+    generation++;
     clearTimeout(timer);
     timer = setTimeout(() => {
       void ensureInventories().then(build);
     }, BUILD_DELAY);
   }
 
+  const tissueFiles = computed(() => files.value.filter((f) => !f.pbpk));
+  const runCatalog = () => rpc().call<RunCatalog>("runs.list");
+  const reopen = (id: string) => rpc().call<VoxelRun>("runs.open", { id });
+  const launchStudio = (id: string, field: string, time: number, depth: number) =>
+    rpc().call("runs.open", { id, field, time, depth });
+
+  async function editExample(example: Composition) {
+    let at = example.id + ".composition.json";
+    let next = 2;
+    while (files.value.some((file) => file.path === at))
+      at = example.id + "_" + next++ + ".composition.json";
+    load(JSON.parse(JSON.stringify(example)), at);
+    saved.value = "";
+    problem.value = null;
+    await ensureInventories();
+    await build();
+  }
+
+  function simulate(geometry: Geometry, composition = doc.value) {
+    return rpc().call<VoxelRun>("composition.simulate", { composition, geometry });
+  }
+
+  function loadPreset(id: string) {
+    if (!id) {
+      apply(
+        ({ domain_library: _id, ...c }) => ({ ...c, domains: { ...domainMap.value } }),
+        "Detach domain geometry",
+      );
+      return;
+    }
+    const choice = domainLibrary.value.find((p) => p.id === id);
+    if (!choice) return;
+    const domains = Object.fromEntries(
+      choice.labels.map((tag) => [tag, domainMap.value[tag] ?? null]),
+    );
+    apply((c) => ({ ...c, domain_library: id, domains }), "Load " + choice.name);
+  }
+
+  function preview(id: string) {
+    return rpc().call<DomainPreview>("domains.preview", { id });
+  }
+
+  function domains(geometry: Geometry, assignments?: Record<string, VoxelType>) {
+    return rpc().call<DomainResult>("composition.domains", {
+      composition: doc.value,
+      geometry,
+      ...(assignments ? { assignments } : {}),
+      ...(path.value ? { path: path.value } : {}),
+    });
+  }
+
   async function build(): Promise<void> {
     if (!doc.value) return;
     const mine = ++generation;
+    const localIds = new Set(doc.value.phases?.map((p) => p.id));
     building.value = true;
     try {
       const result = await rpc().call<BuildResult>("composition.build", {
@@ -504,10 +672,32 @@ export const useEditor = defineStore("editor", () => {
         ...(path.value ? { path: path.value } : {}),
       });
       if (mine !== generation) return;
+      if (result.defaults && (newInstances.size || newPhases.size)) {
+        const added = new Set(
+          volumes.value
+            .filter((v) => v.members.every((m) => newInstances.has(m.instance)))
+            .map((v) => v.id),
+        );
+        const matches = Object.fromEntries(
+          Object.entries(result.defaults).filter(
+            ([id, target]) =>
+              volumes.value.some((v) => v.id === id) &&
+              doc.value?.mapping?.[id] === undefined &&
+              (added.has(id) || (typeof target === "string" && newPhases.has(target))),
+          ),
+        );
+        clearDefaults();
+        if (Object.keys(matches).length) {
+          // Fold defaults into the addition, so one undo restores the old mapping.
+          doc.value = applySuggestions(doc.value, matches);
+          return build();
+        }
+      }
       messages.value = result.messages;
       flatEquations.value = null;
       if (inspected.value?.type === "flat") void loadEquations({ type: "flat" });
-      resolvedPhases.value = result.phases;
+      // Only source pools belong in the cache. Local phases can be removed between builds.
+      resolvedPhases.value = result.phases.filter((p) => !localIds.has(p.id));
       mappingSuggestions.value = result.suggestions ?? {};
       flat.value = result.flat ?? null;
     } catch (error) {
@@ -521,11 +711,18 @@ export const useEditor = defineStore("editor", () => {
 
   async function save(): Promise<boolean> {
     if (!doc.value || !path.value) return false;
+    if (building.value || !flat.value || newInstances.size || newPhases.size) {
+      clearTimeout(timer);
+      await ensureInventories();
+      await build();
+    }
+    const current = doc.value;
     try {
       const result = await rpc().call<{ composition: Composition }>("composition.save", {
         path: path.value,
         composition: doc.value,
       });
+      if (doc.value !== current) return false;
       // the service writes the composition as Python normalizes it
       if (serialize(result.composition) !== serialize(doc.value)) {
         doc.value = result.composition;
@@ -542,6 +739,10 @@ export const useEditor = defineStore("editor", () => {
 
   return {
     create,
+    scale,
+    pbpkList,
+    pbpkBuild,
+    setPbpk,
     top,
     species,
     mappingSuggestions,
@@ -552,12 +753,24 @@ export const useEditor = defineStore("editor", () => {
     // state
     library,
     catalog,
+    domainCatalog,
+    domainLibrary,
+    preset,
+    loadPreset,
+    preview,
+    phaseOrder,
+    volumePhases,
+    domainMap,
     files,
     path,
     doc,
     messages,
     flat,
+    voxelVolume,
     building,
+    sources,
+    compScope,
+    exportSbml,
     problem,
     selection,
     infos,
@@ -570,6 +783,7 @@ export const useEditor = defineStore("editor", () => {
     volumes,
     suggested,
     phases,
+    hasPhaseKey,
     view,
     dirty,
     errors,
@@ -592,12 +806,20 @@ export const useEditor = defineStore("editor", () => {
     travel,
     removeSelection,
     setView,
+    makeManual,
     select,
     loadInfo,
     equationsOf,
     loadEquations,
     inspect,
     build,
+    domains,
+    tissueFiles,
+    runCatalog,
+    reopen,
+    launchStudio,
+    editExample,
+    simulate,
     save,
   };
 });

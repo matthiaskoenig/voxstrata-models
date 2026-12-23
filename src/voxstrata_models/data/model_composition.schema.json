@@ -6,7 +6,10 @@
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "id", "instances"],
+  "if": {"required": ["domain_library"], "properties": {"domain_library": {"const": "Pressure_channel_8"}}},
+  "then": {"properties": {"domains": {"propertyNames": {"const": "parenchyma"}}}},
   "$defs": {
+    "vesselGeometry": {"$ref": "#/properties/domain_library", "not": {"const": "Pressure_channel_8"}},
     "sid": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
     "member": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*\\.[A-Za-z_][A-Za-z0-9_]*$"}
   },
@@ -15,6 +18,8 @@
     "id": {"$ref": "#/$defs/sid", "description": "Id of the flat model and of its files."},
     "name": {"type": "string"},
     "notes": {"type": "string", "description": "Markdown notes of the flat model."},
+    "Vvoxel": {"type": "number", "exclusiveMinimum": 0, "description": "Initial total voxel volume in litres. Defaults to the reference volume."},
+    "ports": {"type": "object", "propertyNames": {"$ref": "#/$defs/sid"}, "additionalProperties": {"oneOf": [{"$ref": "#/$defs/sid"}, {"$ref": "#/$defs/member"}]}},
     "instances": {
       "type": "array",
       "description": "Submodels, in precedence order.",
@@ -24,6 +29,9 @@
         "required": ["id", "model"],
         "properties": {
           "id": {"$ref": "#/$defs/sid"},
+          "prefix": {"$ref": "#/$defs/sid", "description": "Namespace of unjoined elements, <prefix>__<id>."},
+          "ports": {"type": "object", "propertyNames": {"$ref": "#/$defs/sid"}, "additionalProperties": {"$ref": "#/$defs/sid"}},
+          "deletions": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^((rule|initial|port):)?[A-Za-z_][A-Za-z0-9_]*$"}},
           "model": {"type": "string", "description": "Id of a library model, <package>.<model>."},
           "args": {"type": "object", "description": "Arguments of a parametrized model, a block such as `blocks.transport`."}
         }
@@ -48,6 +56,7 @@
             "items": {"$ref": "#/$defs/member"},
             "description": "Joined elements as <instance>.<id>; default every instance holding the id."
           },
+          "replacement": {"enum": ["auto", "replacedElement", "replacedBy"]},
           "keep": {"$ref": "#/$defs/sid", "description": "Instance whose definition wins."}
         }
       }
@@ -88,6 +97,51 @@
         ]
       },
       "description": "Compartment of the flat model onto a phase id, onto the compartments which are its parts, or null for no phase volume."
+    },
+    "pbpk": {
+      "type": "object",
+      "description": "PBPK source and independent liver and kidney perfusion geometries.",
+      "required": ["model", "liver", "kidney"],
+      "dependentSchemas": {
+        "liver_tissue": {"properties": {"liver": {"$ref": "#/$defs/vesselGeometry"}}},
+        "kidney_tissue": {"properties": {"kidney": {"$ref": "#/$defs/vesselGeometry"}}}
+      },
+      "additionalProperties": false,
+      "properties": {
+        "model": {"$ref": "#/$defs/sid"},
+        "bile": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {"enum": ["source", "fasted", "fed", "meals"]},
+            "factor": {"type": "number", "minimum": 1},
+            "duration": {"type": "number", "exclusiveMinimum": 0},
+            "times": {"type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": {"type": "number", "minimum": 0}}
+          }
+        },
+        "liver_tissue": {"type": "string", "minLength": 1},
+        "kidney_tissue": {"type": "string", "minLength": 1},
+        "liver": {"anyOf": [{"enum": ["lumped", "lobulus", "sinusoid"]}, {"$ref": "#/$defs/vesselGeometry"}]},
+        "kidney": {"enum": ["lumped", "capillary", "Cube_quad_10", "Cube_quad_100", "Cube_quad_1000", "Cube_quad_10000", "Cube_quad_100000", "Rectangle_quad_10"]}
+      }
+    },
+    "domain_library": {
+      "description": "Geometry whose domain labels are available to this board.",
+      "enum": [
+        "Pressure_channel_8",
+        "Cube_quad_10", "Cube_quad_100", "Cube_quad_1000", "Cube_quad_10000", "Cube_quad_100000",
+        "Liver_10", "Liver_100", "Liver_1000", "Liver_10000", "Rectangle_quad_10"
+      ]
+    },
+    "domains": {
+      "type": "object",
+      "description": "Selected domains and their local phase IDs. Omit for all domains. Null uses dynamic phase defaults for that domain.",
+      "propertyNames": {"enum": ["parenchyma", "tumor", "A", "P", "V", "B"]},
+      "additionalProperties": {
+        "type": ["array", "null"],
+        "uniqueItems": true,
+        "items": {"$ref": "#/$defs/sid"}
+      }
     },
     "fields": {
       "type": "array",

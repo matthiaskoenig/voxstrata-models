@@ -6,6 +6,8 @@ import {
   PhClockCounterClockwise,
   PhCube,
   PhDrop,
+  PhGraph,
+  PhCornersOut,
   PhFloppyDisk,
   PhFunction,
   PhPlus,
@@ -13,7 +15,9 @@ import {
 } from "@phosphor-icons/vue";
 import { type Component, computed, onBeforeUnmount, onMounted, ref } from "vue";
 
-import type { View } from "../api/types";
+import RunDialog from "./RunDialog.vue";
+import type { BoardFocus } from "../model/ui";
+const emit = defineEmits<{ focusBoard: [target: BoardFocus] }>();
 import { useEditor } from "../store/editor";
 
 const editor = useEditor();
@@ -60,15 +64,18 @@ function createNew(): void {
 
 /** the files and the path of a new composition, which is no file yet */
 const fileOptions = computed(() => {
-  const paths = editor.files.map((f) => f.path);
+  const paths = editor.tissueFiles.map((f) => f.path);
   return editor.path && !paths.includes(editor.path) ? [editor.path, ...paths] : paths;
 });
 
-const views = computed<{ id: View; label: string; icon: Component; count: number }[]>(() => [
-  { id: "wiring", label: "Models", icon: PhCube, count: editor.doc?.instances.length ?? 0 },
-  { id: "containment", label: "Phases", icon: PhDrop, count: editor.phases.length },
-  { id: "fields", label: "Fields", icon: PhWaveform, count: editor.doc?.fields?.length ?? 0 },
-]);
+const destinations = computed<{ id: BoardFocus; label: string; icon: Component; count: number }[]>(
+  () => [
+    { id: "models", label: "Models", icon: PhCube, count: editor.doc?.instances.length ?? 0 },
+    { id: "phases", label: "Phases", icon: PhDrop, count: editor.phases.length },
+    { id: "domains", label: "Domains", icon: PhGraph, count: Object.keys(editor.domainMap).length },
+    { id: "fields", label: "Fields", icon: PhWaveform, count: editor.doc?.fields?.length ?? 0 },
+  ],
+);
 
 const current = computed({
   get: () => editor.path ?? "",
@@ -95,8 +102,12 @@ onBeforeUnmount(() => document.removeEventListener("mousedown", onDocumentClick)
 
 <template>
   <header class="top">
-    <span class="brand">Model composition</span>
-    <select v-model="current" class="field file mono" aria-label="Composition file">
+    <select
+      name="composition-file"
+      v-model="current"
+      class="field file mono"
+      aria-label="Composition file"
+    >
       <option v-for="file in fileOptions" :key="file" :value="file">
         {{ file }}
       </option>
@@ -154,22 +165,29 @@ onBeforeUnmount(() => document.removeEventListener("mousedown", onDocumentClick)
       <span v-if="editor.dirty" class="dirty" title="Unsaved changes">edited</span>
     </span>
     <span class="spacer" />
-    <div class="workspaces" role="tablist" aria-label="Workspace">
+    <div class="board-nav" role="group" aria-label="Focus board">
       <button
-        v-for="v in views"
-        :key="v.id"
-        role="tab"
-        :class="[v.id, { on: editor.view === v.id }]"
-        :aria-selected="editor.view === v.id"
         :disabled="!editor.doc"
-        @click="editor.setView(v.id)"
+        title="Fit entire board"
+        aria-label="Fit entire board"
+        @click="emit('focusBoard', 'all')"
       >
-        <component :is="v.icon" :size="14" :weight="editor.view === v.id ? 'fill' : 'regular'" />
+        <PhCornersOut :size="15" />
+      </button>
+      <button
+        v-for="v in destinations"
+        :key="v.id"
+        :title="'Focus ' + v.label.toLowerCase()"
+        :disabled="!editor.doc"
+        @click="emit('focusBoard', v.id)"
+      >
+        <component :is="v.icon" :size="14" />
         {{ v.label }}
         <span class="count mono">{{ v.count }}</span>
       </button>
     </div>
     <span class="spacer" />
+    <RunDialog />
     <PhCircleNotch v-if="editor.building" class="spin" :size="14" aria-label="Building" />
     <button
       class="btn ghost"
@@ -256,11 +274,6 @@ onBeforeUnmount(() => document.removeEventListener("mousedown", onDocumentClick)
   border-bottom: 1px solid var(--line);
 }
 
-.brand {
-  font-weight: 600;
-  padding-right: 4px;
-}
-
 .file {
   width: 320px;
 }
@@ -280,7 +293,7 @@ onBeforeUnmount(() => document.removeEventListener("mousedown", onDocumentClick)
   flex: 1;
 }
 
-.workspaces {
+.board-nav {
   display: inline-flex;
   gap: 2px;
   padding: 2px;
@@ -289,7 +302,7 @@ onBeforeUnmount(() => document.removeEventListener("mousedown", onDocumentClick)
   background: var(--bg);
 }
 
-.workspaces button {
+.board-nav button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -303,27 +316,29 @@ onBeforeUnmount(() => document.removeEventListener("mousedown", onDocumentClick)
   cursor: pointer;
 }
 
-.workspaces button:hover:not(:disabled) {
+.board-nav button:hover:not(:disabled) {
   color: var(--text);
 }
 
-.workspaces button.on {
-  background: var(--control);
-  color: var(--text);
+@media (max-width: 1440px) {
+  .file {
+    width: 200px;
+  }
+  .board-nav button {
+    padding: 0 6px;
+  }
+  .title b {
+    display: none;
+  }
 }
-
-.workspaces button.wiring.on {
-  border-bottom-color: var(--kind-metabolism);
+@media (max-width: 1150px) {
+  .board-nav .count {
+    display: none;
+  }
+  .file {
+    width: 150px;
+  }
 }
-
-.workspaces button.containment.on {
-  border-bottom-color: #e88375;
-}
-
-.workspaces button.fields.on {
-  border-bottom-color: var(--field);
-}
-
 .count {
   min-width: 16px;
   padding: 0 4px;

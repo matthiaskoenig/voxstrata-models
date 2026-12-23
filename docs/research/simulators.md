@@ -84,6 +84,36 @@ describe the native formulations reviewed here. We have not established SBML
 compatibility for those formulations or automatic conservation across a
 simulator boundary for any of the tools.
 
+## Editing tissue models
+
+A second review on 22 December 2026 looked at how modeling tools expose
+relationships between reusable models, geometry and data. The following
+patterns informed the [composition board](../reference/model-composition.md#editor).
+
+| Precedent | How it helps build a tissue model |
+| --- | --- |
+| [Morpheus symbol graph and scopes](https://morpheus.gitlab.io/post/2018/10/24/morpheus-v2-release-notes/) distinguish local definitions from symbols in an enclosing scope. | Resolve joins first. Place the phase assignment on the top compartment. Keep the contributing instance ports visible so a user can trace the definition. |
+| [PhysiCell Studio](https://pmc.ncbi.nlm.nih.gov/articles/PMC10634793/) updates available substrates and cell types as objects change. Existing rules follow renames. | Build selectors from the current inventory. When a phase ID changes, update the local mappings and explicit domain selections together. |
+| [ParaView's Multiblock Inspector](https://docs.paraview.org/en/v5.12.1/ReferenceManual/multiblockInspector.html) pairs selection with inherited and explicit settings for individual blocks. | Separate inclusion of a region from its phase set. Show the effective values and provide a reset for just that row. Here the checkboxes edit the model, so exclusions survive export. |
+| [CompuCell3D secretion](https://compucell3dreferencemanual.readthedocs.io/en/latest/secretion.html) names both a field and the cell type interacting with it. | Record the source field and the receiving variable explicitly. Field initialization, ongoing secretion and transport need different mathematical contracts. The editor currently binds initial values. |
+| [SBML Spatial compartment mappings](https://sbml.org/software/libsbml/5.20.0/cpp-api/class_compartment_mapping.html) connect a model compartment to a domain type in reusable geometry. | Keep geometry labels separate from biochemical identifiers. Voxstrata adds an intermediate material phase so several labels can share the same local material. A many-domain phase assignment would need an explicit translation to SBML Spatial. |
+
+### Worked example
+
+Suppose two liver models share plasma. Join their plasma volumes, then assign
+the resulting top compartment to the local plasma phase once. Select the
+arterial, portal and venous trees. All three can reference plasma while the
+geometry still supplies three different flows. Adding an erythrocyte phase
+updates all three automatic rows. An explicitly edited portal row keeps its
+chosen phase set. The export can therefore distinguish a deliberate exclusion
+from a default that has yet to find a matching phase.
+
+For a tumor region, start with the tissue inventory and inspect which
+materials should remain. A different list alone supplies neither a new
+reaction law nor a tumor-specific volume budget. When a region needs
+different kinetics, the next modeling decision is whether it needs a separate
+local composition or a measured input field on a shared composition.
+
 ## Implications for Voxstrata
 
 ### Fixed storage and local chemistry

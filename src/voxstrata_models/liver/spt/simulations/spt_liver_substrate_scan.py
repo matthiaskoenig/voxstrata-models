@@ -59,7 +59,7 @@ def load_liver(model_path: Path) -> simulation.CellModel:
 
 def default_changes() -> dict[str, float]:
     """Get the default changes of the model: the volumes of a point."""
-    # [liter] volume of FEM point (volume to simulate, i.e. fluid + solid phase)
+    # [liter] total voxel volume (fluid and solid phases)
     vol_point = 0.001
     f_fluid = 0.2  # [dimensionless] fluid fraction
     f_solid = 1 - f_fluid  # [dimensionless] solid fraction

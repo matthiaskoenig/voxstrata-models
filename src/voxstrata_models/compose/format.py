@@ -8,15 +8,61 @@ flat model. `docs/reference/model-composition.md` describes the format,
 """
 
 import json
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
+from voxstrata_models.common.voxel import VOXEL, valid_volume
+from voxstrata_models.domain_library import GEOMETRY_LABELS, SETS
+from voxstrata_models.pkdb import bile
+
 SCHEMA = "voxstrata.model-composition/1"
 #: an id of an instance, a join or a phase: an SBML SId
 ID_PATTERN = r"[A-Za-z_][A-Za-z0-9_]*"
+
+
+def pbpk_spec(value: object) -> dict[str, Any]:
+    """Parse the portable system binding without requiring a source checkout."""
+    if (
+        not isinstance(value, dict)
+        or not {"model", "liver", "kidney"} <= value.keys()
+        or value.keys()
+        - {"model", "liver", "kidney", "liver_tissue", "kidney_tissue", "bile"}
+        or not all(isinstance(v, str) for k, v in value.items() if k != "bile")
+    ):
+        raise ValueError("PBPK needs a model ID and both organ geometries.")
+    if not re.fullmatch(ID_PATTERN, value["model"]):
+        raise ValueError("Invalid PBPK model ID.")
+    if value["liver"] not in {"lumped", "lobulus", "sinusoid", *SETS}:
+        raise ValueError("Unknown liver geometry.")
+    if value["kidney"] not in {
+        "lumped",
+        "capillary",
+        *(k for k, (shape, _) in SETS.items() if shape != "liver"),
+    }:
+        raise ValueError("Unknown kidney geometry.")
+    for organ in ("liver", "kidney"):
+        key = f"{organ}_tissue"
+        if key in value and (value[organ] not in SETS or not value[key]):
+            raise ValueError(
+                f"Select a vessel set and a tissue composition for {organ}."
+            )
+    if "bile" in value:
+        bile.settings(value["bile"])
+    return dict(value)
+
+
+DOMAIN_NAMES = {
+    "parenchyma": "Liver parenchyma",
+    "tumor": "Tumor",
+    "A": "Arterial tree",
+    "P": "Portal tree",
+    "V": "Venous tree",
+    "B": "Biliary tree",
+}
 
 
 class Level(StrEnum):
@@ -91,6 +137,13 @@ class Instance:
     id: str
     model: str
     args: dict[str, Any] = field(default_factory=dict)
+    prefix: str | None = None
+    ports: dict[str, str] = field(default_factory=dict)
+    deletions: tuple[str, ...] = ()
+
+    def flat_id(self, sid: str) -> str:
+        """Flat ID of a private symbol, before any explicit replacement."""
+        return f"{self.prefix}__{sid}" if self.prefix else sid
 
 
 @dataclass(frozen=True)
@@ -108,6 +161,7 @@ class Join:
     id: str
     members: tuple[str, ...] | None = None
     keep: str | None = None
+    replacement: str = "auto"
 
 
 @dataclass(frozen=True)
@@ -182,6 +236,13 @@ class Composition:
     mapping: dict[str, str | tuple[str, ...] | None] = field(default_factory=dict)
     fields: tuple[Field, ...] = ()
     layout: dict[str, Any] = field(default_factory=dict)
+    #: Optional initial Vvoxel in litres, independent of the model's reference size.
+    voxel_volume: float | None = None
+    domain_library: str | None = None
+    pbpk: dict[str, Any] | None = None
+    #: None selects all domains. A null entry follows the domain's phase defaults.
+    domains: dict[str, tuple[str, ...] | None] | None = None
+    ports: dict[str, str] = field(default_factory=dict)
 
     @staticmethod
     def from_json(data: object) -> Composition:
@@ -209,19 +270,27 @@ class Composition:
             "notes",
             "instances",
             "auto_join",
+            "ports",
             "joins",
             "phases",
             "phase_source",
             "mapping",
+            "domains",
+            "domain_library",
+            "pbpk",
             "fields",
             "layout",
+            VOXEL,
         }
         messages.extend(
             error("unknown-field", f"Unknown field '{key}' of the composition.")
             for key in sorted(set(data) - known)
         )
-        if not isinstance(data.get("id"), str) or not data["id"]:
-            messages.append(error("id", "The composition needs an id."))
+        if VOXEL in data and not valid_volume(data[VOXEL]):
+            messages.append(error("volume", f"{VOXEL} must be finite and positive."))
+        if not _sid(data.get("id")):
+            messages.append(error("id", "The top model needs a valid SBML ID."))
+        ports = _ports(data, messages, top=True)
 
         instances = []
         for k, item in enumerate(_list(data, "instances", messages)):
@@ -247,7 +316,40 @@ class Composition:
                     )
                 )
                 args = {}
-            instances.append(Instance(item["id"], item["model"], dict(args)))
+            prefix = item.get("prefix")
+            if not _sid(item["id"]) or ("prefix" in item and not _sid(prefix)):
+                messages.append(
+                    error(
+                        "instance",
+                        "Use a valid SBML ID for the instance and prefix.",
+                        item["id"],
+                    )
+                )
+                continue
+            deletions = _list(item, "deletions", messages)
+            if not all(
+                isinstance(d, str)
+                and re.fullmatch(rf"(?:(?:rule|initial|port):)?{ID_PATTERN}", d)
+                for d in deletions
+            ) or len(set(deletions)) != len(deletions):
+                messages.append(
+                    error(
+                        "deletion",
+                        "Use unique element, port, rule or initial assignment targets.",
+                        item["id"],
+                    )
+                )
+                continue
+            instances.append(
+                Instance(
+                    item["id"],
+                    item["model"],
+                    dict(args),
+                    prefix,
+                    _ports(item, messages),
+                    tuple(deletions),
+                )
+            )
 
         joins = []
         for k, item in enumerate(_list(data, "joins", messages)):
@@ -266,11 +368,26 @@ class Composition:
                     )
                 )
                 members = None
+            replacement = item.get("replacement", "auto")
+            if (
+                not _sid(item["id"])
+                or ("keep" in item and not _sid(item["keep"]))
+                or replacement not in ("auto", "replacedElement", "replacedBy")
+            ):
+                messages.append(
+                    error(
+                        "join",
+                        "Invalid join ID, definition or replacement mode.",
+                        item["id"],
+                    )
+                )
+                continue
             joins.append(
                 Join(
                     item["id"],
                     tuple(members) if members is not None else None,
                     item.get("keep"),
+                    replacement,
                 )
             )
 
@@ -348,6 +465,53 @@ class Composition:
         mapping = {
             k: tuple(v) if isinstance(v, list) else v for k, v in mapping.items()
         }
+        pbpk = None
+        if "pbpk" in data:
+            try:
+                pbpk = pbpk_spec(data["pbpk"])
+            except ValueError as err:
+                messages.append(error("pbpk", str(err)))
+        library = data.get("domain_library")
+        if "domain_library" in data and (
+            not isinstance(library, str) or library not in GEOMETRY_LABELS
+        ):
+            messages.append(error("domain_library", "Unknown domain library ID."))
+        domains = None
+        if "domains" in data:
+            selected = data["domains"]
+            if not isinstance(selected, dict):
+                messages.append(error("domains", "Domains must map labels to phases."))
+            else:
+                domains = {}
+                for tag, ids in selected.items():
+                    if tag not in DOMAIN_NAMES:
+                        messages.append(error("domains", f"Unknown domain '{tag}'."))
+                    elif isinstance(library, str) and tag not in GEOMETRY_LABELS.get(
+                        library, ()
+                    ):
+                        messages.append(
+                            error(
+                                "domains", f"Domain '{tag}' is absent from {library}."
+                            )
+                        )
+                    elif ids is None:
+                        domains[tag] = None
+                    elif (
+                        isinstance(ids, list)
+                        and all(
+                            isinstance(s, str) and re.fullmatch(ID_PATTERN, s)
+                            for s in ids
+                        )
+                        and len(set(ids)) == len(ids)
+                    ):
+                        domains[tag] = tuple(ids)
+                    else:
+                        messages.append(
+                            error(
+                                "domains",
+                                f"Domain '{tag}' needs distinct phase IDs or null.",
+                            )
+                        )
         fields = [
             parsed
             for k, item in enumerate(_list(data, "fields", messages))
@@ -368,6 +532,7 @@ class Composition:
         return Composition(
             id=data["id"],
             instances=tuple(instances),
+            ports=ports,
             name=data.get("name"),
             notes=data.get("notes"),
             auto_join=auto_join,
@@ -377,25 +542,41 @@ class Composition:
             mapping=dict(mapping),
             fields=tuple(fields),
             layout=dict(data.get("layout") or {}),
+            voxel_volume=data.get(VOXEL),
+            domains=domains,
+            domain_library=library,
+            pbpk=pbpk,
         )
 
     def to_json(self) -> dict[str, Any]:
         """Get the JSON of the composition, which `from_json` reads back."""
         data: dict[str, Any] = {"schema": SCHEMA, "id": self.id}
+        if self.voxel_volume is not None:
+            data[VOXEL] = self.voxel_volume
         if self.name is not None:
             data["name"] = self.name
         if self.notes is not None:
             data["notes"] = self.notes
         data["instances"] = [
-            {"id": i.id, "model": i.model, **({"args": i.args} if i.args else {})}
+            {
+                "id": i.id,
+                "model": i.model,
+                **({"args": i.args} if i.args else {}),
+                **({"prefix": i.prefix} if i.prefix else {}),
+                **({"ports": dict(i.ports)} if i.ports else {}),
+                **({"deletions": list(i.deletions)} if i.deletions else {}),
+            }
             for i in self.instances
         ]
+        if self.ports:
+            data["ports"] = dict(self.ports)
         data["auto_join"] = str(self.auto_join)
         data["joins"] = [
             {
                 "id": j.id,
                 **({"members": list(j.members)} if j.members is not None else {}),
                 **({"keep": j.keep} if j.keep is not None else {}),
+                **({"replacement": j.replacement} if j.replacement != "auto" else {}),
             }
             for j in self.joins
         ]
@@ -416,11 +597,30 @@ class Composition:
         data["mapping"] = {
             k: list(v) if isinstance(v, tuple) else v for k, v in self.mapping.items()
         }
+        if self.pbpk is not None:
+            data["pbpk"] = dict(self.pbpk)
+        if self.domain_library is not None:
+            data["domain_library"] = self.domain_library
+        if self.domains is not None:
+            data["domains"] = {
+                tag: list(ids) if ids is not None else None
+                for tag, ids in self.domains.items()
+            }
         if self.fields:
             data["fields"] = [_field_json(f) for f in self.fields]
         if self.layout:
             data["layout"] = self.layout
         return data
+
+    def symbol(self, item: Instance, sid: str) -> str:
+        """Resolve a local symbol through explicit replacements and its namespace."""
+        member = f"{item.id}.{sid}"
+        for join in self.joins:
+            if (join.members is None and join.id == sid) or member in (
+                join.members or ()
+            ):
+                return join.id
+        return item.flat_id(sid)
 
     def instance(self, sid: str) -> Instance | None:
         """Get an instance by its id."""
@@ -431,6 +631,29 @@ class Composition:
 _FIELD_NUMBERS = ("default", "min", "max")
 #: the optional text fields of a field
 _FIELD_TEXTS = ("unit", "name", "description")
+
+
+def _sid(value: object) -> bool:
+    return isinstance(value, str) and re.fullmatch(ID_PATTERN, value) is not None
+
+
+def _ports(
+    data: dict[str, Any], messages: list[Message], *, top: bool = False
+) -> dict[str, str]:
+    """Declared ports map an SBML port ID to a local symbol or a submodel member."""
+    ports = data.get("ports", {})
+    if not isinstance(ports, dict) or not all(
+        _sid(key)
+        and isinstance(value, str)
+        and len(value.split(".")) <= (2 if top else 1)
+        and all(_sid(part) for part in value.split("."))
+        for key, value in ports.items()
+    ):
+        messages.append(
+            error("port", "Ports require valid SBML IDs and targets.", data.get("id"))
+        )
+        return {}
+    return dict(ports)
 
 
 def _field(k: int, item: object, messages: list[Message]) -> Field | None:

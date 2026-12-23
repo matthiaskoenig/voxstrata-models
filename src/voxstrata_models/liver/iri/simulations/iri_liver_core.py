@@ -1,7 +1,7 @@
 """Example of the coupling of the IRI liver model to a porous media model.
 
-A point of the porous media (e.g., of FEBio) is simulated with the liver model:
-the fluid phase is the plasma compartment `Vext`, the solid phase the liver
+A tissue voxel is simulated with the liver model.
+The fluid phase is the plasma compartment `Vext`, the solid phase the liver
 compartment `Vli`. The example shows which changes are applied to the model and
 which readouts are exchanged, i.e., the concentrations, the rates of change
 and the derivatives of the transport rates. The time course is written next to
@@ -147,9 +147,7 @@ if __name__ == "__main__":
     console.print(MODEL_LIVER_PATH)
     console.print(selections)
 
-    # Volume of the point of the porous media: the fluid phase is `Vext`, the
-    # solid phase (cells and fat) is `Vli`; e.g., 1.0302e-12 [l] for a point of
-    # a FEM mesh.
+    # Vext and Vli share the voxel volume between fluid and cells.
     df = simulate_point(point_changes(vol_point=1.0, f_fluid=0.3))
     df.to_csv(MODEL_LIVER_PATH.with_suffix(".tsv"), sep="\t", index=False)
     plot_point(df)

@@ -14,9 +14,11 @@ describe("panels", () => {
     expect(parsePanels("not json")).toEqual(DEFAULT_PANELS);
     expect(parsePanels('{"tools": 400, "swapped": true, "inspector": "wide"}')).toEqual({
       ...DEFAULT_PANELS,
-      tools: 400,
-      swapped: true,
+      width: 400,
     });
-    expect(parsePanels('{"tools": 9999}').tools).toBe(MAX_WIDTH);
+    expect(parsePanels('{"tools": 9999}').width).toBe(MAX_WIDTH);
+    expect(parsePanels('{"width":361,"folded":true,"closed":["models","other","fields"]}')).toEqual(
+      { width: 361, folded: true, closed: ["models", "fields"] },
+    );
   });
 });

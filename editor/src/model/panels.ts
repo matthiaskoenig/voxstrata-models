@@ -1,52 +1,38 @@
-// The side panels of the editor: their widths, whether they are folded and on
-// which side they are. The layout is the user's and is kept in the browser.
-
+// Browser preferences for the single, resizable tool dock.
+export const SECTIONS = ["models", "domains", "fields", "inspector"] as const;
+export type Section = (typeof SECTIONS)[number];
 export interface Panels {
-  /** the width of the panel of the workspace (library, phases, fields) in px */
-  tools: number;
-  /** the width of the inspector in px */
-  inspector: number;
-  toolsFolded: boolean;
-  inspectorFolded: boolean;
-  /** whether the panels changed sides: the inspector left, the tools right */
-  swapped: boolean;
+  width: number;
+  folded: boolean;
+  closed: Section[];
 }
 
-export const DEFAULT_PANELS: Panels = {
-  tools: 280,
-  inspector: 300,
-  toolsFolded: false,
-  inspectorFolded: false,
-  swapped: false,
-};
-
-export const MIN_WIDTH = 200;
-export const MAX_WIDTH = 640;
+export const DEFAULT_PANELS: Panels = { width: 350, folded: false, closed: [] };
+export const MIN_WIDTH = 280;
+export const MAX_WIDTH = 600;
 const KEY = "voxstrata.composition-editor.panels";
 
 export function clampWidth(width: number): number {
   return Math.round(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, width)));
 }
 
-/** Get the panels of a stored value, the defaults for what it does not hold. */
 export function parsePanels(text: string | null): Panels {
-  let stored: Partial<Record<keyof Panels, unknown>> = {};
   try {
-    const value: unknown = text ? JSON.parse(text) : {};
-    if (value && typeof value === "object") stored = value;
+    const stored = JSON.parse(text ?? "{}");
+    const width = stored.width ?? Math.max(DEFAULT_PANELS.width, stored.tools ?? 0);
+    return {
+      width:
+        typeof width === "number" && Number.isFinite(width)
+          ? clampWidth(width)
+          : DEFAULT_PANELS.width,
+      folded: stored.folded === true,
+      closed: SECTIONS.filter(
+        (name) => Array.isArray(stored.closed) && stored.closed.includes(name),
+      ),
+    };
   } catch {
-    // a broken value is no layout
+    return { ...DEFAULT_PANELS, closed: [] };
   }
-  const width = (value: unknown, fallback: number) =>
-    typeof value === "number" && Number.isFinite(value) ? clampWidth(value) : fallback;
-  const flag = (value: unknown) => value === true;
-  return {
-    tools: width(stored.tools, DEFAULT_PANELS.tools),
-    inspector: width(stored.inspector, DEFAULT_PANELS.inspector),
-    toolsFolded: flag(stored.toolsFolded),
-    inspectorFolded: flag(stored.inspectorFolded),
-    swapped: flag(stored.swapped),
-  };
 }
 
 export function loadPanels(): Panels {

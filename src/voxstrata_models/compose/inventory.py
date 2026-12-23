@@ -13,6 +13,7 @@ from typing import Any
 from sbmlsim_core import sbml
 from sbmlutils.notes import Notes, NotesFormat
 
+from voxstrata_models.common.ontology import curie, title
 from voxstrata_models.compose.library import LIBRARY, LibraryModel, instance_document
 
 #: the prefixes of the qualifiers of an annotation, as the terms state them
@@ -47,10 +48,11 @@ def terms(annotation: dict[str, Any] | None) -> list[dict[str, str]]:
     for term in (annotation or {}).get("cv_terms", []):
         prefix, _, name = term["qualifier"].partition(":")
         qualifier = f"{QUALIFIERS[prefix]}_{_snake(name)}"
-        found.extend(
-            {"qualifier": qualifier, "resource": resource}
-            for resource in term["resources"]
-        )
+        for resource in term["resources"]:
+            item = {"qualifier": qualifier, "resource": resource, "id": curie(resource)}
+            if label := title(resource):
+                item["title"] = label
+            found.append(item)
     return found
 
 
@@ -66,6 +68,8 @@ def _common(doc: sbml.CompDocument, element: dict[str, Any]) -> dict[str, Any]:
         data["name"] = element["name"]
     if element.get("sbo_term") is not None:
         data["sbo"] = element["sbo_term"]
+        if label := title(element["sbo_term"]):
+            data["sbo_title"] = label
     found = annotations(doc, element["id"])
     if found:
         data["annotations"] = found
@@ -158,7 +162,7 @@ def model_inventory(doc: sbml.CompDocument) -> dict[str, Any]:
 
     ports = [
         {"id": c["id"], "kind": "compartment", "units": c.get("units")}
-        | ({"annotations": c["annotations"]} if "annotations" in c else {})
+        | {k: c[k] for k in ("name", "annotations") if k in c}
         for c in compartments
     ]
     ports.extend(
@@ -168,12 +172,12 @@ def model_inventory(doc: sbml.CompDocument) -> dict[str, Any]:
             "compartment": s.get("compartment"),
             "units": s.get("units"),
         }
-        | ({"annotations": s["annotations"]} if "annotations" in s else {})
+        | {k: s[k] for k in ("name", "annotations") if k in s}
         for s in species
     )
     ports.extend(
         {"id": p["id"], "kind": p["role"], "units": p.get("units")}
-        | ({"annotations": p["annotations"]} if "annotations" in p else {})
+        | {k: p[k] for k in ("name", "annotations") if k in p}
         for p in parameters
     )
     return {
@@ -185,6 +189,8 @@ def model_inventory(doc: sbml.CompDocument) -> dict[str, Any]:
         "reactions": reactions,
         "rules": rules,
         "ports": ports,
+        "comp_ports": {p.id: p.id_ref for p in doc.ports() if p.id_ref is not None},
+        "functions": [f["id"] for f in model["functions"]],
     }
 
 

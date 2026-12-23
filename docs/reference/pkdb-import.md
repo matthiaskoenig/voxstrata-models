@@ -1,5 +1,8 @@
 # Liver models of pkdb_models
 
+For separate body, liver and kidney modules with live circulation, see
+[whole-body and organ models](pbpk.md).
+
 A PBPK model of pkdb_models has a liver with the metabolism and the
 transporters of its substances. `voxstrata_models.pkdb` imports every liver
 as a metabolism model of the tissue. The imported models are tracked in
@@ -7,23 +10,18 @@ as a metabolism model of the tissue. The imported models are tracked in
 [composition library](model-composition.md), `pkdb.<model>_liver`: the editor
 lists them under metabolism, with their information and equations.
 
-The liver comes in two layouts, which the manifest states for a model
-(`layout`):
+Every model of pkdb_models is built with the PBPK library of pkpdsim, so its
+liver is a part of the flat body model, `<model>_body_flat.xml`, from which
+it is imported. This holds for the glucose model and for LiMAx too. A liver
+model which a package has next to its body (`gdeobdtpa_liver.xml`, the
+zonated livers) is no source. The body of another sex
+(`<model>_body_female_flat.xml`) has the same liver with other values and is
+not imported.
 
-| Layout | Source | Models |
-| --- | --- | --- |
-| `body` | The liver of the PBPK library of pkpdsim in the flat body model, `<model>_body_flat.xml`. | The models built with the library. |
-| `liver` | A liver submodel of its own, `<model>_liver.xml`. | The hand-written models: `glucose_liver`, `limax_liver`. |
-
-A package whose body has the liver of the library is imported from the body,
-also when it still has a liver submodel (`gdeobdtpa`). The body of another
-sex (`<model>_body_female_flat.xml`) has the same liver with other values
-and is not imported. The zonated livers are no models of a single cell and
-are not imported.
-
-Both layouts follow one rule: what is outside of the liver is no part of the
-tissue. The feces, the intestinal lumen and the enterohepatic circulation are
-removed. The bile stays a phase of the model.
+The import follows one rule: what is outside of the liver is no part of the
+tissue. The body, the blood flow through the liver, the feces, the
+intestinal lumen and the enterohepatic circulation are removed. The bile
+stays a phase of the model.
 
 ## Export one model for a voxel
 
@@ -50,12 +48,25 @@ The shared [voxel rules](voxel-volume.md) scale absolute exchange rates and
 reference volumes at initialization. Concentrations, rate constants and
 kinetic parameters per litre retain their units and values. The equations
 determine lipid volume from stored triglycerides, so the template reserves
-no fixed lipid fraction. Glucose cytosol and mitochondria share hepatocyte
-space. The LiMAx bicarbonate reservoir has no tissue phase.
+no fixed lipid fraction.
+
+The glucose liver subdivides its cells `Vic` into the mitochondria,
+`Vmito = f_mito_li * Vic`, and the cytosol, `Vcyto = Vic - Vmito`. Both map
+onto the hepatocytes and follow the cells, whose phase alone sizes `Vic`.
+Glucose and lactate are in plasma, interstitium and cells, the reversible
+carriers `GLUT2` and `LACT` exchange them between interstitium and cells,
+and the liver clears insulin, glucagon, GIP and GLP-1 from its plasma. The
+enzymes of the glucose metabolism have their maximal rates in `mmole/min`
+and multiply them by `scale = f_cyto * Vcyto / (1 litre)`, so the adapter
+leaves these reference capacities unchanged.
+
+The LiMAx liver has 13C-methacetin and paracetamol in plasma, interstitium
+and cells, with CYP1A2 in the cells. 13C-CO2 is a flow limited substance in
+the organ `Vor`, which follows the liver volume and is sized by no phase.
 
 ## Upstream issues to track
 
-The [pinned pkdb_models revision](https://github.com/matthiaskoenig/pkdb_models/tree/4aa59b463effe7288532ff3cde7b614837d6545f/pkdb_models/models)
+The [pinned pkdb_models revision](https://github.com/matthiaskoenig/pkdb_models/tree/57c420096fc5e2178741f6b6c5ec5cdaf5b0fc52/pkdb_models/models)
 supplies all three drug models through flat body files. These are the
 interface differences to check when updating that revision.
 
@@ -140,12 +151,14 @@ manifest lists the removed reactions (`removed.flows`).
 
 ### Bile
 
+For the coupled model, see [biliary drainage and meals](pbpk.md#biliary-tree-and-meals).
+
 The bile `Vbile` is a compartment of the body (0.058 l) which the liver
 secretes into. In the body the gut drains it (`J_bile_<s>`, with `k_bile`
 into the duodenum or the feces). The imported liver keeps `Vbile` and its
 species and not the drain: what the cell exports into the bile stays in it,
-and there is no enterohepatic circulation. This is what the liver submodels
-do with `Vbi`. A single point therefore accumulates what it secretes. The
+and there is no enterohepatic circulation. A single point therefore
+accumulates what it secretes. The
 drainage of the bile is a transport of the tissue, like the blood flow. The
 manifest lists the removed drains (`removed.reactions`).
 
@@ -182,31 +195,6 @@ nor a transport and is not imported. The manifest lists it with the reason
 (`excluded`): `hctz_liver`, `inulin_liver`, `liraglutide_liver`,
 `lisinopril_liver` and `lixisenatide_liver`.
 
-## Liver submodels
-
-A liver submodel is taken as it is, in the units of the package, with one
-change. The compartments of the feces (`Vfeces`) and of the intestinal lumen
-(`Vlumen`, `Vduodenum`), their species and the reactions with one of them
-are removed, and with them what only they use: parameters, rules and ports.
-The bile (`Vbi`) stays a phase of the model: what the cell exports into the
-bile stays in it, and there is no enterohepatic circulation. The volumes are
-`Vext` (plasma), `Vli` (cells) and `Vbi` (bile).
-
-The translation relies on two conventions of the liver submodels of
-pkdb_models, checks them, and does not import a model which breaks one:
-
-- **Through the bile.** The cell exports into the bile, and only the bile
-  into the feces or the lumen (`<x>` to `<x>_bi`, then `<x>_bi` to
-  `<x>_feces` or `<x>_lumen`). A reaction from the cell straight out of the
-  liver would take its elimination out of the cell when it is removed, so
-  the importer refuses it: route it through the bile in pkdb_models.
-- **Membranes.** Every liver submodel has the basolateral membrane `Vbaso`
-  and the apical membrane `Vapical`, each with an area of 1 m2. No rate
-  depends on the area.
-
-A model which still depends on a removed element, e.g. a kept reaction whose
-rate names a species of the feces, is not imported either.
-
 ## Reading and writing
 
 The importer reads, translates, validates and writes a model with the comp
@@ -235,13 +223,12 @@ uv run python -m voxstrata_models.pkdb list            # the imported models, wh
 
 A synchronization is repeatable: a second run changes nothing. It writes
 `<model>.xml` and `manifest.json`, which holds the commit of pkdb_models and,
-for every model, the layout, the path and the hash of its source and what
+for every model, the path and the hash of its source and what
 the translation removed and froze, and the models without a liver to import
 with the reason. Commit the changes of a synchronization.
 
 `tests/pkdb` tests the translation and the synchronization on small models,
-and that every imported model composes and simulates, and that every liver
-of the library maps onto the phases of the liver and does not depend on the
-size of its voxel. If the checkout of pkdb_models is at the commit of the
+and that every imported model composes and simulates, maps onto the phases
+of the liver and does not depend on the size of its voxel. If the checkout of pkdb_models is at the commit of the
 manifest, it also checks that the tracked models are what the importer
 writes.

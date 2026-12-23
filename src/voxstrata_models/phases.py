@@ -7,6 +7,8 @@ from enum import StrEnum, auto, unique
 from importlib.resources import files
 from types import MappingProxyType
 
+from voxstrata_models.common.ontology import curie
+
 
 @unique
 class PhaseKey(StrEnum):
@@ -19,7 +21,6 @@ class PhaseKey(StrEnum):
     BILE = auto()
     HEPATOCYTE = auto()
     LIPID = auto()
-    NECROTIC_MATERIAL = auto()
     MATRIX = auto()
 
 
@@ -147,7 +148,7 @@ _RELATED = 1
 
 def term(resource: str) -> str:
     """Get the term of an annotation resource, e.g. `uberon:0002107` of its URL."""
-    return resource.rstrip("/").rsplit("/", 1)[-1].lower()
+    return curie(resource).lower()
 
 
 def match_phase_keys(

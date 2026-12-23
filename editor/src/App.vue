@@ -1,31 +1,36 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, reactive, watch } from "vue";
+import { onBeforeUnmount, onMounted, ref } from "vue";
 
 import { defaultTransport } from "./api/transport";
-import InspectorPanel from "./components/InspectorPanel.vue";
-import LibraryPanel from "./components/LibraryPanel.vue";
-import SidePanel from "./components/SidePanel.vue";
-import { loadPanels, savePanels } from "./model/panels";
+import CompDialog from "./components/CompDialog.vue";
+import ToolDock from "./components/ToolDock.vue";
+import SbmlTooltip from "./components/SbmlTooltip.vue";
+import type { BoardFocus } from "./model/ui";
 import TopBar from "./components/TopBar.vue";
 import EquationsOverlay from "./components/EquationsOverlay.vue";
 import ValidationBar from "./components/ValidationBar.vue";
 import { useEditor } from "./store/editor";
-import FieldsPanel from "./components/FieldsPanel.vue";
-import PhasesPanel from "./components/PhasesPanel.vue";
-import ContainmentView from "./views/ContainmentView.vue";
-import FieldsView from "./views/FieldsView.vue";
 import WiringView from "./views/WiringView.vue";
 
+const board = ref<InstanceType<typeof WiringView>>();
 const editor = useEditor();
-const panels = reactive(loadPanels());
-watch(panels, (value) => savePanels({ ...value }));
+const dock = ref<InstanceType<typeof ToolDock>>();
+
+function focus(target: BoardFocus) {
+  if (target === "fields") {
+    void dock.value?.reveal("fields", true);
+    return;
+  }
+  if (target === "models" || target === "domains") void dock.value?.reveal(target);
+  board.value?.focus(target);
+}
 
 function onKey(event: KeyboardEvent): void {
   const target = event.target as HTMLElement | null;
   if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
   const mod = event.ctrlKey || event.metaKey;
   // the equation overview handles its own keys
-  if (editor.inspected) return;
+  if (editor.inspected || target?.closest("dialog")) return;
   if (mod && event.key.toLowerCase() === "z") {
     event.preventDefault();
     if (event.shiftKey) editor.redo();
@@ -56,7 +61,8 @@ onMounted(async () => {
   window.addEventListener("beforeunload", onLeave);
   await editor.connect(defaultTransport());
   const wanted = new URLSearchParams(window.location.search).get("path");
-  const first = wanted ?? editor.files[0]?.path;
+  const first =
+    editor.tissueFiles.find((f) => f.path === wanted)?.path ?? editor.tissueFiles[0]?.path;
   if (first) await editor.open(first);
 });
 
@@ -68,50 +74,22 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="shell">
-    <TopBar />
+    <TopBar @focus-board="focus" />
     <div class="body">
-      <SidePanel
-        v-model:width="panels.tools"
-        v-model:folded="panels.toolsFolded"
-        :side="panels.swapped ? 'right' : 'left'"
-        :style="{ order: panels.swapped ? 3 : 1 }"
-        :label="
-          editor.view === 'containment'
-            ? 'phases'
-            : editor.view === 'fields'
-              ? 'fields'
-              : 'model library'
-        "
-        @swap="panels.swapped = !panels.swapped"
-      >
-        <PhasesPanel v-if="editor.view === 'containment'" />
-        <FieldsPanel v-else-if="editor.view === 'fields'" />
-        <LibraryPanel v-else />
-      </SidePanel>
+      <ToolDock ref="dock" />
       <main class="canvas">
-        <template v-if="editor.doc">
-          <ContainmentView v-if="editor.view === 'containment'" :key="`c-${editor.path}`" />
-          <FieldsView v-else-if="editor.view === 'fields'" :key="`f-${editor.path}`" />
-          <WiringView v-else :key="`w-${editor.path}`" />
-        </template>
+        <WiringView v-if="editor.doc" ref="board" :key="editor.path ?? editor.doc.id" />
         <div v-else class="empty">
           <p v-if="editor.problem" class="problem">{{ editor.problem.message }}</p>
           <p v-else class="muted">Open a composition, or start a new one in the top bar.</p>
         </div>
       </main>
-      <SidePanel
-        v-model:width="panels.inspector"
-        v-model:folded="panels.inspectorFolded"
-        :side="panels.swapped ? 'left' : 'right'"
-        :style="{ order: panels.swapped ? 1 : 3 }"
-        label="inspector"
-        @swap="panels.swapped = !panels.swapped"
-      >
-        <InspectorPanel />
-      </SidePanel>
+
       <EquationsOverlay v-if="editor.inspected" />
     </div>
     <ValidationBar />
+    <CompDialog v-if="editor.compScope !== null && editor.doc" />
+    <SbmlTooltip />
   </div>
 </template>
 
@@ -130,7 +108,6 @@ onBeforeUnmount(() => {
 
 .canvas {
   position: relative;
-  order: 2;
   flex: 1;
   min-width: 0;
   background: var(--view);

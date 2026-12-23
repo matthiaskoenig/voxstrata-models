@@ -3,7 +3,6 @@ import { Background } from "@vue-flow/background";
 import { Controls } from "@vue-flow/controls";
 import {
   type Edge,
-  type GraphNode,
   type Node,
   type NodeDragEvent,
   type NodeMouseEvent,
@@ -12,6 +11,7 @@ import {
 } from "@vue-flow/core";
 import { computed, nextTick, ref, watch } from "vue";
 
+import { VOXEL, type Mapped } from "../api/types";
 import ChipNode from "../components/nodes/ChipNode.vue";
 import RegionNode from "../components/nodes/RegionNode.vue";
 import SourceNode from "../components/nodes/SourceNode.vue";
@@ -22,8 +22,7 @@ import { useEditor } from "../store/editor";
 
 const editor = useEditor();
 const flow = useVueFlow("containment");
-/** bumped after a drop, so that a chip which lands on no region snaps back */
-const revision = ref(0);
+const dragging = ref(false);
 const hover = ref<string | null>(null);
 
 const CHIP_W = 216;
@@ -80,8 +79,10 @@ function regionHeight(chips: Chip[]): number {
 
 const values = computed(() => phaseValues(editor.doc?.phases ?? []));
 
-const regions = computed<Placed[]>(() => {
-  void revision.value;
+const regions = computed<Placed[]>((previous) => {
+  // Keep the drop zones fixed even if a pending build supplies new suggestions.
+  // Recompute on release so a missed drop also returns the chip to its slot.
+  if (dragging.value && previous) return previous;
   const mapping = editor.doc?.mapping ?? {};
   const byPhase = new Map<string, Chip[]>();
   const none: Chip[] = [];
@@ -131,12 +132,12 @@ const regions = computed<Placed[]>(() => {
       data: {
         kind: "phase",
         phase: phase.id,
+        phaseKey: phase.phase_key,
         title: phase.id,
         subtitle,
         color: editor.colorOf(phase.phase_key),
         width: REGION_W,
         height: rowHeights[row] ?? regionHeight(chips),
-        active: hover.value === `r:${phase.id}`,
       },
       x: FRAME_PAD + (k % COLUMNS) * (REGION_W + GAP * 2),
       y: rowTops[row] ?? HEAD,
@@ -151,7 +152,7 @@ const regions = computed<Placed[]>(() => {
     data: {
       kind: "voxel",
       title: "Voxel",
-      subtitle: "Vvoxel",
+      subtitle: editor.voxelVolume == null ? VOXEL : `${VOXEL} · ${editor.voxelVolume} L`,
       width: frameW,
       height: frameH,
     },
@@ -161,28 +162,26 @@ const regions = computed<Placed[]>(() => {
   };
   const below = frameH + 3 * GAP;
   const noneRegion: Placed = {
-    id: "r:none",
+    id: "none",
     data: {
       kind: "none",
       title: "No phase volume",
       subtitle: "null",
       width: REGION_W,
       height: regionHeight(none),
-      active: hover.value === "r:none",
     },
     x: FRAME_PAD,
     y: below,
     chips: none,
   };
   const unmappedRegion: Placed = {
-    id: "r:unmapped",
+    id: "unmapped",
     data: {
       kind: "unmapped",
       title: "Unmapped",
       subtitle: unmapped.length ? `${unmapped.length} to map` : "none",
       width: REGION_W,
       height: regionHeight(unmapped),
-      active: hover.value === "r:unmapped",
     },
     x: FRAME_PAD + REGION_W + GAP * 2,
     y: below,
@@ -190,14 +189,13 @@ const regions = computed<Placed[]>(() => {
   };
   // a volume which is the sum of others is no phase itself: its parts carry them
   const partsRegion: Placed = {
-    id: "r:parts",
+    id: "parts",
     data: {
       kind: "parts",
       title: "Subdivided",
       subtitle: subdivided.length ? "sum of its parts" : "none",
       width: REGION_W,
       height: regionHeight(subdivided),
-      active: hover.value === "r:parts",
     },
     x: FRAME_PAD + 2 * (REGION_W + GAP * 2),
     y: below,
@@ -294,51 +292,57 @@ const edges = computed<Edge[]>(() => {
   return result;
 });
 
-function regionAt(node: GraphNode): string | null {
-  const hits = flow
-    .getIntersectingNodes(node)
-    .filter((n) => n.type === "region" && n.id !== "voxel");
-  if (hits.length === 0) return null;
-  // the region with the chip's center
-  const cx = node.computedPosition.x + (node.dimensions.width || CHIP_W) / 2;
-  const cy = node.computedPosition.y + (node.dimensions.height || CHIP_H) / 2;
-  const inside = hits.find(
+function dropTarget({ event, node }: NodeDragEvent) {
+  if (node.type !== "chip" || event.type === "touchcancel") return;
+  const pointer = "changedTouches" in event ? event.changedTouches[0] : event;
+  if (!pointer) return;
+  // A tall chip can overlap several phases. Only the pointer picks the target.
+  const { x, y } = flow.screenToFlowCoordinate({ x: pointer.clientX, y: pointer.clientY });
+  const region = regions.value.find(
     (r) =>
-      cx >= r.computedPosition.x &&
-      cx <= r.computedPosition.x + r.dimensions.width &&
-      cy >= r.computedPosition.y &&
-      cy <= r.computedPosition.y + r.dimensions.height,
+      r.data.kind !== "voxel" &&
+      x >= r.x &&
+      x < r.x + r.data.width &&
+      y >= r.y &&
+      y < r.y + r.data.height,
   );
-  return (inside ?? hits[0])?.id ?? null;
+  if (!region) return;
+  const compartment: string = node.data.compartment;
+  let target: Mapped | undefined;
+  switch (region.data.kind) {
+    case "phase":
+      target = region.data.phase;
+      break;
+    case "none":
+      target = null;
+      break;
+    case "unmapped":
+      target = undefined;
+      break;
+    case "parts": {
+      const parts = editor.mappingSuggestions[compartment];
+      if (!Array.isArray(parts)) return;
+      target = parts;
+      break;
+    }
+    default:
+      return;
+  }
+  return { id: region.id, compartment, target };
 }
 
 function onNodeDrag(event: NodeDragEvent): void {
-  const node = event.node;
-  hover.value = node.type === "chip" ? regionAt(node) : null;
+  hover.value = dropTarget(event)?.id ?? null;
 }
 
 function onNodeDragStop(event: NodeDragEvent): void {
+  const drop = dropTarget(event);
   hover.value = null;
-  const node = event.node;
-  if (node.type !== "chip") return;
-  const compartment = (node.data as { compartment: string }).compartment;
-  const region = regionAt(node);
-  // a drop on "Subdivided" takes the parts the service suggests, the sum of a rule
-  const suggested = editor.mappingSuggestions[compartment];
+  dragging.value = false;
+  if (!drop) return;
+  const { compartment, target } = drop;
   const current = editor.doc?.mapping?.[compartment];
-  const target =
-    region === null
-      ? undefined
-      : region === "r:none"
-        ? null
-        : region === "r:unmapped"
-          ? undefined
-          : region === "r:parts"
-            ? Array.isArray(suggested)
-              ? suggested
-              : current
-            : region.slice(2);
-  if (region !== null && JSON.stringify(target) !== JSON.stringify(current)) {
+  if (JSON.stringify(target) !== JSON.stringify(current)) {
     const where =
       target === undefined
         ? "unmapped"
@@ -350,7 +354,6 @@ function onNodeDragStop(event: NodeDragEvent): void {
     editor.apply((c) => setMapping(c, compartment, target), `Map ${compartment} to ${where}`);
   }
   editor.select({ type: "compartment", id: compartment });
-  revision.value++;
 }
 
 function onNodeClick(event: NodeMouseEvent): void {
@@ -370,16 +373,19 @@ function onNodeClick(event: NodeMouseEvent): void {
       :edges="edges"
       :nodes-connectable="false"
       :delete-key-code="null"
+      :selection-key-code="null"
+      :multi-selection-key-code="null"
       :min-zoom="0.2"
       :max-zoom="2"
       :elevate-nodes-on-select="false"
+      @node-drag-start="dragging = true"
       @node-drag="onNodeDrag"
       @node-drag-stop="onNodeDragStop"
       @node-click="onNodeClick"
       @pane-click="editor.select(null)"
     >
       <template #node-region="props">
-        <RegionNode v-bind="props" />
+        <RegionNode v-bind="props" :active="hover === props.id" />
       </template>
       <template #node-chip="props">
         <ChipNode v-bind="props" />
@@ -392,8 +398,8 @@ function onNodeClick(event: NodeMouseEvent): void {
     </VueFlow>
     <div class="legend">
       <span class="muted"
-        >Drag a compartment onto the phase its volume is. Select a compartment or a phase and press
-        Delete to unmap or remove it.</span
+        >Release a compartment over the highlighted phase to map it. Select a compartment or a phase
+        and press Delete to unmap or remove it.</span
       >
     </div>
   </div>
@@ -403,6 +409,11 @@ function onNodeClick(event: NodeMouseEvent): void {
 .containment {
   position: absolute;
   inset: 0;
+}
+
+.containment :deep(.vue-flow__node-chip.dragging) {
+  z-index: 10 !important;
+  opacity: 0.78;
 }
 
 .legend {

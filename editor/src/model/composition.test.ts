@@ -3,6 +3,10 @@ import { describe, expect, it } from "vitest";
 import { type Composition, type Inventory, type Port, SCHEMA } from "../api/types";
 import {
   FIELD_PRESETS,
+  setPrefix,
+  reconcileJoins,
+  activeInventory,
+  suggestPrefix,
   addField,
   addInstance,
   addPhase,
@@ -175,6 +179,22 @@ describe("joins", () => {
     ]);
   });
 
+  it("confirms all automatic joins once, retaining existing joins and definitions", () => {
+    const existing = { id: "Vcell", members: ["b.Vcell", "a.Vli"], keep: "b" };
+    const before = composition({ joins: [existing] });
+    const ports = {
+      ...inventories,
+      a: inventory("a", [litre("Vext"), litre("Vli"), { id: "f", kind: "input", units: null }]),
+    };
+    const manual = makeExplicit(before, ports, kinds);
+    expect(manual.joins).toEqual([
+      existing,
+      { id: "Vext", members: ["a.Vext", "b.Vext", "glue.Vext"], keep: "a" },
+      { id: "f", members: ["a.f", "glue.f"], keep: "a" },
+    ]);
+    expect(makeExplicit(manual, ports, kinds)).toBe(manual);
+  });
+
   it("suggests species of one substance in joined compartments", () => {
     const joined = composition({
       joins: [{ id: "Vcell", members: ["b.Vcell", "a.Vli"], keep: "b" }],
@@ -248,6 +268,17 @@ describe("instances, phases and mapping", () => {
     expect(next.layout?.wiring).toEqual({ "i:a": { x: 0, y: 0 } });
     // a still has Vext
     expect(next.fields?.[0]?.targets).toEqual(["Vext"]);
+  });
+
+  it("keeps a catalog phase unique after renaming its local id", () => {
+    const c = composition({
+      phases: [
+        { id: "cell", phase_key: "hepatocyte" },
+        { id: "fat", phase_key: "lipid" },
+      ],
+    });
+    expect(addPhase(c, "hepatocyte")).toEqual({ id: "cell", composition: c });
+    expect(updatePhase(c, "fat", { phase_key: "hepatocyte" })).toBe(c);
   });
 
   it("maps compartments and forgets the mapping of a removed phase", () => {
@@ -445,5 +476,57 @@ describe("states of a phase", () => {
     expect(set.phases?.[0]?.states).toEqual({ necrotic: "necrosis" });
     const cleared = updatePhase(set, "hepatocyte", { states: { necrotic: "" } });
     expect(cleared.phases?.[0]).toEqual({ id: "hepatocyte", phase_key: "hepatocyte" });
+  });
+});
+
+describe("SBML comp namespace", () => {
+  it("preserves shared replacements while moving private symbols and references", () => {
+    const c = composition({
+      mapping: { Vext: "plasma", Vli: "cell" },
+      phases: [{ id: "cell", phase_key: "hepatocyte", states: { tumor: "glc" } }],
+      fields: [{ id: "input", targets: ["glc"] }],
+    });
+    const namespaced = setPrefix(c, "a", "zone", inventories, kinds);
+    const after = reconcileJoins(c, namespaced, inventories, kinds);
+    expect(after.mapping).toEqual({ Vext: "plasma", zone__Vli: "cell" });
+    expect(after.fields?.[0]?.targets).toEqual(["zone__glc"]);
+    expect(after.phases?.[0]?.states?.tumor).toBe("zone__glc");
+    expect(after.joins?.[0]?.members).toEqual(["a.Vext", "b.Vext", "glue.Vext"]);
+    expect(
+      reconcileJoins(
+        after,
+        setPrefix(after, "a", undefined, inventories, kinds),
+        inventories,
+        kinds,
+      ).mapping,
+    ).toEqual(c.mapping);
+  });
+  it("isolates new copies while allowing an explicit replacement", () => {
+    const c = composition();
+    const added = addInstance(c, inventories, "m.a");
+    const copy = added.composition.instances.at(-1)!;
+    expect(copy.prefix).toBe(suggestPrefix(c, copy));
+    expect(copy.prefix).toBe("a_2");
+    const sources = { ...inventories, [copy.id]: inventories.a };
+    const resolved = resolveJoins(added.composition, sources, kinds);
+    expect(flatVolumes(added.composition, sources, resolved).map((v) => v.id)).toContain(
+      "a_2__Vli",
+    );
+    expect(resolved.some((j) => j.members.some((m) => m.instance === copy.id))).toBe(false);
+  });
+  it("keeps deletions local to a single copy", () => {
+    const source = {
+      ...inventories.a,
+      comp_ports: { inlet: "Vext" },
+      reactions: [{ id: "transport" }],
+    };
+    const changed = activeInventory(source, {
+      id: "a",
+      model: "m.a",
+      deletions: ["port:inlet", "transport"],
+    });
+    expect(changed.ports.map((p) => p.id)).toEqual(["Vli", "glc"]);
+    expect(source.compartments).toHaveLength(2);
+    expect(activeInventory(source, { id: "b", model: "m.a" }).ports.at(-1)?.kind).toBe("reaction");
   });
 });

@@ -99,10 +99,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T00:57:49Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-22T13:54:47Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T00:57:49Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-22T13:54:47Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:hasTaxon>
             <rdf:Bag>
@@ -806,7 +806,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_Kp_cap" sboTerm="SBO:0000002" id="Kp_cap" name="tissue to plasma coefficient cap" value="0.390493048894193" units="dimensionless" constant="true">
+      <parameter metaid="meta_Kp_cap" sboTerm="SBO:0000002" id="Kp_cap" name="tissue to plasma coefficient cap" value="0.393683187396776" units="dimensionless" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Whole-tissue (interstitial and intracellular) to plasma coefficient of the organs without an own value.</p>
@@ -825,37 +825,37 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
         <distrib:listOfUncertainties>
-          <distrib:uncertainty name="fit PK_20261220_234334__f2c9d">
+          <distrib:uncertainty name="fit PK_20261222_130734__0a4de">
             <notes>
               <body xmlns="http://www.w3.org/1999/xhtml">
-                <p>The value of <code>Kp_cap</code> is the result of the fit <code>PK_20261220_234334__f2c9d</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>The value of <code>Kp_cap</code> is the result of the fit <code>PK_20261222_130734__0a4de</code>, its uncertainty is the profile likelihood of the fit.</p>
                 <p>| | |
 |---|---|
-| fit | <code>PK_20261220_234334__f2c9d</code> |
-| record | <code>PK_20261220_234334__f2c9d/</code> |
-| cost | -3948.38 |
+| fit | <code>PK_20261222_130734__0a4de</code> |
+| record | <code>PK_20261222_130734__0a4de/</code> |
+| cost | -3948.96 |
 | data points | 642 |
-| value | 0.390493 dimensionless |
+| value | 0.393683 dimensionless |
 | bounds | [0.23, 20] |
 | scale | LOG10 |
 | method | profile likelihood |
 | identifiability | identifiable |
-| 95 % confidence interval | [0.305881, 0.491504] |
-| Fisher confidence interval | [0.30247, 0.504132] |
-| distribution of the draws | <code>lognormal(-0.940345110387862, 0.12099015488948876, 0.23, 20.0)</code> |</p>
+| 95 % confidence interval | [0.307955, 0.497281] |
+| Fisher confidence interval | [0.305997, 0.506496] |
+| distribution of the draws | <code>lognormal(-0.9322087860418876, 0.12224721727856819, 0.23, 20.0)</code> |</p>
               </body>
             </notes>
-            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="dimensionless" distrib:type="confidenceInterval" distrib:valueLower="0.305881435443309" distrib:valueUpper="0.491504086123843"/>
-            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.0508902020418206" distrib:units="dimensionless" distrib:type="standardError"/>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="dimensionless" distrib:type="confidenceInterval" distrib:valueLower="0.307955255227326" distrib:valueUpper="0.497280763622459"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.0506113727536108" distrib:units="dimensionless" distrib:type="standardError"/>
             <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
               <math xmlns="http://www.w3.org/1998/Math/MathML">
                 <apply>
                   <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
                   <apply>
                     <minus/>
-                    <cn> 0.940345110387862 </cn>
+                    <cn> 0.932208786041888 </cn>
                   </apply>
-                  <cn> 0.120990154889489 </cn>
+                  <cn> 0.122247217278568 </cn>
                   <cn> 0.23 </cn>
                   <cn> 20 </cn>
                 </apply>
@@ -966,7 +966,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_Kp_capss" sboTerm="SBO:0000002" id="Kp_capss" name="tissue to plasma coefficient capss" value="0.230000000001103" units="dimensionless" constant="true">
+      <parameter metaid="meta_Kp_capss" sboTerm="SBO:0000002" id="Kp_capss" name="tissue to plasma coefficient capss" value="0.23000000158384" units="dimensionless" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Whole-tissue (interstitial and intracellular) to plasma coefficient of the organs without an own value.</p>
@@ -985,37 +985,37 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
         <distrib:listOfUncertainties>
-          <distrib:uncertainty name="fit PK_20261220_234334__f2c9d">
+          <distrib:uncertainty name="fit PK_20261222_130734__0a4de">
             <notes>
               <body xmlns="http://www.w3.org/1999/xhtml">
-                <p>The value of <code>Kp_capss</code> is the result of the fit <code>PK_20261220_234334__f2c9d</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>The value of <code>Kp_capss</code> is the result of the fit <code>PK_20261222_130734__0a4de</code>, its uncertainty is the profile likelihood of the fit.</p>
                 <p>| | |
 |---|---|
-| fit | <code>PK_20261220_234334__f2c9d</code> |
-| record | <code>PK_20261220_234334__f2c9d/</code> |
-| cost | -3948.38 |
+| fit | <code>PK_20261222_130734__0a4de</code> |
+| record | <code>PK_20261222_130734__0a4de/</code> |
+| cost | -3948.96 |
 | data points | 642 |
 | value | 0.23 dimensionless |
 | bounds | [0.23, 20] |
 | scale | LOG10 |
 | method | profile likelihood |
 | identifiability | non_identifiable_lower |
-| 95 % confidence interval | [0.23, 0.238277] (open sides at the bounds) |
-| Fisher confidence interval | [0.195248, 0.270938] |
-| distribution of the draws | <code>lognormal(-1.4696759700541466, 0.018037827743421535, 0.23, 20.0)</code> |</p>
+| 95 % confidence interval | [0.23, 0.238217] (open sides at the bounds) |
+| Fisher confidence interval | [0.194963, 0.271333] |
+| distribution of the draws | <code>lognormal(-1.469675963172681, 0.017909502028464676, 0.23, 20.0)</code> |</p>
               </body>
             </notes>
-            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="dimensionless" distrib:type="confidenceInterval" distrib:valueLower="0.23" distrib:valueUpper="0.238276747239035"/>
-            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.0192229894833555" distrib:units="dimensionless" distrib:type="standardError"/>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="dimensionless" distrib:type="confidenceInterval" distrib:valueLower="0.23" distrib:valueUpper="0.238216826528989"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.0193941160400063" distrib:units="dimensionless" distrib:type="standardError"/>
             <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
               <math xmlns="http://www.w3.org/1998/Math/MathML">
                 <apply>
                   <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
                   <apply>
                     <minus/>
-                    <cn> 1.46967597005415 </cn>
+                    <cn> 1.46967596317268 </cn>
                   </apply>
-                  <cn> 0.0180378277434215 </cn>
+                  <cn> 0.0179095020284647 </cn>
                   <cn> 0.23 </cn>
                   <cn> 20 </cn>
                 </apply>
@@ -1079,7 +1079,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_Kp_capme" sboTerm="SBO:0000002" id="Kp_capme" name="tissue to plasma coefficient capme" value="0.230000000105024" units="dimensionless" constant="true">
+      <parameter metaid="meta_Kp_capme" sboTerm="SBO:0000002" id="Kp_capme" name="tissue to plasma coefficient capme" value="0.23000000000011" units="dimensionless" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Whole-tissue (interstitial and intracellular) to plasma coefficient of the organs without an own value.</p>
@@ -1098,37 +1098,37 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
         <distrib:listOfUncertainties>
-          <distrib:uncertainty name="fit PK_20261220_234334__f2c9d">
+          <distrib:uncertainty name="fit PK_20261222_130734__0a4de">
             <notes>
               <body xmlns="http://www.w3.org/1999/xhtml">
-                <p>The value of <code>Kp_capme</code> is the result of the fit <code>PK_20261220_234334__f2c9d</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>The value of <code>Kp_capme</code> is the result of the fit <code>PK_20261222_130734__0a4de</code>, its uncertainty is the profile likelihood of the fit.</p>
                 <p>| | |
 |---|---|
-| fit | <code>PK_20261220_234334__f2c9d</code> |
-| record | <code>PK_20261220_234334__f2c9d/</code> |
-| cost | -3948.38 |
+| fit | <code>PK_20261222_130734__0a4de</code> |
+| record | <code>PK_20261222_130734__0a4de/</code> |
+| cost | -3948.96 |
 | data points | 642 |
 | value | 0.23 dimensionless |
 | bounds | [0.23, 20] |
 | scale | LOG10 |
 | method | profile likelihood |
 | identifiability | non_identifiable_lower |
-| 95 % confidence interval | [0.23, 0.292112] (open sides at the bounds) |
-| Fisher confidence interval | [0.170176, 0.310855] |
-| distribution of the draws | <code>lognormal(-1.4696759696023158, 0.12197032624531647, 0.23, 20.0)</code> |</p>
+| 95 % confidence interval | [0.23, 0.29468] (open sides at the bounds) |
+| Fisher confidence interval | [0.17088, 0.309574] |
+| distribution of the draws | <code>lognormal(-1.469675970058464, 0.12643717524301354, 0.23, 20.0)</code> |</p>
               </body>
             </notes>
-            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="dimensionless" distrib:type="confidenceInterval" distrib:valueLower="0.23" distrib:valueUpper="0.292111843904762"/>
-            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.0353509134884929" distrib:units="dimensionless" distrib:type="standardError"/>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="dimensionless" distrib:type="confidenceInterval" distrib:valueLower="0.23" distrib:valueUpper="0.294680470572612"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.0348666150645453" distrib:units="dimensionless" distrib:type="standardError"/>
             <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
               <math xmlns="http://www.w3.org/1998/Math/MathML">
                 <apply>
                   <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
                   <apply>
                     <minus/>
-                    <cn> 1.46967596960232 </cn>
+                    <cn> 1.46967597005846 </cn>
                   </apply>
-                  <cn> 0.121970326245316 </cn>
+                  <cn> 0.126437175243014 </cn>
                   <cn> 0.23 </cn>
                   <cn> 20 </cn>
                 </apply>
@@ -1457,7 +1457,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_standard_li__kps_capss" sboTerm="SBO:0000002" id="kps_capss" name="exchange per volume plasma and tissue capss [1/min]" value="0.000287147717245423" units="per_min" constant="true">
+      <parameter metaid="meta_standard_li__kps_capss" sboTerm="SBO:0000002" id="kps_capss" name="exchange per volume plasma and tissue capss [1/min]" value="0.000285030936159451" units="per_min" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange per litre of organ, given instead of the share of the whole-body exchange; the organ has <code>kps_capss * Vli</code>.</p>
@@ -1484,37 +1484,37 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
         <distrib:listOfUncertainties>
-          <distrib:uncertainty name="fit PK_20261220_234334__f2c9d">
+          <distrib:uncertainty name="fit PK_20261222_130734__0a4de">
             <notes>
               <body xmlns="http://www.w3.org/1999/xhtml">
-                <p>The value of <code>LI__kps_capss</code> is the result of the fit <code>PK_20261220_234334__f2c9d</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>The value of <code>LI__kps_capss</code> is the result of the fit <code>PK_20261222_130734__0a4de</code>, its uncertainty is the profile likelihood of the fit.</p>
                 <p>| | |
 |---|---|
-| fit | <code>PK_20261220_234334__f2c9d</code> |
-| record | <code>PK_20261220_234334__f2c9d/</code> |
-| cost | -3948.38 |
+| fit | <code>PK_20261222_130734__0a4de</code> |
+| record | <code>PK_20261222_130734__0a4de/</code> |
+| cost | -3948.96 |
 | data points | 642 |
-| value | 0.000287148 1/min |
+| value | 0.000285031 1/min |
 | bounds | [1e-06, 10] |
 | scale | LOG10 |
 | method | profile likelihood |
 | identifiability | identifiable |
-| 95 % confidence interval | [0.000137604, 0.000598874] |
-| Fisher confidence interval | [0.000138583, 0.000594977] |
-| distribution of the draws | <code>lognormal(-8.155513780379376, 0.3751774991059064, 1e-06, 10.0)</code> |</p>
+| 95 % confidence interval | [0.000136356, 0.000594682] |
+| Fisher confidence interval | [0.000137075, 0.000592686] |
+| distribution of the draws | <code>lognormal(-8.162912835658625, 0.37571113216000057, 1e-06, 10.0)</code> |</p>
               </body>
             </notes>
-            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="0.000137604345229919" distrib:valueUpper="0.000598874030193352"/>
-            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.0001067338865277" distrib:units="per_min" distrib:type="standardError"/>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="per_min" distrib:type="confidenceInterval" distrib:valueLower="0.000136355720172462" distrib:valueUpper="0.00059468249173929"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="0.000106461966330028" distrib:units="per_min" distrib:type="standardError"/>
             <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
               <math xmlns="http://www.w3.org/1998/Math/MathML">
                 <apply>
                   <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
                   <apply>
                     <minus/>
-                    <cn> 8.15551378037938 </cn>
+                    <cn> 8.16291283565863 </cn>
                   </apply>
-                  <cn> 0.375177499105906 </cn>
+                  <cn> 0.375711132160001 </cn>
                   <cn type="e-notation"> 1 <sep/> -6 </cn>
                   <cn> 10 </cn>
                 </apply>

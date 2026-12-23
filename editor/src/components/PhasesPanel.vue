@@ -1,33 +1,51 @@
 <script setup lang="ts">
-import { PhDrop, PhMagicWand, PhPlus, PhWarning } from "@phosphor-icons/vue";
-import { computed } from "vue";
+import { PhMagicWand, PhPlus, PhWarning } from "@phosphor-icons/vue";
+import { computed, ref } from "vue";
 
-import type { CatalogPhase, PhaseTemplate } from "../api/types";
-import {
-  addPhase,
-  addTemplate,
-  applySuggestions,
-  phaseValues,
-  updatePhase,
-} from "../model/composition";
+import { type CatalogPhase } from "../api/types";
+import { addPhase, applySuggestions, phaseValues, updatePhase } from "../model/composition";
 import { useEditor } from "../store/editor";
+import PhaseIcon from "./PhaseIcon.vue";
 
 const editor = useEditor();
-/** the phase keys which are a part of the hepatocytes when added */
-const PARTS_OF_HEPATOCYTE = new Set(["lipid", "necrotic_material"]);
+const adding = ref(false);
+const unusedPhases = computed(() => editor.catalog.filter((p) => !editor.hasPhaseKey(p.key)));
 
+const names = computed(() => new Map(editor.flat?.compartments.map((c) => [c.id, c.name])));
 const own = computed(() => new Set((editor.doc?.phases ?? []).map((p) => p.id)));
-const unmapped = computed(() =>
-  editor.volumes.filter((v) => editor.doc?.mapping?.[v.id] === undefined).map((v) => v.id),
+const assignments = computed(() =>
+  editor.volumes.map(({ id }) => {
+    const target = editor.doc?.mapping?.[id];
+    const phase = editor.phases.find((p) => p.id === target);
+    const label =
+      phase?.id ??
+      (target === null
+        ? "No phase volume"
+        : Array.isArray(target)
+          ? target.join(" + ")
+          : "Unmapped");
+    return {
+      id,
+      label,
+      phase: phase?.id,
+      color: editor.colorOf(phase?.phase_key),
+      missing: !phase && target !== null && !Array.isArray(target),
+    };
+  }),
 );
-const mappedCount = computed(() => {
-  const counts: Record<string, number> = {};
-  for (const phase of Object.values(editor.doc?.mapping ?? {}))
-    if (typeof phase === "string") counts[phase] = (counts[phase] ?? 0) + 1;
-  return counts;
+const unmapped = computed(() => assignments.value.filter((a) => a.missing).map((a) => a.id));
+const mapped = computed(() => {
+  const volumes = new Map<string, string[]>();
+  for (const { id, phase } of assignments.value) {
+    if (phase) volumes.set(phase, [...(volumes.get(phase) ?? []), id]);
+  }
+  return volumes;
 });
 
 const values = computed(() => phaseValues(editor.doc?.phases ?? []));
+const shares = computed(() => Object.values(values.value));
+const total = computed(() => shares.value.reduce((sum, value) => sum + value, 0));
+const invalid = computed(() => total.value > 1 + 1e-9 || shares.value.some((v) => v < 0));
 function share(id: string): string | null {
   const value = values.value[id];
   return value === undefined ? null : `${Number((value * 100).toPrecision(3))} %`;
@@ -38,22 +56,16 @@ const suggested = computed(() =>
 );
 function mapSuggested(): void {
   editor.apply(
-    (c) => applySuggestions(c, editor.mappingSuggestions),
+    (c) =>
+      applySuggestions(
+        c,
+        Object.fromEntries(suggested.value.map((id) => [id, editor.mappingSuggestions[id]!])),
+      ),
     `Map ${suggested.value.length} compartments by name and annotation`,
   );
 }
-/** the phases of a template the composition does not have yet */
-function missing(template: PhaseTemplate): number {
-  const phases = editor.doc?.phases ?? [];
-  return template.phases.filter(
-    (t) => !phases.some((p) => p.id === t.id || p.phase_key === t.phase_key),
-  ).length;
-}
-function addTypical(template: PhaseTemplate): void {
-  editor.apply((c) => addTemplate(c, template), `Add the phases of the ${template.name}`);
-}
-
 function add(key: CatalogPhase): void {
+  if (!editor.doc || editor.hasPhaseKey(key.key)) return;
   let id = "";
   editor.apply((c) => {
     const result = addPhase(
@@ -65,17 +77,62 @@ function add(key: CatalogPhase): void {
     // what is in the hepatocytes takes its volume from them
     const hosts = (c.phases ?? []).filter((p) => p.phase_key === "hepatocyte");
     const [host] = hosts;
-    if (PARTS_OF_HEPATOCYTE.has(key.key) && hosts.length === 1 && host)
+    if (key.key === "lipid" && hosts.length === 1 && host)
       return updatePhase(result.composition, id, { part_of: host.id });
     return result.composition;
   }, `Add phase ${key.key}`);
+  adding.value = false;
   editor.select({ type: "phase", id });
 }
 </script>
 
 <template>
   <aside class="panel">
-    <h5 class="section-title">Phases of the voxel</h5>
+    <div class="overview">
+      <div class="thead">
+        <b>{{ editor.phases.length }} {{ editor.phases.length === 1 ? "phase" : "phases" }}</b>
+        <span class="muted"
+          >{{ editor.volumes.length - unmapped.length }} / {{ editor.volumes.length }} compartments
+          mapped</span
+        >
+      </div>
+      <template v-if="shares.length">
+        <div v-if="!invalid" class="bar budget">
+          <button
+            v-for="p in editor.phases.filter((p) => values[p.id])"
+            :key="p.id"
+            type="button"
+            :style="{
+              width: (values[p.id] ?? 0) * 100 + '%',
+              background: editor.colorOf(p.phase_key),
+            }"
+            :title="p.id + ' ' + share(p.id)"
+            :aria-label="p.id + ' ' + share(p.id)"
+            @click="editor.select({ type: 'phase', id: p.id })"
+          />
+        </div>
+        <div class="muted" :class="{ warn: invalid }">
+          {{ Number((total * 100).toPrecision(4)) }} % predefined{{
+            invalid ? " · Check fractions" : ""
+          }}
+        </div>
+      </template>
+      <div v-else-if="assignments.length" class="assignments">
+        <button
+          v-for="a in assignments"
+          :key="a.id"
+          class="mono"
+          :aria-label="a.id + ' · ' + a.label"
+          :data-sbml="a.id"
+          :style="{ '--tone': a.missing ? 'var(--warn)' : a.color }"
+          @click="editor.select({ type: 'compartment', id: a.id })"
+        >
+          {{ a.id }}
+        </button>
+      </div>
+      <div v-else-if="editor.phases.length" class="muted">No predefined voxel fractions</div>
+    </div>
+
     <ul class="list">
       <li
         v-for="p in editor.phases"
@@ -85,17 +142,36 @@ function add(key: CatalogPhase): void {
         :style="{ '--tone': editor.colorOf(p.phase_key) }"
         @click="editor.select({ type: 'phase', id: p.id })"
       >
-        <PhDrop :size="13" weight="fill" class="drop" />
+        <slot name="handle" :phase="p" />
+        <PhaseIcon :phase-key="p.phase_key" class="drop" />
         <span class="name">
-          <span class="mono">{{ p.id }}</span>
-          <span class="muted key mono">{{ p.phase_key ?? "group" }}</span>
+          <span class="mono" :data-phase-key="p.phase_key">{{ p.id }}</span>
+          <span v-if="p.name && p.name !== p.id" class="muted key" :data-phase-key="p.phase_key">{{
+            p.name
+          }}</span>
+          <span v-if="p.id !== p.phase_key" class="muted key mono">{{
+            p.phase_key ?? "group"
+          }}</span>
+          <span v-if="mapped.has(p.id)" class="muted key mono">
+            <template v-for="(id, index) in mapped.get(p.id)" :key="id"
+              >{{ index ? ", " : ""
+              }}<span :data-sbml="id"
+                >{{ id
+                }}<span v-if="names.get(id)" class="sbml-name"> · {{ names.get(id) }}</span></span
+              ></template
+            >
+          </span>
+          <span v-else class="muted key">No compartment</span>
+          <span v-for="(symbol, state) in p.states" :key="state" class="key" :data-sbml="symbol"
+            >{{ state }} · {{ symbol }}</span
+          >
         </span>
         <span v-if="!own.has(p.id)" class="badge" title="A pool of the phase source">source</span>
         <span v-if="share(p.id)" class="share mono muted" title="Fraction of the voxel">{{
           share(p.id)
         }}</span>
-        <span class="count mono muted" title="Compartments on the phase">{{
-          mappedCount[p.id] ?? 0
+        <span v-else-if="p.fraction" class="share mono muted" :data-sbml="p.fraction">{{
+          p.fraction
         }}</span>
       </li>
       <li v-if="editor.phases.length === 0" class="none muted">No phase yet.</li>
@@ -115,9 +191,10 @@ function add(key: CatalogPhase): void {
           v-for="c in unmapped"
           :key="c"
           class="chip mono"
+          :data-sbml="c"
           @click="editor.select({ type: 'compartment', id: c })"
         >
-          {{ c }}
+          {{ c }} <span v-if="names.get(c)" class="sbml-name muted">{{ names.get(c) }}</span>
           <span v-if="editor.mappingSuggestions[c]" class="muted to"
             >&rarr;
             {{
@@ -129,62 +206,30 @@ function add(key: CatalogPhase): void {
         </li>
       </ul>
     </template>
-    <template v-for="t in editor.templates" :key="t.id">
-      <h5 class="section-title">Typical composition</h5>
-      <div class="template" :title="t.description">
-        <div class="thead">
-          <b>{{ t.name }}</b>
+    <template v-if="unusedPhases.length">
+      <button class="btn ghost add-phase" :aria-expanded="adding" @click="adding = !adding">
+        <PhPlus :size="13" /> Add a phase <span class="muted">{{ unusedPhases.length }}</span>
+      </button>
+      <ul v-if="adding" class="list catalog">
+        <li v-for="k in unusedPhases" :key="k.key">
           <button
-            class="btn ghost"
-            :disabled="!editor.doc || missing(t) === 0"
-            @click="addTypical(t)"
+            type="button"
+            class="key-item"
+            :disabled="!editor.doc"
+            :data-phase-key="k.key"
+            :style="{ '--tone': k.color }"
+            @click="add(k)"
           >
-            <PhPlus :size="12" /> {{ missing(t) === 0 ? "added" : "Add" }}
+            <PhaseIcon :phase-key="k.key" class="drop" />
+            <span class="name">
+              <span class="mono">{{ k.key }}</span>
+              <span class="muted desc">{{ k.description }}</span>
+            </span>
+            <PhPlus :size="12" class="plus" />
           </button>
-        </div>
-        <div class="bar">
-          <i
-            v-for="p in t.phases"
-            :key="p.id"
-            :style="{ flex: p.value, background: editor.colorOf(p.phase_key) }"
-            :title="`${p.id}: ${Number((p.value * 100).toPrecision(3))} %`"
-          />
-        </div>
-        <ul class="tlist">
-          <li v-for="p in t.phases" :key="p.id">
-            <span class="swatch" :style="{ background: editor.colorOf(p.phase_key) }" />
-            <span class="mono">{{ p.id }}</span>
-            <span class="fill" />
-            <span class="mono muted">{{ Number((p.value * 100).toPrecision(3)) }} %</span>
-          </li>
-        </ul>
-        <p class="hint muted">
-          Further phases such as lipid are parts of the hepatocytes and take their volume from them.
-        </p>
-        <p class="hint muted reference">{{ t.reference }}</p>
-      </div>
+        </li>
+      </ul>
     </template>
-    <h5 class="section-title">Add a phase</h5>
-    <ul class="list catalog">
-      <li
-        v-for="k in editor.catalog"
-        :key="k.key"
-        class="key-item"
-        :title="k.description"
-        :style="{ '--tone': k.color }"
-        @click="add(k)"
-      >
-        <span class="swatch" />
-        <span class="name">
-          <span class="mono">{{ k.key }}</span>
-          <span class="muted desc">{{ k.description }}</span>
-        </span>
-        <PhPlus :size="12" class="plus" />
-      </li>
-    </ul>
-    <p class="hint muted">
-      A phase is a material of the voxel. Drag the compartments of the models onto their phase.
-    </p>
   </aside>
 </template>
 
@@ -192,18 +237,62 @@ function add(key: CatalogPhase): void {
 .panel {
   display: flex;
   flex-direction: column;
-  width: 240px;
+  width: 100%;
   min-height: 0;
-  padding: 0 8px 8px;
-  overflow-y: auto;
+  padding: 0;
+  overflow: visible;
   background: var(--panel);
 }
 
-.template {
+.overview {
+  margin-bottom: 8px;
   padding: 8px;
-  border: 1px solid var(--line);
+  font-size: 11px;
   border-radius: var(--radius);
   background: var(--raised);
+}
+
+.assignments {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.assignments button {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 3px 6px;
+  border: none;
+  border-bottom: 2px solid var(--tone);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--tone) 18%, var(--panel));
+  cursor: pointer;
+}
+
+.assignments button:hover {
+  background: var(--control-hover);
+}
+
+.overview .thead {
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.budget {
+  background: repeating-linear-gradient(-45deg, var(--line) 0 3px, var(--line-strong) 3px 6px);
+}
+
+.budget button {
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.warn {
+  color: var(--warn);
 }
 
 .thead {
@@ -220,35 +309,11 @@ function add(key: CatalogPhase): void {
   border-radius: 4px;
 }
 
-.bar i {
-  min-width: 3px;
-}
-
-.tlist {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 11px;
-}
-
-.tlist li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 18px;
-}
-
-.tlist .swatch {
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-}
-
-.tlist .fill {
-  flex: 1;
-}
-
 .share {
+  max-width: 42%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: 10px;
 }
 
@@ -270,6 +335,7 @@ function add(key: CatalogPhase): void {
 }
 
 .phase {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -313,10 +379,6 @@ function add(key: CatalogPhase): void {
   font-size: 10px;
 }
 
-.count {
-  font-size: 11px;
-}
-
 .chip {
   margin-bottom: 3px;
   padding: 3px 8px;
@@ -338,6 +400,10 @@ function add(key: CatalogPhase): void {
 }
 
 .key-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -346,16 +412,14 @@ function add(key: CatalogPhase): void {
   cursor: pointer;
 }
 
-.key-item:hover {
-  background: var(--raised);
+.key-item:disabled {
+  filter: grayscale(1);
+  opacity: 0.55;
+  cursor: default;
 }
 
-.swatch {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--tone);
-  flex: none;
+.key-item:enabled:hover {
+  background: var(--raised);
 }
 
 .plus {
@@ -363,7 +427,7 @@ function add(key: CatalogPhase): void {
   color: var(--muted);
 }
 
-.key-item:hover .plus {
+.key-item:is(:hover, :focus-visible) .plus {
   visibility: visible;
 }
 
@@ -371,8 +435,18 @@ function add(key: CatalogPhase): void {
   padding: 6px 4px;
 }
 
-.hint {
-  margin: 10px 2px 0;
-  font-size: 11px;
+.add-phase {
+  width: 100%;
+  justify-content: flex-start;
+  margin-top: 3px;
+}
+.add-phase span {
+  margin-left: auto;
+}
+.add-phase[aria-expanded="true"] svg {
+  transform: rotate(45deg);
+}
+.catalog {
+  margin-top: 4px;
 }
 </style>

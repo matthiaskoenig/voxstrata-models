@@ -53,7 +53,7 @@ outputs, SBML quality, consistency between cell models and their simulations.
 
 The package ships standalone models and reusable adaptors. Use
 `voxstrata_models.compose` to join models, map compartments to voxel phases
-and declare inputs in a `*.composition.json` file. To export a single model for a voxel,
+and assign domains and field inputs on one board. Save the result in a `*.composition.json` file. To export a single model for a voxel,
 use its library ID. The same command accepts native and imported models.
 
 ```bash
@@ -77,6 +77,24 @@ Imported liver models live in `src/voxstrata_models/liver/pbpkpd/` and use
 `pkdb.*` IDs in the composition library. Run `uv run python -m voxstrata_models.pkdb sync`
 to synchronize them with a checkout of pkdb_models. See the
 [import reference](docs/reference/pkdb-import.md).
+
+## Tissue simulations
+
+Build the editor as above. Start the server with the Voxstrata executable.
+The channel needs no vessel files. The [tree example](docs/reference/voxel-transport.md)
+also needs the Rectangle_quad_10 fixture. Supply `--studio` for desktop launch.
+
+```bash
+uv run python -m voxstrata_models.compose serve --root build/compositions \
+  --simulator "$(command -v voxstrata)" --results build/runs \
+  --vessels ../voxstrata/testdata/studies/vessels/Rectangle_quad_10 \
+  --studio "$(command -v voxstrata-studio)"
+```
+
+Open **Run** and choose an SPT example or the current tissue board.
+**Saved runs** reopens native results. Pick a field, time and slice, then
+**Open in Studio**. The editor keeps system-level views hidden. Existing
+[PBPK configurations and command-line exports](docs/reference/pbpk.md) remain available.
 
 ## Voxel model concept
 

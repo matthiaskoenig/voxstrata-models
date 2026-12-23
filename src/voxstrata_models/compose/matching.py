@@ -16,7 +16,7 @@ from sbmlsim_core import sbml
 from voxstrata_models.compose.build import volumes
 from voxstrata_models.compose.format import ID_PATTERN, Composition
 from voxstrata_models.compose.inventory import annotations
-from voxstrata_models.phases import match_phase_keys
+from voxstrata_models.phases import match_phase_keys, term
 
 _ID = re.compile(ID_PATTERN)
 
@@ -32,17 +32,41 @@ def parts(model: sbml.CompDocument, sid: str) -> tuple[str, ...] | None:
     if rule is None or rule.kind != "assignmentRule" or math is None:
         return None
     found = sbml.mathml_formula(math).split(" + ")
-    for term in found:
-        element = model.element(term) if _ID.fullmatch(term) else None
+    for component in found:
+        element = model.element(component) if _ID.fullmatch(component) else None
         if element is None or element.kind != "compartment":
             return None
     return tuple(sorted(found)) if len(found) > 1 else None
+
+
+def _identities(model: sbml.CompDocument, sid: str) -> list[str]:
+    """Only fall back to a parent for a known tissue or intracellular space."""
+    terms = annotations(model, sid)
+    identities = [
+        a["resource"]
+        for a in terms
+        if a["qualifier"] in ("BQB_IS", "BQB_IS_VERSION_OF")
+    ]
+    keys = {term(uri) for uri in identities}
+    parents = {term(a["resource"]) for a in terms if a["qualifier"] == "BQB_IS_PART_OF"}
+    if "uberon:0000479" in keys and "uberon:0002107" in parents:
+        identities.append("UBERON:0002107")
+    # the cytosol and the mitochondria of the hepatocytes, or of the liver: its
+    # metabolism is the one of its hepatocytes
+    if keys & {"go:0005829", "go:0005739"} and parents & {
+        "cl:0000182",
+        "uberon:0002107",
+    }:
+        identities.append("CL:0000182")
+    return identities
 
 
 def suggest_mapping(
     composition: Composition,
     model: sbml.CompDocument,
     phases: Mapping[str, Mapping[str, Any]],
+    *,
+    annotations_only: bool = False,
 ) -> dict[str, str | list[str]]:
     """Suggest a phase, or the parts, for the compartments which are not mapped yet.
 
@@ -50,6 +74,7 @@ def suggest_mapping(
         composition: the composition, whose mapping is kept.
         model: the flat model.
         phases: the phases of the composition by their ids.
+        annotations_only: use structural and ontology evidence without name guesses.
 
     Returns:
         The suggestions by compartment: a phase id or the list of the parts. A
@@ -67,13 +92,8 @@ def suggest_mapping(
         if subdivided is not None:
             suggestions[sid] = list(subdivided)
             continue
-        name = model.attribute(sid, "name") or ""
-        # what the compartment is, not what it is a part of or located in
-        terms = [
-            a["resource"]
-            for a in annotations(model, sid)
-            if a["qualifier"] in ("BQB_IS", "BQB_IS_VERSION_OF")
-        ]
+        name = None if annotations_only else model.attribute(sid, "name")
+        terms = _identities(model, sid)
         scores = match_phase_keys(name, terms)
         specific = match_phase_keys(name, terms, broader=False)
         top = max(scores.values(), default=0)
@@ -91,3 +111,12 @@ def suggest_mapping(
         if len(winners) == 1:
             suggestions[sid] = winners[0]
     return suggestions
+
+
+def default_mapping(
+    composition: Composition,
+    model: sbml.CompDocument,
+    phases: Mapping[str, Mapping[str, Any]],
+) -> dict[str, str | list[str] | None]:
+    """Get annotation and structure defaults shared by voxel export and editor."""
+    return dict(suggest_mapping(composition, model, phases, annotations_only=True))

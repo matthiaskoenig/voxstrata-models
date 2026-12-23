@@ -16,6 +16,10 @@ flowchart LR
     V --> R[Composition, process views and evaluation]
 ```
 
+The [voxel transport examples](reference/voxel-transport.md) implement a
+pressure channel and a vessel tree test with SPT, domain assignments and
+an interactive concentration viewer.
+
 ## Starting point and proposed boundary
 
 The following baseline refers to Voxstrata at `eb161a3b` and this repository at `3e3827e`. Everything after this section proposes a contract. The descriptor below is illustrative and cannot be loaded as a study today.
@@ -49,9 +53,8 @@ Use a hierarchy with **only leaves contributing to the sum**. A phase is a mater
 | Interstitial fluid | Extracellular fluid outside the microvasculature, with independent storage and solute exchange. | Light blue `#75B9E6` |
 | Lymph | Optional separate drainage space with its own flow. In a lumped model use one shared fluid pool and an outlet, with no second volume for lymph. | Teal `#008B82` |
 | Bile | Separate storage phase for biliary secretion with its own outflow network. | Olive `#879A34` |
-| Viable cell material | Partition by population, e.g. hepatocytes and stellate cells. Track reversible injury or activity within each population. | Blue `#3766AC` |
+| Cell material | Partition by population, e.g. hepatocytes and stellate cells. Track injury and the necrotic fraction as cell states within each population. | Blue `#3766AC` |
 | Fat | Intracellular lipid can be a child of a population alongside its non-lipid material. An independently deposited extracellular pool would need its own leaf. | Gold `#E9B634` |
-| Necrotic material | Debris retained after death, with separate release and clearance kinetics. | Charcoal `#494949` |
 | Extracellular matrix | Represent collagen as a constituent of matrix, or partition matrix into distinct materials. Scar can be a matrix maturation state or an exclusive mature matrix leaf. | Matrix tan `#C69D79`, scar brown `#864820` |
 
 For example, a cell envelope containing lipid occupies `Vnonlipid + Vlipid`. Use the envelope for crowding, the appropriate aqueous volume for cytosolic concentrations and `Vlipid / Venvelope` for intracellular fat fraction. Adding the envelope to both children would count it twice. Similarly, a histological scar label may cover many materials and must stay outside the volume sum.

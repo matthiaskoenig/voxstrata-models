@@ -22,14 +22,17 @@ const props = defineProps<{
 }>();
 const editor = useEditor();
 
+const compartment = computed(() =>
+  editor.flat?.compartments.find((x) => x.id === props.data.compartment),
+);
 const size = computed(() => {
-  const c = editor.flat?.compartments.find((x) => x.id === props.data.compartment);
+  const c = compartment.value;
   if (!c || c.size === null) return null;
-  return `${Number(c.size.toPrecision(3))} ${c.units === "litre" ? "l" : (c.units ?? "")}`;
+  return `${Number(c.size.toPrecision(3))} ${c.units === "litre" ? "L" : (c.units ?? "")}`;
 });
 // a rule changes the volume during the simulation, not only its initial assignment
 const calculated = computed(() => {
-  const how = editor.flat?.compartments.find((x) => x.id === props.data.compartment)?.calculated;
+  const how = compartment.value?.calculated;
   return how === "assignment_rule" || how === "rate_rule" ? how : undefined;
 });
 const selected = computed(
@@ -46,17 +49,13 @@ const note = computed(() =>
 </script>
 
 <template>
-  <div
-    class="chip"
-    :class="{ selected }"
-    :style="{ height: `${data.height}px` }"
-    :title="calculated ? `${data.compartment}: ${calculated}` : data.compartment"
-  >
+  <div class="chip" :class="{ selected }" :style="{ height: `${data.height}px` }">
     <Handle type="target" :position="Position.Left" :connectable="false" />
-    <div class="head">
+    <div class="head" :data-sbml="data.compartment">
       <PortShape kind="compartment" />
       <span class="cid mono">{{ data.compartment }}</span>
       <span v-if="calculated" class="calc mono muted" title="calculated">f(x)</span>
+      <span v-if="compartment?.name" class="sbml-name muted">{{ compartment.name }}</span>
       <span class="fill" />
       <span v-if="size" class="size mono muted">{{ size }}</span>
     </div>
@@ -76,17 +75,15 @@ const note = computed(() =>
             v-for="i in row.instances"
             :key="i"
             class="from mono"
+            :data-sbml-model="i"
+            title=""
             :style="{ '--kind': `var(--kind-${editor.kinds[i] ?? 'metabolism'})` }"
             >{{ i }}</span
           >
           <span class="fill" />
           <span class="n mono muted">{{ row.count }}</span>
         </div>
-        <div
-          v-else-if="row.type === 'species'"
-          class="row species"
-          :title="row.name ? `${row.id}: ${row.name}` : row.id"
-        >
+        <div v-else-if="row.type === 'species'" class="row species" :data-sbml="row.id">
           <PortShape kind="species" />
           <span class="sid mono">{{ row.id }}</span>
           <span v-if="row.name" class="sname muted">{{ row.name }}</span>
@@ -130,16 +127,25 @@ const note = computed(() =>
 .head {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
   height: 24px;
   padding: 0 9px;
 }
 
 .cid {
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 600;
   color: var(--text);
 }
 
+.size {
+  white-space: nowrap;
+  flex: none;
+  font-size: 10px;
+}
 .calc {
   font-size: 10px;
 }

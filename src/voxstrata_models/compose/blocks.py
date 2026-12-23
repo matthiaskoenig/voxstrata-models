@@ -18,6 +18,7 @@ from sbmlutils.factory import (
     Compartment,
     Model,
     Parameter,
+    RateRule,
     Reaction,
     Species,
 )
@@ -84,6 +85,44 @@ def _species(pairs: Iterable[tuple[str, str]]) -> list[Species]:
         )
         for sid, compartment in pairs
     ]
+
+
+def tumor_state(initial: float = 0.25) -> Model:
+    """Track a viable tumor fraction exposed to the cell's necrosis hazard."""
+    if type(initial) not in (int, float) or not 0 <= initial <= 1:
+        raise ValueError("Initial tumor fraction must be a number in [0, 1].")
+    model = _block(
+        "tumor_state",
+        "Viable tumor fraction",
+        """The tumor and healthy fractions share the same death rate.
+        Healthy fraction equals one minus necrosis minus tumor. No growth.""",
+    )
+    model.parameters = [
+        Parameter("necrosis_k", 1.0, U.per_min, name="necrosis rate, placeholder"),
+        Parameter(
+            "necrosis_trigger",
+            0.0,
+            U.dimensionless,
+            constant=False,
+            name="necrosis trigger, placeholder",
+        ),
+        Parameter(
+            "tumor",
+            initial,
+            U.dimensionless,
+            constant=False,
+            name="viable tumor fraction of the cell phase",
+        ),
+    ]
+    model.rate_rules = [
+        RateRule(
+            "tumor",
+            "-necrosis_k * necrosis_trigger * tumor",
+            U.per_min,
+            name="loss of viable tumor cells to necrosis",
+        )
+    ]
+    return model
 
 
 def necrosis_combine(causes: list[str]) -> Model:

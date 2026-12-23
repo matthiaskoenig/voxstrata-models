@@ -4,6 +4,8 @@ import { Controls } from "@vue-flow/controls";
 import {
   type Connection,
   ConnectionMode,
+  Handle,
+  Position as HandlePosition,
   type Edge,
   type EdgeMouseEvent,
   type Node,
@@ -12,6 +14,11 @@ import {
   VueFlow,
   useVueFlow,
 } from "@vue-flow/core";
+import { PhDrop, PhGraph, PhCube } from "@phosphor-icons/vue";
+import DomainPreview from "../components/DomainPreview.vue";
+import { useDomainBoard } from "../components/domainBoard";
+import BoardDomains from "../components/BoardDomains.vue";
+import PhasesPanel from "../components/PhasesPanel.vue";
 import { MiniMap } from "@vue-flow/minimap";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
@@ -25,17 +32,35 @@ import {
   connect,
   disconnect,
   placed,
+  setMapping,
 } from "../model/composition";
-import { MODEL_MIME, couples, joinable, parseHandle, portHandle, topHandle } from "../model/ui";
+import {
+  type BoardFocus,
+  BOARD_COLORS,
+  MODEL_MIME,
+  couples,
+  joinable,
+  parseHandle,
+  portHandle,
+  topHandle,
+} from "../model/ui";
 import { useEditor } from "../store/editor";
 
 const editor = useEditor();
 const flow = useVueFlow("wiring");
+const domainBoard = useDomainBoard();
+const tracedDomain = ref<string>();
+const pinnedTree = ref<string>();
+const activeDomain = computed(
+  () =>
+    tracedDomain.value ??
+    domainBoard.rows.value.find((r) => r.id === pinnedTree.value && r.enabled)?.id,
+);
 const expanded = ref<Set<string>>(new Set());
 const notice = ref<string | null>(null);
 const selectedEdge = ref<string | null>(null);
 /** whether the top model shows its automatic joins and their edges */
-const automatic = ref(false);
+const automatic = ref(editor.doc?.instances.some((i) => i.model === "blocks.tumor_state") ?? false);
 let noticeTimer: ReturnType<typeof setTimeout> | undefined;
 
 const COLUMN = 340;
@@ -66,14 +91,17 @@ function estimatedHeight(instance: string): number {
       ),
   );
   const groups = new Set(shown.map((p) => p.kind)).size;
-  return 28 + shown.length * 20 + groups * 18 + 34;
+  return 56 + shown.length * 20 + groups * 18 + 34;
 }
 
-/**
- * The positions of the nodes: from the layout, else the top model in the middle
- * and the submodels in a column on each side of it, the models first, then the
- * adaptors and blocks.
- */
+// Keep the workflow left to right. Account for expanded ports and voxel equations.
+const heights = ref<Record<string, number>>({});
+flow.onNodesChange((changes) => {
+  for (const change of changes) {
+    if (change.type === "dimensions" && change.dimensions?.height)
+      heights.value[change.id] = change.dimensions.height;
+  }
+});
 const positions = computed<Record<string, Position>>(() => {
   const saved = editor.doc?.layout?.wiring ?? {};
   const result: Record<string, Position> = {};
@@ -82,24 +110,32 @@ const positions = computed<Record<string, Position>>(() => {
     ...instances.filter((i) => !couples(editor.kinds[i.id])),
     ...instances.filter((i) => couples(editor.kinds[i.id])),
   ];
-  const heights = [0, 0];
+  let y = 0;
+  let right = 0;
   for (const i of ordered) {
-    const side = heights[0]! <= heights[1]! ? 0 : 1;
-    result[`i:${i.id}`] = saved[`i:${i.id}`] ?? { x: side * 2 * COLUMN, y: heights[side]! };
-    heights[side]! += estimatedHeight(i.id) + 40;
+    const id = "i:" + i.id;
+    const at = saved[id] ?? { x: 0, y };
+    result[id] = at;
+    y = Math.max(y, at.y + (heights.value[id] || estimatedHeight(i.id)) + 36);
+    right = Math.max(right, at.x + COLUMN);
   }
-  // the top model between the saved submodels, or right of them if one is in the middle
-  const saved_ = instances.map((i) => saved[`i:${i.id}`]).filter((p) => p !== undefined);
-  if (saved.top) result.top = saved.top;
-  else if (saved_.length === instances.length && saved_.length > 0) {
-    const xs = saved_.map((p) => p.x);
-    const mid = (Math.min(...xs) + Math.max(...xs)) / 2;
-    const free = !xs.some((x) => Math.abs(x - mid) < COLUMN - 40);
-    result.top = {
-      x: free ? mid : Math.max(...xs) + COLUMN,
-      y: Math.min(...saved_.map((p) => p.y)),
-    };
-  } else result.top = { x: COLUMN, y: 0 };
+  const top = saved.top ?? { x: Math.max(COLUMN, right), y: 0 };
+  result.top = top;
+  // The graph has two inputs: models above, geometry below. Both feed the phases.
+  const domains = saved.domains ?? {
+    x: top.x + 24,
+    y: top.y + (heights.value.top || 200) + 32,
+  };
+  result.domains = domains;
+  result.geometry = saved.geometry ?? {
+    x: top.x - COLUMN,
+    y: Math.max(y, domains.y),
+  };
+  const lowerEdge = domains.y + (heights.value.domains || 190);
+  result.phases = saved.phases ?? {
+    x: Math.max(right, top.x + 450),
+    y: top.y + Math.max(0, (lowerEdge - top.y - (heights.value.phases || 300)) / 2),
+  };
   return result;
 });
 
@@ -107,9 +143,17 @@ const nodes = computed<Node[]>(() => [
   {
     id: "top",
     type: "top",
-    position: positions.value.top ?? { x: COLUMN, y: 0 },
+    position: positions.value.top!,
     data: { automatic: automatic.value, toggle: () => (automatic.value = !automatic.value) },
   },
+  ...["phases", "domains", ...(editor.preset ? ["geometry"] : [])].map((id) => ({
+    id,
+    type: id,
+    position: positions.value[id]!,
+    data: {},
+    dragHandle: ".card-head",
+    selectable: false,
+  })),
   ...(editor.doc?.instances ?? []).map((i) => ({
     id: `i:${i.id}`,
     type: "instance",
@@ -133,7 +177,7 @@ function sides(instance: string): ["l" | "r", "l" | "r"] {
 // Vue Flow measures the handles of a node once: measure them again after the
 // nodes change, so that the edges start and end at their ports
 watch(
-  nodes,
+  [nodes, domainBoard.rows],
   async () => {
     await nextTick();
     flow.updateNodeInternals();
@@ -150,6 +194,44 @@ const ready = computed(
     !editor.building &&
     editor.doc.instances.every((i) => editor.inventories[i.id] !== undefined),
 );
+type CanvasFocus = Exclude<BoardFocus, "fields">;
+let focused: CanvasFocus = "all";
+function focus(target: CanvasFocus, duration = 220) {
+  focused = target;
+  const ids =
+    target === "all"
+      ? undefined
+      : target === "models"
+        ? ["top", ...(editor.doc?.instances.map((i) => "i:" + i.id) ?? [])]
+        : target === "phases"
+          ? ["top", "phases"]
+          : editor.preset
+            ? ["domains", "geometry", "phases"]
+            : ["domains", "phases"];
+  void flow.fitView({
+    nodes: ids,
+    padding: { top: "48px", left: "42px", bottom: "36px", right: "32px" },
+    maxZoom: target === "all" ? 1.15 : 1.35,
+    duration,
+  });
+}
+defineExpose({ focus });
+let resizeTimer: ReturnType<typeof setTimeout>;
+let fitTimer: ReturnType<typeof setTimeout>;
+watch(
+  () => [flow.dimensions.value.width, flow.dimensions.value.height],
+  () => {
+    if (!fitted) return;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => focus(focused, 0), 100);
+  },
+);
+onBeforeUnmount(() => {
+  clearTimeout(resizeTimer);
+  clearTimeout(noticeTimer);
+  clearTimeout(fitTimer);
+});
+
 async function fit(): Promise<void> {
   if (!ready.value || !editor.doc) return;
   const key = editor.path ?? editor.doc.id;
@@ -162,12 +244,21 @@ async function fit(): Promise<void> {
   fitted = { key, count };
   await nextTick();
   flow.updateNodeInternals();
-  setTimeout(
-    () => void flow.fitView({ padding: 0.12, maxZoom: 1.1, duration: grown ? 200 : 0 }),
-    60,
-  );
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(() => focus("all", grown ? 200 : 0), 60);
 }
 watch(ready, fit, { flush: "post" });
+watch(
+  () => editor.preset?.id,
+  async (id) => {
+    pinnedTree.value = undefined;
+    tracedDomain.value = undefined;
+    if (!id && focused !== "domains") return;
+    await nextTick();
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(() => focus(focused === "domains" && id ? "domains" : "all"), 80);
+  },
+);
 flow.onNodesInitialized(() => {
   void fit();
   flow.updateNodeInternals();
@@ -188,14 +279,21 @@ function showsElement(element: TopElement): boolean {
 const edges = computed<Edge[]>(() => {
   const result: Edge[] = [];
   const selectedJoin = editor.selection?.type === "join" ? editor.selection.id : null;
+  const selectedVolume = editor.selection?.type === "compartment" ? editor.selection.id : null;
+  const selectedPhase = editor.selection?.type === "phase" ? editor.selection.id : null;
   // every member is joined to the element of the top model, none to another member
   for (const join of editor.top) {
     if (!showsElement(join)) continue;
+    const phase = editor.volumePhases.get(join.id);
     const source = join.keep ?? join.members[0]?.instance;
     for (const m of join.members) {
       const [sm, st] = sides(m.instance);
       const id = `j|${join.id}|${m.instance}|${m.element}`;
-      const active = selectedJoin === join.id || selectedEdge.value === id;
+      const active =
+        selectedJoin === join.id ||
+        selectedEdge.value === id ||
+        selectedVolume === join.id ||
+        selectedPhase === phase?.id;
       const definition = m.instance === source;
       result.push({
         id,
@@ -206,16 +304,38 @@ const edges = computed<Edge[]>(() => {
         data: { join: join.id, member: m },
         selectable: true,
         style: {
-          stroke: active
-            ? "var(--accent)"
-            : join.automatic
-              ? "var(--faint)"
-              : "var(--port-compartment)",
-          strokeWidth: active ? 2.2 : definition && !join.own ? 1.8 : 1.2,
+          stroke:
+            phase?.color ??
+            (active
+              ? "var(--accent)"
+              : join.automatic
+                ? "var(--faint)"
+                : "var(--port-compartment)"),
+          strokeWidth: active ? 3 : phase || (definition && !join.own) ? 1.8 : 1.2,
           strokeDasharray: join.automatic ? "4 4" : undefined,
         },
       });
     }
+  }
+  for (const [id, phase] of editor.volumePhases) {
+    const active = selectedVolume === id || selectedPhase === phase.id || selectedJoin === id;
+    result.push({
+      id: "map|" + id,
+      source: "top",
+      target: "phases",
+      sourceHandle: topHandle(id, "r"),
+      targetHandle: "phase|" + phase.id,
+      data: { volume: id },
+      selectable: false,
+      style: { stroke: phase.color, strokeWidth: active ? 3 : 1.8 },
+    });
+  }
+  const phase = selectedPhase ?? editor.volumePhases.get(selectedVolume ?? selectedJoin ?? "")?.id;
+  for (const edge of domainBoard.links(activeDomain.value, phase)) {
+    if (edge.id === selectedEdge.value) {
+      edge.style = { ...edge.style, strokeWidth: 3.3, opacity: 1, strokeDasharray: "none" };
+    }
+    result.push(edge);
   }
   return result;
 });
@@ -260,7 +380,23 @@ function isMembership(connection: Connection): boolean {
   );
 }
 
+function phaseConnection(connection: Connection) {
+  const reverse = connection.source === "phases";
+  if (
+    (reverse ? connection.target : connection.source) !== "top" ||
+    (reverse ? connection.source : connection.target) !== "phases"
+  )
+    return;
+  const handle = parseHandle(reverse ? connection.targetHandle : connection.sourceHandle);
+  if (handle?.type !== "top" || !editor.volumes.some((v) => v.id === handle.join)) return;
+  const target = reverse ? connection.sourceHandle : connection.targetHandle;
+  const phase = editor.phases.find((p) => "phase|" + p.id === target);
+  if (phase) return { volume: handle.join, phase: phase.id };
+}
+
 function isValidConnection(connection: Connection): boolean {
+  if (phaseConnection(connection) || domainBoard.connection(connection)) return true;
+  if (connection.source === "geometry" && connection.target === "domains") return true;
   // Vue Flow validates the edges it is given too: a membership is one of them
   if (isMembership(connection)) return true;
   const found = ends(connection);
@@ -273,6 +409,21 @@ function isValidConnection(connection: Connection): boolean {
 }
 
 function onConnect(connection: Connection): void {
+  const domainLink = domainBoard.connection(connection);
+  if (domainLink) {
+    domainBoard.bind(domainLink.domain, domainLink.phase, true);
+    editor.select({ type: "phase", id: domainLink.phase });
+    return;
+  }
+  const link = phaseConnection(connection);
+  if (link) {
+    editor.apply(
+      (c) => setMapping(c, link.volume, link.phase),
+      `Map ${link.volume} to ${link.phase}`,
+    );
+    editor.select({ type: "compartment", id: link.volume });
+    return;
+  }
   if (isMembership(connection)) return;
   const found = ends(connection);
   if (!found || !isValidConnection(connection)) return;
@@ -292,7 +443,38 @@ function onNodeClick(event: NodeMouseEvent): void {
   editor.select({ type: "instance", id: (event.node.data as { instance: string }).instance });
 }
 
+watch(
+  () => editor.selection,
+  (selection) => {
+    if (
+      selection?.type === "phase" &&
+      selectedEdge.value?.startsWith("domain|") &&
+      selectedEdge.value.endsWith("|" + selection.id)
+    )
+      return;
+    if (selection?.type !== "join" || !selectedEdge.value?.startsWith("j|" + selection.id + "|"))
+      selectedEdge.value = null;
+  },
+);
+
 function onEdgeClick(event: EdgeMouseEvent): void {
+  if (event.edge.data?.domain) {
+    const { phase } = event.edge.data;
+    if (phase) {
+      selectedEdge.value = event.edge.id;
+      editor.select({ type: "phase", id: phase });
+      say(`${event.edge.data.domain} · ${phase} · Delete to unmap`);
+    } else {
+      selectedEdge.value = null;
+      editor.select(null);
+    }
+    return;
+  }
+  if (event.edge.data?.volume) {
+    selectedEdge.value = null;
+    editor.select({ type: "compartment", id: event.edge.data.volume });
+    return;
+  }
   const data = event.edge.data as { join: string; member: Member };
   // the edge of a volume of one instance is no join: it selects the instance
   if (!editor.joins.some((j) => j.id === data.join)) {
@@ -312,8 +494,8 @@ function onNodeDragStop(event: NodeDragEvent): void {
       return next;
     },
     event.nodes.length === 1
-      ? `Move ${event.node.id === "top" ? "the top model" : event.node.id.slice(2)}`
-      : `Move ${event.nodes.length} models`,
+      ? `Move ${event.node.id === "top" ? "the top model" : event.node.id.replace(/^i:/, "")}`
+      : `Move ${event.nodes.length} cards`,
   );
 }
 
@@ -325,6 +507,13 @@ function onPaneClick(): void {
 function removeSelectedEdge(): void {
   const edge = edges.value.find((e) => e.id === selectedEdge.value);
   if (!edge || !editor.doc) return;
+  if (edge.data?.domain && edge.data.phase) {
+    domainBoard.bind(edge.data.domain, edge.data.phase, false);
+    selectedEdge.value = null;
+    editor.select(null);
+    notice.value = null;
+    return;
+  }
   const { member, join } = edge.data as {
     member: { instance: string; element: string };
     join: string;
@@ -339,6 +528,7 @@ function removeSelectedEdge(): void {
 
 function onKey(event: KeyboardEvent): void {
   const target = event.target as HTMLElement | null;
+  if (editor.inspected || target?.closest("dialog")) return;
   if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
   // an edge first; the selected instance the shell removes
   if ((event.key === "Delete" || event.key === "Backspace") && selectedEdge.value) {
@@ -388,6 +578,8 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
       @connect="onConnect"
       @node-click="onNodeClick"
       @edge-click="onEdgeClick"
+      @edge-mouse-enter="tracedDomain = $event.edge.data?.domain"
+      @edge-mouse-leave="tracedDomain = undefined"
       @node-drag-stop="onNodeDragStop"
       @pane-click="onPaneClick"
     >
@@ -397,9 +589,86 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
       <template #node-instance="props">
         <InstanceNode v-bind="props" />
       </template>
+      <template #node-phases>
+        <section class="card phases">
+          <header class="card-head"><PhDrop weight="fill" :size="16" />Voxel phases</header>
+          <div class="nodrag">
+            <PhasesPanel>
+              <template #handle="{ phase }">
+                <Handle
+                  type="target"
+                  :position="HandlePosition.Left"
+                  :id="'phase|' + phase.id"
+                  class="phase-handle"
+                  :style="{ background: editor.colorOf(phase.phase_key) }"
+                />
+              </template>
+            </PhasesPanel>
+          </div>
+        </section>
+      </template>
+      <template #node-domains>
+        <section class="card domains">
+          <header class="card-head">
+            <PhGraph weight="bold" :size="16" />Tissue domains
+            <span
+              class="source"
+              :title="editor.preset?.id ?? 'Load a geometry from the domain library'"
+            >
+              {{ editor.preset?.name ?? "No geometry" }}
+            </span>
+          </header>
+          <div class="nodrag">
+            <BoardDomains :active="activeDomain" @trace="tracedDomain = $event">
+              <template #ports="{ row }">
+                <Handle
+                  v-if="editor.preset"
+                  :id="'label|' + row.id"
+                  type="target"
+                  :position="HandlePosition.Left"
+                  :connectable="false"
+                  class="domain-handle"
+                  :style="{ background: row.color }"
+                />
+                <Handle
+                  :id="'domain|' + row.id"
+                  type="source"
+                  :position="HandlePosition.Right"
+                  class="domain-handle"
+                  :style="{ background: row.color }"
+                  :title="'Drag to bind a phase to ' + row.name"
+                />
+              </template>
+            </BoardDomains>
+          </div>
+        </section>
+      </template>
+      <template #node-geometry>
+        <section v-if="editor.preset" class="card geometry">
+          <header class="card-head">
+            <PhCube weight="bold" :size="16" />Geometry
+            <span class="source" :title="editor.preset.id">{{ editor.preset.name }}</span>
+          </header>
+          <Handle
+            id="geometry"
+            type="source"
+            :position="HandlePosition.Right"
+            :connectable="false"
+            class="domain-handle"
+          />
+          <div class="nodrag">
+            <DomainPreview
+              :preset="editor.preset"
+              :trace="tracedDomain"
+              @highlight="pinnedTree = $event"
+            />
+          </div>
+        </section>
+      </template>
       <Background :gap="16" :size="1" pattern-color="#23262b" />
       <Controls position="bottom-left" :show-interactive="false" />
       <MiniMap
+        v-if="nodes.length > 9"
         position="bottom-right"
         :pannable="true"
         :zoomable="true"
@@ -409,12 +678,11 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
       />
     </VueFlow>
     <div class="legend">
-      <span><i class="line solid" /> member of an element of the top model</span>
-      <span><i class="line dashed" /> automatic</span>
-      <span class="muted"
-        >Drag between ports, or from a port to the top model, to join. Select an edge or a model and
-        press Delete.</span
-      >
+      <span><i class="line solid" />Model join</span>
+      <span><i class="line dashed" />Automatic</span>
+      <span><i class="line phase" />Phase mapping</span>
+      <span><i class="line domain" />Geometry</span>
+      <span class="muted">Drag to connect · Hover domains to trace</span>
     </div>
     <Transition name="fade">
       <div v-if="notice" class="notice" role="status">{{ notice }}</div>
@@ -428,6 +696,64 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
   inset: 0;
 }
 
+.card {
+  width: 310px;
+  padding: 0 10px 10px;
+  --type: v-bind("BOARD_COLORS.domains");
+  border: 1px solid color-mix(in srgb, var(--type) 35%, var(--line));
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  background: var(--panel);
+}
+.card.domains {
+  width: 302px;
+  padding-bottom: 7px;
+}
+.card.geometry {
+  width: 260px;
+}
+.card.phases {
+  --type: v-bind("BOARD_COLORS.phases");
+}
+.card-head {
+  height: 32px;
+  margin: 0 -10px 6px;
+  padding: 0 10px;
+  background: color-mix(in srgb, var(--type) 8%, var(--panel));
+  border-radius: 7px 7px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: grab;
+  font-weight: 700;
+}
+.card-head svg {
+  color: var(--type);
+}
+.source {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--type);
+}
+.card :deep(.domain-handle) {
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--panel);
+  background: var(--type);
+}
+.line.domain {
+  border-color: v-bind("BOARD_COLORS.domains");
+}
+.card :deep(.phase-handle) {
+  width: 12px;
+  height: 12px;
+  left: -12px;
+  border: 2px solid var(--panel);
+}
+.line.phase {
+  border-image: linear-gradient(to right, #e88375, #75b9e6, #879a34) 1;
+}
 .legend {
   position: absolute;
   top: 10px;

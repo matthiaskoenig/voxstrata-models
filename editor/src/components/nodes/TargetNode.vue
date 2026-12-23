@@ -51,7 +51,7 @@ watch(
   >
     <header class="hd">
       <span class="kind" />
-      <span class="title mono">{{ data.instance }}</span>
+      <span class="title mono" :data-sbml-model="data.instance">{{ data.instance }}</span>
       <span class="model mono muted">{{ instance?.model }}</span>
     </header>
     <div v-if="!editor.inventories[data.instance]" class="empty muted">Loading the inventory</div>
@@ -61,11 +61,12 @@ watch(
       :key="t.id"
       class="row"
       :class="{ bound: boundBy[t.id] }"
-      :title="`${t.name ?? t.id}${t.units ? ` [${t.units}]` : ''}`"
+      :data-sbml="t.id"
     >
       <Handle :id="targetHandle(t.id)" type="target" :position="Position.Left" class="h-target" />
       <PortShape :kind="t.kind" />
       <span class="tid mono">{{ t.id }}</span>
+      <span v-if="t.name && t.name !== t.id" class="sbml-name muted">{{ t.name }}</span>
       <span class="fill" />
       <span v-if="boundBy[t.id]" class="by mono">{{ boundBy[t.id] }}</span>
       <span v-else class="val mono muted">{{ value(t.value) }}</span>

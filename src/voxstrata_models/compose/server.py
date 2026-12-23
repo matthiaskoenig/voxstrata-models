@@ -12,6 +12,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from voxstrata_models.compose.runner import Simulator
 from voxstrata_models.compose.service import Service
 
 #: the built editor of the repository
@@ -48,6 +49,17 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.split("?")[0] != "/rpc":
             self._send(HTTPStatus.NOT_FOUND, b"not found", "text/plain")
             return
+        if (
+            self.service.simulator
+            and self.service.simulator.studio
+            and self.headers.get("Origin")
+            and (
+                self.headers.get_content_type() != "application/json"
+                or self.headers.get("Sec-Fetch-Site") == "cross-site"
+            )
+        ):
+            self._send(HTTPStatus.FORBIDDEN, b"local editor only", "text/plain")
+            return
         length = int(self.headers.get("Content-Length") or 0)
         if length > MAX_BODY:
             self._send(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, b"too large", "text/plain")
@@ -82,6 +94,7 @@ def create_server(
     host: str = "127.0.0.1",
     port: int = 8765,
     static: Path | None = EDITOR_DIST,
+    simulator: Simulator | None = None,
 ) -> ThreadingHTTPServer:
     """Create the server of the service on the composition files under a root.
 
@@ -89,7 +102,8 @@ def create_server(
         root: the directory of the composition files.
         host: the interface to bind.
         port: the port, 0 for a free one.
+        simulator: optional local voxel simulator for the two test grids.
         static: the directory of the built editor, None for the service only.
     """
-    handler = partial(Handler, service=Service(root), static=static)
+    handler = partial(Handler, service=Service(root, simulator), static=static)
     return ThreadingHTTPServer((host, port), handler)

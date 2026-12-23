@@ -1,11 +1,20 @@
 <script setup lang="ts">
-import { PhCaretDown, PhCaretRight, PhStack } from "@phosphor-icons/vue";
+import {
+  PhCircleNotch,
+  PhWarning,
+  PhCaretDown,
+  PhCaretRight,
+  PhCheck,
+  PhStack,
+} from "@phosphor-icons/vue";
 import { Handle, Position, useVueFlow } from "@vue-flow/core";
 import { computed, nextTick, watch } from "vue";
 
 import type { PortKind } from "../../api/types";
 import { KIND_COLOR, comparePorts, topHandle } from "../../model/ui";
 import { useEditor } from "../../store/editor";
+import PhaseSelect from "../PhaseSelect.vue";
+import VoxelVolume from "../VoxelVolume.vue";
 import PortShape from "./PortShape.vue";
 
 const props = defineProps<{
@@ -21,18 +30,25 @@ function kindOf(join: (typeof editor.top)[number]): PortKind {
   const port = m
     ? editor.inventories[m.instance]?.ports.find((p) => p.id === m.element)
     : undefined;
-  return port?.kind ?? "input";
+  return volumes.value.has(join.id) ? "compartment" : (port?.kind ?? "input");
 }
 
 // the volumes are always shown, the other automatic joins on demand
 const volumes = computed(() => new Set(editor.volumes.map((v) => v.id)));
+const names = computed(() => new Map(editor.flat?.ports.map((p) => [p.id, p.name])));
 const folded = computed(() => editor.top.filter((j) => j.automatic && !volumes.value.has(j.id)));
 const automaticCount = computed(() => folded.value.length);
 const rows = computed(() =>
   editor.top
     .map((j) => ({ join: j, kind: kindOf(j) }))
     .filter((r) => props.data.automatic || !r.join.automatic || volumes.value.has(r.join.id))
-    .sort((a, b) => comparePorts({ kind: a.kind, id: a.join.id }, { kind: b.kind, id: b.join.id })),
+    .sort((a, b) =>
+      comparePorts(
+        { kind: a.kind, id: a.join.id },
+        { kind: b.kind, id: b.join.id },
+        editor.phaseOrder,
+      ),
+    ),
 );
 const selectedJoin = computed(() =>
   editor.selection?.type === "join" ? editor.selection.id : null,
@@ -52,11 +68,38 @@ watch(
     <header class="hd">
       <PhStack :size="15" weight="fill" class="icon" />
       <span class="title">Top model</span>
+      <PhCircleNotch
+        v-if="editor.building || (!editor.flat && !editor.errors.length)"
+        class="spin muted"
+        :size="13"
+        aria-label="Validating top model"
+      />
+      <PhWarning
+        v-else-if="editor.errors.length || editor.warnings.length"
+        :size="15"
+        :style="{ color: editor.errors.length ? 'var(--error)' : 'var(--warn)' }"
+        aria-label="Validation issues"
+      />
+      <PhCheck
+        v-else
+        weight="bold"
+        :size="14"
+        style="color: #67d4aa"
+        aria-label="Top model valid"
+      />
       <span class="sid mono muted">{{ editor.doc?.id }}</span>
+      <button
+        class="comp nodrag"
+        title="Replacements, ports, deletions and SBML export"
+        @click.stop="editor.compScope = ''"
+      >
+        SBML comp
+      </button>
     </header>
-    <p class="sub muted">
-      Its elements join the elements of the submodels, which are equal members.
-    </p>
+    <section class="scaling">
+      <strong>Total voxel volume</strong>
+      <VoxelVolume />
+    </section>
     <p v-if="editor.top.length === 0" class="empty muted">
       No element yet. Add a model from the library.
     </p>
@@ -64,13 +107,19 @@ watch(
       v-for="r in rows"
       :key="r.join.id"
       class="row"
-      :class="{ on: selectedJoin === r.join.id, auto: r.join.automatic, own: r.join.own }"
-      :title="`${r.join.id}: ${r.join.members.map((m) => `${m.instance}.${m.element}`).join(', ')}`"
+      :class="{
+        volume: volumes.has(r.join.id),
+        on:
+          selectedJoin === r.join.id ||
+          (editor.selection?.type === 'compartment' && editor.selection.id === r.join.id),
+        auto: r.join.automatic,
+        own: r.join.own,
+      }"
+      :style="{ '--phase-color': editor.volumePhases.get(r.join.id)?.color }"
+      :data-sbml="r.join.id"
       @click.stop="
         editor.select(
-          r.join.own
-            ? { type: 'instance', id: r.join.members[0]?.instance ?? '' }
-            : { type: 'join', id: r.join.id },
+          r.join.own ? { type: 'compartment', id: r.join.id } : { type: 'join', id: r.join.id },
         )
       "
     >
@@ -82,6 +131,7 @@ watch(
       />
       <PortShape :kind="r.kind" />
       <span class="jid mono">{{ r.join.id }}</span>
+      <span v-if="names.get(r.join.id)" class="sbml-name muted">{{ names.get(r.join.id) }}</span>
       <span class="fill" />
       <span class="members">
         <i
@@ -93,7 +143,16 @@ watch(
           :title="`${m.instance}.${m.element}`"
         />
       </span>
-      <span v-if="r.join.automatic" class="tag muted">auto</span>
+      <button
+        v-if="r.join.automatic"
+        class="tag nodrag"
+        :title="`Make ${r.join.id} manual`"
+        :aria-label="`Make ${r.join.id} manual`"
+        @click.stop="editor.makeManual(r.join.id)"
+      >
+        auto <PhCheck :size="12" />
+      </button>
+      <PhaseSelect v-if="volumes.has(r.join.id)" :volume="r.join.id" compact />
       <Handle
         :id="topHandle(r.join.id, 'r')"
         type="source"
@@ -111,8 +170,21 @@ watch(
 </template>
 
 <style scoped>
+.comp {
+  border: 1px solid #81aaf144;
+  border-radius: 4px;
+  background: #81aaf111;
+  color: #98bfff;
+  font-size: 10px;
+  padding: 3px 6px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.comp:hover {
+  background: #81aaf12a;
+}
 .top {
-  width: 270px;
+  width: 350px;
   border: 1.5px solid color-mix(in srgb, var(--accent) 55%, var(--line-strong));
   border-radius: 8px;
   background:
@@ -147,7 +219,12 @@ watch(
   text-overflow: ellipsis;
 }
 
-.sub,
+.scaling {
+  padding: 7px 11px 9px;
+  margin-bottom: 6px;
+  background: var(--raised);
+  font-size: 11px;
+}
 .empty {
   margin: -4px 11px 6px;
   font-size: 10px;
@@ -163,6 +240,17 @@ watch(
   cursor: pointer;
 }
 
+.row.volume {
+  height: 28px;
+}
+.jid {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
+  max-width: 46%;
+  font-weight: 600;
+}
 .row:hover {
   background: var(--control);
 }
@@ -171,10 +259,9 @@ watch(
   background: color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
-.jid {
-  font-weight: 600;
+.volume .jid {
+  max-width: 26%;
 }
-
 .row.own .jid {
   font-weight: 400;
 }
@@ -225,7 +312,21 @@ watch(
   color: var(--text);
 }
 
+.tag:hover,
+.tag:focus-visible {
+  color: var(--text);
+  background: var(--control-hover);
+}
 .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 4px;
+  color: var(--muted);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
   font-size: 9px;
   text-transform: uppercase;
 }
@@ -233,7 +334,7 @@ watch(
 .top :deep(.h-top) {
   width: 8px;
   height: 8px;
-  border: 1.5px solid var(--accent);
+  border: 1.5px solid var(--phase-color, var(--accent));
   background: var(--panel);
 }
 </style>

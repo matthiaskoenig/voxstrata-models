@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { PhCaretDown, PhCaretUp, PhCheckCircle, PhWarning, PhXCircle } from "@phosphor-icons/vue";
+import {
+  PhCircleNotch,
+  PhCaretDown,
+  PhCaretUp,
+  PhCheckCircle,
+  PhWarning,
+  PhXCircle,
+} from "@phosphor-icons/vue";
 import { computed, ref } from "vue";
 
 import type { Message } from "../api/types";
@@ -12,7 +19,8 @@ const summary = computed(() => {
   const e = editor.errors.length;
   const w = editor.warnings.length;
   if (!editor.doc) return "No composition";
-  if (e === 0 && w === 0) return "The composition is valid";
+  if (editor.building) return "Validating top model…";
+  if (e === 0 && w === 0) return editor.flat ? "Top model valid" : "Awaiting validation";
   const parts = [];
   if (e) parts.push(`${e} ${e === 1 ? "error" : "errors"}`);
   if (w) parts.push(`${w} ${w === 1 ? "warning" : "warnings"}`);
@@ -43,7 +51,10 @@ function focus(message: Message): void {
       :aria-expanded="open"
       @click="open = !open"
     >
-      <PhXCircle v-if="editor.errors.length" :size="14" weight="fill" />
+      <PhCircleNotch
+        v-if="editor.building || (!editor.flat && !editor.errors.length)"
+        :size="14"
+      /><PhXCircle v-else-if="editor.errors.length" :size="14" weight="fill" />
       <PhWarning v-else-if="editor.warnings.length" :size="14" weight="fill" />
       <PhCheckCircle v-else :size="14" weight="fill" />
       <span>{{ summary }}</span>

@@ -62,7 +62,7 @@ def point_changes() -> dict[str, float]:
 
     Vext is the fluid phase of the point, Vli the solid phase.
     """
-    # [liter] volume of FEM point (volume to simulate, i.e. fluid + solid phase)
+    # [liter] total voxel volume (fluid and solid phases)
     vol_point = 0.1
     f_fluid = 0.2  # [dimensionless] fluid fraction
 

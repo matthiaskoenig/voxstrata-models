@@ -40,4 +40,12 @@ defineProps<{ kind: PortKind }>();
 .output {
   background: var(--port-output);
 }
+.reaction {
+  background: #bf9cf3;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.functionDefinition {
+  border: 1.5px solid #78bcdf;
+  border-radius: 50%;
+}
 </style>

@@ -32,7 +32,6 @@ draw the same numbers.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from math import isfinite
 from pathlib import Path
 from typing import Any
 
@@ -42,6 +41,8 @@ import pandas as pd
 from sbmlsim.model import SBMLModel
 from sbmlsim.simulation import Simulation
 from sbmlsim.simulator import Simulator
+
+from voxstrata_models.common.voxel import VOXEL, valid_volume
 
 # The tolerances of the integrator for a model at the volumes of a point of a tissue
 # simulation (about 1e-12 l). The amounts there are far below an absolute tolerance
@@ -275,10 +276,8 @@ class CellModel:
         inputs = {
             k: overrides.pop(k) for k in tuple(overrides) if k in self._initial_inputs
         }
-        if "Vvoxel" in inputs and (
-            not isfinite(inputs["Vvoxel"]) or inputs["Vvoxel"] <= 0
-        ):
-            raise ValueError("Vvoxel must be finite and positive.")
+        if VOXEL in inputs and not valid_volume(inputs[VOXEL]):
+            raise ValueError(f"{VOXEL} must be finite and positive.")
         self._restart(inputs)
         self.set_values(overrides)
 

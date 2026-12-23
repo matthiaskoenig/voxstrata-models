@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { PhDrop } from "@phosphor-icons/vue";
 import { computed } from "vue";
 
+import { VOXEL } from "../../api/types";
+import PhaseIcon from "../PhaseIcon.vue";
 import type { RegionData } from "../../model/ui";
 import { useEditor } from "../../store/editor";
 
-const props = defineProps<{ id: string; data: RegionData }>();
+const props = defineProps<{ id: string; data: RegionData; active: boolean }>();
 const editor = useEditor();
 
 const selected = computed(
@@ -19,16 +20,16 @@ const selected = computed(
 <template>
   <div
     class="region"
-    :class="[data.kind, { selected, active: data.active }]"
+    :class="[data.kind, { selected, active }]"
     :style="{
       width: `${data.width}px`,
       height: `${data.height}px`,
       '--tone': data.color ?? 'var(--line-strong)',
     }"
   >
-    <div class="label">
-      <PhDrop v-if="data.kind === 'phase'" :size="14" weight="fill" class="drop" />
-      <span class="name">{{ data.title }}</span>
+    <div class="label" :data-sbml="data.kind === 'voxel' ? VOXEL : undefined">
+      <PhaseIcon v-if="data.kind === 'phase'" :phase-key="data.phaseKey" class="drop" />
+      <span class="name" :data-phase-key="data.phaseKey">{{ data.title }}</span>
       <span v-if="data.subtitle" class="sub mono muted">{{ data.subtitle }}</span>
     </div>
   </div>

@@ -1,5 +1,6 @@
 """The building blocks: generic models which compose with the library models."""
 
+from dataclasses import replace
 from typing import Any
 
 import libsbml
@@ -9,12 +10,14 @@ from sbmlsim_core import sbml
 from voxstrata_models.common.document import ids
 from voxstrata_models.compose import LIBRARY, Composition, Kind, build
 from voxstrata_models.compose.equations import equations
-from voxstrata_models.compose.format import SCHEMA
+from voxstrata_models.compose.format import SCHEMA, Instance
 from voxstrata_models.compose.library import instance_document
+from voxstrata_models.liver.adaptation import voxel_composition
 
 BLOCKS = sorted(k for k, e in LIBRARY.items() if e.kind == Kind.BLOCK)
 #: the custom arguments of a block, which build it on other ids
 CUSTOM: dict[str, dict[str, Any]] = {
+    "blocks.tumor_state": {"initial": 0.4},
     "blocks.necrosis_combine": {"causes": ["a", "b", "c"]},
     "blocks.transport": {
         "outer": "P_ext",
@@ -44,6 +47,13 @@ def test_blocks_are_listed() -> None:
 def test_block_builds_with_defaults(block: str) -> None:
     """A block builds without arguments, its parameters prefixed by its reaction."""
     model = instance_document(LIBRARY[block])
+    if block == "blocks.tumor_state":
+        assert set(ids(model, "parameter")) == {
+            "necrosis_trigger",
+            "necrosis_k",
+            "tumor",
+        }
+        return
     (reaction,) = ids(model, "reaction")
     assert all(p.startswith(f"{reaction}_") for p in ids(model, "parameter"))
 
@@ -53,6 +63,9 @@ def test_block_builds_with_custom_args(block: str) -> None:
     """A block builds on the ids of its arguments."""
     args = CUSTOM[block]
     model = instance_document(LIBRARY[block], args)
+    if block == "blocks.tumor_state":
+        assert LIBRARY[block].build(args).parameters[-1].value == args["initial"]
+        return
     found = {e.id for e in model.elements() if e.id}
     expected = (
         {f"necrosis_cause_{c}" for c in args["causes"]}
@@ -153,3 +166,23 @@ def test_two_instances_of_a_block_do_not_collide() -> None:
         for k in range(read.getNumErrors())
         if read.getError(k).getSeverity() >= libsbml.LIBSBML_SEV_ERROR
     ] == []
+
+
+@pytest.mark.parametrize("initial", [-0.1, 1.01, "0.5", True])
+def test_bad_tumor_fraction(initial: object) -> None:
+    with pytest.raises(ValueError, match="fraction"):
+        LIBRARY["blocks.tumor_state"].build({"initial": initial})
+
+
+@pytest.mark.parametrize(
+    "model", ["spt.spt_liver", "iri.iri_liver", "fat.fat_liver", "fat.droplets_liver"]
+)
+def test_shared_tumor_state(model: str) -> None:
+    tissue = voxel_composition(model)
+    cells = next(p for p in tissue.phases if p.phase_key == "hepatocyte")
+    assert cells.states == {"necrotic": "necrosis"}
+    instance = Instance("state", "blocks.tumor_state")
+    built = build(replace(tissue, instances=(*tissue.instances, instance)))
+    assert not built.messages
+    for name in ("necrosis_trigger", "necrosis", "tumor"):
+        assert built.flat.element(name, by="rule") is not None

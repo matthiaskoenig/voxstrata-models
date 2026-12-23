@@ -69,12 +69,23 @@ def test_library_and_catalog(root: Path) -> None:
     service = Service(root)
     models = call(service, "library.list")["result"]
     assert {"iri.iri_liver", "blocks.necrosis_combine"} <= {m["id"] for m in models}
+    native = {
+        m["id"]: m["name"]
+        for m in models
+        if m["kind"] == "metabolism" and m["package"] != "pkdb"
+    }
+    assert native == {
+        "fat.fat_liver": "Fat liver",
+        "fat.droplets_liver": "Lipid droplets liver",
+        "iri.iri_liver": "IRI liver",
+        "spt.spt_liver": "SPT liver",
+    }
     spt = next(m for m in models if m["id"] == "spt.spt_liver")
     assert spt == {
         "id": "spt.spt_liver",
         "package": "spt",
         "kind": "metabolism",
-        "name": "SPT hepatocyte",
+        "name": "SPT liver",
         "description": "Substrate, product and toxic byproduct in a hepatocyte.",
         "parameters": {},
     }
@@ -82,6 +93,8 @@ def test_library_and_catalog(root: Path) -> None:
     assert kinds == {"metabolism", "adaptor", "block"}
     keys = {p["key"] for p in call(service, "phases.catalog")["result"]}
     assert {"plasma", "hepatocyte", "bile"} <= keys
+    assert "necrotic_material" not in keys
+    assert "necrotic" in {s["key"] for s in call(service, "phases.states")["result"]}
 
 
 def test_library_info(root: Path) -> None:
@@ -90,7 +103,7 @@ def test_library_info(root: Path) -> None:
     result = call(service, "library.info", model="spt.spt_liver")["result"]
     assert result["kind"] == "metabolism"
     assert result["kind_description"]
-    assert result["name"] == "SPT hepatocyte"
+    assert result["name"] == "SPT liver"
     assert result["counts"]["reactions"] == 8
     assert result["counts"]["species"] > 0
     sbml = result["sbml"]
