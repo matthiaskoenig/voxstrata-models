@@ -18,6 +18,7 @@ from voxstrata_models.pkdb.perfusion import (
     boundary_value,
     distribute,
 )
+from voxstrata_models.pkdb.transport import localize
 
 PARTS = ("body", "liver", "kidney")
 # The shunts bypass tissue. Keep their direct arterial/portal to venous fluxes.
@@ -40,7 +41,7 @@ def sources(root: Path) -> dict[str, Path]:
     """Only sources with both organs of the PBPK library have these interfaces."""
     return {
         path.stem.removesuffix(importer.BODY_SUFFIX): path
-        for path in sorted(root.glob(importer.BODY_PATTERN))
+        for path in importer.body_paths(root)
         if _supports(path, path.stat().st_mtime_ns)
     }
 
@@ -119,6 +120,7 @@ def split(
     geometries = {"liver": liver, "kidney": kidney}
     pbpk_spec({"model": path.stem.removesuffix(importer.BODY_SUFFIX), **geometries})
     source = importer._read(path)
+    localize(source)
     name = source.model_attribute("id") or path.stem
     biliary = bile.connect(
         source, bile.settings({} if bile_settings is None else bile_settings)

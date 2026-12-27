@@ -29,18 +29,18 @@ def load_liver(model_path: Path) -> simulation.CellModel:
         # time
         "time",  # [min] model time
         # concentrations
-        "[S_ext]",  # [mmole/l] substrate concentration in Vext (fluid phase)
-        "[S]",  # [mmole/l] substrate concentration in Vli (solid phase)
-        "[P_ext]",  # [mmole/l] product concentration in Vext (fluid phase)
-        "[P]",  # [mmole/l] product concentration in Vli (solid phase)
-        "[T]",  # [mmole/l] toxic concentration in Vli (solid phase)
+        "[S_ext]",  # [mmole/l] substrate concentration in Vplasma (fluid phase)
+        "[S]",  # [mmole/l] substrate concentration in Vcell (solid phase)
+        "[P_ext]",  # [mmole/l] product concentration in Vplasma (fluid phase)
+        "[P]",  # [mmole/l] product concentration in Vcell (solid phase)
+        "[T]",  # [mmole/l] toxic concentration in Vcell (solid phase)
         # amounts
-        "S_ext",  # [mmole] S amount in Vext (fluid phase)
-        "S",  # [mmole] S amount in Vli (solid phase)
-        "P",  # [mmole] P amount in Vli (solid phase)
+        "S_ext",  # [mmole] S amount in Vplasma (fluid phase)
+        "S",  # [mmole] S amount in Vcell (solid phase)
+        "P",  # [mmole] P amount in Vcell (solid phase)
         # volumes
-        "Vext",  # [l] plasma volume (fluid phase)
-        "Vli",  # [l] liver volume (solid phase)
+        "Vplasma",  # [l] plasma volume (fluid phase)
+        "Vcell",  # [l] hepatocyte volume (solid phase)
         # other readouts
         "necrosis",  # [dimensionless] necrosis of the cell in [0, 1]
         "protein",  # [dimensionless] amount of protein catalyzing reaction in [0, 1]
@@ -60,7 +60,7 @@ def load_liver(model_path: Path) -> simulation.CellModel:
 def point_changes() -> dict[str, float]:
     """Get the changes for a point of the porous media simulation.
 
-    Vext is the fluid phase of the point, Vli the solid phase.
+    Vplasma is the fluid phase of the point, Vcell the solid phase.
     """
     # [liter] total voxel volume (fluid and solid phases)
     vol_point = 0.1

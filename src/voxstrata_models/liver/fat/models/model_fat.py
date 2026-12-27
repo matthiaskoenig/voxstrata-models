@@ -7,7 +7,7 @@ droplet classes they are stored in classes of lipid droplets of increasing size
 and degradation inhibited by insulin. The fatty acid balance is closed: 3 FFA per
 TG, VLDL leaves the cell as TG and is cleared from the plasma. The species of the
 cell are in the fat free volume `Vcell`, the TG makes up the fat volume
-`Vfat` and `Vli` is calculated from both. The rates depend on the temperature
+`Vfat`. The rates depend on the temperature
 via `f_temperature`, the Arrhenius rule of the ischemia-reperfusion model.
 
 Diacylglycerol and free fatty acids cause lipotoxicity (`ltx`), which kills the
@@ -97,8 +97,7 @@ def _notes() -> str:
 def _compartments() -> list[Compartment]:
     """Get the compartments of a fat model."""
     return [
-        cell.vext(U, 0.1),
-        cell.vli(U, 1.5, constant=False),
+        cell.vplasma(U, 0.1),
         cell.vcell(
             U,
             1.5,
@@ -107,7 +106,7 @@ def _compartments() -> list[Compartment]:
             """,
         ),
         cell.vfat(U, None, constant=False),
-        cell.vmem(U),
+        cell.membrane(U, "basolateral"),
     ]
 
 
@@ -118,7 +117,7 @@ def _species() -> list[Species]:
             "ins_ext",
             name="insulin",
             initialConcentration=500e-9,  # 500 [pM]
-            compartment="Vext",
+            compartment="Vplasma",
             substanceUnit=U.mmole,
             sboTerm=SBO.SIMPLE_CHEMICAL,
             annotations=annotations.species["ins"],
@@ -130,7 +129,7 @@ def _species() -> list[Species]:
             "ffa_ext",
             name="FFA (plasma)",
             initialConcentration=1.0,  # 0.5 - 2 [mM]
-            compartment="Vext",
+            compartment="Vplasma",
             substanceUnit=U.mmole,
             sboTerm=SBO.SIMPLE_CHEMICAL,
             annotations=annotations.species["ffa"],
@@ -163,7 +162,7 @@ def _species() -> list[Species]:
             "vldl_ext",
             name="VLDL (plasma)",
             initialConcentration=0,
-            compartment="Vext",
+            compartment="Vplasma",
             substanceUnit=U.mmole,
             hasOnlySubstanceUnits=False,
             sboTerm=SBO.SIMPLE_CHEMICAL,
@@ -403,7 +402,7 @@ def _reactions() -> list[Reaction]:
             sid="INSCL",
             name="INSCL",
             equation="ins_ext ->",
-            compartment="Vmem",
+            compartment="Vbaso",
             pars=[
                 Parameter(
                     "INSCL_k",
@@ -429,7 +428,7 @@ def _reactions() -> list[Reaction]:
             sid="FFAIM",
             name="FFA import (FFAIM)",
             equation="ffa_ext <-> ffa",
-            compartment="Vmem",
+            compartment="Vbaso",
             pars=[
                 Parameter(
                     "FFAIM_Vmax",
@@ -464,7 +463,7 @@ def _reactions() -> list[Reaction]:
             sid="DNL",
             name="De novo liponeogenesis (DNL)",
             equation="8 acoa -> ffa [ins_ext]",
-            compartment="Vmem",
+            compartment="Vcell",
             pars=[
                 Parameter(
                     "DNL_Vmax",
@@ -497,7 +496,7 @@ def _reactions() -> list[Reaction]:
             sid="BOX",
             name="Beta oxidation FFA (BOX)",
             equation="ffa -> 8 * acoa [ins_ext]",
-            compartment="Vmem",
+            compartment="Vcell",
             pars=[
                 Parameter(
                     "BOX_Vmax",
@@ -602,7 +601,7 @@ def _reactions() -> list[Reaction]:
             sid="VLDLS",
             name="VLDL secretion (VLDLS)",
             equation="tg -> vldl_ext",
-            compartment="Vcell",
+            compartment="Vbaso",
             pars=[
                 Parameter(
                     "VLDLS_Vmax",
@@ -652,7 +651,7 @@ def _reactions() -> list[Reaction]:
             sid="VLDLCL",
             name="VLDL clearance (VLDLCL)",
             equation="vldl_ext ->",
-            compartment="Vext",
+            compartment="Vplasma",
             pars=[
                 Parameter(
                     "VLDLCL_k",
@@ -667,7 +666,7 @@ def _reactions() -> list[Reaction]:
                 ),
             ],
             rules=[],
-            formula=("f_temperature * Vext * VLDLCL_k * vldl_ext", U.mmole_per_min),
+            formula=("f_temperature * Vplasma * VLDLCL_k * vldl_ext", U.mmole_per_min),
             sboTerm=SBO.TRANSPORT_REACTION,
             notes="""Clearance of VLDL from the plasma by extrahepatic tissues, which
             needs no live cell of the liver.""",
@@ -728,12 +727,6 @@ def _volume_rules(tg_total: str) -> list[AssignmentRule]:
             f"tg_vbar * {tg_total} * Vcell",
             U.liter,
             name="liver fat volume",
-        ),
-        AssignmentRule(
-            "Vli",
-            "Vcell + Vfat",
-            U.liter,
-            name="liver volume based on liver and fat phase",
         ),
         AssignmentRule(
             "f_fat",

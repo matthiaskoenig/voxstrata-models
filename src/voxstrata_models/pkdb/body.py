@@ -25,8 +25,8 @@ around it.
 - **Volumes.** The volumes of the liver (`VOLUMES`) are constants with the sizes
   they have in the body, so that a phase of a voxel can size them. What the body
   calculates them from follows them instead: the liver volume `Vli` of the rates
-  follows the cells (`ROOTS`), the merged tissue of a liver with cells is the sum
-  of interstitium and cells, and the capacity `Vpl_<s>` of a substance with
+  follows the cells (`ROOTS`), merged tissue keeps its PBPK sizing formula
+  when the cells are present, and the capacity `Vplasma_<s>` of a substance with
   erythrocytes in equilibrium follows the plasma.
 
 The values are those of the body at the start of a simulation (`values`), read by
@@ -44,6 +44,7 @@ from sbmlsim_core import sbml
 
 from voxstrata_models.common.document import add_math, flag
 from voxstrata_models.common.voxel import number
+from voxstrata_models.pkdb.transport import localize
 
 #: the prefix of the elements of the liver in a flat body model
 PREFIX = "LI__"
@@ -64,18 +65,18 @@ LIVER, VASCULAR, INTERSTITIAL, FUNCTIONAL, HEMATOCRIT = (
     "HCT",
 )
 #: the plasma, which every liver has, and the capacity of a substance with
-#: erythrocytes in equilibrium, `Vpl_<s>`
-PLASMA = "Vpl"
-CAPACITY = "Vpl_"
+#: erythrocytes in equilibrium, `Vplasma_<s>`
+PLASMA = "Vplasma"
+CAPACITY = "Vplasma_"
 #: the volumes of the liver which are constants: plasma, erythrocytes, interstitium,
 #: cells, merged tissue (interstitium and cells) and flow limited organ
-VOLUMES = (PLASMA, "Vbc", "Vis", "Vic", "Vti", "Vor")
+VOLUMES = (PLASMA, "Verythrocytes", "Vinterstitial", "Vcell", "Vtissue", "Vorgan")
 #: the liver volume by the volume of the tissue it follows, the first a liver has:
 #: the inverse of what the library calculates the volume from
 ROOTS = {
-    "Vic": f"Vic / ((1 dimensionless - {VASCULAR} - {INTERSTITIAL}) * {FUNCTIONAL})",
-    "Vti": f"Vti / ((1 dimensionless - {VASCULAR}) * {FUNCTIONAL})",
-    "Vor": "Vor",
+    "Vcell": f"Vcell / ((1 dimensionless - {VASCULAR} - {INTERSTITIAL}) * {FUNCTIONAL})",
+    "Vtissue": f"Vtissue / ((1 dimensionless - {VASCULAR}) * {FUNCTIONAL})",
+    "Vorgan": "Vorgan",
 }
 #: how an element with a variable is addressed, by its kind
 BY: dict[str, Literal["rule", "initial_assignment"]] = {
@@ -214,6 +215,7 @@ def translate(document: sbml.CompDocument, values: Mapping[str, float]) -> Liver
             translation does not resolve. The document is not to be used then.
     """
     model_id = document.model_attribute("id") or ""
+    localize(document, prefix=PREFIX)
     body = _Body(document)
     kinds = body.kinds
     if kinds.get(PREFIX + PLASMA) != "compartment":
@@ -350,7 +352,6 @@ def _set_volumes(
         raise TranslationError(
             f"'{model_id}': the liver has no volume of its tissue ({', '.join(ROOTS)})."
         )
-    rules: dict[str, tuple[str, str]] = {}
     initial: dict[str, str] = {}
     for sid in compartments:
         if sid.startswith(CAPACITY):
@@ -366,16 +367,15 @@ def _set_volumes(
             initial[sid] = (
                 f"{PLASMA} * {ratio.pop()} / (1 dimensionless - {HEMATOCRIT})"
             )
-        elif sid == "Vti" and {"Vis", "Vic"} <= set(compartments):
-            _unset(document, body, sid)
-            document.set_attribute(sid, "constant", "false")
-            name = document.attribute(sid, "name") or sid
-            rules[sid] = (name, "Vis + Vic")
-        elif sid == root or (sid in VOLUMES and sid != "Vor"):
+        elif sid == "Vtissue" and {"Vinterstitial", "Vcell"} <= set(compartments):
+            # Merged-tissue species require this compartment. Keep its original
+            # PBPK initialization until composition sizes the phases separately.
+            continue
+        elif sid == root or (sid in VOLUMES and sid != "Vorgan"):
             size = _value(values, PREFIX + sid, model_id)
             _unset(document, body, sid)
             document.set_attribute(sid, "size", size)
             document.set_attribute(sid, "constant", "true")
     if body.kinds.get(LIVER) == "parameter":
         initial[LIVER] = ROOTS[root]
-    add_math(document, rules, initial)
+    add_math(document, {}, initial)

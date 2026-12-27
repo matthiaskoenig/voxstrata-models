@@ -26,6 +26,8 @@ volume conventions, transport variables and SBML features for each model.
 
 The [voxel model concept](voxel-model-concept.md) describes the current
 solver and proposes extensions for tissue composition and remodeling.
+The [HCC design and interactive example](hcc-remodeling.md) show how growth,
+clearance and lipid storage can move material between voxels.
 The [development guide](development.md) covers the Python package, tests
 and provenance of the models available here.
 

@@ -189,9 +189,9 @@ def test_no_necrosis_leak_in_a_year(
 
 def test_compartments_defaults() -> None:
     """The compartments of a cell model have their ids, kwargs override the defaults."""
-    assert cell.vext(templates.U, 0.1).sid == "Vext"
-    assert cell.vli(templates.U, 1.5).sid == "Vli"
-    assert cell.vli(templates.U, 1.5, constant=False).constant is False
+    assert cell.vplasma(templates.U, 0.1).sid == "Vplasma"
+    assert cell.vcell(templates.U, 1.5).sid == "Vcell"
+    assert cell.vcell(templates.U, 1.5, constant=False).constant is False
     assert cell.vmem(templates.U).spatialDimensions == 2
 
 
@@ -360,10 +360,10 @@ def test_load_instances_same_state() -> None:
 
 
 def test_point_volumes() -> None:
-    """The fluid phase of a point is `Vext`, the solid phase `Vli`."""
+    """The fluid phase of a point is `Vplasma`, the solid phase `Vcell`."""
     assert simulation.point_volumes(0.1, 0.2) == {
-        "Vext": pytest.approx(0.02),
-        "Vli": pytest.approx(0.08),
+        "Vplasma": pytest.approx(0.02),
+        "Vcell": pytest.approx(0.08),
     }
 
 

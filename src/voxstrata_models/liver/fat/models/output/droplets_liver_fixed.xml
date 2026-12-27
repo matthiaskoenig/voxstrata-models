@@ -61,10 +61,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-22T09:24:50Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-27T13:33:49Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-22T09:24:50Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-27T13:33:49Z</dcterms:W3CDTF>
           </dcterms:modified>
         </rdf:Description>
       </rdf:RDF>
@@ -200,10 +200,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       </unitDefinition>
     </listOfUnitDefinitions>
     <listOfCompartments>
-      <compartment metaid="meta_Vext" sboTerm="SBO:0000290" id="Vext" name="plasma" size="0.1" units="litre" constant="true">
+      <compartment metaid="meta_Vplasma" sboTerm="SBO:0000290" id="Vplasma" name="plasma" size="0.1" units="litre" constant="true">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vext">
+            <rdf:Description rdf:about="#meta_Vplasma">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://identifiers.org/ncit:C13356"/>
@@ -215,23 +215,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vli" sboTerm="SBO:0000290" id="Vli" name="liver" size="1.5" units="litre" constant="false">
-        <annotation>
-          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vli">
-              <bqbiol:is>
-                <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
-                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
-                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
-                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
-                </rdf:Bag>
-              </bqbiol:is>
-            </rdf:Description>
-          </rdf:RDF>
-        </annotation>
-      </compartment>
-      <compartment metaid="meta_Vcell" sboTerm="SBO:0000290" id="Vcell" name="hepatocytes without lipid" size="1.5" units="litre" constant="true">
+      <compartment metaid="meta_Vcell" sboTerm="SBO:0000290" id="Vcell" name="hepatocytes" size="1.5" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The cell without its fat, the settable volume of the model. All
@@ -274,15 +258,14 @@ species of the cell are in this volume, the fat does not dilute them.</p>
           </rdf:RDF>
         </annotation>
       </compartment>
-      <compartment metaid="meta_Vmem" sboTerm="SBO:0000290" id="Vmem" name="plasma membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+      <compartment metaid="meta_Vbaso" sboTerm="SBO:0000290" id="Vbaso" name="basolateral plasma membrane" spatialDimensions="2" size="1" units="m2" constant="true">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_Vmem">
+            <rdf:Description rdf:about="#meta_Vbaso">
               <bqbiol:is>
                 <rdf:Bag>
-                  <rdf:li rdf:resource="https://identifiers.org/ncit:C13735"/>
-                  <rdf:li rdf:resource="https://identifiers.org/FMA:63841"/>
-                  <rdf:li rdf:resource="https://identifiers.org/GO:0005886"/>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:84669"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0016323"/>
                 </rdf:Bag>
               </bqbiol:is>
             </rdf:Description>
@@ -311,7 +294,7 @@ scale with the model but do not contribute to the tissue budget.</p>
       </compartment>
     </listOfCompartments>
     <listOfSpecies>
-      <species metaid="meta_ins_ext" sboTerm="SBO:0000247" id="ins_ext" name="insulin" compartment="Vext" initialConcentration="5e-07" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="true" constant="false">
+      <species metaid="meta_ins_ext" sboTerm="SBO:0000247" id="ins_ext" name="insulin" compartment="Vplasma" initialConcentration="5e-07" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="true" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>insulin</p>
@@ -329,7 +312,7 @@ scale with the model but do not contribute to the tissue budget.</p>
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_ffa_ext" sboTerm="SBO:0000247" id="ffa_ext" name="FFA (plasma)" compartment="Vext" initialConcentration="1" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="true" constant="false">
+      <species metaid="meta_ffa_ext" sboTerm="SBO:0000247" id="ffa_ext" name="FFA (plasma)" compartment="Vplasma" initialConcentration="1" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="true" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>free fatty acids</p>
@@ -378,7 +361,7 @@ scale with the model but do not contribute to the tissue budget.</p>
           </rdf:RDF>
         </annotation>
       </species>
-      <species metaid="meta_vldl_ext" sboTerm="SBO:0000247" id="vldl_ext" name="VLDL (plasma)" compartment="Vext" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_vldl_ext" sboTerm="SBO:0000247" id="vldl_ext" name="VLDL (plasma)" compartment="Vplasma" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_vldl_ext">
@@ -833,11 +816,11 @@ half-life of ln(2)/0.61 = 1.1 h (Bellou 2013, PMID 23533676).</p>
         </notes>
       </parameter>
       <parameter sboTerm="SBO:0000186" id="TGDEG_Vmax" name="rate of the TG degradation" value="8e-05" units="per_min" constant="true"/>
-      <parameter id="f_voxel_ext" sboTerm="SBO:0000002" name="Vext relative to reference voxel volume" units="dimensionless" constant="false"/>
-      <parameter id="f_voxel_tissue" sboTerm="SBO:0000002" name="Vli relative to reference voxel volume" units="dimensionless" constant="false"/>
+      <parameter id="f_voxel_ext" sboTerm="SBO:0000002" name="Vplasma relative to reference voxel volume" units="dimensionless" constant="false"/>
+      <parameter id="f_voxel_tissue" sboTerm="SBO:0000002" name="Vcell relative to reference voxel volume" units="dimensionless" constant="false"/>
     </listOfParameters>
     <listOfInitialAssignments>
-      <initialAssignment symbol="Vext">
+      <initialAssignment symbol="Vplasma">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <times/>
@@ -994,15 +977,6 @@ half-life of ln(2)/0.61 = 1.1 h (Bellou 2013, PMID 23533676).</p>
               <ci> tgd </ci>
             </apply>
             <ci> Vcell </ci>
-          </apply>
-        </math>
-      </assignmentRule>
-      <assignmentRule name="liver volume based on liver and fat phase" variable="Vli">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <plus/>
-            <ci> Vcell </ci>
-            <ci> Vfat </ci>
           </apply>
         </math>
       </assignmentRule>
@@ -1403,27 +1377,27 @@ after the necrosis, so that the cell stays dead.</p>
           </apply>
         </math>
       </rateRule>
-      <assignmentRule name="Vext relative to reference voxel volume" variable="f_voxel_ext">
+      <assignmentRule name="Vplasma relative to reference voxel volume" variable="f_voxel_ext">
         <math xmlns="http://www.w3.org/1998/Math/MathML">
           <apply>
             <divide/>
-            <ci> Vext </ci>
+            <ci> Vplasma </ci>
             <ci> Vvoxel </ci>
           </apply>
         </math>
       </assignmentRule>
-      <assignmentRule name="Vli relative to reference voxel volume" variable="f_voxel_tissue">
+      <assignmentRule name="Vcell relative to reference voxel volume" variable="f_voxel_tissue">
         <math xmlns="http://www.w3.org/1998/Math/MathML">
           <apply>
             <divide/>
-            <ci> Vli </ci>
+            <ci> Vcell </ci>
             <ci> Vvoxel </ci>
           </apply>
         </math>
       </assignmentRule>
     </listOfRules>
     <listOfReactions>
-      <reaction sboTerm="SBO:0000655" id="INSCL" name="INSCL" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="INSCL" name="INSCL" reversible="false" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>insulin clearance by the liver, normally around 50%.</p>
@@ -1449,7 +1423,7 @@ after the necrosis, so that the cell stays dead.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="FFAIM" name="FFA import (FFAIM)" reversible="true" compartment="Vmem">
+      <reaction sboTerm="SBO:0000655" id="FFAIM" name="FFA import (FFAIM)" reversible="true" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>reversible FFA import;
@@ -1507,7 +1481,7 @@ catalyzed via CD36 and FAT</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000176" id="DNL" name="De novo liponeogenesis (DNL)" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000176" id="DNL" name="De novo liponeogenesis (DNL)" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>DNL from acetyl-Coa and malonyl-CoA (glucose);
@@ -1541,7 +1515,7 @@ catalyzed via ACC1 and FAS</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000176" id="BOX" name="Beta oxidation FFA (BOX)" reversible="false" compartment="Vmem">
+      <reaction sboTerm="SBO:0000176" id="BOX" name="Beta oxidation FFA (BOX)" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Beta oxidation, saturable in the FFA, inhibited via insulin
@@ -1680,7 +1654,7 @@ activated via insulin.</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000176" id="VLDLS" name="VLDL secretion (VLDLS)" reversible="false" compartment="Vcell">
+      <reaction sboTerm="SBO:0000176" id="VLDLS" name="VLDL secretion (VLDLS)" reversible="false" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>VLDL synthesis and secretion, saturable in the TG of the pool
@@ -1739,7 +1713,7 @@ and suppressed by insulin (at most by VLDLS_ki).</p>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction sboTerm="SBO:0000655" id="VLDLCL" name="VLDL clearance (VLDLCL)" reversible="false" compartment="Vext">
+      <reaction sboTerm="SBO:0000655" id="VLDLCL" name="VLDL clearance (VLDLCL)" reversible="false" compartment="Vplasma">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Clearance of VLDL from the plasma by extrahepatic tissues, which
@@ -1754,7 +1728,7 @@ needs no live cell of the liver.</p>
             <apply>
               <times/>
               <ci> f_temperature </ci>
-              <ci> Vext </ci>
+              <ci> Vplasma </ci>
               <ci> VLDLCL_k </ci>
               <ci> vldl_ext </ci>
             </apply>
@@ -2387,8 +2361,7 @@ insulin.</p>
       </reaction>
     </listOfReactions>
     <comp:listOfPorts>
-      <comp:port metaid="Vext_port" sboTerm="SBO:0000599" id="Vext_port" name="Port of Vext" comp:idRef="Vext"/>
-      <comp:port metaid="Vli_port" sboTerm="SBO:0000599" id="Vli_port" name="Port of Vli" comp:idRef="Vli"/>
+      <comp:port metaid="Vplasma_port" sboTerm="SBO:0000599" id="Vplasma_port" name="Port of Vplasma" comp:idRef="Vplasma"/>
       <comp:port metaid="Vcell_port" sboTerm="SBO:0000599" id="Vcell_port" name="Port of Vcell" comp:idRef="Vcell"/>
       <comp:port metaid="Vfat_port" sboTerm="SBO:0000599" id="Vfat_port" name="Port of Vfat" comp:idRef="Vfat"/>
       <comp:port metaid="ins_ext_port" sboTerm="SBO:0000599" id="ins_ext_port" name="Port of ins_ext" comp:idRef="ins_ext"/>

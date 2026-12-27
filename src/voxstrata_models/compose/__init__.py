@@ -9,6 +9,11 @@ mapping. `python -m voxstrata_models.compose` builds compositions and serves the
 editor (`server`). See `docs/reference/model-composition.md`.
 """
 
+from voxstrata_models.compose.bindings import (
+    BINDINGS_SCHEMA,
+    apply_bindings,
+    split_composition,
+)
 from voxstrata_models.compose.build import Built, build, create_composition, write
 from voxstrata_models.compose.fields import field_changes
 from voxstrata_models.compose.format import (
@@ -22,6 +27,7 @@ from voxstrata_models.compose.format import (
 from voxstrata_models.compose.library import LIBRARY, Kind, LibraryModel
 
 __all__ = [
+    "BINDINGS_SCHEMA",
     "LIBRARY",
     "Built",
     "Composition",
@@ -30,10 +36,12 @@ __all__ = [
     "Kind",
     "LibraryModel",
     "Message",
+    "apply_bindings",
     "build",
     "create_composition",
     "field_changes",
     "load",
     "save",
+    "split_composition",
     "write",
 ]

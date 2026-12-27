@@ -116,13 +116,13 @@ def set_initial_model_changes(r: simulation.CellModel) -> None:
     f_fluid = 0.3  # [dimensionless] fluid fraction
 
     changes = {
-        "Vext": vol_point * f_fluid,  # [l] fluid phase
-        "Vcell": vol_point * (1 - f_fluid),  # [l] solid phase, Vli is calculated
+        "Vplasma": vol_point * f_fluid,  # [l] fluid phase
+        "Vcell": vol_point * (1 - f_fluid),  # [l] solid phase
         "[acoa]": 0.1,  # [mmol/l] Vcell
         "[dg]": 0.8,  # [mmol/l] Vcell
         "[ffa]": 0.35,  # [mmol/l] Vcell
-        "[ffa_ext]": 0.5,  # [mmol/l] Vext, fasting
-        "[ins_ext]": 500e-9,  # [mmol/l] Vext, the calibrated state, 500 pM
+        "[ffa_ext]": 0.5,  # [mmol/l] Vplasma, fasting
+        "[ins_ext]": 500e-9,  # [mmol/l] Vplasma, the calibrated state, 500 pM
         "[tg]": 0.8,  # [mmol/l] Vcell
     }
     simulation.set_values(r, changes)

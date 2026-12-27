@@ -24,8 +24,7 @@ INDEPENDENT: dict[str, Path] = {
 # ids which differ on purpose, with the reason
 ALLOWED = {
     "Vvoxel": "initialization input preserving the original volumes",
-    "Vext": "point input, the coupling sets it",
-    "Vli": "settable or calculated, a composition joins it onto `Vcell`",
+    "Vplasma": "point input, the coupling sets it",
     "Vfat": (
         "`fat_liver` (`tg`) and "
         "`droplets_liver` (`tg + tgd`) calculate it differently, they are two variants of "
@@ -88,6 +87,19 @@ def test_consistency_includes_fat_liver() -> None:
 
 
 @pytest.mark.parametrize("name", INDEPENDENT)
+def test_cell_compartments(name: str) -> None:
+    """The models expose the same settable volumes and no aggregate liver volume."""
+    document = libsbml.readSBMLFromFile(str(INDEPENDENT[name]))
+    model = document.getModel()
+    for sid, label in (("Vcell", "hepatocytes"), ("Vplasma", "plasma")):
+        compartment = model.getCompartment(sid)
+        assert compartment.getName() == label
+        assert compartment.getConstant()
+    for obsolete in ("Vli", "Vext", "Vpl"):
+        assert model.getElementBySId(obsolete) is None
+
+
+@pytest.mark.parametrize("name", INDEPENDENT)
 def test_all_cell_models_use_min_mmole_litre(name: str) -> None:
     """The time is in minutes, the substance in mmole and the volume in litre."""
     model = libsbml.readSBMLFromFile(str(INDEPENDENT[name])).getModel()
@@ -115,7 +127,7 @@ class NecrosisScenario:
 NECROSIS_SCENARIOS = {
     "spt": NecrosisScenario(
         INDEPENDENT["spt"],
-        {"Vext": 0.02, "Vli": 0.08, "[S_ext]": 50.0},
+        {"Vplasma": 0.02, "Vcell": 0.08, "[S_ext]": 50.0},
         "[T]",
         "T_threshold",
         600,

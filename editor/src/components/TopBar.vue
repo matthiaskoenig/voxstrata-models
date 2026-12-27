@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CompositionFiles from "./CompositionFiles.vue";
 import {
   PhArrowClockwise,
   PhArrowCounterClockwise,
@@ -15,11 +16,12 @@ import {
 } from "@phosphor-icons/vue";
 import { type Component, computed, onBeforeUnmount, onMounted, ref } from "vue";
 
-import RunDialog from "./RunDialog.vue";
+import { useSpatialTools } from "../spatial";
 import type { BoardFocus } from "../model/ui";
-const emit = defineEmits<{ focusBoard: [target: BoardFocus] }>();
 import { useEditor } from "../store/editor";
 
+const spatial = useSpatialTools();
+const emit = defineEmits<{ focusBoard: [target: BoardFocus] }>();
 const editor = useEditor();
 const historyOpen = ref(false);
 const menu = ref<HTMLElement | null>(null);
@@ -64,7 +66,7 @@ function createNew(): void {
 
 /** the files and the path of a new composition, which is no file yet */
 const fileOptions = computed(() => {
-  const paths = editor.tissueFiles.map((f) => f.path);
+  const paths = editor.files.map((f) => f.path);
   return editor.path && !paths.includes(editor.path) ? [editor.path, ...paths] : paths;
 });
 
@@ -72,15 +74,32 @@ const destinations = computed<{ id: BoardFocus; label: string; icon: Component; 
   () => [
     { id: "models", label: "Models", icon: PhCube, count: editor.doc?.instances.length ?? 0 },
     { id: "phases", label: "Phases", icon: PhDrop, count: editor.phases.length },
-    { id: "domains", label: "Domains", icon: PhGraph, count: Object.keys(editor.domainMap).length },
-    { id: "fields", label: "Fields", icon: PhWaveform, count: editor.doc?.fields?.length ?? 0 },
+    ...(spatial
+      ? [
+          {
+            id: "domains" as const,
+            label: "Domains",
+            icon: PhGraph,
+            count: Object.keys(editor.domainMap).length,
+          },
+          {
+            id: "fields" as const,
+            label: "Fields",
+            icon: PhWaveform,
+            count: editor.doc?.fields?.length ?? 0,
+          },
+        ]
+      : []),
   ],
 );
 
 const current = computed({
   get: () => editor.path ?? "",
   set: (path: string) => {
-    if (path && path !== editor.path) void editor.open(path);
+    if (!path || path === editor.path) return;
+    if (editor.dirty && !window.confirm("Discard unsaved changes and open another composition?"))
+      return;
+    void editor.open(path);
   },
 });
 
@@ -107,11 +126,13 @@ onBeforeUnmount(() => document.removeEventListener("mousedown", onDocumentClick)
       v-model="current"
       class="field file mono"
       aria-label="Composition file"
+      :title="editor.path ?? undefined"
     >
       <option v-for="file in fileOptions" :key="file" :value="file">
         {{ file }}
       </option>
     </select>
+    <CompositionFiles />
     <div ref="newMenu" class="history">
       <button
         class="btn ghost"
@@ -149,8 +170,8 @@ onBeforeUnmount(() => document.removeEventListener("mousedown", onDocumentClick)
         <p class="path mono muted">{{ newPath }}</p>
         <p v-if="newId && newProblem" class="warn">{{ newProblem }}</p>
         <p class="muted hint">
-          The composition starts empty: add models from the library, then phases and fields. The
-          first save writes the file.
+          The composition starts empty: add models from the library, then map their compartments to
+          phases. The first save writes the file.
         </p>
         <p v-if="editor.dirty" class="warn">
           The open composition has unsaved changes, which a new one discards.
@@ -187,7 +208,10 @@ onBeforeUnmount(() => document.removeEventListener("mousedown", onDocumentClick)
       </button>
     </div>
     <span class="spacer" />
-    <RunDialog />
+    <button v-if="editor.scale === 'tissue'" class="btn ghost" @click="editor.scale = 'body'">
+      Whole body
+    </button>
+    <component v-if="spatial && editor.scale === 'tissue'" :is="spatial.RunDialog" />
     <PhCircleNotch v-if="editor.building" class="spin" :size="14" aria-label="Building" />
     <button
       class="btn ghost"
@@ -264,18 +288,20 @@ onBeforeUnmount(() => document.removeEventListener("mousedown", onDocumentClick)
 
 <style scoped>
 .top {
+  flex-wrap: wrap;
+  min-height: var(--bar);
   position: relative;
   z-index: 10;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 10px;
+  padding: 4px 10px;
   background: var(--panel);
   border-bottom: 1px solid var(--line);
 }
 
 .file {
-  width: 320px;
+  width: clamp(150px, 16vw, 320px);
 }
 
 .title {
@@ -381,7 +407,7 @@ onBeforeUnmount(() => document.removeEventListener("mousedown", onDocumentClick)
   display: flex;
   flex-direction: column;
   gap: 6px;
-  width: 320px;
+  width: clamp(150px, 16vw, 320px);
   padding: 0 10px 10px;
 }
 

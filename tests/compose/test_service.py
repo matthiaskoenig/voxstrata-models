@@ -165,7 +165,7 @@ def test_library_equations(root: Path) -> None:
     assert "S2PT" in {e["variable"] for e in sections["reactions"]}
     assert result["symbols"]["S"]["kind"] == "species"
     assert result["symbols"]["S2PT"]["kind"] == "reaction"
-    assert result["symbols"]["Vli"]["kind"] == "compartment"
+    assert result["symbols"]["Vcell"]["kind"] == "compartment"
     assert isinstance(result["warnings"], list)
     assert isinstance(result["unsupported"], list)
     missing = call(service, "library.equations", model="nowhere")

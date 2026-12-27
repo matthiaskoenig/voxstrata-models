@@ -61,8 +61,6 @@ class FakeService implements Transport {
           ];
         case "phases.catalog":
           return [{ key: "plasma", description: "", color: "#E88375" }];
-        case "domains.library":
-        case "domains.catalog":
         case "phases.templates":
           return [];
         case "phases.states":
@@ -76,6 +74,17 @@ class FakeService implements Transport {
           return inventory(params.model as string);
         case "composition.build": {
           const c = params.composition as Composition;
+          if (c.instances[0]?.model === "pkdb.test") {
+            const flat = inventory("test");
+            flat.compartments[0]!.phase_key = "bile";
+            const target = c.phases?.find((p) => p.phase_key === "bile");
+            return {
+              flat,
+              messages: [],
+              phases: c.phases ?? [],
+              defaults: target && c.mapping?.Vext === undefined ? { Vext: target.id } : {},
+            };
+          }
           const unmapped = Object.keys(c.mapping ?? {}).length === 0;
           return {
             defaults: unmapped && c.phases?.length ? { Vext: "plasma" } : {},
@@ -119,6 +128,12 @@ describe("editor store", () => {
     return editor;
   }
 
+  it("loads the isolated editor without the Studio catalogs", async () => {
+    const editor = await opened();
+    expect(editor.problem).toBeNull();
+    expect(service.calls.some((name) => name.startsWith("domains."))).toBe(false);
+  });
+
   it("confirms an automatic join without changing its definition, then saves it", async () => {
     const editor = await opened();
     editor.makeManual("Vext");
@@ -159,6 +174,31 @@ describe("editor store", () => {
     editor.apply((c) => setMapping(c, "Vext", undefined), "Unmap");
     await editor.build();
     expect(editor.doc?.mapping).toEqual({});
+  });
+
+  it("adds a missing annotated liver pool in one undo step without resizing other phases", async () => {
+    const editor = await opened();
+    const bile = { id: "canaliculus", phase_key: "bile", name: "Bile", value: 0.004 };
+    editor.templates = [
+      { id: "liver", name: "Liver", description: "", reference: "", phases: [bile] },
+    ];
+    const phases = [{ id: "plasma", phase_key: "plasma", value: 1 }];
+    const instances = [{ id: "test", model: "pkdb.test" }];
+    editor.load({ ...FILE, instances: [], phases, mapping: {} }, "example.composition.json");
+    editor.apply((c) => ({ ...c, instances }), "Insert model");
+    await editor.save();
+    expect(editor.doc?.mapping).toEqual({ Vext: "canaliculus" });
+    expect(editor.doc?.phases).toEqual([
+      ...phases,
+      { id: "canaliculus", phase_key: "bile", name: "Bile" },
+    ]);
+    editor.undo();
+    expect(editor.doc?.phases).toEqual(phases);
+    expect(editor.doc?.instances).toHaveLength(0);
+    editor.apply((c) => ({ ...c, instances, mapping: { Vext: null } }), "Exclude volume");
+    await editor.save();
+    expect(editor.doc?.mapping).toEqual({ Vext: null });
+    expect(editor.doc?.phases).toEqual(phases);
   });
 
   it("maps a new phase without replacing a manual exclusion", async () => {

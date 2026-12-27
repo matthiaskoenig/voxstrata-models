@@ -103,7 +103,12 @@ export function activeInventory(source: Inventory, i: Instance): Inventory {
     ),
     ports: [
       ...source.ports,
-      ...source.reactions.map((r) => ({ ...r, kind: "reaction" as const, units: null })),
+      ...source.reactions.map((r) => ({
+        ...r,
+        compartment: r.compartment ?? undefined,
+        kind: "reaction" as const,
+        units: null,
+      })),
       ...(source.functions ?? []).map((id) => ({
         id,
         kind: "functionDefinition" as const,
@@ -188,6 +193,17 @@ export function joinOf(joins: ResolvedJoin[], member: Member): ResolvedJoin | un
 export function flatId(joins: ResolvedJoin[], member: Member, composition?: Composition): string {
   const prefix = composition?.instances.find((i) => i.id === member.instance)?.prefix;
   return joinOf(joins, member)?.id ?? (prefix ? prefix + "__" + member.element : member.element);
+}
+
+/** Factors are relative to the retained member. A different definition needs a new review. */
+function withoutFactor(join: Join, instance: string): Join {
+  if (!join.conversion_factors) return join;
+  const { conversion_factors, ...base } = join;
+  if ((join.keep ?? join.members?.[0]?.split(".")[0]) === instance) return base;
+  const remaining = Object.fromEntries(
+    Object.entries(conversion_factors).filter(([id]) => id !== instance),
+  );
+  return Object.keys(remaining).length ? { ...base, conversion_factors: remaining } : base;
 }
 
 function explicit(join: ResolvedJoin): Join {
@@ -343,7 +359,8 @@ export function disconnect(
     own.splice(index, 1);
   } else {
     own[index] = {
-      replacement: own[index]?.replacement,
+      ...withoutFactor(own[index]!, member.instance),
+      keep: undefined,
       id: join.id,
       members: members.map(formatMember),
       ...(join.keep && join.keep !== member.instance ? { keep: join.keep } : {}),
@@ -370,7 +387,9 @@ export function setKeep(composition: Composition, index: number, keep: string | 
   const own = [...(composition.joins ?? [])];
   const join = own[index];
   if (!join) return composition;
-  const { keep: _old, ...rest } = join;
+  const { keep: _old, conversion_factors, ...values } = join;
+  const rest =
+    (_old ?? null) === keep && conversion_factors ? { ...values, conversion_factors } : values;
   own[index] = keep ? { ...rest, keep } : rest;
   return withJoins(composition, own);
 }
@@ -485,8 +504,15 @@ export function addInstance(
   const id = uniqueId(base, allIds(composition, inventories));
   const next = clone(composition);
   const instance: Instance = { id, model };
-  if (composition.instances.some((i) => i.model === model))
-    instance.prefix = suggestPrefix(composition, instance);
+  // Native and PBPK models can have different initial Vcell and Vplasma sizes.
+  // Share them only through explicit joins, regardless of insertion order.
+  const isolate = composition.instances.some(
+    (i) =>
+      i.model === model ||
+      model.startsWith("pkdb.") ||
+      (!i.prefix && i.model.startsWith("pkdb.") && model.endsWith("_liver")),
+  );
+  if (isolate) instance.prefix = suggestPrefix(composition, instance);
   next.instances.push(instance);
   if (position) next.layout = placed(next, view, id, position).layout;
   return { composition: next, id };
@@ -525,7 +551,7 @@ export function removeInstance(
         ? next.instances.filter((i) => inventories[i.id]?.ports.some((p) => p.id === join.id))
         : null;
       if (holders && holders.length < 2) return [];
-      return join.keep === id ? [{ id: join.id }] : [join];
+      return join.keep === id ? [{ id: join.id }] : [withoutFactor(join, id)];
     }
     const before = join.members.map(parseMember);
     const members = before.filter((m) => m.instance !== id);
@@ -537,7 +563,7 @@ export function removeInstance(
       // a rename which kept the element apart: needed while another has its id
       if (only && inventories && !has(only.element, only.instance)) return [];
     }
-    const { keep, ...rest } = join;
+    const { keep, ...rest } = withoutFactor(join, id);
     return [
       { ...rest, members: members.map(formatMember), ...(keep && keep !== id ? { keep } : {}) },
     ];
@@ -638,7 +664,12 @@ export function flatVolumes(
   const volumes = new Map<string, Member[]>();
   for (const instance of composition.instances) {
     for (const c of inventories[instance.id]?.compartments ?? []) {
-      if (c.units !== "litre" || c.id === VOXEL) continue;
+      if (
+        c.units !== "litre" ||
+        c.id === VOXEL ||
+        (c.spatial_dimensions != null && c.spatial_dimensions !== 3)
+      )
+        continue;
       const member = { instance: instance.id, element: c.id };
       const id = flatId(joins, member, composition);
       volumes.set(id, [...(volumes.get(id) ?? []), member]);
@@ -750,6 +781,39 @@ export function addTemplate(composition: Composition, template: PhaseTemplate): 
   }
   next.phases = phases;
   return next;
+}
+
+/** Supply only the missing annotated pools of a newly inserted liver model.
+ * Leave a full or symbolic fraction budget alone. The server resolves mappings
+ * against the updated phases, including structural sums and broader matches. */
+export function addLiverPools(
+  composition: Composition,
+  template: PhaseTemplate | undefined,
+  keys: Set<string>,
+): Composition {
+  if (!template || composition.phase_source || !keys.size) return composition;
+  const phases = composition.phases ?? [];
+  const missing = template.phases.filter(
+    (p) =>
+      keys.has(p.phase_key) && !phases.some((a) => a.phase_key === p.phase_key || a.id === p.id),
+  );
+  if (!missing.length) return composition;
+  const used = Object.values(phaseValues(phases)).reduce((total, x) => total + x, 0);
+  const sized =
+    phases.every((p) => p.value !== undefined && !p.fraction) &&
+    used + missing.reduce((total, p) => total + p.value, 0) <= 1 + 1e-9;
+  return {
+    ...composition,
+    phases: [
+      ...phases,
+      ...missing.map(({ id, phase_key, name, value }) => ({
+        id,
+        phase_key,
+        name,
+        ...(sized ? { value } : {}),
+      })),
+    ],
+  };
 }
 
 /** Map the compartments as suggested, those which are mapped already keep theirs. */

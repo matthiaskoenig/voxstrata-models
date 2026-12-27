@@ -7,7 +7,12 @@ const service = process.env.VOXSTRATA_COMPOSE_URL ?? "http://127.0.0.1:8765";
 export default defineConfig({
   plugins: [vue()],
   base: "./",
-  server: { proxy: { "/rpc": service } },
+  server: {
+    proxy: {
+      "/rpc": { target: service, changeOrigin: false },
+      "/studio/": { target: service, changeOrigin: false },
+    },
+  },
   build: { outDir: "dist", emptyOutDir: true, chunkSizeWarningLimit: 1024 },
   test: { environment: "jsdom", include: ["src/**/*.test.ts"] },
 });

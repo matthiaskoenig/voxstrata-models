@@ -1,0 +1,51 @@
+{
+  "schema": "voxstrata.composition/1",
+  "id": "hcc_materials",
+  "basis": "whole_voxel",
+  "voxel_compartment": "Vvoxel",
+  "identities": {
+    "healthy": {
+      "description": "Viable nonmalignant hepatocytes.",
+      "organ": "liver", "population": "hepatocyte", "viability": "viable"
+    },
+    "sensitive": {
+      "description": "HCC cells susceptible to lenvatinib killing.",
+      "organ": "liver", "population": "hcc", "viability": "viable",
+      "responses": {"lenvatinib": "sensitive"}
+    },
+    "resistant": {
+      "description": "Viable HCC cells with drug-dependent growth arrest.",
+      "organ": "liver", "population": "hcc", "viability": "viable",
+      "responses": {"lenvatinib": "resistant"}
+    },
+    "dead": {
+      "description": "Retained material from killed sensitive HCC cells.",
+      "organ": "liver", "population": "hcc", "viability": "retained_dead",
+      "source_identity": "sensitive"
+    }
+  },
+  "phase_extensions": {
+    "voxstrata.hcc.retained": {
+      "description": "Retained dead HCC material.",
+      "color": "#776D8D",
+      "accounting": "Count until clearance. Exclude from viable capacity. Death mechanism unspecified."
+    }
+  },
+  "pools": [
+    {"id": "resolved_lumen", "kind": "aggregate", "fraction_symbol": "f_voxel_lumen"},
+    {"id": "tissue", "kind": "group"},
+    {"id": "plasma", "parent": "tissue", "kind": "material", "phase_key": "plasma", "fraction_symbol": "f_voxel_plasma"},
+    {"id": "interstitium", "parent": "tissue", "kind": "material", "phase_key": "interstitial_fluid", "fraction_symbol": "f_voxel_is"},
+    {"id": "bile", "parent": "tissue", "kind": "material", "phase_key": "bile", "fraction_symbol": "f_voxel_bile"},
+    {"id": "matrix", "parent": "tissue", "kind": "material", "phase_key": "matrix", "fraction_symbol": "f_voxel_matrix"},
+    {"id": "cells", "parent": "tissue", "kind": "group"},
+    {"id": "healthy", "parent": "cells", "kind": "group"},
+    {"id": "healthy_nonlipid", "parent": "healthy", "kind": "material", "identity": "healthy", "phase_key": "hepatocyte", "fraction_symbol": "f_voxel_healthy_nonlipid"},
+    {"id": "healthy_lipid", "parent": "healthy", "kind": "material", "identity": "healthy", "phase_key": "lipid", "fraction_symbol": "f_voxel_healthy_lipid"},
+    {"id": "tumor_derived", "parent": "cells", "kind": "group"},
+    {"id": "viable_tumor", "parent": "tumor_derived", "kind": "group"},
+    {"id": "sensitive", "parent": "viable_tumor", "kind": "material", "identity": "sensitive", "phase_key": "hepatocyte", "fraction_symbol": "f_voxel_sensitive"},
+    {"id": "resistant", "parent": "viable_tumor", "kind": "material", "identity": "resistant", "phase_key": "hepatocyte", "fraction_symbol": "f_voxel_resistant"},
+    {"id": "dead", "parent": "tumor_derived", "kind": "material", "identity": "dead", "phase_key": "voxstrata.hcc.retained", "fraction_symbol": "f_voxel_dead"}
+  ]
+}

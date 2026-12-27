@@ -8,13 +8,15 @@ import {
   PhStack,
 } from "@phosphor-icons/vue";
 import { Handle, Position, useVueFlow } from "@vue-flow/core";
-import { computed, nextTick, watch } from "vue";
+import { computed, inject, nextTick, watch } from "vue";
 
 import type { PortKind } from "../../api/types";
 import { KIND_COLOR, comparePorts, topHandle } from "../../model/ui";
 import { useEditor } from "../../store/editor";
 import PhaseSelect from "../PhaseSelect.vue";
 import VoxelVolume from "../VoxelVolume.vue";
+import { traceKey } from "../variableTrace";
+import { traceColors } from "../../model/dependencies";
 import PortShape from "./PortShape.vue";
 
 const props = defineProps<{
@@ -22,6 +24,11 @@ const props = defineProps<{
   data: { automatic: boolean; toggle: () => void };
 }>();
 const editor = useEditor();
+const variable = inject(traceKey, undefined);
+function tint(id: string) {
+  const role = variable?.trace?.roles.get(id);
+  return role ? traceColors[role] : undefined;
+}
 const { updateNodeInternals } = useVueFlow();
 
 /** the kind of port of a join, from its first member */
@@ -41,7 +48,13 @@ const automaticCount = computed(() => folded.value.length);
 const rows = computed(() =>
   editor.top
     .map((j) => ({ join: j, kind: kindOf(j) }))
-    .filter((r) => props.data.automatic || !r.join.automatic || volumes.value.has(r.join.id))
+    .filter(
+      (r) =>
+        props.data.automatic ||
+        !r.join.automatic ||
+        volumes.value.has(r.join.id) ||
+        variable?.trace?.roles.has(r.join.id),
+    )
     .sort((a, b) =>
       comparePorts(
         { kind: a.kind, id: a.join.id },
@@ -115,7 +128,11 @@ watch(
         auto: r.join.automatic,
         own: r.join.own,
       }"
-      :style="{ '--phase-color': editor.volumePhases.get(r.join.id)?.color }"
+      :data-trace="variable?.trace?.roles.get(r.join.id)"
+      :style="{
+        '--phase-color': editor.volumePhases.get(r.join.id)?.color,
+        '--tone': tint(r.join.id),
+      }"
       :data-sbml="r.join.id"
       @click.stop="
         editor.select(
@@ -130,7 +147,15 @@ watch(
         class="h-top"
       />
       <PortShape :kind="r.kind" />
-      <span class="jid mono">{{ r.join.id }}</span>
+      <button
+        class="jid mono trace-id nodrag"
+        :title="'Trace ' + r.join.id"
+        :aria-label="'Trace ' + r.join.id"
+        :disabled="!variable?.graph"
+        @click="variable?.start(r.join.id)"
+      >
+        {{ r.join.id }}
+      </button>
       <span v-if="names.get(r.join.id)" class="sbml-name muted">{{ names.get(r.join.id) }}</span>
       <span class="fill" />
       <span class="members">

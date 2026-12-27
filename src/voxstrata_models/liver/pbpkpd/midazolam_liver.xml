@@ -106,10 +106,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-20T03:48:55Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-27T13:32:26Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-20T03:48:55Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-27T13:32:26Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:hasTaxon>
             <rdf:Bag>
@@ -154,17 +154,17 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       </unitDefinition>
     </listOfUnitDefinitions>
     <listOfCompartments>
-      <compartment metaid="meta_standard_li__Vpl" sboTerm="SBO:0000290" id="Vpl" name="plasma liver" units="litre" constant="true" size="0.3021">
+      <compartment metaid="meta_standard_li__Vplasma" sboTerm="SBO:0000290" id="Vplasma" name="plasma" units="litre" constant="true" size="0.3021">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>
-              <code>Vpl = Vli * f_vas_li * (1 dimensionless - HCT)</code>
+              <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vpl">
+            <rdf:Description rdf:about="#meta_standard_li__Vplasma">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00488"/>
@@ -191,18 +191,18 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vti" sboTerm="SBO:0000290" id="Vti" name="tissue liver" units="litre" constant="true" size="1.8">
+      <compartment metaid="meta_standard_li__Vtissue" sboTerm="SBO:0000290" id="Vtissue" name="liver tissue" units="litre" constant="true" size="1.8">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vti = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
+              <code>Vtissue = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vti">
+            <rdf:Description rdf:about="#meta_standard_li__Vtissue">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
@@ -227,17 +227,17 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vor" sboTerm="SBO:0000290" id="Vor" name="organ liver" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vorgan" sboTerm="SBO:0000290" id="Vorgan" name="whole liver" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>
-              <code>Vor = Vli</code>
+              <code>Vorgan = Vli</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vor">
+            <rdf:Description rdf:about="#meta_standard_li__Vorgan">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
@@ -257,18 +257,18 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vpl_mid" sboTerm="SBO:0000410" id="Vpl_mid" name="plasma-equivalent capacity V*f_vas*BP of mid, liver" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_mid" sboTerm="SBO:0000410" id="Vplasma_mid" name="plasma-equivalent capacity V*f_vas*BP of mid (liver)" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vpl_mid = Vli * f_vas_li * BP_mid</code>
+              <code>Vplasma_mid = Vli * f_vas_li * BP_mid</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vpl_mid">
+            <rdf:Description rdf:about="#meta_standard_li__Vplasma_mid">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
@@ -297,18 +297,18 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vpl_mid1oh" sboTerm="SBO:0000410" id="Vpl_mid1oh" name="plasma-equivalent capacity V*f_vas*BP of mid1oh, liver" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_mid1oh" sboTerm="SBO:0000410" id="Vplasma_mid1oh" name="plasma-equivalent capacity V*f_vas*BP of mid1oh (liver)" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vpl_mid1oh = Vli * f_vas_li * BP_mid1oh</code>
+              <code>Vplasma_mid1oh = Vli * f_vas_li * BP_mid1oh</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vpl_mid1oh">
+            <rdf:Description rdf:about="#meta_standard_li__Vplasma_mid1oh">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
@@ -339,7 +339,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       </compartment>
     </listOfCompartments>
     <listOfSpecies>
-      <species metaid="meta_standard_li__Cpl_mid" sboTerm="SBO:0000247" id="Cpl_mid" name="midazolam (plasma, liver)" compartment="Vpl_mid" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cpl_mid" sboTerm="SBO:0000247" id="Cpl_mid" name="midazolam (plasma, liver)" compartment="Vplasma_mid" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cpl_mid">
@@ -361,7 +361,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cti_mid" sboTerm="SBO:0000247" id="Cti_mid" name="midazolam (tissue, liver)" compartment="Vti" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cti_mid" sboTerm="SBO:0000247" id="Cti_mid" name="midazolam (tissue, liver)" compartment="Vtissue" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cti_mid">
@@ -383,7 +383,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cpl_mid1oh" sboTerm="SBO:0000247" id="Cpl_mid1oh" name="1-hydroxymidazolam (plasma, liver)" compartment="Vpl_mid1oh" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cpl_mid1oh" sboTerm="SBO:0000247" id="Cpl_mid1oh" name="1-hydroxymidazolam (plasma, liver)" compartment="Vplasma_mid1oh" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cpl_mid1oh">
@@ -404,7 +404,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cti_mid1oh" sboTerm="SBO:0000247" id="Cti_mid1oh" name="1-hydroxymidazolam (tissue, liver)" compartment="Vti" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cti_mid1oh" sboTerm="SBO:0000247" id="Cti_mid1oh" name="1-hydroxymidazolam (tissue, liver)" compartment="Vtissue" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cti_mid1oh">
@@ -425,7 +425,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cor_mid1ohglu" sboTerm="SBO:0000247" id="Cor_mid1ohglu" name="1-hydroxymidazolam glucuronide (organ, liver)" compartment="Vor" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cor_mid1ohglu" sboTerm="SBO:0000247" id="Cor_mid1ohglu" name="1-hydroxymidazolam glucuronide (organ, liver)" compartment="Vorgan" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cor_mid1ohglu">
@@ -1310,7 +1310,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       </parameter>
     </listOfParameters>
     <listOfInitialAssignments>
-      <initialAssignment sboTerm="SBO:0000064" name="organ liver" symbol="Vor">
+      <initialAssignment sboTerm="SBO:0000064" name="organ (liver)" symbol="Vorgan">
         <math xmlns="http://www.w3.org/1998/Math/MathML">
           <ci> Vli </ci>
         </math>
@@ -1344,13 +1344,13 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </apply>
         </math>
       </initialAssignment>
-      <initialAssignment symbol="Vpl_mid">
+      <initialAssignment symbol="Vplasma_mid">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
             <apply>
               <times/>
-              <ci> Vpl </ci>
+              <ci> Vplasma </ci>
               <ci> BP_mid </ci>
             </apply>
             <apply>
@@ -1361,13 +1361,13 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </apply>
         </math>
       </initialAssignment>
-      <initialAssignment symbol="Vpl_mid1oh">
+      <initialAssignment symbol="Vplasma_mid1oh">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
             <apply>
               <times/>
-              <ci> Vpl </ci>
+              <ci> Vplasma </ci>
               <ci> BP_mid1oh </ci>
             </apply>
             <apply>
@@ -1382,7 +1382,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
-            <ci> Vti </ci>
+            <ci> Vtissue </ci>
             <apply>
               <times/>
               <apply>
@@ -1487,7 +1487,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__MIDOH" sboTerm="SBO:0000176" id="MIDOH" name="mid -&gt; mid1oh (CYP3A4)" reversible="false" compartment="Vti">
+      <reaction metaid="meta_standard_li__MIDOH" sboTerm="SBO:0000176" id="MIDOH" name="mid -&gt; mid1oh (CYP3A4)" reversible="false" compartment="Vtissue">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Metabolism in the tissue part on the unbound concentration <code>fu_mid / Kp_mid * Cti_mid</code>.</p>
@@ -1543,7 +1543,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__MIDOX" sboTerm="SBO:0000176" id="MIDOX" name="mid -&gt; elimination (CYP3A4)" reversible="false" compartment="Vti">
+      <reaction metaid="meta_standard_li__MIDOX" sboTerm="SBO:0000176" id="MIDOX" name="mid -&gt; elimination (CYP3A4)" reversible="false" compartment="Vtissue">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Metabolism in the tissue part on the unbound concentration <code>fu_mid / Kp_mid * Cti_mid</code>.</p>
@@ -1596,7 +1596,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__MID1OH2GLU" sboTerm="SBO:0000176" id="MID1OH2GLU" name="mid1oh -&gt; mid1ohglu (UGT2B7)" reversible="false" compartment="Vti">
+      <reaction metaid="meta_standard_li__MID1OH2GLU" sboTerm="SBO:0000176" id="MID1OH2GLU" name="mid1oh -&gt; mid1ohglu (UGT2B7)" reversible="false" compartment="Vtissue">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Metabolism in the tissue part on the unbound concentration <code>fu_mid1oh / Kp_mid1oh * Cti_mid1oh</code>.</p>

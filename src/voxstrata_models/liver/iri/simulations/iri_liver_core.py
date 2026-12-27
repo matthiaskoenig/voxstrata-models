@@ -1,8 +1,8 @@
 """Example of the coupling of the IRI liver model to a porous media model.
 
 A tissue voxel is simulated with the liver model.
-The fluid phase is the plasma compartment `Vext`, the solid phase the liver
-compartment `Vli`. The example shows which changes are applied to the model and
+The fluid phase is the plasma compartment `Vplasma`, the solid phase the hepatocyte
+compartment `Vcell`. The example shows which changes are applied to the model and
 which readouts are exchanged, i.e., the concentrations, the rates of change
 and the derivatives of the transport rates. The time course is written next to
 the model as TSV and PNG.
@@ -20,12 +20,12 @@ selections: list[str] = [
     # time
     "time",  # [min] model time
     # concentrations
-    "[glc_ext]",  # [mmole/l] glc concentration in Vext (fluid phase)
+    "[glc_ext]",  # [mmole/l] glc concentration in Vplasma (fluid phase)
     "[o2_ext]",  # [mmole/l]
     "[lac_ext]",  # [mmole/l]
     "[alt_ext]",  # [mmole/l]
     "[ast_ext]",  # [mmole/l]
-    "[glc]",  # [mmole/l] glc concentration in Vli (solid phase)
+    "[glc]",  # [mmole/l] glc concentration in Vcell (solid phase)
     "[o2]",  # [mmole/l]
     "[lac]",  # [mmole/l]
     "[pyr]",  # [mmole/l]
@@ -41,8 +41,8 @@ selections: list[str] = [
     "OXPHOS",  # [mmole/min] ATP oxphos
     "ATPU",  # [mmole/min] ATP usage
     # volumes
-    "Vext",  # [l] plasma volume (fluid phase)
-    "Vli",  # [l] total liver volume (solid + fat)
+    "Vplasma",  # [l] plasma volume (fluid phase)
+    "Vcell",  # [l] hepatocyte volume (solid phase)
     # other readouts
     "temperature",  # [Kelvin]
     "necrosis",  # [dimensionless] necrosis of the cell in [0, 1]
@@ -147,7 +147,7 @@ if __name__ == "__main__":
     console.print(MODEL_LIVER_PATH)
     console.print(selections)
 
-    # Vext and Vli share the voxel volume between fluid and cells.
+    # Vplasma and Vcell share the voxel volume between fluid and cells.
     df = simulate_point(point_changes(vol_point=1.0, f_fluid=0.3))
     df.to_csv(MODEL_LIVER_PATH.with_suffix(".tsv"), sep="\t", index=False)
     plot_point(df)

@@ -90,16 +90,16 @@ _m = Model(
 
 
 _m.compartments = [
-    cell.vext(U, 0.1),
-    cell.vli(U, 1.5),
-    cell.vmem(U),
+    cell.vplasma(U, 0.1),
+    cell.vcell(U, 1.5),
+    cell.membrane(U, "basolateral"),
 ]
 
 _m.species = [
     Species(
         "glc_ext",
         initialConcentration=5.0,
-        compartment="Vext",
+        compartment="Vplasma",
         substanceUnit=U.mmole,
         name="D-glucose (plasma)",
         hasOnlySubstanceUnits=False,
@@ -111,7 +111,7 @@ _m.species = [
     Species(
         "glc",
         initialConcentration=5.0,
-        compartment="Vli",
+        compartment="Vcell",
         substanceUnit=U.mmole,
         name="D-glucose (liver)",
         hasOnlySubstanceUnits=False,
@@ -121,7 +121,7 @@ _m.species = [
     Species(
         "o2_ext",
         initialConcentration=1.2,
-        compartment="Vext",
+        compartment="Vplasma",
         substanceUnit=U.mmole,
         name="dioxygen (plasma)",
         hasOnlySubstanceUnits=False,
@@ -133,7 +133,7 @@ _m.species = [
     Species(
         "o2",
         initialConcentration=1.2,
-        compartment="Vli",
+        compartment="Vcell",
         substanceUnit=U.mmole,  # U.mumole,
         name="dioxygen (liver)",
         hasOnlySubstanceUnits=False,
@@ -143,7 +143,7 @@ _m.species = [
     Species(
         "lac_ext",
         initialConcentration=1.0,
-        compartment="Vext",
+        compartment="Vplasma",
         substanceUnit=U.mmole,
         name="D-lactate (plasma)",
         hasOnlySubstanceUnits=False,
@@ -154,7 +154,7 @@ _m.species = [
     Species(
         "lac",
         initialConcentration=1.0,
-        compartment="Vli",
+        compartment="Vcell",
         substanceUnit=U.mmole,
         name="D-lactate (liver)",
         hasOnlySubstanceUnits=False,
@@ -164,7 +164,7 @@ _m.species = [
     Species(
         "alt_ext",
         initialConcentration=0.0,
-        compartment="Vext",
+        compartment="Vplasma",
         substanceUnit=U.mmole,
         name="ALT",
         hasOnlySubstanceUnits=False,
@@ -174,7 +174,7 @@ _m.species = [
     Species(
         "ast_ext",
         initialConcentration=0.0,
-        compartment="Vext",
+        compartment="Vplasma",
         substanceUnit=U.mmole,
         name="AST",
         hasOnlySubstanceUnits=False,
@@ -184,7 +184,7 @@ _m.species = [
     Species(
         "pyr",
         initialConcentration=0.8,
-        compartment="Vli",
+        compartment="Vcell",
         substanceUnit=U.mmole,
         name="D-pyruvate (liver)",
         hasOnlySubstanceUnits=False,
@@ -194,7 +194,7 @@ _m.species = [
     Species(
         "atp",
         initialConcentration=3.0,
-        compartment="Vli",
+        compartment="Vcell",
         substanceUnit=U.mmole,
         name="ATP (liver)",
         hasOnlySubstanceUnits=False,
@@ -204,7 +204,7 @@ _m.species = [
     Species(
         "adp",
         initialConcentration=1.0,
-        compartment="Vli",
+        compartment="Vcell",
         substanceUnit=U.mmole,
         name="ADP",
         hasOnlySubstanceUnits=False,
@@ -214,7 +214,7 @@ _m.species = [
     Species(
         "nadh",
         initialConcentration=3.9,
-        compartment="Vli",
+        compartment="Vcell",
         substanceUnit=U.mmole,
         name="NADH",
         hasOnlySubstanceUnits=False,
@@ -224,7 +224,7 @@ _m.species = [
     Species(
         "nad",
         initialConcentration=0.1,
-        compartment="Vli",
+        compartment="Vcell",
         substanceUnit=U.mmole,
         name="NAD",
         hasOnlySubstanceUnits=False,
@@ -234,7 +234,7 @@ _m.species = [
     Species(
         "ros",
         initialConcentration=0.0,
-        compartment="Vli",
+        compartment="Vcell",
         substanceUnit=U.mmole,
         name="reactive oxygen species (ROS)",
         hasOnlySubstanceUnits=False,
@@ -244,7 +244,7 @@ _m.species = [
     Species(
         "alt",
         initialConcentration=1.0,
-        compartment="Vli",
+        compartment="Vcell",
         substanceUnit=U.mmole,
         name="ALT (liver)",
         hasOnlySubstanceUnits=False,
@@ -254,7 +254,7 @@ _m.species = [
     Species(
         "ast",
         initialConcentration=0.7,
-        compartment="Vli",
+        compartment="Vcell",
         substanceUnit=U.mmole,
         name="AST (liver)",
         hasOnlySubstanceUnits=False,
@@ -302,7 +302,7 @@ _m.reactions = [
         sid="GLCIM",
         name="glucose import (GLCIM)",
         equation="glc_ext <-> glc",
-        compartment="Vmem",
+        compartment="Vbaso",
         pars=[
             Parameter(
                 "GLCIM_Vmax",
@@ -321,7 +321,7 @@ _m.reactions = [
         ],
         rules=[],
         formula=(
-            "f_temperature * (1 dimensionless - necrosis) * Vli * "
+            "f_temperature * (1 dimensionless - necrosis) * Vcell * "
             "GLCIM_Vmax/GLCIM_Km_glc * (glc_ext-glc)/(1 dimensionless + glc_ext/GLCIM_Km_glc + glc/GLCIM_Km_glc)",
             U.mmole_per_min,
         ),
@@ -331,7 +331,7 @@ _m.reactions = [
         sid="O2IM",
         name="oxygen import (O2IM)",
         equation="o2_ext <-> o2",
-        compartment="Vmem",
+        compartment="Vbaso",
         pars=[
             Parameter(
                 "O2IM_Vmax",
@@ -350,7 +350,7 @@ _m.reactions = [
         ],
         rules=[],
         formula=(
-            "f_temperature * (1 dimensionless - necrosis) * Vli * O2IM_Vmax/O2IM_Km_o2 * "
+            "f_temperature * (1 dimensionless - necrosis) * Vcell * O2IM_Vmax/O2IM_Km_o2 * "
             "(o2_ext-o2)/(1 dimensionless + o2_ext/O2IM_Km_o2 + o2/O2IM_Km_o2)",
             U.mmole_per_min,
         ),
@@ -360,7 +360,7 @@ _m.reactions = [
         sid="LACEX",
         name="lactate export (LACEX)",
         equation="lac <-> lac_ext",
-        compartment="Vmem",
+        compartment="Vbaso",
         pars=[
             Parameter(
                 "LACEX_Vmax",
@@ -379,7 +379,7 @@ _m.reactions = [
         ],
         rules=[],
         formula=(
-            "f_temperature * (1 dimensionless - necrosis) * Vli * "
+            "f_temperature * (1 dimensionless - necrosis) * Vcell * "
             "LACEX_Vmax/LACEX_Km_lac * (lac-lac_ext)/(1 dimensionless + lac_ext/LACEX_Km_lac + lac/LACEX_Km_lac)",
             U.mmole_per_min,
         ),
@@ -389,7 +389,7 @@ _m.reactions = [
         sid="GLC2PYR",
         name="glycolysis",
         equation="glc + 2 adp -> pyr + 2 atp [atp]",
-        compartment="Vli",
+        compartment="Vcell",
         pars=[
             Parameter(
                 "GLC2PYR_Vmax",
@@ -445,7 +445,7 @@ _m.reactions = [
         ],
         rules=[],
         formula=(
-            "f_temperature * (1 dimensionless - necrosis) * Vli"
+            "f_temperature * (1 dimensionless - necrosis) * Vcell"
             "* power(GLC2PYR_Ki_atp, GLC2PYR_n_atp)"
             "/(power(atp, GLC2PYR_n_atp) + power(GLC2PYR_atp_min, GLC2PYR_n_atp))"
             "* GLC2PYR_Vmax * glc/(glc + GLC2PYR_Km_glc) * adp/(adp + GLC2PYR_Km_adp)",
@@ -462,7 +462,7 @@ _m.reactions = [
         sid="LDH",
         name="lactate dehydrogenase (LDH)",
         equation="pyr -> lac [nadh]",
-        compartment="Vli",
+        compartment="Vcell",
         pars=[
             Parameter(
                 "LDH_Vmax",
@@ -502,7 +502,7 @@ _m.reactions = [
         ],
         rules=[],
         formula=(
-            "f_temperature * (1 dimensionless - necrosis) * Vli * "
+            "f_temperature * (1 dimensionless - necrosis) * Vcell * "
             "LDH_Vmax/LDH_Km_pyr * (1 dimensionless + nadh/LDH_Ka_nadh) * (pyr - lac/LDH_Keq)/(1 dimensionless + pyr/LDH_Km_pyr + lac/LDH_Km_lac)",
             U.mmole_per_min,
         ),
@@ -512,7 +512,7 @@ _m.reactions = [
         sid="ATPU",
         name="ATP usage (ATPU)",
         equation="atp -> adp",
-        compartment="Vli",
+        compartment="Vcell",
         pars=[
             Parameter(
                 "ATPU_Vmax",
@@ -531,7 +531,7 @@ _m.reactions = [
         ],
         rules=[],
         formula=(
-            "f_temperature * Vli * ATPU_Vmax * atp/(ATPU_Km_atp + atp)",
+            "f_temperature * Vcell * ATPU_Vmax * atp/(ATPU_Km_atp + atp)",
             U.mmole_per_min,
         ),
         sboTerm=SBO.BIOCHEMICAL_REACTION,
@@ -545,7 +545,7 @@ _m.reactions = [
         sid="TCA",
         name="tca cycle (TCA)",
         equation="pyr + 6 nad -> 6 nadh",
-        compartment="Vli",
+        compartment="Vcell",
         pars=[
             Parameter(
                 "TCA_Vmax",
@@ -571,7 +571,7 @@ _m.reactions = [
         ],
         rules=[],
         formula=(
-            "f_temperature * (1 dimensionless - necrosis) * Vli * "
+            "f_temperature * (1 dimensionless - necrosis) * Vcell * "
             "TCA_Vmax * pyr/(pyr + TCA_Km_pyr) * nad/(nad + TCA_Km_nad)",
             U.mmole_per_min,
         ),
@@ -581,7 +581,7 @@ _m.reactions = [
         sid="OXPHOS",
         name="oxidative phosphorylation (OXPHOS)",
         equation="nadh + 0.5 o2 + 3 adp -> nad + 3 atp",
-        compartment="Vli",
+        compartment="Vcell",
         pars=[
             Parameter(
                 "OXPHOS_Vmax",
@@ -614,7 +614,7 @@ _m.reactions = [
         ],
         rules=[],
         formula=(
-            "f_temperature * (1 dimensionless - necrosis) * Vli * "
+            "f_temperature * (1 dimensionless - necrosis) * Vcell * "
             "OXPHOS_Vmax *  nadh/(nadh + OXPHOS_Km_nadh) * o2/(o2 + OXPHOS_Km_o2) * adp/(adp + OXPHOS_Km_adp)",
             U.mmole_per_min,
         ),
@@ -627,7 +627,7 @@ _m.reactions = [
         sid="ROSP",
         name="reactive oxygen production (ROSP)",
         equation="-> ros [nadh, o2]",
-        compartment="Vli",
+        compartment="Vcell",
         pars=[
             Parameter(
                 "ROSP_Vmax",
@@ -665,7 +665,7 @@ _m.reactions = [
         ],
         rules=[],
         formula=(
-            "f_temperature * (1 dimensionless - necrosis) * Vli * "
+            "f_temperature * (1 dimensionless - necrosis) * Vcell * "
             "ROSP_Vmax * nadh/(nadh + OXPHOS_Km_nadh)"
             f"* {cell.below('o2', 'ros_o2_threshold', width='ros_o2_w')}",
             U.mmole_per_min,
@@ -676,11 +676,11 @@ _m.reactions = [
         sid="ROSD",
         name="reactive oxygen detoxification (ROSD)",
         equation="ros ->",
-        compartment="Vli",
+        compartment="Vcell",
         pars=[],
         rules=[],
         formula=(
-            "f_temperature * (1 dimensionless - necrosis) * Vli * "
+            "f_temperature * (1 dimensionless - necrosis) * Vcell * "
             "ROSP_Vmax * ros/ros_o2_threshold",
             U.mmole_per_min,
         ),
@@ -706,10 +706,10 @@ _m.reactions.extend(
             sid="ALTR",
             name="ALT release (ALTR)",
             equation="alt -> alt_ext",
-            compartment="Vli",
+            compartment="Vbaso",
             rules=[],
             formula=(
-                "f_temperature * necrosis * Vli * PROTEINR_k * alt",
+                "f_temperature * necrosis * Vcell * PROTEINR_k * alt",
                 U.mmole_per_min,
             ),
             sboTerm=SBO.BIOCHEMICAL_REACTION,
@@ -718,10 +718,10 @@ _m.reactions.extend(
             sid="ASTR",
             name="AST release (ASTR)",
             equation="ast -> ast_ext",
-            compartment="Vli",
+            compartment="Vbaso",
             rules=[],
             formula=(
-                "f_temperature * necrosis * Vli * PROTEINR_k * ast",
+                "f_temperature * necrosis * Vcell * PROTEINR_k * ast",
                 U.mmole_per_min,
             ),
             sboTerm=SBO.BIOCHEMICAL_REACTION,

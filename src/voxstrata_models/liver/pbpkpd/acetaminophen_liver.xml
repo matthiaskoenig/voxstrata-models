@@ -66,10 +66,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T11:18:21Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-27T12:33:38Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T11:18:21Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-27T12:33:38Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:hasTaxon>
             <rdf:Bag>
@@ -127,17 +127,17 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       </unitDefinition>
     </listOfUnitDefinitions>
     <listOfCompartments>
-      <compartment metaid="meta_standard_li__Vpl" sboTerm="SBO:0000290" id="Vpl" name="plasma liver" units="litre" constant="true" size="0.3021">
+      <compartment metaid="meta_standard_li__Vplasma" sboTerm="SBO:0000290" id="Vplasma" name="plasma" units="litre" constant="true" size="0.3021">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>
-              <code>Vpl = Vli * f_vas_li * (1 dimensionless - HCT)</code>
+              <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vpl">
+            <rdf:Description rdf:about="#meta_standard_li__Vplasma">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00488"/>
@@ -164,18 +164,18 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vti" sboTerm="SBO:0000290" id="Vti" name="tissue liver" units="litre" constant="true" size="1.8">
+      <compartment metaid="meta_standard_li__Vtissue" sboTerm="SBO:0000290" id="Vtissue" name="liver tissue" units="litre" constant="true" size="1.8">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vti = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
+              <code>Vtissue = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vti">
+            <rdf:Description rdf:about="#meta_standard_li__Vtissue">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
@@ -202,7 +202,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       </compartment>
     </listOfCompartments>
     <listOfSpecies>
-      <species metaid="meta_standard_li__Cpl_apap" sboTerm="SBO:0000247" id="Cpl_apap" name="paracetamol (plasma, liver)" compartment="Vpl" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cpl_apap" sboTerm="SBO:0000247" id="Cpl_apap" name="paracetamol (plasma, liver)" compartment="Vplasma" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cpl_apap">
@@ -223,7 +223,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cti_apap" sboTerm="SBO:0000247" id="Cti_apap" name="paracetamol (tissue, liver)" compartment="Vti" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cti_apap" sboTerm="SBO:0000247" id="Cti_apap" name="paracetamol (tissue, liver)" compartment="Vtissue" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cti_apap">
@@ -244,7 +244,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cpl_apapglu" sboTerm="SBO:0000247" id="Cpl_apapglu" name="paracetamol glucuronide (plasma, liver)" compartment="Vpl" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cpl_apapglu" sboTerm="SBO:0000247" id="Cpl_apapglu" name="paracetamol glucuronide (plasma, liver)" compartment="Vplasma" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cpl_apapglu">
@@ -264,7 +264,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cti_apapglu" sboTerm="SBO:0000247" id="Cti_apapglu" name="paracetamol glucuronide (tissue, liver)" compartment="Vti" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cti_apapglu" sboTerm="SBO:0000247" id="Cti_apapglu" name="paracetamol glucuronide (tissue, liver)" compartment="Vtissue" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cti_apapglu">
@@ -284,7 +284,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cpl_apapsul" sboTerm="SBO:0000247" id="Cpl_apapsul" name="paracetamol sulfate (plasma, liver)" compartment="Vpl" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cpl_apapsul" sboTerm="SBO:0000247" id="Cpl_apapsul" name="paracetamol sulfate (plasma, liver)" compartment="Vplasma" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cpl_apapsul">
@@ -304,7 +304,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cti_apapsul" sboTerm="SBO:0000247" id="Cti_apapsul" name="paracetamol sulfate (tissue, liver)" compartment="Vti" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cti_apapsul" sboTerm="SBO:0000247" id="Cti_apapsul" name="paracetamol sulfate (tissue, liver)" compartment="Vtissue" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cti_apapsul">
@@ -324,7 +324,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cpl_apapcys" sboTerm="SBO:0000247" id="Cpl_apapcys" name="paracetamol cysteine conjugate (plasma, liver)" compartment="Vpl" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cpl_apapcys" sboTerm="SBO:0000247" id="Cpl_apapcys" name="paracetamol cysteine conjugate (plasma, liver)" compartment="Vplasma" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cpl_apapcys">
@@ -344,7 +344,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cti_apapcys" sboTerm="SBO:0000247" id="Cti_apapcys" name="paracetamol cysteine conjugate (tissue, liver)" compartment="Vti" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cti_apapcys" sboTerm="SBO:0000247" id="Cti_apapcys" name="paracetamol cysteine conjugate (tissue, liver)" compartment="Vtissue" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cti_apapcys">
@@ -364,7 +364,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cpl_apapmer" sboTerm="SBO:0000247" id="Cpl_apapmer" name="paracetamol mercapturate (plasma, liver)" compartment="Vpl" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cpl_apapmer" sboTerm="SBO:0000247" id="Cpl_apapmer" name="paracetamol mercapturate (plasma, liver)" compartment="Vplasma" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cpl_apapmer">
@@ -384,7 +384,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cti_apapmer" sboTerm="SBO:0000247" id="Cti_apapmer" name="paracetamol mercapturate (tissue, liver)" compartment="Vti" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cti_apapmer" sboTerm="SBO:0000247" id="Cti_apapmer" name="paracetamol mercapturate (tissue, liver)" compartment="Vtissue" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cti_apapmer">
@@ -404,7 +404,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__C_napqi" sboTerm="SBO:0000247" id="C_napqi" name="napqi" compartment="Vti" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__C_napqi" sboTerm="SBO:0000247" id="C_napqi" name="napqi" compartment="Vtissue" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__C_napqi">
@@ -424,7 +424,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__C_gsh" sboTerm="SBO:0000247" id="C_gsh" name="gsh" compartment="Vti" initialConcentration="5" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__C_gsh" sboTerm="SBO:0000247" id="C_gsh" name="gsh" compartment="Vtissue" initialConcentration="5" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__C_gsh">
@@ -444,7 +444,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__C_apapgsh" sboTerm="SBO:0000247" id="C_apapgsh" name="apapgsh" compartment="Vti" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__C_apapgsh" sboTerm="SBO:0000247" id="C_apapgsh" name="apapgsh" compartment="Vtissue" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__C_apapgsh">
@@ -464,7 +464,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__C_napqi_adducts" sboTerm="SBO:0000247" id="C_napqi_adducts" name="napqi_adducts" compartment="Vti" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__C_napqi_adducts" sboTerm="SBO:0000247" id="C_napqi_adducts" name="napqi_adducts" compartment="Vtissue" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__C_napqi_adducts">
@@ -2282,7 +2282,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
-            <ci> Vti </ci>
+            <ci> Vtissue </ci>
             <apply>
               <times/>
               <apply>
@@ -2522,7 +2522,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__APAPGLU" sboTerm="SBO:0000176" id="APAPGLU" name="apap -&gt; apapglu (UGT1A6)" reversible="false" compartment="Vti">
+      <reaction metaid="meta_standard_li__APAPGLU" sboTerm="SBO:0000176" id="APAPGLU" name="apap -&gt; apapglu (UGT1A6)" reversible="false" compartment="Vtissue">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Metabolism in the tissue part on the unbound concentration <code>fu_apap / Kp_apap * Cti_apap</code>.</p>
@@ -2591,7 +2591,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__APAPSUL" sboTerm="SBO:0000176" id="APAPSUL" name="apap -&gt; apapsul (SULT1A1)" reversible="false" compartment="Vti">
+      <reaction metaid="meta_standard_li__APAPSUL" sboTerm="SBO:0000176" id="APAPSUL" name="apap -&gt; apapsul (SULT1A1)" reversible="false" compartment="Vtissue">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Metabolism in the tissue part on the unbound concentration <code>fu_apap / Kp_apap * Cti_apap</code>.</p>
@@ -2659,7 +2659,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__APAPOX" sboTerm="SBO:0000167" id="APAPOX" name="oxidation of paracetamol to NAPQI" reversible="false" compartment="Vti">
+      <reaction metaid="meta_standard_li__APAPOX" sboTerm="SBO:0000167" id="APAPOX" name="oxidation of paracetamol to NAPQI" reversible="false" compartment="Vtissue">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the tissue part.</p>
@@ -2699,7 +2699,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <ci> f_cyp2e1 </ci>
                 <ci> fimp_li_cyp2e1 </ci>
                 <ci> NAPQI_Vmax </ci>
-                <ci> Vti </ci>
+                <ci> Vtissue </ci>
                 <ci> Cti_apap </ci>
               </apply>
               <apply>
@@ -2711,7 +2711,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__GSHSYN" sboTerm="SBO:0000167" id="GSHSYN" name="synthesis of glutathione" reversible="false" compartment="Vti">
+      <reaction metaid="meta_standard_li__GSHSYN" sboTerm="SBO:0000167" id="GSHSYN" name="synthesis of glutathione" reversible="false" compartment="Vtissue">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the tissue part.</p>
@@ -2744,12 +2744,12 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             <apply>
               <times/>
               <ci> GSH_ks </ci>
-              <ci> Vti </ci>
+              <ci> Vtissue </ci>
             </apply>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__GSHDEG" sboTerm="SBO:0000167" id="GSHDEG" name="turnover of glutathione" reversible="false" compartment="Vti">
+      <reaction metaid="meta_standard_li__GSHDEG" sboTerm="SBO:0000167" id="GSHDEG" name="turnover of glutathione" reversible="false" compartment="Vtissue">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the tissue part.</p>
@@ -2782,13 +2782,13 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             <apply>
               <times/>
               <ci> GSH_kd </ci>
-              <ci> Vti </ci>
+              <ci> Vtissue </ci>
               <ci> C_gsh </ci>
             </apply>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__APAPGSH" sboTerm="SBO:0000167" id="APAPGSH" name="conjugation of NAPQI with glutathione" reversible="false" compartment="Vti">
+      <reaction metaid="meta_standard_li__APAPGSH" sboTerm="SBO:0000167" id="APAPGSH" name="conjugation of NAPQI with glutathione" reversible="false" compartment="Vtissue">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the tissue part.</p>
@@ -2827,7 +2827,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
               <apply>
                 <times/>
                 <ci> APAPGSH_k </ci>
-                <ci> Vti </ci>
+                <ci> Vtissue </ci>
                 <ci> C_napqi </ci>
                 <ci> C_gsh </ci>
               </apply>
@@ -2836,7 +2836,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__NAPQIADD" sboTerm="SBO:0000167" id="NAPQIADD" name="binding of NAPQI to the hepatic proteins" reversible="false" compartment="Vti">
+      <reaction metaid="meta_standard_li__NAPQIADD" sboTerm="SBO:0000167" id="NAPQIADD" name="binding of NAPQI to the hepatic proteins" reversible="false" compartment="Vtissue">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the tissue part.</p>
@@ -2872,13 +2872,13 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             <apply>
               <times/>
               <ci> NAPQIADD_k </ci>
-              <ci> Vti </ci>
+              <ci> Vtissue </ci>
               <ci> C_napqi </ci>
             </apply>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__APAPGSH2CYS" sboTerm="SBO:0000167" id="APAPGSH2CYS" name="processing of the glutathione conjugate to the paracetamol cysteine conjugate" reversible="false" compartment="Vti">
+      <reaction metaid="meta_standard_li__APAPGSH2CYS" sboTerm="SBO:0000167" id="APAPGSH2CYS" name="processing of the glutathione conjugate to the paracetamol cysteine conjugate" reversible="false" compartment="Vtissue">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the tissue part.</p>
@@ -2919,13 +2919,13 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <ci> f_apapmer </ci>
               </apply>
               <ci> APAPGSHCONV_k </ci>
-              <ci> Vti </ci>
+              <ci> Vtissue </ci>
               <ci> C_apapgsh </ci>
             </apply>
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__APAPGSH2MER" sboTerm="SBO:0000167" id="APAPGSH2MER" name="processing of the glutathione conjugate to the paracetamol mercapturate" reversible="false" compartment="Vti">
+      <reaction metaid="meta_standard_li__APAPGSH2MER" sboTerm="SBO:0000167" id="APAPGSH2MER" name="processing of the glutathione conjugate to the paracetamol mercapturate" reversible="false" compartment="Vtissue">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the tissue part.</p>
@@ -2962,7 +2962,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
               <times/>
               <ci> f_apapmer </ci>
               <ci> APAPGSHCONV_k </ci>
-              <ci> Vti </ci>
+              <ci> Vtissue </ci>
               <ci> C_apapgsh </ci>
             </apply>
           </math>

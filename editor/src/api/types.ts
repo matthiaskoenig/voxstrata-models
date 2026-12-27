@@ -121,6 +121,10 @@ export interface SbmlElement {
 }
 
 export interface CompartmentInfo extends SbmlElement {
+  spatial_dimensions?: number | null;
+  phase_key?: string;
+  membrane?: "basolateral" | "apical";
+  adjacent?: string[];
   size: number | null;
   units: string | null;
   constant: boolean;
@@ -148,7 +152,14 @@ export interface RuleInfo {
   formula: string | null;
 }
 
+export interface UnitProfile {
+  label: string;
+  dimension: string;
+  scale: number;
+}
+
 export interface Inventory {
+  unit_profiles?: Record<string, UnitProfile>;
   id: string;
   name: string | null;
   model?: string;
@@ -156,11 +167,20 @@ export interface Inventory {
   compartments: CompartmentInfo[];
   species: SpeciesInfo[];
   parameters: ParameterInfo[];
-  reactions: { id: string; name?: string }[];
+  reactions: {
+    id: string;
+    compartment?: string | null;
+    name?: string;
+    formula?: string | null;
+    reactants?: string[];
+    products?: string[];
+  }[];
   rules: RuleInfo[];
   ports: Port[];
   comp_ports?: Record<string, string>;
   functions?: string[];
+  /** Directed SBML edges, including kinetic laws and species balances. */
+  dependencies?: [source: string, target: string, kind: string][];
 }
 
 export interface Instance {
@@ -173,6 +193,7 @@ export interface Instance {
 }
 
 export interface Join {
+  conversion_factors?: Record<string, number>;
   replacement?: "auto" | "replacedElement" | "replacedBy";
   id: string;
   members?: string[];
@@ -293,6 +314,8 @@ export interface Composition {
   /** A missing domain map selects all defaults. Null tracks defaults for one domain. */
   domains?: Record<string, string[] | null>;
   domain_library?: string;
+  lobulus?: Lobulus;
+  sinusoid?: Sinusoid;
   fields?: Field[];
   layout?: Layout;
 }
@@ -327,7 +350,17 @@ export interface CellState {
   color: string;
 }
 
+/** A null issue means the check passed. Grids are skipped after an earlier failure. */
+export interface Readiness {
+  sbml: string | null;
+  tissue: string | null;
+  grids: Record<NativeGrid, string | null> | null;
+  transport?: Partial<Record<NativeGrid, { id: string; phase: string; species?: string }[]>>;
+  available: NativeGrid[];
+}
+
 export interface BuildResult {
+  readiness?: Readiness;
   messages: Message[];
   phases: ResolvedPhase[];
   /** the mapping suggested for the compartments which are not mapped */
@@ -353,13 +386,32 @@ export interface CompositionFile {
 }
 
 export type VoxelType = "tissue" | "vascular" | "biliary";
-export type Geometry = "channel" | "trees" | "custom";
+export interface Lobulus {
+  voxel_um: number;
+  rings: number;
+  radius_um: number;
+  /** Positive for a slab, zero for a plane or a packed stack. */
+  height_um: number;
+  jitter?: number;
+  seed?: number;
+  spacing_um?: number;
+  /** Positive for FCC stacking, omitted or zero otherwise. */
+  layers?: number;
+}
+
+export interface Sinusoid {
+  voxels: number;
+  portal?: number;
+  central?: number;
+}
+
+export type Geometry = "lobulus" | "channel" | "trees" | "custom";
 
 export type TreeId = "A" | "P" | "V" | "B";
 export interface DomainPreset {
   id: string;
   name: string;
-  shape: "cube" | "liver" | "rectangle" | "channel";
+  shape: "lobulus" | "cube" | "liver" | "channel";
   size: number;
   trees: TreeId[];
   edges: Partial<Record<TreeId, number>>;
@@ -403,6 +455,8 @@ export interface DomainResult {
 
 /** One little-endian Float32 grid per field, in time, z, y, x order. */
 export interface VoxelRun {
+  source_frames?: number;
+  source_dims?: [number, number, number];
   states?: Record<string, string>;
   saved?: SavedRun;
   dims: [number, number, number];
@@ -420,8 +474,36 @@ export interface SavedRun {
   created: string;
   store: string;
   studio: boolean;
+  web?: boolean;
+  host?: string;
+  device?: string;
+  threads?: number;
+  grid?: { min_um: number[]; voxel_um: number; dims?: [number, number, number] };
+  high_quality?: boolean;
+  flow_view?: Record<string, string>;
+  frames?: number;
+  duration_s?: number;
+  runtime_s?: number;
+  lobulus?: Lobulus;
+  dt_s?: number;
+  split_step_s?: number;
+  precision?: string;
+}
+export interface RunTarget {
+  host: string;
+  device: "cpu" | "cuda";
+  threads: number;
+}
+export interface RunJob {
+  id: string;
+  status: string;
+  error?: string;
+  saved?: SavedRun;
 }
 export interface RunCatalog {
+  hosts?: string[];
+  active?: RunJob;
+  web?: boolean;
   examples: { geometry: NativeGrid; composition: Composition }[];
   available: NativeGrid[];
   runs: SavedRun[];

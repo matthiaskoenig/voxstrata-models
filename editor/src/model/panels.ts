@@ -7,7 +7,11 @@ export interface Panels {
   closed: Section[];
 }
 
-export const DEFAULT_PANELS: Panels = { width: 350, folded: false, closed: [] };
+export const DEFAULT_PANELS: Panels = {
+  width: 350,
+  folded: false,
+  closed: ["domains", "fields", "inspector"],
+};
 export const MIN_WIDTH = 280;
 export const MAX_WIDTH = 600;
 const KEY = "voxstrata.composition-editor.panels";
@@ -17,35 +21,38 @@ export function clampWidth(width: number): number {
 }
 
 export function parsePanels(text: string | null): Panels {
+  // Only the width persists. Each session starts with the model library visible.
+  const panels = { ...DEFAULT_PANELS, closed: [...DEFAULT_PANELS.closed] };
   try {
     const stored = JSON.parse(text ?? "{}");
     const width = stored.width ?? Math.max(DEFAULT_PANELS.width, stored.tools ?? 0);
-    return {
-      width:
-        typeof width === "number" && Number.isFinite(width)
-          ? clampWidth(width)
-          : DEFAULT_PANELS.width,
-      folded: stored.folded === true,
-      closed: SECTIONS.filter(
-        (name) => Array.isArray(stored.closed) && stored.closed.includes(name),
-      ),
-    };
+    if (typeof width === "number" && Number.isFinite(width)) panels.width = clampWidth(width);
   } catch {
-    return { ...DEFAULT_PANELS, closed: [] };
+    // Ignore malformed browser preferences.
   }
+  return panels;
+}
+
+// Studio can display the graph beside its study inspector in a narrow pane.
+export function compactPane(): boolean {
+  return window.innerWidth < 960;
 }
 
 export function loadPanels(): Panels {
+  let text = null;
   try {
-    return parsePanels(window.localStorage.getItem(KEY));
+    text = window.localStorage.getItem(KEY);
   } catch {
-    return { ...DEFAULT_PANELS };
+    // Embedded or private sessions may have no storage.
   }
+  const panels = parsePanels(text);
+  panels.folded = compactPane();
+  return panels;
 }
 
 export function savePanels(panels: Panels): void {
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(panels));
+    window.localStorage.setItem(KEY, JSON.stringify({ width: panels.width }));
   } catch {
     // without storage the layout lasts for the session
   }

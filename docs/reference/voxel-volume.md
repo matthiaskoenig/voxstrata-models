@@ -11,7 +11,7 @@ initial assignments.
 
 In **Models**, open **Top model > Volume scaling** to see the actual SBML
 initial assignments and their compartment sizes. Edit `Vvoxel` in litres on the top model.
-For example, the channel uses `Vext = 0.2 litre * (Vvoxel / 1 litre)`.
+For example, the channel uses `Vplasma = 0.2 litre * (Vvoxel / 1 litre)`.
 At 1 nL the plasma occupies 0.2 nL, and at 2 nL it occupies 0.4 nL.
 
 The source components retain their native volumes. After the composition
@@ -59,14 +59,14 @@ coupling. Their additional `*_ref` parameters hold reference-size values.
 Auxiliary inflow and collection compartments scale with the model but do not
 count as material occupying the voxel.
 
-The liver of the PBPK library, as the [import](pkdb-import.md) of the liver
-models of pkdb_models writes it, has other volumes: plasma `Vpl`,
-erythrocytes `Vbc`, interstitium `Vis`, cells `Vic`, merged tissue `Vti`,
-flow limited organ `Vor` and bile `Vbile`. Its reference is the sum of those
-which are constants. A constant parameter which is a volume scales like a
-compartment. A volume or a rate which an initial assignment calculates is
-not scaled: it follows what it is calculated from, as the liver volume `Vli`
-follows the cells.
+Native and [imported PBPK models](pkdb-import.md) share the plasma
+(`Vplasma`) and hepatocyte (`Vcell`) compartments. PBPK models may also
+include erythrocytes (`Verythrocytes`), interstitium (`Vinterstitial`),
+merged tissue (`Vtissue`), a flow-limited organ (`Vorgan`) and bile (`Vbile`).
+Only independently sized volumes contribute to the reference volume.
+Constant volume parameters scale like compartments. Derived volumes and
+rates follow their defining equations, including the whole-liver parameter
+`Vli` used for PBPK kinetics.
 
 The glucose model defines the `*_Vmax` capacities of its enzymes per litre
 of cytosol. The reaction equations already multiply them by
@@ -76,10 +76,9 @@ them. Multiplying the capacities by the volume again would scale fluxes
 quadratically.
 
 `f_voxel_ext`, `f_voxel_tissue` and, where present, `f_voxel_bile` expose
-the corresponding volume ratios. Native models report `Vext` and `Vli`.
-Imported PBPK models report `Vpl`, `Vic` (or merged `Vti`) and `Vbile`.
-When cells and interstitium have separate volumes, the tissue readout
-counts the cells only. The aggregate volume adds no extra phase.
+the corresponding volume ratios. The plasma fraction uses `Vplasma`.
+The tissue fraction uses `Vcell`, excluding separately tracked lipid.
+When only merged tissue is available, the tissue fraction uses `Vtissue`.
 
 ```python
 from voxstrata_models.common.simulation import load_model

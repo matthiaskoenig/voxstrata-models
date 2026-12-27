@@ -1,6 +1,7 @@
 // The document store of the editor: the library, the open composition with its
 // history, the inventories of its instances and the result of its last build.
 
+import type { SpatialTools } from "../spatial";
 import { defineStore } from "pinia";
 import { computed, ref, shallowRef } from "vue";
 
@@ -11,14 +12,9 @@ import type {
   Scale,
   PbpkSpec,
   PbpkSystem,
-  Geometry,
-  DomainResult,
   DomainDefinition,
   DomainPreset,
-  DomainPreview,
-  VoxelType,
-  VoxelRun,
-  RunCatalog,
+  TreeId,
   CatalogPhase,
   Composition,
   CompositionFile,
@@ -40,6 +36,7 @@ import {
   type Target,
   fieldTargets,
   addTemplate,
+  addLiverPools,
   applySuggestions,
   volumeSpecies,
   topElements,
@@ -57,7 +54,16 @@ import {
   withView,
 } from "../model/composition";
 
+export type BranchSelection = {
+  type: "branch";
+  id: TreeId;
+  index: number;
+  preset: string;
+  sampled: boolean;
+};
+
 export type Selection =
+  | BranchSelection
   | { type: "instance"; id: string }
   | { type: "join"; id: string }
   | { type: "compartment"; id: string }
@@ -148,6 +154,7 @@ export const useEditor = defineStore("editor", () => {
   const future = ref<Step[]>([]);
   const cache = ref<Record<string, Inventory | Message>>({});
   const messages = ref<Message[]>([]);
+  const readiness = ref<BuildResult["readiness"]>();
   const resolvedPhases = ref<ResolvedPhase[]>([]);
   /** the mapping the service suggests for the compartments which are not mapped */
   const mappingSuggestions = ref<Record<string, string | string[]>>({});
@@ -161,6 +168,20 @@ export const useEditor = defineStore("editor", () => {
   );
   const building = ref(false);
   const compScope = ref<string | null>(null);
+  const review = shallowRef<{ id: string; candidate: Composition } | null>(null);
+
+  function reviewJoin(id: string, candidate = doc.value) {
+    if (!candidate) return;
+    review.value = { id, candidate: makeExplicit(candidate, inventories.value, kinds.value, id) };
+  }
+
+  /** Build a proposed edit without changing validation, history or the current document. */
+  function previewReplacement(candidate: Composition) {
+    return rpc().call<BuildResult>("composition.build", {
+      composition: reconcileJoins(doc.value!, candidate, inventories.value, kinds.value),
+      ...(path.value ? { path: path.value } : {}),
+    });
+  }
   const exportSbml = () =>
     rpc().call<{ comp: string; flat: string }>("composition.export", {
       composition: doc.value,
@@ -310,22 +331,23 @@ export const useEditor = defineStore("editor", () => {
 
   // --- loading ---------------------------------------------------------------
 
-  async function connect(to: Transport): Promise<void> {
+  let studio = false;
+  async function connect(to: Transport, spatialCatalog?: SpatialTools["catalog"]): Promise<void> {
     transport.value = to;
+    studio = !!spatialCatalog;
     try {
-      const [models, keys, typical, states, listed, definitions, presets] = await Promise.all([
+      const [models, keys, typical, states, listed, spatial] = await Promise.all([
         rpc().call<LibraryModel[]>("library.list"),
         rpc().call<CatalogPhase[]>("phases.catalog"),
         rpc().call<PhaseTemplate[]>("phases.templates"),
         rpc().call<CellState[]>("phases.states"),
         rpc().call<CompositionFile[]>("composition.list"),
-        rpc().call<DomainDefinition[]>("domains.catalog"),
-        rpc().call<DomainPreset[]>("domains.library"),
+        spatialCatalog?.(to),
       ]);
       library.value = models;
       catalog.value = keys;
-      domainCatalog.value = definitions;
-      domainLibrary.value = presets;
+      domainCatalog.value = spatial?.[0] ?? [];
+      domainLibrary.value = spatial?.[1] ?? [];
       templates.value = typical;
       cellStates.value = states;
       files.value = listed;
@@ -360,14 +382,17 @@ export const useEditor = defineStore("editor", () => {
     generation++;
     building.value = false;
     compScope.value = null;
+    review.value = null;
     clearDefaults();
     doc.value = composition;
+    scale.value = composition.pbpk ? "body" : "tissue";
     saved.value = serialize(composition);
     path.value = at;
     past.value = [];
     future.value = [];
     selection.value = null;
     messages.value = [];
+    readiness.value = undefined;
     resolvedPhases.value = [];
     mappingSuggestions.value = {};
     expandedVolumes.value = new Set();
@@ -442,6 +467,7 @@ export const useEditor = defineStore("editor", () => {
       if (!before.phases?.some((old) => old.id === p.id)) newPhases.add(p.id);
     }
     doc.value = after;
+    if (selection.value?.type === "branch" && !selectable(selection.value)) selection.value = null;
     schedule();
   }
 
@@ -494,6 +520,7 @@ export const useEditor = defineStore("editor", () => {
   function selectable(s: NonNullable<Selection>): boolean {
     const c = doc.value;
     if (!c) return false;
+    if (s.type === "branch") return c.domain_library === s.preset && s.id in domainMap.value;
     if (s.type === "instance") return c.instances.some((i) => i.id === s.id);
     if (s.type === "phase") return (c.phases ?? []).some((p) => p.id === s.id);
     if (s.type === "field") return (c.fields ?? []).some((f) => f.id === s.id);
@@ -602,6 +629,7 @@ export const useEditor = defineStore("editor", () => {
   // --- service ---------------------------------------------------------------
 
   function schedule(): void {
+    readiness.value = undefined;
     building.value = true;
     generation++;
     clearTimeout(timer);
@@ -611,11 +639,6 @@ export const useEditor = defineStore("editor", () => {
   }
 
   const tissueFiles = computed(() => files.value.filter((f) => !f.pbpk));
-  const runCatalog = () => rpc().call<RunCatalog>("runs.list");
-  const reopen = (id: string) => rpc().call<VoxelRun>("runs.open", { id });
-  const launchStudio = (id: string, field: string, time: number, depth: number) =>
-    rpc().call("runs.open", { id, field, time, depth });
-
   async function editExample(example: Composition) {
     let at = example.id + ".composition.json";
     let next = 2;
@@ -628,39 +651,6 @@ export const useEditor = defineStore("editor", () => {
     await build();
   }
 
-  function simulate(geometry: Geometry, composition = doc.value) {
-    return rpc().call<VoxelRun>("composition.simulate", { composition, geometry });
-  }
-
-  function loadPreset(id: string) {
-    if (!id) {
-      apply(
-        ({ domain_library: _id, ...c }) => ({ ...c, domains: { ...domainMap.value } }),
-        "Detach domain geometry",
-      );
-      return;
-    }
-    const choice = domainLibrary.value.find((p) => p.id === id);
-    if (!choice) return;
-    const domains = Object.fromEntries(
-      choice.labels.map((tag) => [tag, domainMap.value[tag] ?? null]),
-    );
-    apply((c) => ({ ...c, domain_library: id, domains }), "Load " + choice.name);
-  }
-
-  function preview(id: string) {
-    return rpc().call<DomainPreview>("domains.preview", { id });
-  }
-
-  function domains(geometry: Geometry, assignments?: Record<string, VoxelType>) {
-    return rpc().call<DomainResult>("composition.domains", {
-      composition: doc.value,
-      geometry,
-      ...(assignments ? { assignments } : {}),
-      ...(path.value ? { path: path.value } : {}),
-    });
-  }
-
   async function build(): Promise<void> {
     if (!doc.value) return;
     const mine = ++generation;
@@ -668,6 +658,7 @@ export const useEditor = defineStore("editor", () => {
     building.value = true;
     try {
       const result = await rpc().call<BuildResult>("composition.build", {
+        readiness: studio ? true : "model",
         composition: doc.value,
         ...(path.value ? { path: path.value } : {}),
       });
@@ -678,6 +669,36 @@ export const useEditor = defineStore("editor", () => {
             .filter((v) => v.members.every((m) => newInstances.has(m.instance)))
             .map((v) => v.id),
         );
+        if (result.flat && added.size) {
+          const liver = new Set(
+            doc.value.instances.filter((i) => i.model.startsWith("pkdb.")).map((i) => i.id),
+          );
+          const pools = new Set(
+            volumes.value
+              .filter(
+                (v) =>
+                  added.has(v.id) &&
+                  v.members.some((m) => liver.has(m.instance)) &&
+                  doc.value?.mapping?.[v.id] === undefined &&
+                  result.defaults?.[v.id] === undefined,
+              )
+              .map((v) => v.id),
+          );
+          const keys = new Set(
+            result.flat.compartments.flatMap((c) =>
+              c.phase_key && pools.has(c.id) ? [c.phase_key] : [],
+            ),
+          );
+          const next = addLiverPools(
+            doc.value,
+            templates.value.find((t) => t.id === "liver"),
+            keys,
+          );
+          if (next !== doc.value) {
+            doc.value = next;
+            return build();
+          }
+        }
         const matches = Object.fromEntries(
           Object.entries(result.defaults).filter(
             ([id, target]) =>
@@ -694,6 +715,7 @@ export const useEditor = defineStore("editor", () => {
         }
       }
       messages.value = result.messages;
+      readiness.value = result.readiness;
       flatEquations.value = null;
       if (inspected.value?.type === "flat") void loadEquations({ type: "flat" });
       // Only source pools belong in the cache. Local phases can be removed between builds.
@@ -703,6 +725,7 @@ export const useEditor = defineStore("editor", () => {
     } catch (error) {
       if (mine !== generation) return;
       messages.value = [messageOf(error)];
+      readiness.value = undefined;
       flat.value = null;
     } finally {
       if (mine === generation) building.value = false;
@@ -756,8 +779,6 @@ export const useEditor = defineStore("editor", () => {
     domainCatalog,
     domainLibrary,
     preset,
-    loadPreset,
-    preview,
     phaseOrder,
     volumePhases,
     domainMap,
@@ -765,11 +786,15 @@ export const useEditor = defineStore("editor", () => {
     path,
     doc,
     messages,
+    readiness,
     flat,
     voxelVolume,
     building,
     sources,
     compScope,
+    review,
+    reviewJoin,
+    previewReplacement,
     exportSbml,
     problem,
     selection,
@@ -795,6 +820,7 @@ export const useEditor = defineStore("editor", () => {
     redoLabel,
     history,
     colorOf,
+    rpc,
     // actions
     connect,
     open,
@@ -813,13 +839,8 @@ export const useEditor = defineStore("editor", () => {
     loadEquations,
     inspect,
     build,
-    domains,
     tissueFiles,
-    runCatalog,
-    reopen,
-    launchStudio,
     editExample,
-    simulate,
     save,
   };
 });

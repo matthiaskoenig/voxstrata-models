@@ -3,8 +3,8 @@
 A compartment is matched by its name and its annotations with the phase keys of
 the catalog (`voxstrata_models.phases.match_phase_keys`). A compartment which a rule
 calculates as the sum of other compartments is subdivided: it is mapped onto these
-parts, which carry the phases, e.g. the liver `Vli` onto the hepatocytes without
-lipid `Vcell` and their lipid `Vfat`.
+parts, which carry the phases, e.g. merged tissue `Vtissue` onto hepatocytes
+`Vcell` and interstitial fluid `Vinterstitial`.
 """
 
 import re
@@ -15,8 +15,8 @@ from sbmlsim_core import sbml
 
 from voxstrata_models.compose.build import volumes
 from voxstrata_models.compose.format import ID_PATTERN, Composition
-from voxstrata_models.compose.inventory import annotations
-from voxstrata_models.phases import match_phase_keys, term
+from voxstrata_models.compose.inventory import annotations, identities
+from voxstrata_models.phases import match_phase_keys
 
 _ID = re.compile(ID_PATTERN)
 
@@ -24,7 +24,7 @@ _ID = re.compile(ID_PATTERN)
 def parts(model: sbml.CompDocument, sid: str) -> tuple[str, ...] | None:
     """Get the compartments a compartment is the sum of, by its assignment rule.
 
-    The rule is the sum `Vcell + Vfat` of compartments: every term of its formula is
+    The rule is the sum `Vinterstitial + Vcell` of compartments: every term of its formula is
     the id of a compartment.
     """
     rule = model.element(sid, by="rule")
@@ -37,28 +37,6 @@ def parts(model: sbml.CompDocument, sid: str) -> tuple[str, ...] | None:
         if element is None or element.kind != "compartment":
             return None
     return tuple(sorted(found)) if len(found) > 1 else None
-
-
-def _identities(model: sbml.CompDocument, sid: str) -> list[str]:
-    """Only fall back to a parent for a known tissue or intracellular space."""
-    terms = annotations(model, sid)
-    identities = [
-        a["resource"]
-        for a in terms
-        if a["qualifier"] in ("BQB_IS", "BQB_IS_VERSION_OF")
-    ]
-    keys = {term(uri) for uri in identities}
-    parents = {term(a["resource"]) for a in terms if a["qualifier"] == "BQB_IS_PART_OF"}
-    if "uberon:0000479" in keys and "uberon:0002107" in parents:
-        identities.append("UBERON:0002107")
-    # the cytosol and the mitochondria of the hepatocytes, or of the liver: its
-    # metabolism is the one of its hepatocytes
-    if keys & {"go:0005829", "go:0005739"} and parents & {
-        "cl:0000182",
-        "uberon:0002107",
-    }:
-        identities.append("CL:0000182")
-    return identities
 
 
 def suggest_mapping(
@@ -93,7 +71,9 @@ def suggest_mapping(
             suggestions[sid] = list(subdivided)
             continue
         name = None if annotations_only else model.attribute(sid, "name")
-        terms = _identities(model, sid)
+        terms = identities(annotations(model, sid))
+        if len(match_phase_keys(None, terms, broader=False)) > 1:
+            continue  # Conflicting identities need an explicit decision.
         scores = match_phase_keys(name, terms)
         specific = match_phase_keys(name, terms, broader=False)
         top = max(scores.values(), default=0)

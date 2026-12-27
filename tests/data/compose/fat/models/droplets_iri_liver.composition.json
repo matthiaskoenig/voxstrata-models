@@ -30,16 +30,7 @@
   "auto_join": "equal",
   "joins": [
     {
-      "id": "Vext",
-      "keep": "droplets"
-    },
-    {
-      "id": "Vcell",
-      "members": [
-        "droplets.Vcell",
-        "iri.Vli",
-        "beta_oxidation.Vcell"
-      ],
+      "id": "Vplasma",
       "keep": "droplets"
     },
     {
@@ -75,12 +66,8 @@
     }
   ],
   "mapping": {
-    "Vext": "plasma",
+    "Vplasma": "plasma",
     "Vcell": "hepatocyte",
-    "Vfat": "lipid",
-    "Vli": [
-      "Vcell",
-      "Vfat"
-    ]
+    "Vfat": "lipid"
   }
 }

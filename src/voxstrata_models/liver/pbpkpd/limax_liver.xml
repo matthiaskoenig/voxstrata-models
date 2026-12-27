@@ -62,10 +62,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-22T18:16:17Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-27T13:32:16Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-22T18:16:17Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-27T13:32:16Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:hasTaxon>
             <rdf:Bag>
@@ -123,17 +123,17 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       </unitDefinition>
     </listOfUnitDefinitions>
     <listOfCompartments>
-      <compartment metaid="meta_standard_li__Vpl" sboTerm="SBO:0000290" id="Vpl" name="plasma liver" units="litre" constant="true" size="0.3021">
+      <compartment metaid="meta_standard_li__Vplasma" sboTerm="SBO:0000290" id="Vplasma" name="plasma" units="litre" constant="true" size="0.3021">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>
-              <code>Vpl = Vli * f_vas_li * (1 dimensionless - HCT)</code>
+              <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vpl">
+            <rdf:Description rdf:about="#meta_standard_li__Vplasma">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00488"/>
@@ -160,18 +160,18 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vis" sboTerm="SBO:0000290" id="Vis" name="interstitium liver" units="litre" constant="true" size="0.414058252427185">
+      <compartment metaid="meta_standard_li__Vinterstitial" sboTerm="SBO:0000290" id="Vinterstitial" name="interstitial fluid" units="litre" constant="true" size="0.414058252427185">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vis = Vli * f_int_li * f_functional</code>
+              <code>Vinterstitial = Vli * f_int_li * f_functional</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vis">
+            <rdf:Description rdf:about="#meta_standard_li__Vinterstitial">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
@@ -197,18 +197,18 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vic" sboTerm="SBO:0000290" id="Vic" name="intracellular space liver" units="litre" constant="true" size="1.38594174757282">
+      <compartment metaid="meta_standard_li__Vcell" sboTerm="SBO:0000290" id="Vcell" name="hepatocytes" units="litre" constant="true" size="1.38594174757282">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vic = Vli * (1 dimensionless - f_vas_li - f_int_li) * f_functional</code>
+              <code>Vcell = Vli * (1 dimensionless - f_vas_li - f_int_li) * f_functional</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vic">
+            <rdf:Description rdf:about="#meta_standard_li__Vcell">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:02011"/>
@@ -233,17 +233,17 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vor" sboTerm="SBO:0000290" id="Vor" name="organ liver" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vorgan" sboTerm="SBO:0000290" id="Vorgan" name="whole liver" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>
-              <code>Vor = Vli</code>
+              <code>Vorgan = Vli</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vor">
+            <rdf:Description rdf:about="#meta_standard_li__Vorgan">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
@@ -263,18 +263,52 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vpl_metc13" sboTerm="SBO:0000410" id="Vpl_metc13" name="plasma-equivalent capacity V*f_vas*BP of metc13, liver" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vbaso" sboTerm="SBO:0000290" id="Vbaso" name="basolateral plasma membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Basolateral (sinusoidal) membrane of the hepatocytes, a reference area: the rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Vbaso">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:84669"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0016323"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPartOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00558"/>
+                </rdf:Bag>
+              </bqbiol:isPartOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </compartment>
+      <compartment metaid="meta_standard_li__Vplasma_metc13" sboTerm="SBO:0000410" id="Vplasma_metc13" name="plasma-equivalent capacity V*f_vas*BP of metc13 (liver)" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vpl_metc13 = Vli * f_vas_li * BP_metc13</code>
+              <code>Vplasma_metc13 = Vli * f_vas_li * BP_metc13</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vpl_metc13">
+            <rdf:Description rdf:about="#meta_standard_li__Vplasma_metc13">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
@@ -303,18 +337,18 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vpl_apap" sboTerm="SBO:0000410" id="Vpl_apap" name="plasma-equivalent capacity V*f_vas*BP of apap, liver" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_apap" sboTerm="SBO:0000410" id="Vplasma_apap" name="plasma-equivalent capacity V*f_vas*BP of apap (liver)" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vpl_apap = Vli * f_vas_li * BP_apap</code>
+              <code>Vplasma_apap = Vli * f_vas_li * BP_apap</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vpl_apap">
+            <rdf:Description rdf:about="#meta_standard_li__Vplasma_apap">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
@@ -345,7 +379,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       </compartment>
     </listOfCompartments>
     <listOfSpecies>
-      <species metaid="meta_standard_li__Cpl_metc13" sboTerm="SBO:0000247" id="Cpl_metc13" name="13C-methacetin (plasma, liver)" compartment="Vpl_metc13" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cpl_metc13" sboTerm="SBO:0000247" id="Cpl_metc13" name="13C-methacetin (plasma, liver)" compartment="Vplasma_metc13" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cpl_metc13">
@@ -368,7 +402,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cis_metc13" sboTerm="SBO:0000247" id="Cis_metc13" name="13C-methacetin (interstitial, liver)" compartment="Vis" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cis_metc13" sboTerm="SBO:0000247" id="Cis_metc13" name="13C-methacetin (interstitial, liver)" compartment="Vinterstitial" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cis_metc13">
@@ -391,7 +425,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cic_metc13" sboTerm="SBO:0000247" id="Cic_metc13" name="13C-methacetin (intracellular, liver)" compartment="Vic" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cic_metc13" sboTerm="SBO:0000247" id="Cic_metc13" name="13C-methacetin (intracellular, liver)" compartment="Vcell" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cic_metc13">
@@ -414,7 +448,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cpl_apap" sboTerm="SBO:0000247" id="Cpl_apap" name="paracetamol (plasma, liver)" compartment="Vpl_apap" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cpl_apap" sboTerm="SBO:0000247" id="Cpl_apap" name="paracetamol (plasma, liver)" compartment="Vplasma_apap" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cpl_apap">
@@ -435,7 +469,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cis_apap" sboTerm="SBO:0000247" id="Cis_apap" name="paracetamol (interstitial, liver)" compartment="Vis" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cis_apap" sboTerm="SBO:0000247" id="Cis_apap" name="paracetamol (interstitial, liver)" compartment="Vinterstitial" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cis_apap">
@@ -456,7 +490,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cic_apap" sboTerm="SBO:0000247" id="Cic_apap" name="paracetamol (intracellular, liver)" compartment="Vic" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cic_apap" sboTerm="SBO:0000247" id="Cic_apap" name="paracetamol (intracellular, liver)" compartment="Vcell" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cic_apap">
@@ -477,7 +511,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cor_co2c13" sboTerm="SBO:0000247" id="Cor_co2c13" name="13C-bicarbonate (organ, liver)" compartment="Vor" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cor_co2c13" sboTerm="SBO:0000247" id="Cor_co2c13" name="13C-bicarbonate (organ, liver)" compartment="Vorgan" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cor_co2c13">
@@ -1501,7 +1535,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       </parameter>
     </listOfParameters>
     <listOfInitialAssignments>
-      <initialAssignment sboTerm="SBO:0000064" name="organ liver" symbol="Vor">
+      <initialAssignment sboTerm="SBO:0000064" name="organ (liver)" symbol="Vorgan">
         <math xmlns="http://www.w3.org/1998/Math/MathML">
           <ci> Vli </ci>
         </math>
@@ -1763,13 +1797,13 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </apply>
         </math>
       </initialAssignment>
-      <initialAssignment symbol="Vpl_metc13">
+      <initialAssignment symbol="Vplasma_metc13">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
             <apply>
               <times/>
-              <ci> Vpl </ci>
+              <ci> Vplasma </ci>
               <ci> BP_metc13 </ci>
             </apply>
             <apply>
@@ -1780,13 +1814,13 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </apply>
         </math>
       </initialAssignment>
-      <initialAssignment symbol="Vpl_apap">
+      <initialAssignment symbol="Vplasma_apap">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
             <apply>
               <times/>
-              <ci> Vpl </ci>
+              <ci> Vplasma </ci>
               <ci> BP_apap </ci>
             </apply>
             <apply>
@@ -1801,7 +1835,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
-            <ci> Vic </ci>
+            <ci> Vcell </ci>
             <apply>
               <times/>
               <apply>
@@ -1865,7 +1899,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__J_ic_metc13" sboTerm="SBO:0000655" id="J_ic_metc13" name="passive exchange metc13 interstitium and cells" reversible="true">
+      <reaction metaid="meta_standard_li__J_ic_metc13" sboTerm="SBO:0000655" id="J_ic_metc13" name="passive exchange metc13 interstitium and cells" reversible="true" compartment="Vbaso">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__J_ic_metc13">
@@ -1966,7 +2000,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__J_ic_apap" sboTerm="SBO:0000655" id="J_ic_apap" name="passive exchange apap interstitium and cells" reversible="true">
+      <reaction metaid="meta_standard_li__J_ic_apap" sboTerm="SBO:0000655" id="J_ic_apap" name="passive exchange apap interstitium and cells" reversible="true" compartment="Vbaso">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__J_ic_apap">
@@ -2022,7 +2056,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__CYP1A2MET" sboTerm="SBO:0000176" id="CYP1A2MET" name="metc13 -&gt; apap (CYP1A2)" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__CYP1A2MET" sboTerm="SBO:0000176" id="CYP1A2MET" name="metc13 -&gt; apap (CYP1A2)" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Metabolism in the intracellular part on the unbound concentration <code>fu_metc13 / K_cell_pls_metc13 * Cic_metc13</code>.</p>
@@ -2078,7 +2112,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__CO2REL" sboTerm="SBO:0000167" id="CO2REL" name="release of 13C-CO2 (O-demethylation of 13C-methacetin)" reversible="false" compartment="Vor">
+      <reaction metaid="meta_standard_li__CO2REL" sboTerm="SBO:0000167" id="CO2REL" name="release of 13C-CO2 (O-demethylation of 13C-methacetin)" reversible="false" compartment="Vorgan">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the organ part.</p>
@@ -2112,7 +2146,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__APAPD" sboTerm="SBO:0000176" id="APAPD" name="apap -&gt; elimination" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__APAPD" sboTerm="SBO:0000176" id="APAPD" name="apap -&gt; elimination" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Metabolism in the intracellular part on the unbound concentration <code>fu_apap / K_cell_pls_apap * Cic_apap</code>.</p>

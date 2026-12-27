@@ -56,10 +56,11 @@ def test_voxel_scaling(name: str, composed_models: dict[str, Path]) -> None:
     columns = intensive + extensive
     cell.reset(inputs)
     baseline = cell.simulate(0, 0.01, 2, columns)
-    tissue = "Vcell" if "Vcell" in extensive else "Vli"
-    np.testing.assert_allclose(baseline["Vext"] + baseline[tissue], reference)
-    np.testing.assert_allclose(baseline["f_voxel_ext"], baseline["Vext"] / reference)
-    np.testing.assert_allclose(baseline["f_voxel_tissue"], baseline["Vli"] / reference)
+    np.testing.assert_allclose(baseline["Vplasma"] + baseline["Vcell"], reference)
+    np.testing.assert_allclose(baseline["f_voxel_ext"], baseline["Vplasma"] / reference)
+    np.testing.assert_allclose(
+        baseline["f_voxel_tissue"], baseline["Vcell"] / reference
+    )
     for factor in (2, 10):
         cell.reset({**inputs, "Vvoxel": factor * reference})
         resized = cell.simulate(0, 0.01, 2, columns)
@@ -97,5 +98,5 @@ def test_phase_fraction_and_concentration_follow_initialization_order() -> None:
     cell = load_model(MODELS["spt_liver"])
     fraction = cell.value("f_voxel_ext")
     cell.reset({"[S_ext]": 0.1, "Vvoxel": 2e-9})
-    assert cell.value("Vext") == pytest.approx(2e-9 * fraction, abs=1e-22)
+    assert cell.value("Vplasma") == pytest.approx(2e-9 * fraction, abs=1e-22)
     assert cell.value("S_ext") == pytest.approx(2e-10 * fraction, abs=1e-22)

@@ -33,6 +33,22 @@ const assignments = computed(() =>
     };
   }),
 );
+const membranes = computed(() =>
+  (editor.flat?.compartments ?? [])
+    .filter((c) => c.membrane)
+    .map((c) => ({
+      id: c.id,
+      side: c.membrane,
+      pools: [
+        ...new Set(
+          c.adjacent?.map((id) => {
+            const phase = editor.doc?.mapping?.[id];
+            return typeof phase === "string" ? phase : id;
+          }),
+        ),
+      ].join(" / "),
+    })),
+);
 const unmapped = computed(() => assignments.value.filter((a) => a.missing).map((a) => a.id));
 const mapped = computed(() => {
   const volumes = new Map<string, string[]>();
@@ -131,6 +147,10 @@ function add(key: CatalogPhase): void {
         </button>
       </div>
       <div v-else-if="editor.phases.length" class="muted">No predefined voxel fractions</div>
+      <div v-for="face in membranes" :key="face.id" class="surface" :data-sbml="face.id">
+        <span class="mono">{{ face.id }}</span> · {{ face.side }}
+        <div v-if="face.pools" class="muted">{{ face.pools }}</div>
+      </div>
     </div>
 
     <ul class="list">
@@ -250,6 +270,12 @@ function add(key: CatalogPhase): void {
   font-size: 11px;
   border-radius: var(--radius);
   background: var(--raised);
+}
+
+.surface {
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
 }
 
 .assignments {

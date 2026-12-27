@@ -7,7 +7,7 @@ from typing import Any
 
 from voxstrata_models.compose.build import phases
 from voxstrata_models.compose.format import DOMAIN_NAMES, Composition
-from voxstrata_models.domain_library import CHANNEL, GEOMETRY_LABELS, RECTANGLE
+from voxstrata_models.domain_library import GEOMETRY_LABELS
 from voxstrata_models.phases import PhaseKey
 
 
@@ -99,11 +99,10 @@ def board_domains(composition: Composition, base: Path | None = None) -> dict[st
 
 
 def check_native_domains(
-    composition: Composition, assignments: Mapping[str, VoxelType]
+    composition: Composition, assignments: Mapping[str, VoxelType], required: str
 ) -> None:
     """Reject missing or customized links on the native fixture's fixed labels."""
     library = composition.domain_library
-    required = RECTANGLE if "A" in assignments else CHANNEL
     if library and library != required:
         raise ValueError(
             f"{library} cannot run on this native geometry. Select {required}."

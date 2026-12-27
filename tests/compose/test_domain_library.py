@@ -12,7 +12,8 @@ from voxstrata_models.compose.service import Service
 from voxstrata_models.compose.studies import Geometry, example, study_files
 from voxstrata_models.domain_library import (
     CHANNEL,
-    RECTANGLE,
+    CUBE,
+    LOBULUS,
     _main_branches,
     domain_preview,
 )
@@ -45,14 +46,15 @@ def test_catalog(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert catalog["Liver_100"]["edges"]["V"] == 203
     assert not catalog["Liver_100"]["preview"]
     assert domain_preview("Liver_100")["segments"] == {}
-    for identifier in ("Cube_quad_10", RECTANGLE):
-        assert catalog[identifier]["preview"]
-        trees = service.methods["domains.preview"]({"id": identifier})["segments"]
-        assert list(trees) == ["A", "P", "V", "B"]
-        for segments in trees.values():
-            assert len(segments) == 21
-            for line in segments:
-                assert len(line) == 6 and 0 <= min(line) <= max(line) <= 1
+    assert "Rectangle_quad_10" not in catalog
+    assert catalog[CHANNEL]["name"] == "1D sinusoid"
+    assert catalog[CUBE]["preview"]
+    trees = service.methods["domains.preview"]({"id": CUBE})["segments"]
+    assert list(trees) == ["A", "P", "V", "B"]
+    for segments in trees.values():
+        assert len(segments) == 21
+        for line in segments:
+            assert len(line) == 6 and 0 <= min(line) <= max(line) <= 1
     response = service.handle(
         {
             "jsonrpc": "2.0",
@@ -102,18 +104,41 @@ def test_library_selection(tmp_path: Path) -> None:
         Composition.from_json({**doc, "domains": {"tumor": None}})
     with pytest.raises(ValueError, match="Unknown"):
         Composition.from_json({**doc, "domain_library": "other"})
-    rectangle = Composition.from_json({**doc, "domain_library": RECTANGLE})
-    files = study_files(Geometry.TREES, rectangle)
-    assert json.loads(files["domains.json"])["domain_library"] == RECTANGLE
-    with pytest.raises(ValueError, match=RECTANGLE):
-        study_files(Geometry.CHANNEL, rectangle)
+    cube = Composition.from_json({**doc, "domain_library": CUBE})
+    files = study_files(Geometry.TREES, cube)
+    assert json.loads(files["domains.json"])["domain_library"] == CUBE
+    mesh = json.loads(files["scene.json"])["mesh"]
+    assert mesh["path"] == CUBE
+    assert mesh["bounds_um"] == [[0, 0, 0], [116000, 116000, 116000]]
+    with pytest.raises(ValueError, match=CUBE):
+        study_files(Geometry.CHANNEL, cube)
 
 
-def test_arrow_preview(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_retired_preset(tmp_path: Path) -> None:
+    old = "Rectangle_quad_10"
+    doc = {
+        **example(Geometry.TREES).to_json(),
+        "domain_library": old,
+        "pbpk": {"model": "icg", "liver": old, "kidney": old},
+    }
+    path = tmp_path / "old.composition.json"
+    path.write_text(json.dumps(doc))
+    opened = Service(tmp_path).composition_open({"path": path.name})["composition"]
+    assert opened["domain_library"] == CUBE
+    assert opened["pbpk"] == {"model": "icg", "liver": CUBE, "kidney": CUBE}
+    assert Composition.from_json(doc).to_json() == opened
+    assert domain_preview(old) == domain_preview(CUBE)
+    assert json.loads(path.read_text()) == doc
+
+
+@pytest.mark.parametrize("layout", ["", "graphs"])
+def test_arrow_preview(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, layout: str
+) -> None:
     pa = pytest.importorskip("pyarrow")
     monkeypatch.setenv("VOXSTRATA_DOMAIN_ROOT", str(tmp_path))
-    folder = tmp_path / "Cube_quad_100000"
-    folder.mkdir()
+    folder = tmp_path / "Cube_quad_100000" / layout
+    folder.mkdir(parents=True)
     table = pa.table(
         {
             "nodes_ids": [5, 2, None],
@@ -164,6 +189,12 @@ def test_native_example_geometries(tmp_path: Path) -> None:
                 study_files(geometry, Composition.from_json({**doc, "domains": {}}))
             with pytest.raises(ValueError, match="Unknown domain library"):
                 Composition.from_json({**doc, "domain_library": []})
+        elif geometry == Geometry.LOBULUS:
+            assert tissue.domain_library == LOBULUS
+            assert list(board["assignments"]) == ["parenchyma"]
+            assert domain_preview(LOBULUS)["segments"] == {}
+            with pytest.raises(ValueError, match=LOBULUS):
+                study_files(Geometry.CHANNEL, tissue)
         else:
-            assert tissue.domain_library == RECTANGLE
+            assert tissue.domain_library == CUBE
             assert list(board["assignments"]) == ["parenchyma", "A", "P", "V", "B"]

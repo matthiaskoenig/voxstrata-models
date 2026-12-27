@@ -104,10 +104,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-22T13:56:01Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-27T12:33:44Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-22T13:56:01Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-27T12:33:44Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:hasTaxon>
             <rdf:Bag>
@@ -183,17 +183,17 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       </unitDefinition>
     </listOfUnitDefinitions>
     <listOfCompartments>
-      <compartment metaid="meta_standard_li__Vpl" sboTerm="SBO:0000290" id="Vpl" name="plasma liver" units="litre" constant="true" size="0.3021">
+      <compartment metaid="meta_standard_li__Vplasma" sboTerm="SBO:0000290" id="Vplasma" name="plasma" units="litre" constant="true" size="0.3021">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>
-              <code>Vpl = Vli * f_vas_li * (1 dimensionless - HCT)</code>
+              <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vpl">
+            <rdf:Description rdf:about="#meta_standard_li__Vplasma">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00488"/>
@@ -220,18 +220,18 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vis" sboTerm="SBO:0000290" id="Vis" name="interstitium liver" units="litre" constant="true" size="0.414058252427185">
+      <compartment metaid="meta_standard_li__Vinterstitial" sboTerm="SBO:0000290" id="Vinterstitial" name="interstitial fluid" units="litre" constant="true" size="0.414058252427185">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vis = Vli * f_int_li * f_functional</code>
+              <code>Vinterstitial = Vli * f_int_li * f_functional</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vis">
+            <rdf:Description rdf:about="#meta_standard_li__Vinterstitial">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
@@ -257,18 +257,18 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vic" sboTerm="SBO:0000290" id="Vic" name="intracellular space liver" units="litre" constant="true" size="1.38594174757282">
+      <compartment metaid="meta_standard_li__Vcell" sboTerm="SBO:0000290" id="Vcell" name="hepatocytes" units="litre" constant="true" size="1.38594174757282">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vic = Vli * (1 dimensionless - f_vas_li - f_int_li) * f_functional</code>
+              <code>Vcell = Vli * (1 dimensionless - f_vas_li - f_int_li) * f_functional</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vic">
+            <rdf:Description rdf:about="#meta_standard_li__Vcell">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:02011"/>
@@ -293,12 +293,12 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vmito" sboTerm="SBO:0000290" id="Vmito" name="mitochondrion liver" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vmito" sboTerm="SBO:0000290" id="Vmito" name="mitochondrion (liver)" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The share of the organelle of the cells of the organ.</p>
             <p>
-              <code>Vmito = f_mito_li * Vic</code>
+              <code>Vmito = f_mito_li * Vcell</code>
             </p>
           </body>
         </notes>
@@ -329,12 +329,12 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vcyto" sboTerm="SBO:0000290" id="Vcyto" name="cytosol liver" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vcyto" sboTerm="SBO:0000290" id="Vcyto" name="cytosol (liver)" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The cells of the organ without their declared organelles.</p>
             <p>
-              <code>Vcyto = Vic - Vmito</code>
+              <code>Vcyto = Vcell - Vmito</code>
             </p>
           </body>
         </notes>
@@ -365,18 +365,52 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vpl_glc" sboTerm="SBO:0000410" id="Vpl_glc" name="plasma-equivalent capacity V*f_vas*BP of glc, liver" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vbaso" sboTerm="SBO:0000290" id="Vbaso" name="basolateral plasma membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Basolateral (sinusoidal) membrane of the hepatocytes, a reference area: the rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Vbaso">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:84669"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0016323"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPartOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00558"/>
+                </rdf:Bag>
+              </bqbiol:isPartOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </compartment>
+      <compartment metaid="meta_standard_li__Vplasma_glc" sboTerm="SBO:0000410" id="Vplasma_glc" name="plasma-equivalent capacity V*f_vas*BP of glc (liver)" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vpl_glc = Vli * f_vas_li * BP_glc</code>
+              <code>Vplasma_glc = Vli * f_vas_li * BP_glc</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vpl_glc">
+            <rdf:Description rdf:about="#meta_standard_li__Vplasma_glc">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
@@ -405,18 +439,18 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vpl_lac" sboTerm="SBO:0000410" id="Vpl_lac" name="plasma-equivalent capacity V*f_vas*BP of lac, liver" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_lac" sboTerm="SBO:0000410" id="Vplasma_lac" name="plasma-equivalent capacity V*f_vas*BP of lac (liver)" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vpl_lac = Vli * f_vas_li * BP_lac</code>
+              <code>Vplasma_lac = Vli * f_vas_li * BP_lac</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vpl_lac">
+            <rdf:Description rdf:about="#meta_standard_li__Vplasma_lac">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
@@ -447,7 +481,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       </compartment>
     </listOfCompartments>
     <listOfSpecies>
-      <species metaid="meta_standard_li__Cpl_glc" sboTerm="SBO:0000247" id="Cpl_glc" name="glucose (plasma, liver)" compartment="Vpl_glc" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cpl_glc" sboTerm="SBO:0000247" id="Cpl_glc" name="glucose (plasma, liver)" compartment="Vplasma_glc" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cpl_glc">
@@ -467,7 +501,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cis_glc" sboTerm="SBO:0000247" id="Cis_glc" name="glucose (interstitial, liver)" compartment="Vis" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cis_glc" sboTerm="SBO:0000247" id="Cis_glc" name="glucose (interstitial, liver)" compartment="Vinterstitial" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cis_glc">
@@ -487,7 +521,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cic_glc" sboTerm="SBO:0000247" id="Cic_glc" name="glucose (intracellular, liver)" compartment="Vic" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cic_glc" sboTerm="SBO:0000247" id="Cic_glc" name="glucose (intracellular, liver)" compartment="Vcell" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cic_glc">
@@ -507,7 +541,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cpl_lac" sboTerm="SBO:0000247" id="Cpl_lac" name="lactate (plasma, liver)" compartment="Vpl_lac" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cpl_lac" sboTerm="SBO:0000247" id="Cpl_lac" name="lactate (plasma, liver)" compartment="Vplasma_lac" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cpl_lac">
@@ -526,7 +560,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cis_lac" sboTerm="SBO:0000247" id="Cis_lac" name="lactate (interstitial, liver)" compartment="Vis" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cis_lac" sboTerm="SBO:0000247" id="Cis_lac" name="lactate (interstitial, liver)" compartment="Vinterstitial" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cis_lac">
@@ -545,7 +579,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cic_lac" sboTerm="SBO:0000247" id="Cic_lac" name="lactate (intracellular, liver)" compartment="Vic" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cic_lac" sboTerm="SBO:0000247" id="Cic_lac" name="lactate (intracellular, liver)" compartment="Vcell" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cic_lac">
@@ -564,7 +598,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cpl_ins" sboTerm="SBO:0000247" id="Cpl_ins" name="insulin (plasma, liver)" compartment="Vpl" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cpl_ins" sboTerm="SBO:0000247" id="Cpl_ins" name="insulin (plasma, liver)" compartment="Vplasma" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cpl_ins">
@@ -585,7 +619,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cpl_glu" sboTerm="SBO:0000247" id="Cpl_glu" name="glucagon (plasma, liver)" compartment="Vpl" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cpl_glu" sboTerm="SBO:0000247" id="Cpl_glu" name="glucagon (plasma, liver)" compartment="Vplasma" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cpl_glu">
@@ -610,7 +644,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cpl_gip" sboTerm="SBO:0000247" id="Cpl_gip" name="GIP (plasma, liver)" compartment="Vpl" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cpl_gip" sboTerm="SBO:0000247" id="Cpl_gip" name="GIP (plasma, liver)" compartment="Vplasma" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cpl_gip">
@@ -633,7 +667,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cpl_glp1" sboTerm="SBO:0000247" id="Cpl_glp1" name="GLP-1 (plasma, liver)" compartment="Vpl" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cpl_glp1" sboTerm="SBO:0000247" id="Cpl_glp1" name="GLP-1 (plasma, liver)" compartment="Vplasma" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cpl_glp1">
@@ -872,7 +906,12 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__glyglc" sboTerm="SBO:0000247" id="glyglc" name="glycogen" compartment="Vcyto" initialConcentration="250" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__glyglc" sboTerm="SBO:0000247" id="glyglc" name="glycogen" compartment="Vcyto" initialConcentration="480" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The glycogen at which the model starts, that of the liver after the last meal (near its capacity <code>GS_C</code> of 500 mM, 554 mmole in the reference individual): the experiments simulate the overnight fast before the time zero of a study, after which about 270 mM are left (the liver has about 250 mM after 15 hr of fasting, Rothman1991, Science 254(5031):573-576, doi:10.1126/science.1948033).</p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__glyglc">
@@ -1827,7 +1866,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       <parameter metaid="meta_f_mito_li" sboTerm="SBO:0000002" id="f_mito_li" name="fraction of the mitochondrion in the cells liver" value="0.166666666666667" units="dimensionless" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
-            <p>Volume of the mitochondrion per volume of the cells of the organ, <code>Vmito = f_mito_li * Vic</code>; the cytosol <code>Vcyto</code> is the cell without its declared organelles.</p>
+            <p>Volume of the mitochondrion per volume of the cells of the organ, <code>Vmito = f_mito_li * Vcell</code>; the cytosol <code>Vcyto</code> is the cell without its declared organelles.</p>
             <p>The mitochondria per volume of the hepatocyte: the hepatic glucose model has mitochondria of 0.2 of its cytosol, 1/6 of the cell (König2012, PLoS Comput Biol 8(6):e1002577, doi:10.1371/journal.pcbi.1002577).</p>
           </body>
         </notes>
@@ -2858,7 +2897,12 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
       </parameter>
-      <parameter metaid="meta_LI__K_glu" sboTerm="SBO:0000002" id="K_glu" name="half-saturation glucagon (phosphorylation state)" value="7.5e-08" units="mM" constant="true">
+      <parameter metaid="meta_LI__K_glu" sboTerm="SBO:0000002" id="K_glu" name="half-saturation glucagon (phosphorylation state)" value="8.74135435005232e-09" units="mM" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Fitted value.</p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_LI__K_glu">
@@ -2879,12 +2923,54 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
         <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit GLUCOSE_20261222_205653__8ef69">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__K_glu</code> is the result of the fit <code>GLUCOSE_20261222_205653__8ef69</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>GLUCOSE_20261222_205653__8ef69</code> |
+| record | <code>GLUCOSE_20261222_205653__8ef69/</code> |
+| cost | 188.105 |
+| data points | 2068 |
+| value | 8.74135e-09 mmol/l |
+| bounds | [5e-09, 1e-06] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | non_identifiable_lower |
+| 95 % confidence interval | [5e-09, 2.07643e-08] (open sides at the bounds) |
+| Fisher confidence interval | [5.80753e-09, 1.31573e-08] |
+| distribution of the draws | <code>lognormal(-18.5552006993238, 0.44142209727345166, 5e-09, 1e-06)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mM" distrib:type="confidenceInterval" distrib:valueLower="5e-09" distrib:valueUpper="2.07643287443494e-08"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="1.8226513234695e-09" distrib:units="mM" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 18.5552006993238 </cn>
+                  </apply>
+                  <cn> 0.441422097273452 </cn>
+                  <cn type="e-notation"> 5 <sep/> -9 </cn>
+                  <cn type="e-notation"> 1 <sep/> -6 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
           <distrib:uncertainty name="domain">
             <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_LI__K_ins" sboTerm="SBO:0000002" id="K_ins" name="half-saturation insulin (phosphorylation state)" value="5e-07" units="mM" constant="true">
+      <parameter metaid="meta_LI__K_ins" sboTerm="SBO:0000002" id="K_ins" name="half-saturation insulin (phosphorylation state)" value="2.18762381789414e-07" units="mM" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Fitted value.</p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_LI__K_ins">
@@ -2905,6 +2991,43 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </rdf:RDF>
         </annotation>
         <distrib:listOfUncertainties>
+          <distrib:uncertainty name="fit GLUCOSE_20261222_205653__8ef69">
+            <notes>
+              <body xmlns="http://www.w3.org/1999/xhtml">
+                <p>The value of <code>LI__K_ins</code> is the result of the fit <code>GLUCOSE_20261222_205653__8ef69</code>, its uncertainty is the profile likelihood of the fit.</p>
+                <p>| | |
+|---|---|
+| fit | <code>GLUCOSE_20261222_205653__8ef69</code> |
+| record | <code>GLUCOSE_20261222_205653__8ef69/</code> |
+| cost | 188.105 |
+| data points | 2068 |
+| value | 2.18762e-07 mmol/l |
+| bounds | [2e-08, 5e-06] |
+| scale | LOG10 |
+| method | profile likelihood |
+| identifiability | identifiable |
+| 95 % confidence interval | [7.67072e-08, 1.2132e-06] |
+| Fisher confidence interval | [1.22683e-07, 3.90086e-07] |
+| distribution of the draws | <code>lognormal(-15.335279710844656, 0.7043555694164776, 2e-08, 5e-06)</code> |</p>
+              </body>
+            </notes>
+            <distrib:uncertSpan name="95 % confidence interval (profile likelihood)" distrib:units="mM" distrib:type="confidenceInterval" distrib:valueLower="7.67071777994616e-08" distrib:valueUpper="1.21320195045867e-06"/>
+            <distrib:uncertParameter name="standard error (Fisher information)" distrib:value="6.45184150085574e-08" distrib:units="mM" distrib:type="standardError"/>
+            <distrib:uncertParameter name="distribution of the draws" distrib:type="distribution">
+              <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                  <csymbol encoding="text" definitionURL="http://www.sbml.org/sbml/symbols/distrib/lognormal"> lognormal </csymbol>
+                  <apply>
+                    <minus/>
+                    <cn> 15.3352797108447 </cn>
+                  </apply>
+                  <cn> 0.704355569416478 </cn>
+                  <cn type="e-notation"> 2 <sep/> -8 </cn>
+                  <cn type="e-notation"> 5 <sep/> -6 </cn>
+                </apply>
+              </math>
+            </distrib:uncertParameter>
+          </distrib:uncertainty>
           <distrib:uncertainty name="domain">
             <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
           </distrib:uncertainty>
@@ -8053,7 +8176,12 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_LI__OAAFLX_Vmax" sboTerm="SBO:0000002" id="OAAFLX_Vmax" name="Vmax oxaloacetate influx" value="0" units="mmole_per_min" constant="true">
+      <parameter metaid="meta_LI__OAAFLX_Vmax" sboTerm="SBO:0000002" id="OAAFLX_Vmax" name="Vmax oxaloacetate influx" value="0.37" units="mmole_per_min" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The gluconeogenic precursors besides the lactate of the model (amino acids, glycerol) as an influx of oxaloacetate: 0.46 mmole/min in the reference individual, a gluconeogenesis of 3.2 µmole/min/kg of glucose. With the gluconeogenesis from the lactate of the glucose utilization (the Cori cycle, about 1.5 µmole/min/kg) the gluconeogenesis is 49 % of the glucose production of 9.2 µmole/min/kg after 14 hr of fasting, as measured (47 +- 5 %, Landau1996, J Clin Invest 98(2):378-385, doi:10.1172/JCI118803). Without it the fasting glucose is not held. The influx is constant: it does not rise in a longer fast.</p>
+          </body>
+        </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_LI__OAAFLX_Vmax">
@@ -8285,20 +8413,20 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       </parameter>
     </listOfParameters>
     <listOfInitialAssignments>
-      <initialAssignment sboTerm="SBO:0000064" name="mitochondrion liver" symbol="Vmito">
+      <initialAssignment sboTerm="SBO:0000064" name="mitochondrion (liver)" symbol="Vmito">
         <math xmlns="http://www.w3.org/1998/Math/MathML">
           <apply>
             <times/>
             <ci> f_mito_li </ci>
-            <ci> Vic </ci>
+            <ci> Vcell </ci>
           </apply>
         </math>
       </initialAssignment>
-      <initialAssignment sboTerm="SBO:0000064" name="cytosol liver" symbol="Vcyto">
+      <initialAssignment sboTerm="SBO:0000064" name="cytosol (liver)" symbol="Vcyto">
         <math xmlns="http://www.w3.org/1998/Math/MathML">
           <apply>
             <minus/>
-            <ci> Vic </ci>
+            <ci> Vcell </ci>
             <ci> Vmito </ci>
           </apply>
         </math>
@@ -8707,13 +8835,13 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </apply>
         </math>
       </initialAssignment>
-      <initialAssignment symbol="Vpl_glc">
+      <initialAssignment symbol="Vplasma_glc">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
             <apply>
               <times/>
-              <ci> Vpl </ci>
+              <ci> Vplasma </ci>
               <ci> BP_glc </ci>
             </apply>
             <apply>
@@ -8724,13 +8852,13 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </apply>
         </math>
       </initialAssignment>
-      <initialAssignment symbol="Vpl_lac">
+      <initialAssignment symbol="Vplasma_lac">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
             <apply>
               <times/>
-              <ci> Vpl </ci>
+              <ci> Vplasma </ci>
               <ci> BP_lac </ci>
             </apply>
             <apply>
@@ -8745,7 +8873,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
-            <ci> Vic </ci>
+            <ci> Vcell </ci>
             <apply>
               <times/>
               <apply>
@@ -9709,7 +9837,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__J_ic_glc" sboTerm="SBO:0000655" id="J_ic_glc" name="passive exchange glc interstitium and cells" reversible="true">
+      <reaction metaid="meta_standard_li__J_ic_glc" sboTerm="SBO:0000655" id="J_ic_glc" name="passive exchange glc interstitium and cells" reversible="true" compartment="Vbaso">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__J_ic_glc">
@@ -9810,7 +9938,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__J_ic_lac" sboTerm="SBO:0000655" id="J_ic_lac" name="passive exchange lac interstitium and cells" reversible="true">
+      <reaction metaid="meta_standard_li__J_ic_lac" sboTerm="SBO:0000655" id="J_ic_lac" name="passive exchange lac interstitium and cells" reversible="true" compartment="Vbaso">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__J_ic_lac">
@@ -9866,7 +9994,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__GLUT2" sboTerm="SBO:0000655" id="GLUT2" name="carrier glc basolateral (SLC2A2)" reversible="true" compartment="Vic">
+      <reaction metaid="meta_standard_li__GLUT2" sboTerm="SBO:0000655" id="GLUT2" name="carrier glc basolateral (SLC2A2)" reversible="true" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Basolateral reversible carrier (positive as influx) between the cell and the interstitium on the unbound concentrations <code>fu_glc / K_int_pls_glc * Cis_glc</code> and <code>fu_glc / K_cell_pls_glc * Cic_glc</code>.</p>
@@ -9977,7 +10105,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__LACT" sboTerm="SBO:0000655" id="LACT" name="carrier lac basolateral (SLC16A1)" reversible="true" compartment="Vic">
+      <reaction metaid="meta_standard_li__LACT" sboTerm="SBO:0000655" id="LACT" name="carrier lac basolateral (SLC16A1)" reversible="true" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Basolateral reversible carrier (positive as influx) between the cell and the interstitium on the unbound concentrations <code>fu_lac / K_int_pls_lac * Cis_lac</code> and <code>fu_lac / K_cell_pls_lac * Cic_lac</code>.</p>
@@ -10089,7 +10217,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__GK" sboTerm="SBO:0000167" id="GK" name="Glucokinase" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__GK" sboTerm="SBO:0000167" id="GK" name="Glucokinase" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the intracellular part.</p>
@@ -10164,7 +10292,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__G6PASE" sboTerm="SBO:0000167" id="G6PASE" name="D-Glucose-6-phosphate Phosphatase" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__G6PASE" sboTerm="SBO:0000167" id="G6PASE" name="D-Glucose-6-phosphate Phosphatase" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the intracellular part.</p>
@@ -10216,7 +10344,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__GPI" sboTerm="SBO:0000167" id="GPI" name="D-Glucose-6-phosphate Isomerase" reversible="true" compartment="Vic">
+      <reaction metaid="meta_standard_li__GPI" sboTerm="SBO:0000167" id="GPI" name="D-Glucose-6-phosphate Isomerase" reversible="true" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the intracellular part.</p>
@@ -10287,7 +10415,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__G16PI" sboTerm="SBO:0000167" id="G16PI" name="Glucose 1-phosphate 1,6-phosphomutase" reversible="true" compartment="Vic">
+      <reaction metaid="meta_standard_li__G16PI" sboTerm="SBO:0000167" id="G16PI" name="Glucose 1-phosphate 1,6-phosphomutase" reversible="true" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the intracellular part.</p>
@@ -10358,7 +10486,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__UPGASE" sboTerm="SBO:0000167" id="UPGASE" name="UTP:Glucose-1-phosphate uridylyltransferase" reversible="true" compartment="Vic">
+      <reaction metaid="meta_standard_li__UPGASE" sboTerm="SBO:0000167" id="UPGASE" name="UTP:Glucose-1-phosphate uridylyltransferase" reversible="true" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the intracellular part.</p>
@@ -10482,7 +10610,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__PPASE" sboTerm="SBO:0000167" id="PPASE" name="Pyrophosphate phosphohydrolase" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__PPASE" sboTerm="SBO:0000167" id="PPASE" name="Pyrophosphate phosphohydrolase" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the intracellular part.</p>
@@ -10534,7 +10662,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__GS" sboTerm="SBO:0000167" id="GS" name="Glycogen synthase" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__GS" sboTerm="SBO:0000167" id="GS" name="Glycogen synthase" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the intracellular part.</p>
@@ -10590,7 +10718,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__GP" sboTerm="SBO:0000167" id="GP" name="Glycogen-Phosphorylase" reversible="true" compartment="Vic">
+      <reaction metaid="meta_standard_li__GP" sboTerm="SBO:0000167" id="GP" name="Glycogen-Phosphorylase" reversible="true" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the intracellular part.</p>
@@ -10645,7 +10773,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__NDKGTP" sboTerm="SBO:0000167" id="NDKGTP" name="Nucleoside-diphosphate kinase (ATP, GTP)" reversible="true" compartment="Vic">
+      <reaction metaid="meta_standard_li__NDKGTP" sboTerm="SBO:0000167" id="NDKGTP" name="Nucleoside-diphosphate kinase (ATP, GTP)" reversible="true" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the intracellular part.</p>
@@ -10768,7 +10896,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__NDKUTP" sboTerm="SBO:0000167" id="NDKUTP" name="Nucleoside-diphosphate kinase (ATP, UTP)" reversible="true" compartment="Vic">
+      <reaction metaid="meta_standard_li__NDKUTP" sboTerm="SBO:0000167" id="NDKUTP" name="Nucleoside-diphosphate kinase (ATP, UTP)" reversible="true" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the intracellular part.</p>
@@ -10891,7 +11019,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__AK" sboTerm="SBO:0000167" id="AK" name="ATP:AMP phosphotransferase (Adenylatkinase)" reversible="true" compartment="Vic">
+      <reaction metaid="meta_standard_li__AK" sboTerm="SBO:0000167" id="AK" name="ATP:AMP phosphotransferase (Adenylatkinase)" reversible="true" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the intracellular part.</p>
@@ -11013,7 +11141,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__PFK2" sboTerm="SBO:0000167" id="PFK2" name="ATP:D-fructose-6-phosphate 2-phosphotransferase" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__PFK2" sboTerm="SBO:0000167" id="PFK2" name="ATP:D-fructose-6-phosphate 2-phosphotransferase" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the intracellular part.</p>
@@ -11069,7 +11197,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__FBP2" sboTerm="SBO:0000167" id="FBP2" name="D-Fructose-2,6-bisphosphate 2-phosphohydrolase" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__FBP2" sboTerm="SBO:0000167" id="FBP2" name="D-Fructose-2,6-bisphosphate 2-phosphohydrolase" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the intracellular part.</p>
@@ -11124,7 +11252,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__PFK1" sboTerm="SBO:0000167" id="PFK1" name="ATP:D-fructose-6-phosphate 1-phosphotransferase" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__PFK1" sboTerm="SBO:0000167" id="PFK1" name="ATP:D-fructose-6-phosphate 1-phosphotransferase" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the intracellular part.</p>
@@ -11216,7 +11344,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__FBP1" sboTerm="SBO:0000167" id="FBP1" name="D-Fructose-1,6-bisphosphate 1-phosphohydrolase" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__FBP1" sboTerm="SBO:0000167" id="FBP1" name="D-Fructose-1,6-bisphosphate 1-phosphohydrolase" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the intracellular part.</p>
@@ -11286,7 +11414,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__ALD" sboTerm="SBO:0000167" id="ALD" name="Aldolase" reversible="true" compartment="Vic">
+      <reaction metaid="meta_standard_li__ALD" sboTerm="SBO:0000167" id="ALD" name="Aldolase" reversible="true" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the intracellular part.</p>
@@ -11395,7 +11523,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__TPI" sboTerm="SBO:0000167" id="TPI" name="Triosephosphate Isomerase" reversible="true" compartment="Vic">
+      <reaction metaid="meta_standard_li__TPI" sboTerm="SBO:0000167" id="TPI" name="Triosephosphate Isomerase" reversible="true" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the intracellular part.</p>
@@ -11469,7 +11597,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__GAPDH" sboTerm="SBO:0000167" id="GAPDH" name="D-Glyceraldehyde-3-phosphate:NAD+ oxidoreductase" reversible="true" compartment="Vic">
+      <reaction metaid="meta_standard_li__GAPDH" sboTerm="SBO:0000167" id="GAPDH" name="D-Glyceraldehyde-3-phosphate:NAD+ oxidoreductase" reversible="true" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the intracellular part.</p>
@@ -11605,7 +11733,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__PGK" sboTerm="SBO:0000167" id="PGK" name="Phosphoglycerate Kinase" reversible="true" compartment="Vic">
+      <reaction metaid="meta_standard_li__PGK" sboTerm="SBO:0000167" id="PGK" name="Phosphoglycerate Kinase" reversible="true" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the intracellular part.</p>
@@ -11728,7 +11856,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__PGM" sboTerm="SBO:0000167" id="PGM" name="2-Phospho-D-glycerate 2,3-phosphomutase" reversible="true" compartment="Vic">
+      <reaction metaid="meta_standard_li__PGM" sboTerm="SBO:0000167" id="PGM" name="2-Phospho-D-glycerate 2,3-phosphomutase" reversible="true" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the intracellular part.</p>
@@ -11798,7 +11926,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__EN" sboTerm="SBO:0000167" id="EN" name="2-Phospho-D-glycerate hydro-lyase (enolase)" reversible="true" compartment="Vic">
+      <reaction metaid="meta_standard_li__EN" sboTerm="SBO:0000167" id="EN" name="2-Phospho-D-glycerate hydro-lyase (enolase)" reversible="true" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the intracellular part.</p>
@@ -11869,7 +11997,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__PK" sboTerm="SBO:0000167" id="PK" name="Pyruvatkinase" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__PK" sboTerm="SBO:0000167" id="PK" name="Pyruvatkinase" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the intracellular part.</p>
@@ -11925,7 +12053,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__PEPCK" sboTerm="SBO:0000167" id="PEPCK" name="PEPCK cyto" reversible="true" compartment="Vic">
+      <reaction metaid="meta_standard_li__PEPCK" sboTerm="SBO:0000167" id="PEPCK" name="PEPCK cyto" reversible="true" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the intracellular part.</p>
@@ -12300,7 +12428,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__LDH" sboTerm="SBO:0000167" id="LDH" name="Lactate Dehydrogenase" reversible="true" compartment="Vic">
+      <reaction metaid="meta_standard_li__LDH" sboTerm="SBO:0000167" id="LDH" name="Lactate Dehydrogenase" reversible="true" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Custom reaction in the intracellular part.</p>
@@ -12991,7 +13119,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__INSCL_li" sboTerm="SBO:0000176" id="INSCL_li" name="ins -&gt; elimination" reversible="false" compartment="Vpl">
+      <reaction metaid="meta_standard_li__INSCL_li" sboTerm="SBO:0000176" id="INSCL_li" name="ins -&gt; elimination" reversible="false" compartment="Vplasma">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Metabolism in the plasma part on the unbound concentration <code>fu_ins * Cpl_ins</code>.</p>
@@ -13033,7 +13161,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__GLUCL_li" sboTerm="SBO:0000176" id="GLUCL_li" name="glu -&gt; elimination" reversible="false" compartment="Vpl">
+      <reaction metaid="meta_standard_li__GLUCL_li" sboTerm="SBO:0000176" id="GLUCL_li" name="glu -&gt; elimination" reversible="false" compartment="Vplasma">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Metabolism in the plasma part on the unbound concentration <code>fu_glu * Cpl_glu</code>.</p>
@@ -13075,7 +13203,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__GIPCL_li" sboTerm="SBO:0000176" id="GIPCL_li" name="gip -&gt; elimination" reversible="false" compartment="Vpl">
+      <reaction metaid="meta_standard_li__GIPCL_li" sboTerm="SBO:0000176" id="GIPCL_li" name="gip -&gt; elimination" reversible="false" compartment="Vplasma">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Metabolism in the plasma part on the unbound concentration <code>fu_gip * Cpl_gip</code>.</p>
@@ -13117,7 +13245,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__GLP1CL_li" sboTerm="SBO:0000176" id="GLP1CL_li" name="glp1 -&gt; elimination" reversible="false" compartment="Vpl">
+      <reaction metaid="meta_standard_li__GLP1CL_li" sboTerm="SBO:0000176" id="GLP1CL_li" name="glp1 -&gt; elimination" reversible="false" compartment="Vplasma">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Metabolism in the plasma part on the unbound concentration <code>fu_glp1 * Cpl_glp1</code>.</p>

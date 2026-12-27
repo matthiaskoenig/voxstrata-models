@@ -4,7 +4,7 @@ An element has the same id and definition in every cell model; the keyword argum
 override what a model states differently (e.g. the name or the notes).
 """
 
-from typing import Any
+from typing import Any, Literal
 
 from sbmlutils.factory import AssignmentRule, Compartment, Model, Parameter, RateRule
 from sbmlutils.metadata import SBO
@@ -17,8 +17,8 @@ def _merged(defaults: dict[str, Any], kwargs: dict[str, object]) -> dict[str, An
     return defaults | kwargs
 
 
-def vext(U: type[templates.U], value: float, **kwargs: object) -> Compartment:
-    """Get the compartment `Vext`, the plasma or fluid phase [l]."""
+def vplasma(U: type[templates.U], value: float, **kwargs: object) -> Compartment:
+    """Get the compartment `Vplasma`, the plasma or fluid phase [l]."""
     defaults: dict[str, Any] = {
         "unit": U.liter,
         "name": "plasma",
@@ -27,31 +27,17 @@ def vext(U: type[templates.U], value: float, **kwargs: object) -> Compartment:
         "annotations": annotations.compartments["plasma"],
         "port": True,
     }
-    return Compartment("Vext", value=value, **_merged(defaults, kwargs))
-
-
-def vli(U: type[templates.U], value: float, **kwargs: object) -> Compartment:
-    """Get the compartment `Vli`, the liver or solid phase [l]."""
-    defaults: dict[str, Any] = {
-        "unit": U.liter,
-        "name": "liver",
-        "constant": True,
-        "sboTerm": SBO.PHYSICAL_COMPARTMENT,
-        "annotations": annotations.compartments["li"],
-        "port": True,
-    }
-    return Compartment("Vli", value=value, **_merged(defaults, kwargs))
+    return Compartment("Vplasma", value=value, **_merged(defaults, kwargs))
 
 
 def vcell(U: type[templates.U], value: float, **kwargs: object) -> Compartment:
     """Get the compartment `Vcell`, the hepatocytes without their lipid [l].
 
-    `Vli` is subdivided into `Vcell` and the lipid `Vfat`: the species of the cell
-    are in `Vcell`, so the lipid does not dilute them.
+    The species in `Vcell` keep their concentrations when `Vfat` grows.
     """
     defaults: dict[str, Any] = {
         "unit": U.liter,
-        "name": "hepatocytes without lipid",
+        "name": "hepatocytes",
         "constant": True,
         "sboTerm": SBO.PHYSICAL_COMPARTMENT,
         "annotations": annotations.parts["hepatocyte"],
@@ -73,17 +59,28 @@ def vfat(U: type[templates.U], value: float | None, **kwargs: object) -> Compart
     return Compartment("Vfat", value=value, **_merged(defaults, kwargs))
 
 
-def vmem(U: type[templates.U], value: float = 1.0, **kwargs: object) -> Compartment:
-    """Get the compartment `Vmem`, the plasma membrane [m2]."""
+def membrane(
+    U: type[templates.U],
+    side: Literal["basolateral", "apical"],
+    value: float = 1.0,
+    **kwargs: object,
+) -> Compartment:
+    """Get the oriented hepatocyte surface in m², independent of voxel volume."""
+    sid = {"basolateral": "Vbaso", "apical": "Vapical"}[side]
     defaults: dict[str, Any] = {
         "unit": U.m2,
-        "name": "plasma membrane",
+        "name": f"{side} plasma membrane",
         "constant": True,
         "sboTerm": SBO.PHYSICAL_COMPARTMENT,
-        "annotations": annotations.compartments["plasma membrane"],
+        "annotations": annotations.compartments[side],
         "spatialDimensions": 2,
     }
-    return Compartment("Vmem", value=value, **_merged(defaults, kwargs))
+    return Compartment(sid, value=value, **_merged(defaults, kwargs))
+
+
+def vmem(U: type[templates.U], value: float = 1.0, **kwargs: object) -> Compartment:
+    """Return the blood-facing membrane used by the original cell factories."""
+    return membrane(U, "basolateral", value, **kwargs)
 
 
 def _ramp(s: str, zero: str, one: str) -> str:

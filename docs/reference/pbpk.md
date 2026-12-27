@@ -1,8 +1,9 @@
 # Whole-body and organ models
 
-The [editor](model-composition.md#editor) currently hides system views
-and compositions with PBPK settings. The command-line export and service
-remain available.
+Choose **Whole body** in the [editor](model-composition.md#editor) to
+preview a PBPK model. **Attach to composition** and **Save** keep it with
+the tissue graph. Studio also supplies external vessel sets. A generated
+sinusoid or lobulus initially selects its reduced liver model.
 
 A single composition can carry a tissue model and a PBPK configuration.
 The liver and kidney have independent geometries. The kidney represents the
@@ -19,6 +20,12 @@ This configuration selects an idealized liver lobule and a well-mixed kidney.
 ```json
 "pbpk": {"model": "icg", "liver": "lobulus", "kidney": "lumped"}
 ```
+
+Transmembrane reactions use the basolateral area at the interstitial
+interface and the apical area at the biliary, urinary or intestinal lumen.
+Organ prefixes and segment identifiers distinguish these surfaces. Existing
+areas are preserved. Missing areas default to 1 m² for localization only.
+Vascular flows, filtration and bile drainage retain their original locations.
 
 ## Model boundaries
 

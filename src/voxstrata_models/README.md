@@ -44,9 +44,10 @@ two models means the same thing, and a composition joins it once.
   initialization to scale phase volumes, solute amounts and extensive rates.
   Concentrations, fractions and rate constants stay intensive. See the
   [voxel-volume convention](../../docs/reference/voxel-volume.md).
-- Volumes: `Vext` the plasma or fluid phase, `Vli` the liver or solid phase, `Vmem`
-  the plasma membrane. A model with fat calculates
-  `Vli := Vcell + Vfat` and `f_fat`, its species are in `Vcell`.
+- Native and imported liver models use `Vplasma` for plasma and `Vcell` for
+  hepatocytes. The basolateral and apical membrane areas are `Vbaso` and
+  `Vapical` in m². Fat models track lipid separately in `Vfat` and report
+  its fraction as `f_fat`. Intracellular concentrations use `Vcell`.
 - Species: `<x>_ext` in the plasma, `<x>` in the cell, one annotation per substance
   in `common.annotations`.
 - Parameters: `{REACTION}_Vmax`, `{REACTION}_Km_<x>`, `{REACTION}_Ki_<x>`,
@@ -64,10 +65,9 @@ two models means the same thing, and a composition joins it once.
   the `ATPU` of IRI has no factor, so that its ATP drains to 0 after the necrosis.
   A composition joins `necrosis_trigger` onto the combination of the causes of its
   models (`compose.blocks.necrosis_combine`), the cell dies from any of them.
-- Coupling with the fat model: compose the model with `fat.droplets_liver` and join
-  its `Vli` onto `Vcell` of the droplets, so that its species move onto
-  `Vcell` and their concentrations do not depend on the liver fat, see
-  `liver/fat/README.md` and the test fixtures under `tests/data/compose/fat/`.
+- When composing with `fat.droplets_liver`, share `Vcell` and `Vplasma`.
+  The growing lipid volume leaves the concentrations in `Vcell` unchanged.
+  See `liver/fat/README.md` and the fixtures under `tests/data/compose/fat/`.
 - Adaptors and blocks: a flux or rule between two specific composed models is an
   adaptor of the package, whose placeholders the composition joins with the elements
   of the other models (see `liver.fat.models.adaptor_beta_oxidation`).

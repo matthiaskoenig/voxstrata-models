@@ -6,10 +6,10 @@
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "id", "instances"],
-  "if": {"required": ["domain_library"], "properties": {"domain_library": {"const": "Pressure_channel_8"}}},
+  "if": {"required": ["domain_library"], "properties": {"domain_library": {"enum": ["Pressure_channel_8", "Voxel_lobulus"]}}},
   "then": {"properties": {"domains": {"propertyNames": {"const": "parenchyma"}}}},
   "$defs": {
-    "vesselGeometry": {"$ref": "#/properties/domain_library", "not": {"const": "Pressure_channel_8"}},
+    "vesselGeometry": {"$ref": "#/properties/domain_library", "not": {"enum": ["Pressure_channel_8", "Voxel_lobulus"]}},
     "sid": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
     "member": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*\\.[A-Za-z_][A-Za-z0-9_]*$"}
   },
@@ -55,6 +55,12 @@
             "minItems": 1,
             "items": {"$ref": "#/$defs/member"},
             "description": "Joined elements as <instance>.<id>; default every instance holding the id."
+          },
+          "conversion_factors": {
+            "type": "object",
+            "description": "Multiply a replaced member's local value by this factor to obtain the top value. Keys are instance IDs.",
+            "propertyNames": {"$ref": "#/$defs/sid"},
+            "additionalProperties": {"type": "number", "exclusiveMinimum": 0}
           },
           "replacement": {"enum": ["auto", "replacedElement", "replacedBy"]},
           "keep": {"$ref": "#/$defs/sid", "description": "Instance whose definition wins."}
@@ -122,15 +128,42 @@
         "liver_tissue": {"type": "string", "minLength": 1},
         "kidney_tissue": {"type": "string", "minLength": 1},
         "liver": {"anyOf": [{"enum": ["lumped", "lobulus", "sinusoid"]}, {"$ref": "#/$defs/vesselGeometry"}]},
-        "kidney": {"enum": ["lumped", "capillary", "Cube_quad_10", "Cube_quad_100", "Cube_quad_1000", "Cube_quad_10000", "Cube_quad_100000", "Rectangle_quad_10"]}
+        "kidney": {"enum": ["lumped", "capillary", "Cube_quad_10", "Cube_quad_100", "Cube_quad_1000", "Cube_quad_10000", "Cube_quad_100000"]}
       }
+    },
+    "sinusoid": {
+      "description": "1D sinusoid over 800 µm. Portal and central protein levels define a linear gradient.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "voxels": {"type": "integer", "minimum": 2, "maximum": 128, "default": 8},
+        "portal": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.1},
+        "central": {"type": "number", "minimum": 0, "maximum": 1, "default": 1}
+      }
+    },
+    "lobulus": {
+      "description": "Voxel lobulus generator. Lengths in µm. Positive layers select a packed 3D stack. Otherwise height zero selects a plane.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "voxel_um": {"type": "integer", "minimum": 10, "maximum": 25, "default": 20},
+        "layers": {"type": "integer", "minimum": 0, "maximum": 8, "default": 0},
+        "jitter": {"type": "number", "minimum": 0, "maximum": 0.25, "default": 0},
+        "seed": {"type": "integer", "minimum": 0, "maximum": 4294967295, "default": 0},
+        "spacing_um": {"type": "integer", "minimum": 50, "maximum": 1000, "default": 300},
+        "rings": {"type": "integer", "minimum": 0, "maximum": 4, "default": 0},
+        "radius_um": {"type": "integer", "minimum": 200, "maximum": 500, "default": 300},
+        "height_um": {"type": "integer", "anyOf": [{"const": 0}, {"minimum": 100, "maximum": 1000}], "default": 0}
+      },
+      "if": {"required": ["layers"], "properties": {"layers": {"minimum": 1}}},
+      "then": {"properties": {"height_um": {"const": 0}}}
     },
     "domain_library": {
       "description": "Geometry whose domain labels are available to this board.",
       "enum": [
-        "Pressure_channel_8",
+        "Pressure_channel_8", "Voxel_lobulus",
         "Cube_quad_10", "Cube_quad_100", "Cube_quad_1000", "Cube_quad_10000", "Cube_quad_100000",
-        "Liver_10", "Liver_100", "Liver_1000", "Liver_10000", "Rectangle_quad_10"
+        "Liver_10", "Liver_100", "Liver_1000", "Liver_10000"
       ]
     },
     "domains": {

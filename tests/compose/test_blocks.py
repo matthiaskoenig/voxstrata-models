@@ -22,17 +22,17 @@ CUSTOM: dict[str, dict[str, Any]] = {
     "blocks.transport": {
         "outer": "P_ext",
         "inner": "P",
-        "outer_compartment": "Vext",
-        "inner_compartment": "Vli",
+        "outer_compartment": "Vplasma",
+        "inner_compartment": "Vcell",
         "reaction": "PTR",
     },
     "blocks.conversion": {
         "substrate": "P",
         "product": "T",
-        "compartment": "Vli",
+        "compartment": "Vcell",
         "reaction": "P2T",
     },
-    "blocks.decay": {"species": "P", "compartment": "Vli", "reaction": "PDEC"},
+    "blocks.decay": {"species": "P", "compartment": "Vcell", "reaction": "PDEC"},
 }
 
 
@@ -79,7 +79,7 @@ def test_block_builds_with_custom_args(block: str) -> None:
     "args",
     [
         {"species": "1T"},
-        {"species": "Vli"},
+        {"species": "Vcell"},
         {"reaction": "T"},
         {"rate": 1},
     ],
@@ -103,7 +103,7 @@ def spt_with(*blocks: tuple[str, str, dict[str, Any]]) -> Composition:
                     for sid, model, args in blocks
                 ),
             ],
-            "mapping": {"Vext": None, "Vli": None},
+            "mapping": {"Vplasma": None, "Vcell": None},
         }
     )
 
@@ -120,7 +120,7 @@ def species_of(model: sbml.CompDocument, reaction: str) -> tuple[set[str], set[s
 def test_decay_composes_with_spt() -> None:
     """A decay of T joins the T of SPT: the ODE of T has the new reaction."""
     built = build(
-        spt_with(("decay", "blocks.decay", {"species": "T", "compartment": "Vli"}))
+        spt_with(("decay", "blocks.decay", {"species": "T", "compartment": "Vcell"}))
     )
     assert built.messages == []
     flat = built.flat

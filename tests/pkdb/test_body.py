@@ -40,7 +40,7 @@ def body_model(
 
     The drug has kinetic erythrocytes and, with `cells`, the full form of the liver
     (interstitium and cells), else the merged tissue. Its metabolite has
-    erythrocytes in equilibrium (the capacity `LI__Vpl_met`) and the merged tissue,
+    erythrocytes in equilibrium (the capacity `LI__Vplasma_met`) and the merged tissue,
     from which it is secreted into the bile, which the gut drains. An enzyme is
     induced by the drug in the liver (`f_ind`), and the fraction unbound of the
     metabolite follows the arterial blood (`fu_met`).
@@ -58,21 +58,21 @@ def body_model(
         {"id": "Vve_pl", "name": "venous plasma", "size": 1.0, **litre},
         {"id": "Vlumen", "name": "intestinal lumen", "size": 1.0, **litre},
         {"id": "Vbile", "name": "bile", "size": 0.058, **litre},
-        {"id": "LI__Vpl", "name": "plasma liver", **litre},
-        {"id": "LI__Vbc", "name": "erythrocytes liver", **litre},
-        {"id": "LI__Vti", "name": "tissue liver", **litre},
+        {"id": "LI__Vplasma", "name": "plasma liver", **litre},
+        {"id": "LI__Verythrocytes", "name": "erythrocytes liver", **litre},
+        {"id": "LI__Vtissue", "name": "tissue liver", **litre},
         {
-            "id": "LI__Vpl_met",
+            "id": "LI__Vplasma_met",
             "name": "plasma-equivalent capacity V*f_vas*BP of met, liver",
             **litre,
         },
     ]
     assignments = {
         "Vli": "BW * FVli",
-        "LI__Vpl": "Vli * f_vas_li * (1 - HCT)",
-        "LI__Vbc": "Vli * f_vas_li * HCT",
-        "LI__Vti": "Vli * (1 - f_vas_li) * f_functional",
-        "LI__Vpl_met": "Vli * f_vas_li * BP_met",
+        "LI__Vplasma": "Vli * f_vas_li * (1 - HCT)",
+        "LI__Verythrocytes": "Vli * f_vas_li * HCT",
+        "LI__Vtissue": "Vli * (1 - f_vas_li) * f_functional",
+        "LI__Vplasma_met": "Vli * f_vas_li * BP_met",
         "LI__PS_vas": "LI__k_vas * Vli",
     }
     species = {
@@ -82,10 +82,10 @@ def body_model(
         "Cve_met": "Vve_pl",
         "Clumen_met": "Vlumen",
         "Cbile_met": "Vbile",
-        "LI__Cpl_drug": "LI__Vpl",
-        "LI__Cbc_drug": "LI__Vbc",
-        "LI__Cpl_met": "LI__Vpl_met",
-        "LI__Cti_met": "LI__Vti",
+        "LI__Cpl_drug": "LI__Vplasma",
+        "LI__Cbc_drug": "LI__Verythrocytes",
+        "LI__Cpl_met": "LI__Vplasma_met",
+        "LI__Cti_met": "LI__Vtissue",
     }
     reactions: dict[str, tuple[str, str, str, str | None]] = {
         "LI__J_in_ar_pl_drug": (
@@ -110,7 +110,7 @@ def body_model(
         "LI__J_bc_drug": (
             "LI__Cpl_drug",
             "LI__Cbc_drug",
-            "LI__Vbc * (LI__Cpl_drug - LI__Cbc_drug)",
+            "LI__Verythrocytes * (LI__Cpl_drug - LI__Cbc_drug)",
             None,
         ),
         "LI__J_in_ar_pl_met": ("Car_met", "LI__Cpl_met", "Qh * BP_met * Car_met", None),
@@ -135,14 +135,14 @@ def body_model(
     }
     if cells:
         compartments += [
-            {"id": "LI__Vis", "name": "interstitium liver", **litre},
-            {"id": "LI__Vic", "name": "intracellular space liver", **litre},
+            {"id": "LI__Vinterstitial", "name": "interstitium liver", **litre},
+            {"id": "LI__Vcell", "name": "intracellular space liver", **litre},
         ]
         assignments |= {
-            "LI__Vis": "Vli * f_int_li * f_functional",
-            "LI__Vic": "Vli * (1 - f_vas_li - f_int_li) * f_functional",
+            "LI__Vinterstitial": "Vli * f_int_li * f_functional",
+            "LI__Vcell": "Vli * (1 - f_vas_li - f_int_li) * f_functional",
         }
-        species |= {"LI__Cis_drug": "LI__Vis", "LI__Cic_drug": "LI__Vic"}
+        species |= {"LI__Cis_drug": "LI__Vinterstitial", "LI__Cic_drug": "LI__Vcell"}
         reactions |= {
             "LI__J_is_drug": (
                 "LI__Cpl_drug",
@@ -158,7 +158,7 @@ def body_model(
             ),
         }
     else:
-        species |= {"LI__Cti_drug": "LI__Vti"}
+        species |= {"LI__Cti_drug": "LI__Vtissue"}
         reactions["LI__J_ti_drug"] = (
             "LI__Cpl_drug",
             "LI__Cti_drug",
@@ -171,13 +171,13 @@ def body_model(
                 where,
                 "LI__Cti_met",
                 f"f_functional * LI__MET_Vmax * Vli * {where}",
-                "LI__Vic" if cells else "LI__Vti",
+                "LI__Vcell" if cells else "LI__Vtissue",
             ),
             "LI__METBIL": (
                 "LI__Cti_met",
                 "Clumen_met" if direct else "Cbile_met",
                 "f_functional * LI__METBIL_k * Vli * LI__Cti_met",
-                "LI__Vapical" if membranes else "LI__Vti",
+                "LI__Vapical" if membranes else "LI__Vtissue",
             ),
         }
     if membranes:
@@ -310,6 +310,34 @@ def checkout(root: Path, **documents: sbml.CompDocument) -> Path:
 # --- translation ---------------------------------------------------------------
 
 
+def test_import_legacy_compartments(tmp_path: Path) -> None:
+    """Old and current flat bodies produce the same compartment references."""
+    document = body_model()
+    document.rename_ids(
+        {
+            "LI__Vplasma": "LI__Vpl",
+            "LI__Verythrocytes": "LI__Vbc",
+            "LI__Vtissue": "LI__Vti",
+            "LI__Vplasma_met": "LI__Vpl_met",
+            "LI__Vinterstitial": "LI__Vis",
+            "LI__Vcell": "LI__Vic",
+        }
+    )
+    document.set_notes("Vpl_met, Vpl, Vic and Vti_total_ref_met", "LI__Vpl_met")
+    checkout(tmp_path, drug=document)
+    (source,) = importer.sources(tmp_path)
+    text, _ = importer.convert(source)
+    liver = sbml.CompDocument(text)
+    assert liver.attribute("Cic_drug", "compartment") == "Vcell"
+    assert liver.attribute("Cpl_met", "compartment") == "Vplasma_met"
+    assert "Vplasma_met, Vplasma, Vcell and Vti_total_ref_met" in (
+        liver.notes("Vplasma_met") or ""
+    )
+    assert formula(liver, "Vplasma_met", "initial_assignment") == (
+        "Vplasma * BP_met / (1 dimensionless - HCT)"
+    )
+
+
 def test_the_liver_is_taken_out_of_the_body() -> None:
     """The liver stays without its prefix, the blood flow and the body go."""
     document = body_model()
@@ -324,12 +352,12 @@ def test_the_liver_is_taken_out_of_the_body() -> None:
     ]
     assert ids(document, "compartment") == [
         "Vbile",
-        "Vpl",
-        "Vbc",
-        "Vti",
-        "Vpl_met",
-        "Vis",
-        "Vic",
+        "Vplasma",
+        "Verythrocytes",
+        "Vtissue",
+        "Vplasma_met",
+        "Vinterstitial",
+        "Vcell",
     ]
     assert ids(document, "reaction") == [
         "J_bc_drug",
@@ -377,46 +405,54 @@ def test_the_volumes_are_constants_which_the_liver_volume_follows() -> None:
     """The phases can size the volumes: what the body calculates them from follows."""
     document = body_model()
     translated(document)
-    for sid, size in (("Vpl", VPL), ("Vbc", VBC), ("Vis", VIS), ("Vic", VIC)):
+    for sid, size in (
+        ("Vplasma", VPL),
+        ("Verythrocytes", VBC),
+        ("Vinterstitial", VIS),
+        ("Vcell", VIC),
+    ):
         assert real(document, sid, "size") == pytest.approx(size)
         assert flag(document, sid, "constant")
         assert document.element(sid, by="initial_assignment") is None
     assert formula(document, "Vli", "initial_assignment") == (
-        "Vic / ((1 dimensionless - f_vas_li - f_int_li) * f_functional)"
+        "Vcell / ((1 dimensionless - f_vas_li - f_int_li) * f_functional)"
     )
-    # the merged tissue of a liver with cells is the interstitium and the cells
-    assert formula(document, "Vti", "rule") == "Vis + Vic"
-    assert not flag(document, "Vti", "constant")
+    # Only composition knows the independent phase sizes.
+    assert document.element("Vtissue", by="rule") is None
+    assert formula(document, "Vtissue", "initial_assignment") == (
+        "Vli * (1 - f_vas_li) * f_functional"
+    )
+    assert flag(document, "Vtissue", "constant")
     # what follows the liver volume keeps its definition
     assert formula(document, "PS_vas", "initial_assignment") == "k_vas * Vli"
     values = importer.initial_values(document.to_xml(), "drug")
     assert values["Vli"] == pytest.approx(1.5)
-    assert values["Vti"] == pytest.approx(VIS + VIC)
+    assert values["Vtissue"] == pytest.approx(VIS + VIC)
 
 
 def test_a_liver_without_cells_follows_its_merged_tissue() -> None:
     """The merged tissue is the volume of the tissue of a liver without cells."""
     document = body_model(cells=False)
     translated(document)
-    assert real(document, "Vti", "size") == pytest.approx(1.2)
-    assert flag(document, "Vti", "constant")
+    assert real(document, "Vtissue", "size") == pytest.approx(1.2)
+    assert flag(document, "Vtissue", "constant")
     assert formula(document, "Vli", "initial_assignment") == (
-        "Vti / ((1 dimensionless - f_vas_li) * f_functional)"
+        "Vtissue / ((1 dimensionless - f_vas_li) * f_functional)"
     )
-    assert document.element("Vic") is None
+    assert document.element("Vcell") is None
 
 
 def test_the_capacity_of_the_blood_follows_the_plasma() -> None:
-    """`Vpl_<s>` is no volume of a phase: it is the plasma by `BP / (1 - HCT)`."""
+    """`Vplasma_<s>` is no volume of a phase: it is the plasma by `BP / (1 - HCT)`."""
     document = body_model()
     translated(document)
-    assert flag(document, "Vpl_met", "constant")
-    assert document.attribute("Vpl_met", "size") is None
-    assert formula(document, "Vpl_met", "initial_assignment") == (
-        "Vpl * BP_met / (1 dimensionless - HCT)"
+    assert flag(document, "Vplasma_met", "constant")
+    assert document.attribute("Vplasma_met", "size") is None
+    assert formula(document, "Vplasma_met", "initial_assignment") == (
+        "Vplasma * BP_met / (1 dimensionless - HCT)"
     )
     values = importer.initial_values(document.to_xml(), "drug")
-    assert values["Vpl_met"] == pytest.approx(1.5 * 0.2 * 0.8)
+    assert values["Vplasma_met"] == pytest.approx(1.5 * 0.2 * 0.8)
 
 
 def test_a_capacity_of_another_form_is_an_error() -> None:
@@ -424,11 +460,11 @@ def test_a_capacity_of_another_form_is_an_error() -> None:
     document = body_model()
     symbols = [e.id for e in document.elements() if e.id is not None]
     document.set_math(
-        "LI__Vpl_met",
+        "LI__Vplasma_met",
         sbml.formula_mathml("Vli * f_vas_li * BP_met * HCT", symbols=symbols),
         by="initial_assignment",
     )
-    with pytest.raises(importer.TranslationError, match="capacity 'Vpl_met'"):
+    with pytest.raises(importer.TranslationError, match="capacity 'Vplasma_met'"):
         translated(document)
 
 
@@ -649,14 +685,63 @@ def test_only_the_flat_body_is_a_source(tmp_path: Path) -> None:
         importer.sources(tmp_path / "nothing")
 
 
+def test_osp_study_import(tmp_path: Path) -> None:
+    """Only the human study's published flat body supplies its tissue model."""
+    root = checkout(tmp_path / "source", drug=body_model())
+    osp = root / "pkdb_models/osp"
+    for name in ("digoxin", "distribution", "pending", "ddi", "drug"):
+        package = osp / name
+        models = package / "models"
+        models.mkdir(parents=True)
+        if name != "ddi":
+            (package / "study.json").write_text("{}")
+        if name == "pending":
+            (models / "raw_body_flat.xml").write_text("<sbml/>")
+            continue
+        doc = body_model(cells=False, metabolism=name != "distribution")
+        (models / f"{name}_body_flat.xml").write_text(doc.to_xml())
+
+    target = tmp_path / "models"
+    result = importer.synchronize(root, target)
+    assert not result.failed
+    assert result.added == ["digoxin_liver", "drug_liver"]
+    assert set(result.excluded) == {"distribution_liver"}
+    entries = importer.manifest(target / "manifest.json")["models"]
+    assert [entry["source"] for entry in entries] == [
+        "pkdb_models/osp/digoxin/models/digoxin_body_flat.xml",
+        "pkdb_models/models/drug/models/output/models/drug_body_flat.xml",
+    ]
+    assert (target / "digoxin_liver.xml").is_file()
+    assert not importer.synchronize(root, target, check=True).changed
+    # The same revision without optional OSP builds must retain its exports.
+    clean = checkout(tmp_path / "clean", drug=body_model())
+    assert not importer.synchronize(clean, target).changed
+    assert (target / "digoxin_liver.xml").is_file()
+    # A study without a compiled body is still registered.
+    for name in ("digoxin", "distribution"):
+        package = clean / "pkdb_models/osp" / name
+        package.mkdir(parents=True)
+        (package / "study.json").write_text("{}")
+    assert not importer.synchronize(clean, target).changed
+    # Retiring a package also retires its obsolete exclusion.
+    (clean / "pkdb_models/osp/distribution/study.json").unlink()
+    assert importer.synchronize(clean, target, check=True).changed
+    assert importer.synchronize(clean, target).changed
+    assert importer.manifest(target / "manifest.json")["excluded"] == []
+    assert (target / "digoxin_liver.xml").is_file()
+    assert not importer.synchronize(clean, target, check=True).changed
+
+
 def test_the_liver_has_the_values_of_the_body(tmp_path: Path) -> None:
     """A value of the liver which differs from the one of the body is an error."""
     document = body_model()
     values = importer.initial_values(document.to_xml(), "drug")
     body.translate(document, values)
     importer.check_values(document.to_xml(), values, "drug")
-    with pytest.raises(importer.TranslationError, match=r"'Vic' is 0\.96 in the liver"):
-        importer.check_values(document.to_xml(), values | {"LI__Vic": 1.0}, "drug")
+    with pytest.raises(
+        importer.TranslationError, match=r"'Vcell' is 0\.96 in the liver"
+    ):
+        importer.check_values(document.to_xml(), values | {"LI__Vcell": 1.0}, "drug")
 
 
 @pytest.mark.parametrize("membranes", [False, True])
@@ -667,7 +752,7 @@ def test_the_liver_maps_onto_the_phases_and_scales(
     source = checkout(tmp_path / "pkdb_models", drug=body_model(membranes=membranes))
     importer.synchronize(source, tmp_path)
     entry = LibraryModel(
-        "test.drug_liver", Kind.METABOLISM, "Drug", "", tmp_path / "drug_liver.xml"
+        "pkdb.drug_liver", Kind.METABOLISM, "Drug", "", tmp_path / "drug_liver.xml"
     )
     library = {entry.id: entry}
     data = {
@@ -681,13 +766,13 @@ def test_the_liver_maps_onto_the_phases_and_scales(
     suggested = suggest_mapping(draft, build(draft, library=library).flat, known)
     assert suggested == {
         "Vbile": "bile",
-        "Vpl": "plasma",
-        "Vbc": "erythrocyte",
-        "Vis": "interstitial_fluid",
-        "Vic": "hepatocyte",
-        "Vti": ["Vic", "Vis"],
+        "Vplasma": "plasma",
+        "Verythrocytes": "erythrocyte",
+        "Vinterstitial": "interstitial_fluid",
+        "Vcell": "hepatocyte",
+        "Vtissue": ["Vcell", "Vinterstitial"],
         # the plasma concentrations of the metabolite: no volume which is sized
-        "Vpl_met": "plasma",
+        "Vplasma_met": "plasma",
     }
 
     built = build(Composition.from_json(data | {"mapping": suggested}), library=library)
@@ -696,7 +781,7 @@ def test_the_liver_maps_onto_the_phases_and_scales(
     assert set(volumes(flat)) == set(suggested)
     values: dict[str, float] = {p["id"]: p["value"] for p in LIVER}
     for sid, phase in suggested.items():
-        if isinstance(phase, str) and sid != "Vpl_met":
+        if isinstance(phase, str) and sid != "Vplasma_met":
             assert real(flat, sid, "size") == pytest.approx(values[phase])
     assert real(flat, "Vvoxel", "size") == 1.0
 
@@ -708,7 +793,7 @@ def test_the_liver_maps_onto_the_phases_and_scales(
         )
         model.reset({"Vvoxel": voxel})
         model.set_values({"[Cpl_drug]": 1.0})
-        start = model.values(["Vpl", "Vpl_met", "Vli", "PS_vas", "PS_ref_met"])
+        start = model.values(["Vplasma", "Vplasma_met", "Vli", "PS_vas", "PS_ref_met"])
         plasma = values["plasma"] * voxel
         assert start == pytest.approx(
             [
@@ -724,3 +809,22 @@ def test_the_liver_maps_onto_the_phases_and_scales(
     assert np.isfinite(runs[0]).all()
     assert runs[0][-1, :].max() > 0.01
     assert runs[1] == pytest.approx(runs[0], rel=1e-6, abs=1e-15)
+
+
+def test_import_adds_only_missing_transport_areas() -> None:
+    """A flat body may designate a cellular transporter as occurring in Vcell."""
+    doc = body_model()
+    doc.set_attribute("LI__J_ic_drug", "sboTerm", "SBO:0000655")
+    doc.set_attribute("LI__J_ic_drug", "compartment", "LI__Vcell")
+    doc.set_attribute("LI__MET", "sboTerm", "SBO:0000176")
+    translated(doc)
+    assert doc.attribute("J_ic_drug", "compartment") == "Vbaso"
+    assert doc.attribute("Vbaso", "name") == "basolateral plasma membrane"
+    assert doc.attribute("Vbaso", "units") == "m2"
+    assert real(doc, "Vbaso", "spatialDimensions") == 2
+    assert real(doc, "Vbaso", "size") == 1
+    assert "Vbaso" not in volumes(doc)
+    assert "GO:0016323" in (doc.annotation_xml("Vbaso") or "")
+    assert doc.element("Vapical") is None
+    assert doc.attribute("MET", "compartment") == "Vcell"
+    importer._check(doc, "drug")

@@ -1,0 +1,52 @@
+{
+  "schema": "voxstrata.remodeling/draft",
+  "description": "Three-volume balance example. All mechanical coefficients and activity multipliers are illustrative.",
+  "composition": "hcc.composition.json",
+  "geometry": {
+    "shape_xyz": [3, 1, 1],
+    "order": "x_fastest",
+    "volume_pL": [100, 100, 100],
+    "tissue_fraction": [1, 1, 1],
+    "labels": ["parenchyma", "tumor", "parenchyma"],
+    "lesion_id": [0, 1, 0],
+    "tumor_share_of_cells": [0, 0.7142857142857143, 0],
+    "dead_share_of_tumor": [0, 0.2, 0],
+    "resistant_share_of_viable_tumor": [0, 0.2, 0]
+  },
+  "initialize_once": {
+    "tissue_shares": {"plasma": 0.2, "interstitium": 0.06, "bile": 0.01, "matrix": 0.03, "cells": 0.7},
+    "healthy_lipid_share": 0
+  },
+  "local": {
+    "pd": {
+      "source": "pkdb_models@57c420096fc5e2178741f6b6c5ec5cdaf5b0fc52",
+      "file": "pkdb_models/models/lenvatinib/models/output/models/lenvatinib_body_flat.xml",
+      "free_input": "Cve_free_lvn",
+      "exposure_nM": 4,
+      "sensitivity": 1,
+      "interval_days": 9
+    },
+    "ged": {
+      "source": "pkdb.gdeobdtpa_liver",
+      "shared": ["Vplasma", "Vinterstitial", "Vbile"],
+      "intracellular": {"healthy": "healthy_nonlipid", "sensitive": "sensitive", "resistant": "resistant"},
+      "activity_multipliers": {
+        "healthy": {"f_slco1b1": 1, "f_slco1b3": 1, "f_abcc2": 1, "f_abcc3": 1},
+        "sensitive": {"f_slco1b1": 0.5, "f_slco1b3": 0.5, "f_abcc2": 1, "f_abcc3": 1},
+        "resistant": {"f_slco1b1": 1.5, "f_slco1b3": 1.5, "f_abcc2": 1, "f_abcc3": 1}
+      },
+      "inactive": ["dead", "healthy_lipid"]
+    }
+  },
+  "displacement": {
+    "operator": "linear_volume_balance",
+    "neighbors": "shared_faces",
+    "mobile_group": "cells",
+    "face_mobility_pL_per_Pa_step": 1,
+    "blocked_faces": [],
+    "reservoir": {"pool": "plasma", "exchange_pL_per_Pa_step": 1},
+    "default_boundary": "fixed",
+    "capsule": [{"voxel": [2, 0, 0], "axis": "x", "side": 1, "mobility_pL_per_Pa_step": 2}]
+  },
+  "example_step": {"source": "sensitive", "voxel": [1, 0, 0], "increment_pL": 9}
+}

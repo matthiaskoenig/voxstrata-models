@@ -153,3 +153,17 @@ it("shows bile returning to the gallbladder, inspects gut drainage and edits mea
   expect(editor.dirty).toBe(false);
   expect(view.find("[name=meal-times]").exists()).toBe(false);
 });
+
+it.each([
+  ["lobulus", "lobulus"],
+  ["channel", "sinusoid"],
+] as const)("previews a %s grid using its PBPK abstraction", async (shape, liver) => {
+  const editor = useEditor();
+  editor.domainLibrary = [{ ...editor.domainLibrary[0]!, shape, id: "spatial-grid" }];
+  editor.doc!.domain_library = "spatial-grid";
+  const view = mount(SystemView);
+  await flushPromises();
+  expect(editor.pbpkBuild).toHaveBeenCalledWith({ model: "drug", liver, kidney: "lumped" });
+  expect(view.get<HTMLSelectElement>('[name="liver-geometry"]').element.value).toBe(liver);
+  expect(view.get('[name="kidney-geometry"]').text()).not.toContain("Liver 10");
+});

@@ -53,7 +53,9 @@ outputs, SBML quality, consistency between cell models and their simulations.
 
 The package ships standalone models and reusable adaptors. Use
 `voxstrata_models.compose` to join models, map compartments to voxel phases
-and assign domains and field inputs on one board. Save the result in a `*.composition.json` file. To export a single model for a voxel,
+and attach whole-body PK-PD settings. Studio adds geometry, domain and
+field mapping to the same Vue Flow graph. Save the result in a
+`*.composition.json` file. To export a single model for a voxel,
 use its library ID. The same command accepts native and imported models.
 
 ```bash
@@ -80,18 +82,40 @@ to synchronize them with a checkout of pkdb_models. See the
 
 ## Tissue simulations
 
-Build the editor as above. Start the server with the Voxstrata executable.
-The channel needs no vessel files. The [tree example](docs/reference/voxel-transport.md)
-also needs the Rectangle_quad_10 fixture. Supply `--studio` for desktop launch.
+Build the Studio host using the same editor dependencies. Set `STUDIO`
+to your voxstrata-studio checkout. The link step uses the local model plugin.
+After editing either checkout, rebuild the host.
+
+```bash
+STUDIO=../voxstrata-studio
+sh "$STUDIO/builder/link-models.sh" "$PWD"
+npm --prefix "$STUDIO/builder" run build
+```
+
+**Reuse** downloads the tissue graph and spatial bindings separately.
+See [reusing a graph](docs/reference/model-composition.md#reuse-a-graph)
+for the Python and CLI equivalents.
+
+Start the server with the Voxstrata executable.
+The [voxel lobulus generator](docs/reference/voxel-transport.md#voxel-lobulus-generator)
+and [1D sinusoid](docs/reference/voxel-transport.md#1d-sinusoid-and-zonation) run without vessel files. The tree example needs the Cube_quad_10
+fixture. Supply `--studio` for desktop launch or `--studio-web` for browser links.
+See [SSH targets and Studio](docs/reference/voxel-transport.md#compute-host-and-studio)
+for CPU and GPU runs on hu-gpu and hu-hpc.
 
 ```bash
 uv run python -m voxstrata_models.compose serve --root build/compositions \
-  --simulator "$(command -v voxstrata)" --results build/runs \
-  --vessels ../voxstrata/testdata/studies/vessels/Rectangle_quad_10 \
+  --builder "$STUDIO/builder/dist" --simulator "$(command -v voxstrata)" --results build/runs \
+  --vessels ../voxstrata/testdata/vessels/Cube_quad_10 \
   --studio "$(command -v voxstrata-studio)"
 ```
 
 Open **Run** and choose an SPT example or the current tissue board.
+For a custom lobulus, choose **Edit on board**, adjust the geometry in
+**Domain library** and click **Apply**. **Run 20 s** uses the voxel engine.
+Choose [3D · Stack](docs/reference/voxel-transport.md#space-filling-3d-stack) for packed lobules with hexagonal cross-sections. Planes and slabs also include a FEM comparison in **Study ZIP**.
+For [high-resolution 3D studies](docs/reference/voxel-transport.md#high-resolution-3d-studies),
+open **Run** and choose **3D flow** or **Run info** on a saved volume.
 **Saved runs** reopens native results. Pick a field, time and slice, then
 **Open in Studio**. The editor keeps system-level views hidden. Existing
 [PBPK configurations and command-line exports](docs/reference/pbpk.md) remain available.

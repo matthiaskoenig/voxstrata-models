@@ -53,10 +53,10 @@ def test_voxel_geometry(model: str) -> None:
             size = real(built.flat, sid, "size")
             if size is not None:
                 assert cell.value(sid) == pytest.approx(size, rel=1e-12, abs=0), sid
-    extra = cell.value("Vfat") / 1e-9 if "Vfat" in built.composition.mapping else 0
-    assert cell.value("f_voxel_tissue") == pytest.approx(
-        FRACTIONS["hepatocyte"] + extra
-    )
+    # Lipid has its own phase and does not change the hepatocyte fraction.
+    assert cell.value("f_voxel_tissue") == pytest.approx(FRACTIONS["hepatocyte"])
+    if {"Vcell", "Vtissue"} <= built.composition.mapping.keys():
+        assert built.composition.mapping["Vtissue"] == ("Vcell", "Vinterstitial")
     if "Vbile" in built.composition.mapping:
         assert cell.value("f_voxel_bile") == pytest.approx(FRACTIONS["bile"])
 
@@ -147,6 +147,35 @@ def test_all_reaction_rates_scale_with_voxel_volume(model: str) -> None:
             assert resized == pytest.approx(initial * volume, rel=1e-9, abs=0), sid
 
 
+@pytest.mark.parametrize("keep", ["fat", "drug"])
+def test_shared_cell_and_plasma_in_a_mixed_liver(keep: str) -> None:
+    """A shared cell volume contributes once, including with a merged drug pool."""
+    data = build_voxel("fat.droplets_liver").composition.to_json()
+    data["instances"] = [
+        {"id": "fat", "model": "fat.droplets_liver"},
+        {"id": "drug", "model": "pkdb.apixaban_liver", "prefix": "drug"},
+    ]
+    data["joins"] = [
+        {"id": sid, "members": [f"fat.{sid}", f"drug.{sid}"], "keep": keep}
+        for sid in ("Vplasma", "Vcell")
+    ]
+    data["mapping"].update(
+        {
+            "drug__Vinterstitial": "interstitial_fluid",
+            "drug__Vtissue": ["Vcell", "drug__Vinterstitial"],
+            "drug__Vbile": "bile",
+        }
+    )
+    built = build(Composition.from_json(data))
+    assert not built.messages
+    cell = load_sbml(built.flat.to_xml())
+    assert cell.value("f_voxel_ext") == pytest.approx(FRACTIONS["plasma"])
+    assert cell.value("f_voxel_tissue") == pytest.approx(FRACTIONS["hepatocyte"])
+    assert cell.value("drug__Vtissue") == pytest.approx(
+        cell.value("Vcell") + cell.value("drug__Vinterstitial")
+    )
+
+
 def test_voxel_volume_survives_composition_round_trip() -> None:
     """An exported composition rebuilds at its chosen size without a second scale."""
     original = build_voxel("pkdb.glucose_liver", volume=2e-9)
@@ -156,12 +185,12 @@ def test_voxel_volume_survives_composition_round_trip() -> None:
     rebuilt = build(Composition.from_json(data))
     cell = load_sbml(rebuilt.flat.to_xml())
     assert cell.value("Vvoxel") == 2e-9
-    assert cell.value("Vic") == pytest.approx(
+    assert cell.value("Vcell") == pytest.approx(
         FRACTIONS["hepatocyte"] * 2e-9, rel=1e-12, abs=0
     )
     # the cytosol and the mitochondria fill the cells
     assert cell.value("Vcyto") + cell.value("Vmito") == pytest.approx(
-        cell.value("Vic"), rel=1e-12, abs=0
+        cell.value("Vcell"), rel=1e-12, abs=0
     )
     # This capacity is already multiplied by the cytosolic volume ratio.
     assert cell.value("kinase_capacity") == real(original.flat, "GK_Vmax", "value")

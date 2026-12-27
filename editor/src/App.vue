@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
-import { defaultTransport } from "./api/transport";
+import SystemView from "./views/SystemView.vue";
+import { useSpatialTools } from "./spatial";
+import { defaultTransport, type Transport } from "./api/transport";
+import ReplacementPreview from "./components/ReplacementPreview.vue";
 import CompDialog from "./components/CompDialog.vue";
 import ToolDock from "./components/ToolDock.vue";
 import SbmlTooltip from "./components/SbmlTooltip.vue";
@@ -12,16 +15,35 @@ import ValidationBar from "./components/ValidationBar.vue";
 import { useEditor } from "./store/editor";
 import WiringView from "./views/WiringView.vue";
 
+const props = defineProps<{ transport?: Transport }>();
+const spatial = useSpatialTools();
+const fields = ref(false);
 const board = ref<InstanceType<typeof WiringView>>();
 const editor = useEditor();
 const dock = ref<InstanceType<typeof ToolDock>>();
 
-function focus(target: BoardFocus) {
+watch(
+  () => editor.path,
+  () => {
+    fields.value = false;
+  },
+);
+watch(
+  () => editor.scale,
+  (scale) => {
+    if (scale !== "tissue") fields.value = false;
+  },
+);
+async function focus(target: BoardFocus) {
+  editor.scale = "tissue";
+  fields.value = target === "fields";
+  await nextTick();
   if (target === "fields") {
     void dock.value?.reveal("fields", true);
     return;
   }
   if (target === "models" || target === "domains") void dock.value?.reveal(target);
+  else dock.value?.fitBoard();
   board.value?.focus(target);
 }
 
@@ -45,6 +67,7 @@ function onKey(event: KeyboardEvent): void {
     (event.key === "Delete" || event.key === "Backspace") &&
     !mod &&
     !event.defaultPrevented &&
+    editor.scale === "tissue" &&
     editor.removeSelection()
   ) {
     // a view removes a selected edge first and prevents the default
@@ -59,10 +82,12 @@ function onLeave(event: BeforeUnloadEvent): void {
 onMounted(async () => {
   window.addEventListener("keydown", onKey);
   window.addEventListener("beforeunload", onLeave);
-  await editor.connect(defaultTransport());
+  await editor.connect(props.transport ?? defaultTransport(), spatial?.catalog);
   const wanted = new URLSearchParams(window.location.search).get("path");
   const first =
-    editor.tissueFiles.find((f) => f.path === wanted)?.path ?? editor.tissueFiles[0]?.path;
+    editor.files.find((f) => f.path === wanted)?.path ??
+    editor.tissueFiles[0]?.path ??
+    editor.files[0]?.path;
   if (first) await editor.open(first);
 });
 
@@ -76,19 +101,24 @@ onBeforeUnmount(() => {
   <div class="shell">
     <TopBar @focus-board="focus" />
     <div class="body">
-      <ToolDock ref="dock" />
-      <main class="canvas">
-        <WiringView v-if="editor.doc" ref="board" :key="editor.path ?? editor.doc.id" />
-        <div v-else class="empty">
-          <p v-if="editor.problem" class="problem">{{ editor.problem.message }}</p>
-          <p v-else class="muted">Open a composition, or start a new one in the top bar.</p>
-        </div>
-      </main>
+      <SystemView v-if="editor.scale !== 'tissue'" />
+      <template v-else>
+        <ToolDock ref="dock" />
+        <main class="canvas">
+          <component :is="spatial.FieldsView" v-if="fields && spatial && editor.doc" />
+          <WiringView v-else-if="editor.doc" ref="board" :key="editor.path ?? editor.doc.id" />
+          <div v-else class="empty">
+            <p v-if="editor.problem" class="problem">{{ editor.problem.message }}</p>
+            <p v-else class="muted">Open a composition, or start a new one in the top bar.</p>
+          </div>
+        </main>
+      </template>
 
       <EquationsOverlay v-if="editor.inspected" />
     </div>
     <ValidationBar />
     <CompDialog v-if="editor.compScope !== null && editor.doc" />
+    <ReplacementPreview v-if="editor.review && editor.doc" />
     <SbmlTooltip />
   </div>
 </template>
@@ -96,7 +126,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .shell {
   display: grid;
-  grid-template-rows: var(--bar) 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100%;
 }
 

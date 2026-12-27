@@ -174,8 +174,8 @@ def necrosis_combine(causes: list[str]) -> Model:
 def transport(
     outer: str = "S_ext",
     inner: str = "S",
-    outer_compartment: str = "Vext",
-    inner_compartment: str = "Vli",
+    outer_compartment: str = "Vplasma",
+    inner_compartment: str = "Vcell",
     reaction: str = "TRANSPORT",
 ) -> Model:
     """Get the block of the passive exchange of a substance between two compartments.
@@ -238,7 +238,7 @@ def transport(
 def conversion(
     substrate: str = "S",
     product: str = "P",
-    compartment: str = "Vli",
+    compartment: str = "Vcell",
     reaction: str = "CONVERSION",
 ) -> Model:
     """Get the block of the Michaelis-Menten conversion of a substrate into a product.
@@ -304,7 +304,7 @@ def conversion(
 
 
 def decay(
-    species: str = "T", compartment: str = "Vli", reaction: str = "DECAY"
+    species: str = "T", compartment: str = "Vcell", reaction: str = "DECAY"
 ) -> Model:
     """Get the block of the first-order loss of a species in its compartment.
 

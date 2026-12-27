@@ -17,13 +17,14 @@ A liver with explicit cell membranes has the basolateral and the apical membrane
 `MEMBRANES`, with an area.
 
 `synchronize` brings `liver/pbpkpd` in line with a checkout of pkdb_models: it writes
-the models which are new or changed and removes the ones which are gone, so that a
-second run changes nothing.
+new or changed models and removes retired main-package models. Optional OSP
+exports survive a checkout without the corresponding local build artifacts.
 """
 
 import hashlib
 import json
 import math
+import re
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -32,14 +33,35 @@ from typing import TypedDict
 from sbmlsim.simulator import Simulator
 from sbmlsim_core import sbml
 
-from voxstrata_models.common.document import INDENT
+from voxstrata_models.common.annotations import MEMBRANES
+from voxstrata_models.common.document import INDENT, ids, real
 from voxstrata_models.pkdb import body
 from voxstrata_models.pkdb.body import Excluded, TranslationError
 
 __all__ = ["Excluded", "TranslationError"]
 
-#: the membranes of the hepatocytes: basolateral (sinusoidal), apical (canalicular)
-MEMBRANES = ("Vbaso", "Vapical")
+# Earlier pkpdsim exports abbreviate local compartment IDs. Keep species,
+# organ parameters and blood pools in the source model's namespace.
+_LEGACY_VOLUMES = {
+    "Vpl": "Vplasma",
+    "Vbc": "Verythrocytes",
+    "Vis": "Vinterstitial",
+    "Vic": "Vcell",
+    "Vti": "Vtissue",
+    "Vor": "Vorgan",
+}
+
+#: Human-facing names follow the native liver factories.
+LIVER_NAMES = {
+    "Vplasma": "plasma",
+    "Verythrocytes": "erythrocytes",
+    "Vinterstitial": "interstitial fluid",
+    "Vcell": "hepatocytes",
+    "Vbile": "bile",
+    "Vtissue": "liver tissue",
+    "Vorgan": "whole liver",
+    **{sid: f"{side} plasma membrane" for sid, side in MEMBRANES.items()},
+}
 #: the directory of the imported models
 MODELS = Path(__file__).parents[1] / "liver" / "pbpkpd"
 #: the manifest of the imported models
@@ -129,7 +151,12 @@ def check_membranes(document: sbml.CompDocument) -> None:
         size = None
         if membrane.kind == "compartment":
             size = document.attribute(sid, "size")
-        if size is None or math.isnan(float(size)):
+        if (
+            size is None
+            or not math.isfinite(float(size))
+            or float(size) <= 0
+            or real(document, sid, "spatialDimensions") != 2
+        ):
             raise TranslationError(
                 f"'{document.model_attribute('id')}': the membrane '{sid}' has no area."
             )
@@ -148,6 +175,23 @@ class Source:
         return f"{self.path.stem.removesuffix(BODY_SUFFIX)}_liver"
 
 
+def body_paths(checkout: Path) -> list[Path]:
+    """Find standard PBPK bodies, preferring the main package for a shared id.
+
+    Follow the human study registry of pkdb_models.osp and its project layout.
+    A study is eligible once its own flat body exists. This keeps raw OSP
+    inputs, interaction projects and incomplete conversions out of both
+    the liver importer and the whole-body catalogue.
+    """
+    paths = {path.stem: path for path in checkout.glob(BODY_PATTERN)}
+    for study in checkout.glob("pkdb_models/osp/*/study.json"):
+        package = study.parent
+        path = package / "models" / f"{package.name}{BODY_SUFFIX}.xml"
+        if path.is_file():
+            paths.setdefault(path.stem, path)
+    return [paths[key] for key in sorted(paths)]
+
+
 def sources(checkout: Path) -> list[Source]:
     """Get the flat body models of a checkout of pkdb_models, sorted by their id.
 
@@ -156,12 +200,12 @@ def sources(checkout: Path) -> list[Source]:
     """
     found = [
         Source(path, path.relative_to(checkout).as_posix())
-        for path in checkout.glob(BODY_PATTERN)
+        for path in body_paths(checkout)
     ]
     if not found:
         raise FileNotFoundError(
-            f"No body model in '{checkout}' ('{BODY_PATTERN}'): is it a checkout of "
-            f"pkdb_models?"
+            f"No flat body model in '{checkout}' under pkdb_models/models or "
+            "pkdb_models/osp."
         )
     return sorted(found, key=lambda source: source.id)
 
@@ -173,7 +217,16 @@ def _read(path: Path) -> sbml.CompDocument:
         TranslationError: for a file which is no SBML model of Level 3.
     """
     try:
-        return sbml.CompDocument(path.read_text(encoding="utf-8"))
+        document = sbml.CompDocument(path.read_text(encoding="utf-8"))
+        rename = {}
+        for sid in ids(document, "compartment"):
+            organ, sep, local = sid.rpartition("__")
+            base, suffix, rest = local.partition("_")
+            if sep and base in _LEGACY_VOLUMES:
+                rename[sid] = f"{organ}__{_LEGACY_VOLUMES[base]}{suffix}{rest}"
+        if rename:
+            document.rename_ids(rename)
+        return document
     except (OSError, ValueError) as err:
         raise TranslationError(f"'{path}' is no valid SBML model: {err}") from err
 
@@ -228,7 +281,10 @@ def check_values(text: str, values: dict[str, float], model_id: str) -> None:
             value differs.
     """
     for sid, value in initial_values(text, model_id).items():
-        expected = values.get(body.PREFIX + sid, values.get(sid, math.nan))
+        # A newly localized reaction has a fixed reference surface. Check
+        # that surface too, while retaining every measured area from the source.
+        fallback = 1.0 if sid in MEMBRANES else math.nan
+        expected = values.get(body.PREFIX + sid, values.get(sid, fallback))
         if math.isnan(expected) and math.isnan(value):
             continue
         if not math.isclose(value, expected, rel_tol=TOLERANCE):
@@ -236,6 +292,25 @@ def check_values(text: str, values: dict[str, float], model_id: str) -> None:
                 f"'{model_id}': '{sid}' is {value} in the liver and {expected} in "
                 f"the body."
             )
+
+
+def _volume_notes(document: sbml.CompDocument) -> None:
+    """Update shorthand in XHTML equations, which SBML ID renaming leaves alone."""
+    names = _LEGACY_VOLUMES | {
+        "Vpl_" + sid.removeprefix(body.CAPACITY): sid
+        for sid in ids(document, "compartment")
+        if sid.startswith(body.CAPACITY)
+    }
+    pattern = re.compile(r"\b(?:" + "|".join(names) + r")\b")
+    for element in document.elements():
+        if (
+            element.kind not in {"compartment", "reaction", "parameter", "species"}
+            or not element.id
+        ):
+            continue
+        notes = document.notes(element.id)
+        if notes and pattern.search(notes):
+            document.set_notes(pattern.sub(lambda m: names[m[0]], notes), element.id)
 
 
 def convert(source: Source) -> tuple[str, Entry]:
@@ -260,6 +335,11 @@ def convert(source: Source) -> tuple[str, Entry]:
     document.set_model_attribute("id", source.id)
     document.set_model_attribute("name", f"Liver of {name}")
     check_membranes(document)
+    for sid, label in LIVER_NAMES.items():
+        element = document.element(sid)
+        if element is not None and element.kind == "compartment":
+            document.set_attribute(sid, "name", label)
+    _volume_notes(document)
     _check(document, source.id)
     check_values(document.to_xml(), values, source.id)
     entry: Entry = {
@@ -389,11 +469,31 @@ def synchronize(
         texts[model_id] = text
 
     if only is None:
-        gone = sorted(set(entries) - set(found))
+        # OSP flat bodies are optional build outputs. A clean checkout may
+        # have the same revision and no local OSP builds at all.
+        gone = sorted(
+            key
+            for key, entry in entries.items()
+            if key not in found and not entry["source"].startswith("pkdb_models/osp/")
+        )
         for model_id in gone:
             del entries[model_id]
         result.removed = sorted([*result.removed, *gone])
-        exclusions = {k: v for k, v in exclusions.items() if k in found}
+        # Absent build outputs do not retire a study. A populated study
+        # registry, however, lets us drop exclusions of removed packages.
+        studies = {
+            f"{path.parent.name}_liver"
+            for path in checkout.glob("pkdb_models/osp/*/study.json")
+        }
+        exclusions = {
+            k: v
+            for k, v in exclusions.items()
+            if k in found
+            or (
+                v["source"].startswith("pkdb_models/osp/")
+                and (not studies or k in studies)
+            )
+        }
     excluded = [exclusions[key] for key in sorted(exclusions)]
     result.stale = excluded != before["excluded"] or before["format"] != FORMAT
 

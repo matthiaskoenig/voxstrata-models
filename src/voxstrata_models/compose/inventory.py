@@ -13,8 +13,12 @@ from typing import Any
 from sbmlsim_core import sbml
 from sbmlutils.notes import Notes, NotesFormat
 
+from voxstrata_models.common.annotations import MEMBRANE_TERMS
 from voxstrata_models.common.ontology import curie, title
+from voxstrata_models.compose.dependencies import dependencies
 from voxstrata_models.compose.library import LIBRARY, LibraryModel, instance_document
+from voxstrata_models.compose.units import unit_profiles
+from voxstrata_models.phases import match_phase_keys, term
 
 #: the prefixes of the qualifiers of an annotation, as the terms state them
 QUALIFIERS = {"bqbiol": "BQB", "bqmodel": "BQM"}
@@ -45,10 +49,10 @@ def terms(annotation: dict[str, Any] | None) -> list[dict[str, str]]:
             it, None for an element without one.
     """
     found = []
-    for term in (annotation or {}).get("cv_terms", []):
-        prefix, _, name = term["qualifier"].partition(":")
+    for cv_term in (annotation or {}).get("cv_terms", []):
+        prefix, _, name = cv_term["qualifier"].partition(":")
         qualifier = f"{QUALIFIERS[prefix]}_{_snake(name)}"
-        for resource in term["resources"]:
+        for resource in cv_term["resources"]:
             item = {"qualifier": qualifier, "resource": resource, "id": curie(resource)}
             if label := title(resource):
                 item["title"] = label
@@ -59,6 +63,47 @@ def terms(annotation: dict[str, Any] | None) -> list[dict[str, str]]:
 def annotations(doc: sbml.CompDocument, sid: str) -> list[dict[str, str]]:
     """Get the controlled vocabulary terms of an element, one per resource."""
     return terms(doc.annotation(sid))
+
+
+def identities(terms: list[dict[str, str]]) -> list[str]:
+    """Only fall back to a parent for a known tissue or intracellular space."""
+    resources = [
+        a["resource"]
+        for a in terms
+        if a["qualifier"] in ("BQB_IS", "BQB_IS_VERSION_OF")
+    ]
+    keys = {term(uri) for uri in resources}
+    parents = {term(a["resource"]) for a in terms if a["qualifier"] == "BQB_IS_PART_OF"}
+    if "uberon:0000479" in keys and "uberon:0002107" in parents:
+        resources.append("UBERON:0002107")
+    # the cytosol and the mitochondria of the hepatocytes, or of the liver: its
+    # metabolism is the one of its hepatocytes
+    if keys & {"go:0005622", "go:0005829", "go:0005739"} and parents & {
+        "cl:0000182",
+        "uberon:0002107",
+    }:
+        resources.append("CL:0000182")
+    return resources
+
+
+def _compartment_type(data: dict[str, Any]) -> None:
+    """Expose unambiguous ontology matches independently of local ids and labels."""
+    resources = identities(data.get("annotations", []))
+    if data["spatial_dimensions"] == 2:
+        keys = {term(uri) for uri in resources}
+        faces = [
+            side
+            for side, resources_of_side in MEMBRANE_TERMS.items()
+            if any(term(uri) in keys for uri in resources_of_side)
+        ]
+        if len(faces) == 1:
+            data["membrane"] = faces[0]
+    elif data["units"] == "litre" and data["spatial_dimensions"] in (None, 3):
+        matches = match_phase_keys(None, resources, broader=False)
+        if not matches:
+            matches = match_phase_keys(None, resources)
+        if len(matches) == 1:
+            data["phase_key"] = next(iter(matches))
 
 
 def _common(doc: sbml.CompDocument, element: dict[str, Any]) -> dict[str, Any]:
@@ -89,7 +134,8 @@ def _changed(model: dict[str, Any]) -> dict[str, str]:
 
 def model_inventory(doc: sbml.CompDocument) -> dict[str, Any]:
     """Get the inventory of an SBML model: its elements, rules and ports."""
-    model = sbml.inspect(doc.to_xml())
+    xml = doc.to_xml()
+    model = sbml.inspect(xml)
     changed = _changed(model)
     compartments = []
     for c in model["compartments"]:
@@ -102,6 +148,7 @@ def model_inventory(doc: sbml.CompDocument) -> dict[str, Any]:
         )
         if c["id"] in changed:
             data["calculated"] = changed[c["id"]]
+        _compartment_type(data)
         compartments.append(data)
 
     species = []
@@ -146,6 +193,20 @@ def model_inventory(doc: sbml.CompDocument) -> dict[str, Any]:
         )
         reactions.append(data)
 
+    # Transport endpoints follow the flattened species, including replacements.
+    pools = {s["id"]: s["compartment"] for s in species}
+    for surface in compartments:
+        if "membrane" in surface:
+            surface["adjacent"] = sorted(
+                {
+                    pools[sid]
+                    for r in reactions
+                    if r["compartment"] == surface["id"]
+                    for sid in r["reactants"] + r["products"]
+                    if pools.get(sid) and pools[sid] != surface["id"]
+                }
+            )
+
     rules = [
         {
             "variable": rule["variable"],
@@ -189,8 +250,10 @@ def model_inventory(doc: sbml.CompDocument) -> dict[str, Any]:
         "reactions": reactions,
         "rules": rules,
         "ports": ports,
+        "unit_profiles": unit_profiles(model),
         "comp_ports": {p.id: p.id_ref for p in doc.ports() if p.id_ref is not None},
         "functions": [f["id"] for f in model["functions"]],
+        "dependencies": dependencies(xml),
     }
 
 

@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-from voxstrata_models.domain_library import arrow_segments
+from voxstrata_models.domain_library import CUBE, TREES, arrow_segments
 
 if __name__ == "__main__":
     root = Path(sys.argv[1])
@@ -15,14 +15,11 @@ if __name__ == "__main__":
         Path(__file__).resolve().parents[1]
         / "src/voxstrata_models/data/domain_previews.json"
     )
+    path = root / "vessels" / CUBE
     previews = {
-        path.name: {
+        CUBE: {
             tag: arrow_segments(path / "graphs" / f"{tag}.arrow").tolist()
-            for tag in "APVB"
+            for tag in TREES
         }
-        for path in (
-            root / "vessels/Cube_quad_10",
-            root / "studies/vessels/Rectangle_quad_10",
-        )
     }
     target.write_text(json.dumps(previews, separators=(",", ":")) + "\n")

@@ -1,4 +1,4 @@
-"""Pressure channel and Julia vessel sets. Preview coordinates never enter a native study."""
+"""Tissue generators and Julia vessel sets. Preview coordinates never enter a study."""
 
 import csv
 import json
@@ -12,7 +12,8 @@ from typing import Any
 import numpy as np
 
 CHANNEL = "Pressure_channel_8"
-RECTANGLE = "Rectangle_quad_10"
+LOBULUS = "Voxel_lobulus"
+CUBE = "Cube_quad_10"
 TREES = ("A", "P", "V", "B")
 LABELS = ("parenchyma", *TREES)
 SETS = {
@@ -20,14 +21,22 @@ SETS = {
     for prefix, shape, sizes in (
         ("Cube_quad", "cube", (10, 100, 1000, 10000, 100000)),
         ("Liver", "liver", (10, 100, 1000, 10000)),
-        ("Rectangle_quad", "rectangle", (10,)),
     )
     for size in sizes
 }
 
 
-# Only vessel sets can attach to PBPK organs. The channel has no tree roots.
-GEOMETRY_LABELS = {**dict.fromkeys(SETS, LABELS), CHANNEL: ("parenchyma",)}
+# Only vessel sets have tree roots for PBPK organs.
+GEOMETRY_LABELS = {
+    **dict.fromkeys(SETS, LABELS),
+    CHANNEL: ("parenchyma",),
+    LOBULUS: ("parenchyma",),
+}
+
+
+def canonical_library(identifier: str) -> str:
+    """Upgrade the retired rectangle preset before validating a saved board."""
+    return CUBE if identifier == "Rectangle_quad_10" else identifier
 
 
 @cache
@@ -47,15 +56,15 @@ def _directory(identifier: str) -> Path | None:
         for suffix in (".lg", "_nodes.csv")
     ):
         return path
-    if find_spec("pyarrow") is not None and all(
-        (path.parent / f"{tag}.arrow").is_file() for tag in TREES
-    ):
-        return path.parent
+    if find_spec("pyarrow") is not None:
+        for folder in (path.parent / "graphs", path.parent):
+            if all((folder / f"{tag}.arrow").is_file() for tag in TREES):
+                return folder
     return None
 
 
 def domain_library() -> list[dict[str, Any]]:
-    """List vessel sets and the built-in pressure channel."""
+    """List tissue generators and vessel sets."""
     presets = [
         {
             "id": identifier,
@@ -69,17 +78,31 @@ def domain_library() -> list[dict[str, Any]]:
         }
         for identifier, (shape, size) in SETS.items()
     ]
-    presets.append(
+    presets.insert(
+        0,
         {
             "id": CHANNEL,
-            "name": "Pressure channel",
+            "name": "1D sinusoid",
             "shape": "channel",
             "size": 8,
             "trees": [],
             "edges": {},
             "labels": list(GEOMETRY_LABELS[CHANNEL]),
             "preview": True,
-        }
+        },
+    )
+    presets.insert(
+        0,
+        {
+            "id": LOBULUS,
+            "name": "Voxel lobulus",
+            "shape": "lobulus",
+            "size": 1,
+            "trees": [],
+            "edges": {},
+            "labels": list(GEOMETRY_LABELS[LOBULUS]),
+            "preview": True,
+        },
     )
     return presets
 
@@ -161,9 +184,10 @@ def _main_branches(lines: np.ndarray, limit: int = 512) -> np.ndarray:
 
 def domain_preview(identifier: str) -> dict[str, Any]:
     """Center all trees at one scale, retaining connected branches for large sets."""
+    identifier = canonical_library(identifier)
     if not isinstance(identifier, str) or identifier not in GEOMETRY_LABELS:
         raise ValueError("Unknown domain library ID.")
-    if identifier == CHANNEL:
+    if identifier in (CHANNEL, LOBULUS):
         return {"id": identifier, "segments": {}}
     raw = _bundled().get(identifier)
     if raw is None:

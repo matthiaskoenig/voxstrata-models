@@ -13,7 +13,7 @@ authors = [{ name = "Matthias König", email = "koenig@simk.de" }]
 dependencies = [
     "numpy>=2.4.0",
     "pandas>=3.0.0",
-    "pkpdsim>=0.80.1",
+    "pkpdsim>=0.82.1",
     "pymetadata>=0.10.0",
     "python-libsbml>=5.21.1",
     "sbmlsim>=0.89.0",

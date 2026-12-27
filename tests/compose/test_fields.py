@@ -25,7 +25,7 @@ def spt(*fields: Field) -> Composition:
     return Composition(
         id="spt_alone",
         instances=Composition.from_json(_spt_json()).instances,
-        mapping={"Vext": None, "Vli": None},
+        mapping={"Vplasma": None, "Vcell": None},
         fields=fields,
     )
 
@@ -102,7 +102,7 @@ def test_malformed_field(field: dict[str, Any]) -> None:
         (Field("f", ("nothing",)), "unknown-target"),
         (Field("f", ("SIM_Vmax",)), "field-target"),
         (Field("f", ("protein",)), "field-target"),
-        (Field("f", ("Vext",)), "field-target"),
+        (Field("f", ("Vplasma",)), "field-target"),
         (Field("f", ("SIM",)), "field-target"),
         (Field("f", ("position",), min=1.0, max=0.0), "field-range"),
         (Field("f", ("position",), default=2.0, max=1.0), "field-range"),

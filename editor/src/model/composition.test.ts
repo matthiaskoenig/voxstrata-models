@@ -501,6 +501,18 @@ describe("SBML comp namespace", () => {
       ).mapping,
     ).toEqual(c.mapping);
   });
+  it.each([
+    ["spt.spt_liver", "pkdb.icg_liver", "icg"],
+    ["pkdb.icg_liver", "spt.spt_liver", "spt"],
+    ["pkdb.icg_liver", "pkdb.gdeobdtpa_liver", "gdeobdtpa"],
+  ])("separates private symbols of %s and %s", (first, second, prefix) => {
+    const start = composition({ instances: [], joins: [] });
+    const one = addInstance(start, {}, first).composition;
+    expect(one.instances[0]?.prefix).toBeUndefined();
+    const two = addInstance(one, {}, second).composition;
+    expect(two.instances[1]?.prefix).toBe(prefix);
+  });
+
   it("isolates new copies while allowing an explicit replacement", () => {
     const c = composition();
     const added = addInstance(c, inventories, "m.a");

@@ -34,7 +34,11 @@ def test_composed_model_reproduces_hand_built(
     expected = pd.read_csv(DATA / f"{model}__{scenario}.tsv", sep="\t")
     cell = load_model(composed_models[model])
     cell.reset(case.get("reset") or None)
-    actual = cell.simulate(0, case["end"], case["steps"], selections=spec["selections"])
+    # The historical recordings reported total liver volume. Recover that
+    # observable from the two physical compartments without changing the model.
+    selections = ["Vcell" if sid == "Vli" else sid for sid in spec["selections"]]
+    actual = cell.simulate(0, case["end"], case["steps"], selections=selections)
+    actual["Vli"] = actual["Vcell"] + actual["Vfat"]
     # The trajectories were recorded at the absolute tolerance of the integrator,
     # 1e-12. A state near zero (depleted glucose, oxygen or ATP) is integrator noise
     # of a few times that tolerance, which moves with the states of the model: the

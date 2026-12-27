@@ -10,31 +10,40 @@ import {
   PhSlidersHorizontal,
 } from "@phosphor-icons/vue";
 import { computed, nextTick, reactive, ref, watch } from "vue";
-import { loadPanels, savePanels, type Section } from "../model/panels";
+import { compactPane, loadPanels, savePanels, type Section } from "../model/panels";
 import { BOARD_COLORS } from "../model/ui";
 import { useEditor } from "../store/editor";
-import BoardFields from "./BoardFields.vue";
-import DomainLibrary from "./DomainLibrary.vue";
+import { useSpatialTools } from "../spatial";
 import InspectorPanel from "./InspectorPanel.vue";
 import LibraryPanel from "./LibraryPanel.vue";
 import SidePanel from "./SidePanel.vue";
 
+const spatial = useSpatialTools();
 const editor = useEditor();
 const panels = reactive(loadPanels());
 const dock = ref<HTMLElement>();
-// Maximizing is temporary. Keep the saved set of folded sections untouched.
+// Maximizing is temporary. Keep the current set of folded sections untouched.
 const maximized = ref<Section>();
 const sections = computed(
   () =>
     [
       { id: "models", label: "Model library", icon: PhBooks, detail: editor.library.length },
-      {
-        id: "domains",
-        label: "Domain library",
-        icon: PhGraph,
-        detail: editor.domainLibrary.length,
-      },
-      { id: "fields", label: "Fields", icon: PhWaveform, detail: editor.doc?.fields?.length ?? 0 },
+      ...(spatial
+        ? [
+            {
+              id: "domains" as const,
+              label: "Domain library",
+              icon: PhGraph,
+              detail: editor.domainLibrary.length,
+            },
+            {
+              id: "fields" as const,
+              label: "Fields",
+              icon: PhWaveform,
+              detail: editor.doc?.fields?.length ?? 0,
+            },
+          ]
+        : []),
       {
         id: "inspector",
         label: "Inspector",
@@ -43,7 +52,10 @@ const sections = computed(
       },
     ] as const,
 );
-watch(panels, (value) => savePanels(value));
+watch(
+  () => panels.width,
+  () => savePanels(panels),
+);
 
 function isOpen(id: Section) {
   return maximized.value ? maximized.value === id : !panels.closed.includes(id);
@@ -78,7 +90,11 @@ watch(
       void reveal("inspector");
   },
 );
-defineExpose({ reveal });
+function fitBoard() {
+  if (compactPane()) panels.folded = true;
+}
+
+defineExpose({ reveal, fitBoard });
 </script>
 
 <template>
@@ -126,8 +142,11 @@ defineExpose({ reveal });
         </header>
         <div :id="'dock-' + group.id" v-show="isOpen(group.id)" class="body">
           <LibraryPanel v-if="group.id === 'models'" />
-          <DomainLibrary v-else-if="group.id === 'domains'" />
-          <BoardFields v-else-if="group.id === 'fields' && editor.doc" />
+          <component :is="spatial.DomainLibrary" v-else-if="spatial && group.id === 'domains'" />
+          <component
+            :is="spatial.BoardFields"
+            v-else-if="spatial && group.id === 'fields' && editor.doc"
+          />
           <span v-else-if="group.id === 'fields'" class="muted"
             >Open a composition to add fields.</span
           >

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$title · Voxstrata</title>
+  <style>
+    * { box-sizing: border-box }
+    body { font: 15px/1.5 system-ui,sans-serif; color: #172433; background: #f3f5f7; margin: 0 }
+    main { max-width: 1000px; margin: auto; padding: 28px clamp(14px,4vw,36px) 48px }
+    header, article, nav { display:flex; flex-wrap:wrap; align-items:center; gap: 10px }
+    header { border-bottom: 1px solid #d1dae0; padding-bottom: 14px; gap: 22px }
+    header strong { font-size: 19px; margin-right: auto }
+    header a { color: #265462 }
+    h1 { font-size: clamp(24px,4vw,33px); margin: 26px 0 0; letter-spacing: -.03em }
+    h2 { font-size: 17px; margin: 0 }
+    h3 { margin: 26px 0 12px; font-size: 13px; letter-spacing:.06em; text-transform: uppercase; color: #466472 }
+    p, small { color:#435464; margin: 4px 0 }
+    nav { margin: 18px 0 }
+    a { color: inherit; text-decoration: none }
+    a:hover, a:focus-visible { text-decoration: underline }
+    nav a { padding: 7px 12px; border-radius: 6px; border: 1px solid #c8d3db; background: white; font-size: 14px; font-weight: 550 }
+    .primary { color: white; background: #136e70; border-color: #136e70 }
+    .cards { display:grid; grid-template-columns: repeat(auto-fit,minmax(min(345px,100%),1fr)); gap: 14px; margin: 22px 0 }
+    article,section { background: white; border: 1px solid #dce1e6; border-radius: 10px; padding: 18px 20px }
+    article { justify-content: space-between; margin-bottom: 10px }
+    article nav { margin: 0 }
+    dl { display:grid; grid-template-columns: auto 1fr; gap: 9px; font-size:14px; margin-bottom: 0 }
+    dt { color:#536474 }
+    dd { margin:0; text-align:right; font-variant-numeric: tabular-nums }
+    code,h1,h2,dd { overflow-wrap:anywhere }
+  </style>
+</head>
+<body>
+  <main>
+    <header><strong>voxstrata</strong><a href="/">Builder</a><a href="/studio/runs/">Saved runs</a><a href="/studio/">Studio</a></header>
+    <h1>$title</h1>
+    $body
+  </main>
+</body>
+</html>

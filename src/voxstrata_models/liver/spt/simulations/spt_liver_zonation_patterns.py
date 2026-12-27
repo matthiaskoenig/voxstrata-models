@@ -40,19 +40,19 @@ def load_liver(
         # time
         "time",  # [min] model time
         # concentrations
-        "[S_ext]",  # [mmole/l] substrate concentration in Vext (fluid phase)
-        "[S]",  # [mmole/l] substrate concentration in Vli (solid phase)
-        "[P_ext]",  # [mmole/l] product concentration in Vext (fluid phase)
-        "[P]",  # [mmole/l] product concentration in Vli (solid phase)
-        "[T]",  # [mmole/l] toxic concentration in Vli (solid phase)
+        "[S_ext]",  # [mmole/l] substrate concentration in Vplasma (fluid phase)
+        "[S]",  # [mmole/l] substrate concentration in Vcell (solid phase)
+        "[P_ext]",  # [mmole/l] product concentration in Vplasma (fluid phase)
+        "[P]",  # [mmole/l] product concentration in Vcell (solid phase)
+        "[T]",  # [mmole/l] toxic concentration in Vcell (solid phase)
         # amounts
-        "S_ext",  # [mmole] S amount in Vext (fluid phase)
-        "P_ext",  # [mmole] P amount in Vext (fluid phase)
-        "S",  # [mmole] S amount in Vli (solid phase)
-        "P",  # [mmole] P amount in Vli (solid phase)
+        "S_ext",  # [mmole] S amount in Vplasma (fluid phase)
+        "P_ext",  # [mmole] P amount in Vplasma (fluid phase)
+        "S",  # [mmole] S amount in Vcell (solid phase)
+        "P",  # [mmole] P amount in Vcell (solid phase)
         # volumes
-        "Vext",  # [l] plasma volume (fluid phase)
-        "Vli",  # [l] total liver volume (solid)
+        "Vplasma",  # [l] plasma volume (fluid phase)
+        "Vcell",  # [l] hepatocyte volume (solid)
         # other readouts
         "T_threshold",  # [dimensionless]
         "necrosis",  # [dimensionless] necrosis of the cell in [0, 1]
@@ -80,8 +80,8 @@ def default_changes() -> dict[str, float]:
 
     return {
         # setting volumes
-        "Vext": vol_point * f_fluid,  # [liter] fluid phase volume
-        "Vli": vol_point * f_solid,  # [liter] solid phase volume
+        "Vplasma": vol_point * f_fluid,  # [liter] fluid phase volume
+        "Vcell": vol_point * f_solid,  # [liter] solid phase volume
         # Necrosis settings
         "T_threshold": 5.0,  # mM
     }

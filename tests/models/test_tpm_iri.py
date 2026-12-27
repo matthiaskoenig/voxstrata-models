@@ -14,8 +14,8 @@ from voxstrata_models.liver.iri.simulations import simulate_model
 
 IRI_LIVER = MODEL_BASE_PATH / "iri_liver.xml"
 IRI_PERFUSION = MODEL_BASE_PATH / "iri_perfusion.xml"
-# T above its threshold of 5 mM, S_ext in the plasma volume Vext
-SPT_NECROSIS = {"Vext": 0.02, "Vcell": 0.08, "[S_ext]": 50.0, "[T]": 6.0}
+# T above its threshold of 5 mM, S_ext in the plasma volume Vplasma
+SPT_NECROSIS = {"Vplasma": 0.02, "Vcell": 0.08, "[S_ext]": 50.0, "[T]": 6.0}
 TOLERANCES = {
     "default": (None, None),
     # roadrunner's defaults, which the cell models ran at before the engine core
@@ -27,11 +27,11 @@ TOLERANCES = {
 }
 # the kinetic laws before the bound of the glycolysis and the ramp of the ROS
 UNBOUNDED_GLC2PYR = (
-    "f_temperature * (1 - necrosis) * Vli * pow(GLC2PYR_Ki_atp / atp, GLC2PYR_n_atp) "
+    "f_temperature * (1 - necrosis) * Vcell * pow(GLC2PYR_Ki_atp / atp, GLC2PYR_n_atp) "
     "* GLC2PYR_Vmax * glc / (glc + GLC2PYR_Km_glc) * adp / (adp + GLC2PYR_Km_adp)"
 )
 HARD_ROSP = (
-    "f_temperature * (1 - necrosis) * Vli * ROSP_Vmax * nadh / (nadh + OXPHOS_Km_nadh) "
+    "f_temperature * (1 - necrosis) * Vcell * ROSP_Vmax * nadh / (nadh + OXPHOS_Km_nadh) "
     "* piecewise(1, o2 < ros_o2_threshold, 0)"
 )
 

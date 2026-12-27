@@ -77,6 +77,9 @@ const info = computed(() => {
     const flatId = join?.id ?? id;
     const rule = editor.flat?.rules.find((r) => r.variable === flatId);
     if ("size" in item) {
+      if (item.phase_key) rows.push(["Annotated phase", item.phase_key]);
+      if (item.membrane) rows.push(["Membrane", item.membrane]);
+      if (item.adjacent?.length) rows.push(["Adjacent pools", item.adjacent.join(" · ")]);
       const volume = editor.flat?.compartments.find((c) => c.id === flatId);
       if (instance && item.size !== null) rows.push(["Source size", String(item.size)]);
       if (volume?.size != null && (!rule || rule.kind === "initial")) {
