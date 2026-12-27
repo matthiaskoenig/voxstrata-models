@@ -9,7 +9,7 @@
       "model": "fat.droplets_liver"
     },
     {
-      "id": "spt",
+      "id": "spt_liver",
       "model": "spt.spt_liver"
     },
     {

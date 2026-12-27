@@ -58,7 +58,12 @@ from voxstrata_models.compose.format import (
     pbpk_spec,
     save,
 )
-from voxstrata_models.compose.inventory import info, inventory, model_inventory
+from voxstrata_models.compose.inventory import (
+    info,
+    inventory,
+    library_phase_keys,
+    model_inventory,
+)
 from voxstrata_models.compose.library import LIBRARY, LibraryModel, instance_document
 from voxstrata_models.compose.matching import default_mapping, suggest_mapping
 from voxstrata_models.compose.readiness import readiness
@@ -155,7 +160,10 @@ class Service:
 
     def library_list(self, _params: dict[str, Any]) -> list[dict[str, Any]]:
         """List the library models."""
-        return [entry.to_json() for entry in LIBRARY.values()]
+        return [
+            {**entry.to_json(), "phase_keys": list(library_phase_keys(entry.id))}
+            for entry in LIBRARY.values()
+        ]
 
     def _library(
         self,

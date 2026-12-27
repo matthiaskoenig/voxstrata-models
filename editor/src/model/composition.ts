@@ -12,6 +12,7 @@ import type {
   Instance,
   Join,
   Kind,
+  LibraryModel,
   Mapped,
   Phase,
   PhaseTemplate,
@@ -496,11 +497,15 @@ export function allIds(composition: Composition, inventories: Inventories): Set<
 export function addInstance(
   composition: Composition,
   inventories: Inventories,
-  model: string,
+  entry: string | LibraryModel,
   position?: Position,
   view: View = "wiring",
 ): { composition: Composition; id: string } {
-  const base = model.split(".").pop() ?? model;
+  const model = typeof entry === "string" ? entry : entry.id;
+  const base =
+    typeof entry !== "string" && entry.kind === "metabolism" && entry.package !== "pkdb"
+      ? entry.name
+      : (model.split(".").pop() ?? model);
   const id = uniqueId(base, allIds(composition, inventories));
   const next = clone(composition);
   const instance: Instance = { id, model };
@@ -623,24 +628,24 @@ export function setArgs(
   return next;
 }
 
-/** an element of the top model: a join, or the volume of one instance */
+/** an element of the top model: a join, or a compartment of one instance */
 export interface TopElement extends ResolvedJoin {
-  /** the volume of a single instance, which no join names: it is its own element */
+  /** the compartment of a single instance, which no join names: it is its own element */
   own: boolean;
 }
 
 /**
- * Get the elements of the top model: the joins, and the volumes no join names,
- * so that every instance with a volume is a member of the top model.
+ * Get the elements of the top model: the joins and the unjoined compartments,
+ * so that every instance with a compartment is a member of the top model.
  */
 export function topElements(
   joins: ResolvedJoin[],
-  volumes: { id: string; members: Member[] }[],
+  compartments: { id: string; members: Member[] }[],
 ): TopElement[] {
   const joined = new Set(joins.map((j) => j.id));
   return [
     ...joins.map((j) => ({ ...j, own: false })),
-    ...volumes
+    ...compartments
       .filter((v) => !joined.has(v.id))
       .map((v) => ({
         id: v.id,
@@ -655,27 +660,36 @@ export function topElements(
 
 // --- phases and mapping ----------------------------------------------------
 
-/** Get the litre compartments of the flat model, by their flat ids. */
+/** Show membranes and volume compartments on the wiring board. Only litres take phases. */
+export function flatCompartments(
+  composition: Composition,
+  inventories: Inventories,
+  joins: ResolvedJoin[],
+) {
+  const groups = new Map<string, { id: string; members: Member[]; volume: boolean }>();
+  for (const instance of composition.instances) {
+    for (const c of inventories[instance.id]?.compartments ?? []) {
+      if (c.id === VOXEL) continue;
+      const volume =
+        c.units === "litre" && (c.spatial_dimensions == null || c.spatial_dimensions === 3);
+      if (!volume && c.spatial_dimensions !== 2) continue;
+      const member = { instance: instance.id, element: c.id };
+      const id = flatId(joins, member, composition);
+      const group = groups.get(id) ?? { id, members: [], volume };
+      group.volume &&= volume;
+      group.members.push(member);
+      groups.set(id, group);
+    }
+  }
+  return [...groups.values()];
+}
+
 export function flatVolumes(
   composition: Composition,
   inventories: Inventories,
   joins: ResolvedJoin[],
-): { id: string; members: Member[] }[] {
-  const volumes = new Map<string, Member[]>();
-  for (const instance of composition.instances) {
-    for (const c of inventories[instance.id]?.compartments ?? []) {
-      if (
-        c.units !== "litre" ||
-        c.id === VOXEL ||
-        (c.spatial_dimensions != null && c.spatial_dimensions !== 3)
-      )
-        continue;
-      const member = { instance: instance.id, element: c.id };
-      const id = flatId(joins, member, composition);
-      volumes.set(id, [...(volumes.get(id) ?? []), member]);
-    }
-  }
-  return [...volumes].map(([id, members]) => ({ id, members }));
+) {
+  return flatCompartments(composition, inventories, joins).filter((c) => c.volume);
 }
 
 export function setMapping(
@@ -1091,8 +1105,8 @@ function identities(port: Port): string[] {
 }
 
 /**
- * Get the joins the annotations suggest: species of two instances with an equal
- * substance (`BQB_IS`) in compartments which are joined, which no join joins.
+ * Suggest corresponding membranes and species of the same substance in shared
+ * compartments. Namespaced models keep separate compartments until accepted.
  */
 export function suggestions(
   composition: Composition,
@@ -1101,6 +1115,19 @@ export function suggestions(
 ): Suggestion[] {
   const joins = resolveJoins(composition, inventories, kinds);
   const found: Suggestion[] = [];
+  const surfaces = composition.instances.flatMap(({ id }) =>
+    (inventories[id]?.compartments ?? []).flatMap((c) => {
+      const member = { instance: id, element: c.id };
+      return c.membrane && !joinOf(joins, member) ? [{ member, side: c.membrane }] : [];
+    }),
+  );
+  for (const [k, x] of surfaces.entries()) {
+    for (const y of surfaces.slice(k + 1)) {
+      if (x.member.instance !== y.member.instance && x.side === y.side) {
+        found.push({ a: x.member, b: y.member, resource: x.side });
+      }
+    }
+  }
   const seen = new Set<string>();
   const ports = composition.instances.flatMap((instance) =>
     (inventories[instance.id]?.ports ?? [])

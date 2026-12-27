@@ -111,7 +111,7 @@ species which are the same substance (`BQB_IS`) in joined compartments.
   "notes": "Markdown notes of the flat model.",
   "instances": [
     {"id": "droplets", "model": "fat.droplets_liver"},
-    {"id": "spt", "model": "spt.spt_liver"},
+    {"id": "spt_liver", "model": "spt.spt_liver"},
     {"id": "necrosis", "model": "blocks.necrosis_combine", "args": {"causes": ["fat", "spt"]}}
   ],
   "auto_join": "equal",
@@ -416,13 +416,15 @@ fields and inspector. Only the model library opens on startup. The other
 sections expand independently. Selecting an item opens its inspector.
 
 - **Models** shows the top model and the instances with their ports. The top
-  model lists its elements: one per join, and one per volume of an instance
+  model lists its elements: one per join, and one per compartment of an instance
   which no join names, so that a single model is a member of the top model
   too. Every edge links a port of an instance to the element of the top model
   it is a member of: the instances are equal members, none is joined to
   another. Drag between two ports, or from a port to an element of the top
-  model, to join. The top model shows the volumes always and hides its other
-  automatic joins until asked. Select a dashed edge or an automatic join in
+  model, to join. The top model always shows volumes and membrane surfaces.
+  Matching membrane sides in separate namespaces appear as suggested joins.
+  Membranes have an area and cannot be assigned to a volume phase.
+  Other automatic joins are hidden until requested. Select a dashed edge or an automatic join in
   the top model and choose **Make manual**. The check on the **auto** badge
   does the same. To confirm every automatic join in one step, click the canvas
   background and choose **Make all joins manual**. Confirmation records the
@@ -543,8 +545,8 @@ selector switches between models. The source documents stay unchanged.
   `replacedBy` explicitly for a species, compartment or parameter. The kept
   member then defines the top element. The top element replaces the others.
 - **Ports** lists library ports and editable declarations. For example, on
-  instance `cell`, set `"ports": {"substrate": "S"}`. On the top model,
-  `"ports": {"substrate_out": "cell.S"}` exposes that symbol to a parent.
+  instance `spt_liver`, set `"ports": {"substrate": "S"}`. On the top model,
+  `"ports": {"substrate_out": "spt_liver.S"}` exposes that symbol to a parent.
 - **Deletions** lists explicit removals and the rules and initial assignments
   removed automatically from members whose definitions lose a join. Use
   `"TDETOX"` for an element, `"port:detox"` for a port's target,
@@ -741,7 +743,7 @@ page such as the webview of voxstrata Studio. The methods:
 
 | Method | Result |
 | --- | --- |
-| `library.list` | The library models: `id`, `package`, `kind`, `name`, `description` and `parameters`, the args of a block with a description each. |
+| `library.list` | The library models: `id`, `package`, `kind`, `name`, `description`, `phase_keys` for unambiguous volume phases, and `parameters`, the args of a block with a description each. |
 | `library.info {model, args?}` | The entry of a model with `kind_description`, the metadata of its SBML (`sbml`: id, name, level, version, SBO term, XHTML notes, creators, created and modified dates), the `counts` of its elements and its model `units`. |
 | `library.inventory {model, args}` | The inventory of a model: compartments, species, parameters, reactions, rules and ports. |
 | `library.equations {model, args?}` | The equations of a model, see below. |

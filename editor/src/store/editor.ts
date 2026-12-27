@@ -40,7 +40,7 @@ import {
   applySuggestions,
   volumeSpecies,
   topElements,
-  flatVolumes,
+  flatCompartments,
   makeExplicit,
   removeField,
   removeInstance,
@@ -252,13 +252,14 @@ export const useEditor = defineStore("editor", () => {
   const joins = computed<ResolvedJoin[]>(() =>
     doc.value ? resolveJoins(doc.value, inventories.value, kinds.value) : [],
   );
-  const volumes = computed(() =>
-    doc.value ? flatVolumes(doc.value, inventories.value, joins.value) : [],
+  const compartments = computed(() =>
+    doc.value ? flatCompartments(doc.value, inventories.value, joins.value) : [],
   );
+  const volumes = computed(() => compartments.value.filter((c) => c.volume));
   const species = computed(() =>
     doc.value ? volumeSpecies(doc.value, inventories.value, joins.value) : {},
   );
-  const top = computed(() => topElements(joins.value, volumes.value));
+  const top = computed(() => topElements(joins.value, compartments.value));
   const suggested = computed(() =>
     doc.value ? suggestions(doc.value, inventories.value, kinds.value) : [],
   );
@@ -805,6 +806,7 @@ export const useEditor = defineStore("editor", () => {
     inventories,
     instanceErrors,
     joins,
+    compartments,
     volumes,
     suggested,
     phases,

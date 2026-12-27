@@ -278,13 +278,13 @@ flow.onNodesInitialized(() => {
 flow.onError((error) => console.warn(`wiring: ${error.message}`));
 
 /**
- * Whether the view shows an element of the top model: the volumes always, so that
+ * Whether the view shows an element of the top model: the compartments always, so that
  * every model is seen as a member of the top model, the other automatic joins on
  * demand.
  */
 function showsElement(element: TopElement): boolean {
   if (!element.automatic || automatic.value || variable.trace?.roles.has(element.id)) return true;
-  return editor.volumes.some((v) => v.id === element.id);
+  return editor.compartments.some((c) => c.id === element.id);
 }
 
 const edges = computed<Edge[]>(() => {
@@ -573,7 +573,8 @@ function onDragOver(event: DragEvent): void {
 }
 
 function onDrop(event: DragEvent): void {
-  const model = event.dataTransfer?.getData(MODEL_MIME);
+  const id = event.dataTransfer?.getData(MODEL_MIME);
+  const model = editor.library.find((entry) => entry.id === id);
   if (!model) return;
   event.preventDefault();
   const at = flow.screenToFlowCoordinate({ x: event.clientX, y: event.clientY });
@@ -582,7 +583,7 @@ function onDrop(event: DragEvent): void {
     const result = addInstance(c, editor.inventories, model);
     added = result.id;
     return placed(result.composition, "wiring", `i:${result.id}`, at);
-  }, `Add ${model}`);
+  }, `Add ${model.id}`);
   editor.select({ type: "instance", id: added });
 }
 

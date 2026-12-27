@@ -40,10 +40,10 @@ function kindOf(join: (typeof editor.top)[number]): PortKind {
   return volumes.value.has(join.id) ? "compartment" : (port?.kind ?? "input");
 }
 
-// the volumes are always shown, the other automatic joins on demand
+// the compartments are always shown, the other automatic joins on demand
 const volumes = computed(() => new Set(editor.volumes.map((v) => v.id)));
 const names = computed(() => new Map(editor.flat?.ports.map((p) => [p.id, p.name])));
-const folded = computed(() => editor.top.filter((j) => j.automatic && !volumes.value.has(j.id)));
+const folded = computed(() => editor.top.filter((j) => j.automatic && kindOf(j) !== "compartment"));
 const automaticCount = computed(() => folded.value.length);
 const rows = computed(() =>
   editor.top
@@ -52,7 +52,7 @@ const rows = computed(() =>
       (r) =>
         props.data.automatic ||
         !r.join.automatic ||
-        volumes.value.has(r.join.id) ||
+        r.kind === "compartment" ||
         variable?.trace?.roles.has(r.join.id),
     )
     .sort((a, b) =>

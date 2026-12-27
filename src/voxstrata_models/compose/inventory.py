@@ -8,6 +8,7 @@ join between ports which are the same substance.
 """
 
 import math
+from functools import cache
 from typing import Any
 
 from sbmlsim_core import sbml
@@ -130,6 +131,22 @@ def _changed(model: dict[str, Any]) -> dict[str, str]:
         if rule["kind"] in RULES:
             changed[rule["variable"]] = RULES[rule["kind"]]
     return changed
+
+
+@cache
+def library_phase_keys(model_id: str) -> tuple[str, ...]:
+    """List unambiguous volume phases without inspecting species and reactions."""
+    entry = LIBRARY[model_id]
+    if entry.kind.couples:
+        return ()
+    doc = instance_document(entry)
+    phases: set[str] = set()
+    for compartment in sbml.inspect(doc.to_xml())["compartments"]:
+        compartment["annotations"] = annotations(doc, compartment["id"])
+        _compartment_type(compartment)
+        if key := compartment.get("phase_key"):
+            phases.add(str(key))
+    return tuple(sorted(phases))
 
 
 def model_inventory(doc: sbml.CompDocument) -> dict[str, Any]:

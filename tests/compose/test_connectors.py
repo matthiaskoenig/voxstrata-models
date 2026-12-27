@@ -135,7 +135,7 @@ def test_native_connected_namespaces() -> None:
         c,
         instances=(replace(c.instances[0], prefix="zone"), c.instances[1]),
         joins=tuple(
-            Join(s, ("cell." + s, "tumor_cells." + s), "cell")
+            Join(s, (f"{c.instances[0].id}.{s}", f"tumor_cells.{s}"), c.instances[0].id)
             for s in ("necrosis_k", "necrosis_trigger")
         ),
         mapping={"zone__Vcell": "hepatocyte", "zone__Vplasma": "plasma"},
@@ -182,7 +182,7 @@ def test_top_port_cannot_expose_deleted_reaction() -> None:
     model = replace(
         c,
         instances=(replace(c.instances[0], deletions=("TDETOX",)),),
-        ports={"detox": "cell.TDETOX"},
+        ports={"detox": f"{c.instances[0].id}.TDETOX"},
     )
     with pytest.raises(CompositionError, match="exposes deleted target"):
         build(model)

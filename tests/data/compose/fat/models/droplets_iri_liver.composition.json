@@ -9,7 +9,7 @@
       "model": "fat.droplets_liver"
     },
     {
-      "id": "iri",
+      "id": "iri_liver",
       "model": "iri.iri_liver"
     },
     {

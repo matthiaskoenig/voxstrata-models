@@ -17,6 +17,7 @@ import {
   updateField,
   connect,
   disconnect,
+  flatCompartments,
   flatVolumes,
   makeExplicit,
   placed,
@@ -193,6 +194,43 @@ describe("joins", () => {
       { id: "f", members: ["a.f", "glue.f"], keep: "a" },
     ]);
     expect(makeExplicit(manual, ports, kinds)).toBe(manual);
+  });
+
+  it("joins matching membranes on the board without offering them a volume phase", () => {
+    const source = inventory("liver", [
+      litre("Vcell"),
+      { id: "Vbaso", kind: "compartment", units: "m2" },
+    ]);
+    Object.assign(source.compartments[1]!, { spatial_dimensions: 2, membrane: "basolateral" });
+    const sources = { a: source, b: source };
+    const c = composition({
+      instances: [
+        { id: "a", model: "m.a" },
+        { id: "b", model: "m.b" },
+      ],
+    });
+    const joins = resolveJoins(c, sources, kinds);
+    const top = topElements(joins, flatCompartments(c, sources, joins));
+    expect(top.find((j) => j.id === "Vbaso")?.members).toHaveLength(2);
+    expect(flatVolumes(c, sources, joins).map((v) => v.id)).toEqual(["Vcell"]);
+    expect(suggestions(c, sources, kinds)).toEqual([]);
+    const isolated = composition({
+      instances: [
+        { id: "a", model: "m.a" },
+        { id: "b", model: "m.b", prefix: "drug" },
+      ],
+    });
+    const privateJoins = resolveJoins(isolated, sources, kinds);
+    expect(
+      topElements(privateJoins, flatCompartments(isolated, sources, privateJoins)).map((t) => t.id),
+    ).toContain("drug__Vbaso");
+    const [match] = suggestions(isolated, sources, kinds);
+    expect(match?.resource).toBe("basolateral");
+    const result = connect(isolated, sources, kinds, match!.a, match!.b);
+    expect(result.ok && result.composition.joins?.[0]?.members).toEqual(["a.Vbaso", "b.Vbaso"]);
+    const apical = structuredClone(source);
+    apical.compartments[1]!.membrane = "apical";
+    expect(suggestions(isolated, { a: source, b: apical }, kinds)).toEqual([]);
   });
 
   it("suggests species of one substance in joined compartments", () => {
@@ -511,6 +549,23 @@ describe("SBML comp namespace", () => {
     expect(one.instances[0]?.prefix).toBeUndefined();
     const two = addInstance(one, {}, second).composition;
     expect(two.instances[1]?.prefix).toBe(prefix);
+  });
+
+  it("uses the native library name for new instances and preserves the model ID", () => {
+    const model = {
+      id: "fat.droplets_liver",
+      name: "droplets",
+      kind: "metabolism" as const,
+      package: "fat",
+      parameters: {},
+      description: "",
+    };
+    const first = addInstance(composition(), inventories, model);
+    expect(first.composition.instances.at(-1)).toMatchObject({
+      id: "droplets",
+      model: "fat.droplets_liver",
+    });
+    expect(addInstance(first.composition, inventories, model).id).toBe("droplets_2");
   });
 
   it("isolates new copies while allowing an explicit replacement", () => {

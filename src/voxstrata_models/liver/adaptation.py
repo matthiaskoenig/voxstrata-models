@@ -49,11 +49,13 @@ def voxel_composition(model: str) -> Composition:
         # The lipid pool grows from the stored triglycerides. Reserve no fixed
         # share of the hepatocyte volume for this rule-defined compartment.
         template += (Phase("lipid", "lipid", part_of="hepatocyte", value=0.0),)
+    # Native model names double as instance IDs in the composition editor.
+    instance_id = "cell" if entry.package == "pkdb" else entry.name
     draft = Composition(
         id=f"{model.split('.', 1)[1]}_voxel",
         name=entry.name,
         notes=entry.description,
-        instances=(Instance("cell", model),),
+        instances=(Instance(instance_id, model),),
         phases=template,
     )
     suggested = default_mapping(draft, document, phases(draft))

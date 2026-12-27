@@ -91,7 +91,7 @@ function addLibraryModel(): void {
   if (!model) return;
   let added = "";
   editor.apply((c) => {
-    const result = addInstance(c, editor.inventories, model.id);
+    const result = addInstance(c, editor.inventories, model);
     added = result.id;
     return result.composition;
   }, `Add ${model.id}`);
@@ -197,7 +197,7 @@ function removeSelectedJoin(): void {
 
 const compartment = computed(() =>
   selection.value?.type === "compartment"
-    ? editor.volumes.find((v) => v.id === selection.value?.id)
+    ? editor.compartments.find((c) => c.id === selection.value?.id)
     : undefined,
 );
 const compartmentInfo = computed(() =>
@@ -502,7 +502,7 @@ const counts = computed(() => ({
       <div v-if="compartmentInfo?.calculated" class="kv">
         <span>Set by</span><span class="mono">{{ compartmentInfo.calculated }}</span>
       </div>
-      <label class="row">
+      <label v-if="compartment.volume" class="row">
         <span class="muted">Phase</span>
         <PhaseSelect :volume="compartment.id" />
       </label>

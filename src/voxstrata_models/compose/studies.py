@@ -87,7 +87,7 @@ def example(geometry: Geometry) -> Composition:
         phases.append(Phase("bile", "bile", value=bile))
     return Composition(
         id=f"spt_{geometry}",
-        instances=(Instance("cell", SPT),),
+        instances=(Instance(LIBRARY[SPT].name, SPT),),
         phases=tuple(phases),
         mapping={"Vplasma": "plasma", "Vcell": "hepatocyte"},
         voxel_volume=geometry.volume,

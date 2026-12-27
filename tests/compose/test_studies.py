@@ -54,6 +54,7 @@ def test_domains_keep_tissue_and_isolate_lumina() -> None:
 @pytest.mark.parametrize("geometry", list(Geometry))
 def test_export_from_editor(geometry: Geometry, tmp_path: Path) -> None:
     tissue = example(geometry)
+    assert tissue.instances[0].id == "spt_liver"
     response = Service(tmp_path).composition_domains(
         {
             "composition": tissue.to_json(),

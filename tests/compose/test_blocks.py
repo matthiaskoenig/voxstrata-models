@@ -179,6 +179,7 @@ def test_bad_tumor_fraction(initial: object) -> None:
 )
 def test_shared_tumor_state(model: str) -> None:
     tissue = voxel_composition(model)
+    assert tissue.instances[0].id == tissue.name
     cells = next(p for p in tissue.phases if p.phase_key == "hepatocyte")
     assert cells.states == {"necrotic": "necrosis"}
     instance = Instance("state", "blocks.tumor_state")

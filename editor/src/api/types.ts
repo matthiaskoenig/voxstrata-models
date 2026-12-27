@@ -26,6 +26,7 @@ export interface LibraryModel {
   name: string;
   description: string;
   parameters: Record<string, string>;
+  phase_keys?: string[];
 }
 
 export interface Creator {
