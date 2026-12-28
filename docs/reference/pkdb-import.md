@@ -116,7 +116,11 @@ In the body every volume is calculated from the liver volume `Vli` and its
 fractions. In the imported liver the volumes are constants with the sizes
 they have in the body, so that the fraction of a phase can size them (see
 [Phases of the liver](model-composition.md#phases-of-the-liver)). What the
-body calculates the volumes from follows them instead:
+body calculates the volumes from follows them instead, by an assignment rule
+and not by an initial assignment: a host such as the voxel engine sizes the
+volumes of every voxel after the start, and an assignment rule has the value of
+these sizes at every time, where an initial assignment would keep the one of
+the sizes at the start.
 
 - **Liver volume.** `Vli` scales the rates of the liver (`Vmax * Vli`,
   `PS_vas = k_vas * Vli`). It follows the cells:
@@ -124,9 +128,15 @@ body calculates the volumes from follows them instead:
   cells it follows the merged tissue,
   `Vli = Vtissue / ((1 - f_vas_li) * f_functional)`. The capacity of the liver
   therefore changes with the hepatocytes of a voxel.
+- **What reads a volume.** A parameter or a compartment which the body starts
+  from a volume by an initial assignment, directly or through the liver volume
+  (`PS_vas = k_vas * Vli`, the exchange `PS_<s>` of a substance, a compartment
+  inside the cells such as `Vmito`), is an assignment rule with the same
+  formula. The start of a species is not changed, and an initial assignment
+  which reads no volume stays one.
 - **Merged tissue.** A drug in a merged tissue pool needs a compartment
-  for its concentration. The standalone model keeps the PBPK initialization
-  of `Vtissue`. When the model also has separate cells and interstitium,
+  for its concentration. The standalone model keeps the PBPK sizing formula
+  of `Vtissue`, as an assignment rule. When the model also has separate cells and interstitium,
   composition sets `Vtissue = Vinterstitial + Vcell` and maps it to those two
   parts. Otherwise `Vtissue` maps directly to the hepatocyte phase.
 - **Flow limited organ.** `Vorgan = Vli`, as in the body. It follows the liver
@@ -142,8 +152,8 @@ body calculates the volumes from follows them instead:
   missing. This metadata leaves kinetic laws and voxel fractions unchanged.
 
 The [voxel reference](voxel-volume.md) scales the constant volumes and the
-constant rates and volumes among the parameters. What an initial assignment
-calculates follows them.
+constant rates and volumes among the parameters. What an assignment rule or
+an initial assignment calculates follows them.
 
 ### Blood flow
 

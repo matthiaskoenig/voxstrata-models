@@ -219,7 +219,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vplasma_czx" sboTerm="SBO:0000410" id="Vplasma_czx" name="plasma-equivalent capacity V*f_vas*BP of czx (liver)" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_czx" sboTerm="SBO:0000410" id="Vplasma_czx" name="plasma-equivalent capacity V*f_vas*BP of czx (liver)" units="litre" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
@@ -259,7 +259,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vplasma_czx6oh" sboTerm="SBO:0000410" id="Vplasma_czx6oh" name="plasma-equivalent capacity V*f_vas*BP of czx6oh (liver)" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_czx6oh" sboTerm="SBO:0000410" id="Vplasma_czx6oh" name="plasma-equivalent capacity V*f_vas*BP of czx6oh (liver)" units="litre" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
@@ -299,7 +299,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vplasma_czxoglu" sboTerm="SBO:0000410" id="Vplasma_czxoglu" name="plasma-equivalent capacity V*f_vas*BP of czxoglu (liver)" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_czxoglu" sboTerm="SBO:0000410" id="Vplasma_czxoglu" name="plasma-equivalent capacity V*f_vas*BP of czxoglu (liver)" units="litre" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
@@ -339,7 +339,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vplasma_eth" sboTerm="SBO:0000410" id="Vplasma_eth" name="plasma-equivalent capacity V*f_vas*BP of eth (liver)" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_eth" sboTerm="SBO:0000410" id="Vplasma_eth" name="plasma-equivalent capacity V*f_vas*BP of eth (liver)" units="litre" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
@@ -593,7 +593,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_Vli" sboTerm="SBO:0000002" id="Vli" name="volume liver [l]" units="litre" constant="true" value="2.33">
+      <parameter metaid="meta_Vli" sboTerm="SBO:0000002" id="Vli" name="volume liver [l]" units="litre" constant="false" value="2.33">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Volume of the organ tissue and its blood, with the density of the tissue and the blood of the organ as fraction of the blood volume:</p>
@@ -1287,7 +1287,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_standard_li__PS_czx" sboTerm="SBO:0000002" id="PS_czx" name="exchange plasma and tissue czx [l/min]" units="l_per_min" constant="true">
+      <parameter metaid="meta_standard_li__PS_czx" sboTerm="SBO:0000002" id="PS_czx" name="exchange plasma and tissue czx [l/min]" units="l_per_min" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
@@ -1353,7 +1353,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_standard_li__PS_czx6oh" sboTerm="SBO:0000002" id="PS_czx6oh" name="exchange plasma and tissue czx6oh [l/min]" units="l_per_min" constant="true">
+      <parameter metaid="meta_standard_li__PS_czx6oh" sboTerm="SBO:0000002" id="PS_czx6oh" name="exchange plasma and tissue czx6oh [l/min]" units="l_per_min" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
@@ -1419,7 +1419,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_standard_li__PS_czxoglu" sboTerm="SBO:0000002" id="PS_czxoglu" name="exchange plasma and tissue czxoglu [l/min]" units="l_per_min" constant="true">
+      <parameter metaid="meta_standard_li__PS_czxoglu" sboTerm="SBO:0000002" id="PS_czxoglu" name="exchange plasma and tissue czxoglu [l/min]" units="l_per_min" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
@@ -1485,7 +1485,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_standard_li__PS_eth" sboTerm="SBO:0000002" id="PS_eth" name="exchange plasma and tissue eth [l/min]" units="l_per_min" constant="true">
+      <parameter metaid="meta_standard_li__PS_eth" sboTerm="SBO:0000002" id="PS_eth" name="exchange plasma and tissue eth [l/min]" units="l_per_min" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
@@ -2018,46 +2018,6 @@ identified by the data.</p>
       <parameter sboTerm="SBO:0000009" id="CYP2E1__kd_cyp2e1" name="rate of the degradation of CYP2E1" units="per_min" constant="false"/>
     </listOfParameters>
     <listOfInitialAssignments>
-      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue czx [l/min]" symbol="PS_czx">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <times/>
-            <ci> kps_czx </ci>
-            <ci> Vli </ci>
-            <ci> f_functional </ci>
-          </apply>
-        </math>
-      </initialAssignment>
-      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue czx6oh [l/min]" symbol="PS_czx6oh">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <times/>
-            <ci> kps_czx6oh </ci>
-            <ci> Vli </ci>
-            <ci> f_functional </ci>
-          </apply>
-        </math>
-      </initialAssignment>
-      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue czxoglu [l/min]" symbol="PS_czxoglu">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <times/>
-            <ci> kps_czxoglu </ci>
-            <ci> Vli </ci>
-            <ci> f_functional </ci>
-          </apply>
-        </math>
-      </initialAssignment>
-      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue eth [l/min]" symbol="PS_eth">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <times/>
-            <ci> kps_eth </ci>
-            <ci> Vli </ci>
-            <ci> f_functional </ci>
-          </apply>
-        </math>
-      </initialAssignment>
       <initialAssignment sboTerm="SBO:0000064" name="Km CZXOX [mM]" symbol="CZXOX_Km">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
@@ -2073,91 +2033,6 @@ identified by the data.</p>
             <times/>
             <ci> CZXOTHER_k_base </ci>
             <ci> f_czxother </ci>
-          </apply>
-        </math>
-      </initialAssignment>
-      <initialAssignment symbol="Vplasma_czx">
-        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
-          <apply>
-            <divide/>
-            <apply>
-              <times/>
-              <ci> Vplasma </ci>
-              <ci> BP_czx </ci>
-            </apply>
-            <apply>
-              <minus/>
-              <cn sbml:units="dimensionless" type="integer"> 1 </cn>
-              <ci> HCT </ci>
-            </apply>
-          </apply>
-        </math>
-      </initialAssignment>
-      <initialAssignment symbol="Vplasma_czx6oh">
-        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
-          <apply>
-            <divide/>
-            <apply>
-              <times/>
-              <ci> Vplasma </ci>
-              <ci> BP_czx6oh </ci>
-            </apply>
-            <apply>
-              <minus/>
-              <cn sbml:units="dimensionless" type="integer"> 1 </cn>
-              <ci> HCT </ci>
-            </apply>
-          </apply>
-        </math>
-      </initialAssignment>
-      <initialAssignment symbol="Vplasma_czxoglu">
-        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
-          <apply>
-            <divide/>
-            <apply>
-              <times/>
-              <ci> Vplasma </ci>
-              <ci> BP_czxoglu </ci>
-            </apply>
-            <apply>
-              <minus/>
-              <cn sbml:units="dimensionless" type="integer"> 1 </cn>
-              <ci> HCT </ci>
-            </apply>
-          </apply>
-        </math>
-      </initialAssignment>
-      <initialAssignment symbol="Vplasma_eth">
-        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
-          <apply>
-            <divide/>
-            <apply>
-              <times/>
-              <ci> Vplasma </ci>
-              <ci> BP_eth </ci>
-            </apply>
-            <apply>
-              <minus/>
-              <cn sbml:units="dimensionless" type="integer"> 1 </cn>
-              <ci> HCT </ci>
-            </apply>
-          </apply>
-        </math>
-      </initialAssignment>
-      <initialAssignment symbol="Vli">
-        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
-          <apply>
-            <divide/>
-            <ci> Vtissue </ci>
-            <apply>
-              <times/>
-              <apply>
-                <minus/>
-                <cn sbml:units="dimensionless" type="integer"> 1 </cn>
-                <ci> f_vas_li </ci>
-              </apply>
-              <ci> f_functional </ci>
-            </apply>
           </apply>
         </math>
       </initialAssignment>
@@ -2224,6 +2099,131 @@ identified by the data.</p>
           </apply>
         </math>
       </rateRule>
+      <assignmentRule name="plasma-equivalent capacity V*f_vas*BP of czx (liver)" variable="Vplasma_czx">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <divide/>
+            <apply>
+              <times/>
+              <ci> Vplasma </ci>
+              <ci> BP_czx </ci>
+            </apply>
+            <apply>
+              <minus/>
+              <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+              <ci> HCT </ci>
+            </apply>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="plasma-equivalent capacity V*f_vas*BP of czx6oh (liver)" variable="Vplasma_czx6oh">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <divide/>
+            <apply>
+              <times/>
+              <ci> Vplasma </ci>
+              <ci> BP_czx6oh </ci>
+            </apply>
+            <apply>
+              <minus/>
+              <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+              <ci> HCT </ci>
+            </apply>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="plasma-equivalent capacity V*f_vas*BP of czxoglu (liver)" variable="Vplasma_czxoglu">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <divide/>
+            <apply>
+              <times/>
+              <ci> Vplasma </ci>
+              <ci> BP_czxoglu </ci>
+            </apply>
+            <apply>
+              <minus/>
+              <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+              <ci> HCT </ci>
+            </apply>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="plasma-equivalent capacity V*f_vas*BP of eth (liver)" variable="Vplasma_eth">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <divide/>
+            <apply>
+              <times/>
+              <ci> Vplasma </ci>
+              <ci> BP_eth </ci>
+            </apply>
+            <apply>
+              <minus/>
+              <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+              <ci> HCT </ci>
+            </apply>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="volume liver [l]" variable="Vli">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <divide/>
+            <ci> Vtissue </ci>
+            <apply>
+              <times/>
+              <apply>
+                <minus/>
+                <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+                <ci> f_vas_li </ci>
+              </apply>
+              <ci> f_functional </ci>
+            </apply>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="exchange plasma and tissue czx [l/min]" variable="PS_czx">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> kps_czx </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="exchange plasma and tissue czx6oh [l/min]" variable="PS_czx6oh">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> kps_czx6oh </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="exchange plasma and tissue czxoglu [l/min]" variable="PS_czxoglu">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> kps_czxoglu </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="exchange plasma and tissue eth [l/min]" variable="PS_eth">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> kps_eth </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </assignmentRule>
     </listOfRules>
     <listOfReactions>
       <reaction metaid="meta_standard_li__J_ti_czx" sboTerm="SBO:0000655" id="J_ti_czx" name="exchange czx plasma and tissue" reversible="true">

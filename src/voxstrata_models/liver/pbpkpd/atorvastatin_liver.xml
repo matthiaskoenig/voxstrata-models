@@ -248,7 +248,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vtissue" sboTerm="SBO:0000290" id="Vtissue" name="liver tissue" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vtissue" sboTerm="SBO:0000290" id="Vtissue" name="liver tissue" units="litre" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
@@ -352,7 +352,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vplasma_ato" sboTerm="SBO:0000410" id="Vplasma_ato" name="plasma-equivalent capacity V*f_vas*BP of ato (liver)" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_ato" sboTerm="SBO:0000410" id="Vplasma_ato" name="plasma-equivalent capacity V*f_vas*BP of ato (liver)" units="litre" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
@@ -392,7 +392,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vplasma_ato_lactone" sboTerm="SBO:0000410" id="Vplasma_ato_lactone" name="plasma-equivalent capacity V*f_vas*BP of ato_lactone (liver)" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_ato_lactone" sboTerm="SBO:0000410" id="Vplasma_ato_lactone" name="plasma-equivalent capacity V*f_vas*BP of ato_lactone (liver)" units="litre" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
@@ -432,7 +432,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vplasma_Hyd2AtoAcid" sboTerm="SBO:0000410" id="Vplasma_Hyd2AtoAcid" name="plasma-equivalent capacity V*f_vas*BP of Hyd2AtoAcid (liver)" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_Hyd2AtoAcid" sboTerm="SBO:0000410" id="Vplasma_Hyd2AtoAcid" name="plasma-equivalent capacity V*f_vas*BP of Hyd2AtoAcid (liver)" units="litre" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
@@ -472,7 +472,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vplasma_Hyd4AtoAcid" sboTerm="SBO:0000410" id="Vplasma_Hyd4AtoAcid" name="plasma-equivalent capacity V*f_vas*BP of Hyd4AtoAcid (liver)" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_Hyd4AtoAcid" sboTerm="SBO:0000410" id="Vplasma_Hyd4AtoAcid" name="plasma-equivalent capacity V*f_vas*BP of Hyd4AtoAcid (liver)" units="litre" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
@@ -512,7 +512,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vplasma_Hyd2AtoLac" sboTerm="SBO:0000410" id="Vplasma_Hyd2AtoLac" name="plasma-equivalent capacity V*f_vas*BP of Hyd2AtoLac (liver)" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_Hyd2AtoLac" sboTerm="SBO:0000410" id="Vplasma_Hyd2AtoLac" name="plasma-equivalent capacity V*f_vas*BP of Hyd2AtoLac (liver)" units="litre" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
@@ -552,7 +552,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vplasma_Hyd4AtoLac" sboTerm="SBO:0000410" id="Vplasma_Hyd4AtoLac" name="plasma-equivalent capacity V*f_vas*BP of Hyd4AtoLac (liver)" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_Hyd4AtoLac" sboTerm="SBO:0000410" id="Vplasma_Hyd4AtoLac" name="plasma-equivalent capacity V*f_vas*BP of Hyd4AtoLac (liver)" units="litre" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
@@ -994,7 +994,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_Vli" sboTerm="SBO:0000002" id="Vli" name="volume liver [l]" units="litre" constant="true" value="2.33">
+      <parameter metaid="meta_Vli" sboTerm="SBO:0000002" id="Vli" name="volume liver [l]" units="litre" constant="false" value="2.33">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Volume of the organ tissue and its blood, with the density of the tissue and the blood of the organ as fraction of the blood volume:</p>
@@ -1970,7 +1970,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_standard_li__PS_vas" sboTerm="SBO:0000002" id="PS_vas" name="exchange plasma and interstitium [l/min]" units="l_per_min" constant="true">
+      <parameter metaid="meta_standard_li__PS_vas" sboTerm="SBO:0000002" id="PS_vas" name="exchange plasma and interstitium [l/min]" units="l_per_min" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Exchange between plasma and interstitium across the endothelium.</p>
@@ -2036,7 +2036,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_standard_li__PS_ato" sboTerm="SBO:0000002" id="PS_ato" name="exchange plasma and tissue ato [l/min]" units="l_per_min" constant="true">
+      <parameter metaid="meta_standard_li__PS_ato" sboTerm="SBO:0000002" id="PS_ato" name="exchange plasma and tissue ato [l/min]" units="l_per_min" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
@@ -2102,7 +2102,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_standard_li__PS_ato_lactone" sboTerm="SBO:0000002" id="PS_ato_lactone" name="exchange plasma and tissue ato_lactone [l/min]" units="l_per_min" constant="true">
+      <parameter metaid="meta_standard_li__PS_ato_lactone" sboTerm="SBO:0000002" id="PS_ato_lactone" name="exchange plasma and tissue ato_lactone [l/min]" units="l_per_min" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
@@ -2236,7 +2236,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_standard_li__PS_Hyd2AtoAcid" sboTerm="SBO:0000002" id="PS_Hyd2AtoAcid" name="exchange plasma and tissue Hyd2AtoAcid [l/min]" units="l_per_min" constant="true">
+      <parameter metaid="meta_standard_li__PS_Hyd2AtoAcid" sboTerm="SBO:0000002" id="PS_Hyd2AtoAcid" name="exchange plasma and tissue Hyd2AtoAcid [l/min]" units="l_per_min" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
@@ -2370,7 +2370,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_standard_li__PS_Hyd4AtoAcid" sboTerm="SBO:0000002" id="PS_Hyd4AtoAcid" name="exchange plasma and tissue Hyd4AtoAcid [l/min]" units="l_per_min" constant="true">
+      <parameter metaid="meta_standard_li__PS_Hyd4AtoAcid" sboTerm="SBO:0000002" id="PS_Hyd4AtoAcid" name="exchange plasma and tissue Hyd4AtoAcid [l/min]" units="l_per_min" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
@@ -2436,7 +2436,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_standard_li__PS_Hyd2AtoLac" sboTerm="SBO:0000002" id="PS_Hyd2AtoLac" name="exchange plasma and tissue Hyd2AtoLac [l/min]" units="l_per_min" constant="true">
+      <parameter metaid="meta_standard_li__PS_Hyd2AtoLac" sboTerm="SBO:0000002" id="PS_Hyd2AtoLac" name="exchange plasma and tissue Hyd2AtoLac [l/min]" units="l_per_min" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
@@ -2502,7 +2502,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_standard_li__PS_Hyd4AtoLac" sboTerm="SBO:0000002" id="PS_Hyd4AtoLac" name="exchange plasma and tissue Hyd4AtoLac [l/min]" units="l_per_min" constant="true">
+      <parameter metaid="meta_standard_li__PS_Hyd4AtoLac" sboTerm="SBO:0000002" id="PS_Hyd4AtoLac" name="exchange plasma and tissue Hyd4AtoLac [l/min]" units="l_per_min" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
@@ -3779,20 +3779,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       </parameter>
     </listOfParameters>
     <listOfInitialAssignments>
-      <initialAssignment sboTerm="SBO:0000064" name="tissue (liver)" symbol="Vtissue">
-        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
-          <apply>
-            <times/>
-            <ci> Vli </ci>
-            <apply>
-              <minus/>
-              <cn sbml:units="dimensionless" type="integer"> 1 </cn>
-              <ci> f_vas_li </ci>
-            </apply>
-            <ci> f_functional </ci>
-          </apply>
-        </math>
-      </initialAssignment>
       <initialAssignment sboTerm="SBO:0000064" name="interstitial to plasma coefficient ato" symbol="K_int_pls_ato">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
@@ -3905,35 +3891,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
               <cn sbml:units="dimensionless" type="e-notation"> 1 <sep/> -6 </cn>
             </otherwise>
           </piecewise>
-        </math>
-      </initialAssignment>
-      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and interstitium [l/min]" symbol="PS_vas">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <times/>
-            <ci> k_vas </ci>
-            <ci> Vli </ci>
-          </apply>
-        </math>
-      </initialAssignment>
-      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue ato [l/min]" symbol="PS_ato">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <times/>
-            <ci> kps_ato </ci>
-            <ci> Vli </ci>
-            <ci> f_functional </ci>
-          </apply>
-        </math>
-      </initialAssignment>
-      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue ato_lactone [l/min]" symbol="PS_ato_lactone">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <times/>
-            <ci> kps_ato_lactone </ci>
-            <ci> Vli </ci>
-            <ci> f_functional </ci>
-          </apply>
         </math>
       </initialAssignment>
       <initialAssignment sboTerm="SBO:0000064" name="interstitial to plasma coefficient Hyd2AtoAcid" symbol="K_int_pls_Hyd2AtoAcid">
@@ -4050,16 +4007,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </piecewise>
         </math>
       </initialAssignment>
-      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue Hyd2AtoAcid [l/min]" symbol="PS_Hyd2AtoAcid">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <times/>
-            <ci> kps_Hyd2AtoAcid </ci>
-            <ci> Vli </ci>
-            <ci> f_functional </ci>
-          </apply>
-        </math>
-      </initialAssignment>
       <initialAssignment sboTerm="SBO:0000064" name="interstitial to plasma coefficient Hyd4AtoAcid" symbol="K_int_pls_Hyd4AtoAcid">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
@@ -4172,36 +4119,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
               <cn sbml:units="dimensionless" type="e-notation"> 1 <sep/> -6 </cn>
             </otherwise>
           </piecewise>
-        </math>
-      </initialAssignment>
-      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue Hyd4AtoAcid [l/min]" symbol="PS_Hyd4AtoAcid">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <times/>
-            <ci> kps_Hyd4AtoAcid </ci>
-            <ci> Vli </ci>
-            <ci> f_functional </ci>
-          </apply>
-        </math>
-      </initialAssignment>
-      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue Hyd2AtoLac [l/min]" symbol="PS_Hyd2AtoLac">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <times/>
-            <ci> kps_Hyd2AtoLac </ci>
-            <ci> Vli </ci>
-            <ci> f_functional </ci>
-          </apply>
-        </math>
-      </initialAssignment>
-      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue Hyd4AtoLac [l/min]" symbol="PS_Hyd4AtoLac">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <times/>
-            <ci> kps_Hyd4AtoLac </ci>
-            <ci> Vli </ci>
-            <ci> f_functional </ci>
-          </apply>
         </math>
       </initialAssignment>
       <initialAssignment sboTerm="SBO:0000064" name="clearance per volume H2AIM [1/min]" symbol="H2AIM_k">
@@ -4322,7 +4239,9 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </apply>
         </math>
       </initialAssignment>
-      <initialAssignment symbol="Vplasma_ato">
+    </listOfInitialAssignments>
+    <listOfRules>
+      <assignmentRule name="plasma-equivalent capacity V*f_vas*BP of ato (liver)" variable="Vplasma_ato">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
@@ -4338,8 +4257,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </apply>
           </apply>
         </math>
-      </initialAssignment>
-      <initialAssignment symbol="Vplasma_ato_lactone">
+      </assignmentRule>
+      <assignmentRule name="plasma-equivalent capacity V*f_vas*BP of ato_lactone (liver)" variable="Vplasma_ato_lactone">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
@@ -4355,8 +4274,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </apply>
           </apply>
         </math>
-      </initialAssignment>
-      <initialAssignment symbol="Vplasma_Hyd2AtoAcid">
+      </assignmentRule>
+      <assignmentRule name="plasma-equivalent capacity V*f_vas*BP of Hyd2AtoAcid (liver)" variable="Vplasma_Hyd2AtoAcid">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
@@ -4372,8 +4291,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </apply>
           </apply>
         </math>
-      </initialAssignment>
-      <initialAssignment symbol="Vplasma_Hyd4AtoAcid">
+      </assignmentRule>
+      <assignmentRule name="plasma-equivalent capacity V*f_vas*BP of Hyd4AtoAcid (liver)" variable="Vplasma_Hyd4AtoAcid">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
@@ -4389,8 +4308,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </apply>
           </apply>
         </math>
-      </initialAssignment>
-      <initialAssignment symbol="Vplasma_Hyd2AtoLac">
+      </assignmentRule>
+      <assignmentRule name="plasma-equivalent capacity V*f_vas*BP of Hyd2AtoLac (liver)" variable="Vplasma_Hyd2AtoLac">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
@@ -4406,8 +4325,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </apply>
           </apply>
         </math>
-      </initialAssignment>
-      <initialAssignment symbol="Vplasma_Hyd4AtoLac">
+      </assignmentRule>
+      <assignmentRule name="plasma-equivalent capacity V*f_vas*BP of Hyd4AtoLac (liver)" variable="Vplasma_Hyd4AtoLac">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
@@ -4423,8 +4342,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </apply>
           </apply>
         </math>
-      </initialAssignment>
-      <initialAssignment symbol="Vli">
+      </assignmentRule>
+      <assignmentRule name="volume liver [l]" variable="Vli">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
@@ -4444,8 +4363,91 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </apply>
           </apply>
         </math>
-      </initialAssignment>
-    </listOfInitialAssignments>
+      </assignmentRule>
+      <assignmentRule name="tissue (liver)" variable="Vtissue">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <times/>
+            <ci> Vli </ci>
+            <apply>
+              <minus/>
+              <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+              <ci> f_vas_li </ci>
+            </apply>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="exchange plasma and interstitium [l/min]" variable="PS_vas">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> k_vas </ci>
+            <ci> Vli </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="exchange plasma and tissue ato [l/min]" variable="PS_ato">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> kps_ato </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="exchange plasma and tissue ato_lactone [l/min]" variable="PS_ato_lactone">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> kps_ato_lactone </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="exchange plasma and tissue Hyd2AtoAcid [l/min]" variable="PS_Hyd2AtoAcid">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> kps_Hyd2AtoAcid </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="exchange plasma and tissue Hyd4AtoAcid [l/min]" variable="PS_Hyd4AtoAcid">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> kps_Hyd4AtoAcid </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="exchange plasma and tissue Hyd2AtoLac [l/min]" variable="PS_Hyd2AtoLac">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> kps_Hyd2AtoLac </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="exchange plasma and tissue Hyd4AtoLac [l/min]" variable="PS_Hyd4AtoLac">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> kps_Hyd4AtoLac </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+    </listOfRules>
     <listOfReactions>
       <reaction metaid="meta_standard_li__J_is_ato" sboTerm="SBO:0000655" id="J_is_ato" name="exchange ato plasma and interstitium" reversible="true">
         <annotation>

@@ -343,7 +343,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_Vli" sboTerm="SBO:0000002" id="Vli" name="volume liver [l]" units="litre" constant="true" value="2.33">
+      <parameter metaid="meta_Vli" sboTerm="SBO:0000002" id="Vli" name="volume liver [l]" units="litre" constant="false" value="2.33">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Volume of the organ tissue and its blood, with the density of the tissue and the blood of the organ as fraction of the blood volume:</p>
@@ -720,7 +720,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_standard_li__PS_cr" sboTerm="SBO:0000002" id="PS_cr" name="exchange plasma and tissue cr [l/min]" units="l_per_min" constant="true">
+      <parameter metaid="meta_standard_li__PS_cr" sboTerm="SBO:0000002" id="PS_cr" name="exchange plasma and tissue cr [l/min]" units="l_per_min" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the share of the whole-body exchange <code>ftissue</code> by the tissue volume of the organ relative to the reference tissue volume. ftissue multiplies <code>fu*(Cpl - Cti/Kp)</code> (the unbound plasma concentration and the tissue concentration as plasma equivalent), so its fitted values differ from those of the hand-written models, where it multiplied the total concentrations.</p>
@@ -754,7 +754,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_standard_li__PS_crtn" sboTerm="SBO:0000002" id="PS_crtn" name="exchange plasma and tissue crtn [l/min]" units="l_per_min" constant="true">
+      <parameter metaid="meta_standard_li__PS_crtn" sboTerm="SBO:0000002" id="PS_crtn" name="exchange plasma and tissue crtn [l/min]" units="l_per_min" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the share of the whole-body exchange <code>ftissue</code> by the tissue volume of the organ relative to the reference tissue volume. ftissue multiplies <code>fu*(Cpl - Cti/Kp)</code> (the unbound plasma concentration and the tissue concentration as plasma equivalent), so its fitted values differ from those of the hand-written models, where it multiplied the total concentrations.</p>
@@ -789,8 +789,25 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         </distrib:listOfUncertainties>
       </parameter>
     </listOfParameters>
-    <listOfInitialAssignments>
-      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue cr [l/min]" symbol="PS_cr">
+    <listOfRules>
+      <assignmentRule name="volume liver [l]" variable="Vli">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <divide/>
+            <ci> Vtissue </ci>
+            <apply>
+              <times/>
+              <apply>
+                <minus/>
+                <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+                <ci> f_vas_li </ci>
+              </apply>
+              <ci> f_functional </ci>
+            </apply>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="exchange plasma and tissue cr [l/min]" variable="PS_cr">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
@@ -808,8 +825,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             <ci> Vti_total_ref_cr </ci>
           </apply>
         </math>
-      </initialAssignment>
-      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue crtn [l/min]" symbol="PS_crtn">
+      </assignmentRule>
+      <assignmentRule name="exchange plasma and tissue crtn [l/min]" variable="PS_crtn">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
@@ -827,25 +844,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             <ci> Vti_total_ref_crtn </ci>
           </apply>
         </math>
-      </initialAssignment>
-      <initialAssignment symbol="Vli">
-        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
-          <apply>
-            <divide/>
-            <ci> Vtissue </ci>
-            <apply>
-              <times/>
-              <apply>
-                <minus/>
-                <cn sbml:units="dimensionless" type="integer"> 1 </cn>
-                <ci> f_vas_li </ci>
-              </apply>
-              <ci> f_functional </ci>
-            </apply>
-          </apply>
-        </math>
-      </initialAssignment>
-    </listOfInitialAssignments>
+      </assignmentRule>
+    </listOfRules>
     <listOfReactions>
       <reaction metaid="meta_standard_li__J_ti_cr" sboTerm="SBO:0000655" id="J_ti_cr" name="exchange cr plasma and tissue" reversible="true">
         <annotation>

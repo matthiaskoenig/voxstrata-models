@@ -339,7 +339,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></li
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_Vli" sboTerm="SBO:0000002" id="Vli" name="volume liver [l]" units="litre" constant="true" value="2.36734434629498">
+      <parameter metaid="meta_Vli" sboTerm="SBO:0000002" id="Vli" name="volume liver [l]" units="litre" constant="false" value="2.36734434629498">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Volume of the organ tissue and its blood, with the density of the tissue and the blood of the organ as fraction of the blood volume:</p>
@@ -652,8 +652,18 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></li
         </distrib:listOfUncertainties>
       </parameter>
     </listOfParameters>
-    <listOfInitialAssignments>
-      <initialAssignment symbol="Vli">
+    <listOfRules>
+      <assignmentRule name="exchange plasma and tissue dul [l/min]" variable="PS_dul">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> kps_dul </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="volume liver [l]" variable="Vli">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
@@ -667,18 +677,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></li
               </apply>
               <ci> f_functional </ci>
             </apply>
-          </apply>
-        </math>
-      </initialAssignment>
-    </listOfInitialAssignments>
-    <listOfRules>
-      <assignmentRule name="exchange plasma and tissue dul [l/min]" variable="PS_dul">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <times/>
-            <ci> kps_dul </ci>
-            <ci> Vli </ci>
-            <ci> f_functional </ci>
           </apply>
         </math>
       </assignmentRule>
