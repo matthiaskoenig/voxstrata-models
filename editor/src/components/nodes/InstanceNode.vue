@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { PhCaretDown, PhCaretRight, PhWarning } from "@phosphor-icons/vue";
 import { Handle, Position, useVueFlow } from "@vue-flow/core";
-import { computed, nextTick, watch } from "vue";
+import { computed, inject, nextTick, watch } from "vue";
 
 import type { Port, PortKind } from "../../api/types";
 import {
@@ -13,6 +13,8 @@ import {
 } from "../../model/composition";
 import { KIND_COLOR, PORT_LABEL, comparePorts, portHandle } from "../../model/ui";
 import { useEditor } from "../../store/editor";
+import { traceKey } from "../variableTrace";
+import { traceColors } from "../../model/dependencies";
 import PortShape from "./PortShape.vue";
 
 const props = defineProps<{
@@ -21,6 +23,11 @@ const props = defineProps<{
 }>();
 
 const editor = useEditor();
+const variable = inject(traceKey, undefined);
+function tint(id: string) {
+  const role = variable?.trace?.roles.get(id);
+  return role ? traceColors[role] : undefined;
+}
 const { updateNodeInternals } = useVueFlow();
 
 const instance = computed(() => editor.doc?.instances.find((i) => i.id === props.data.instance));
@@ -46,7 +53,10 @@ function shownJoin(port: Port): boolean {
   const join = joinOf(editor.joins, { instance: props.data.instance, element: port.id });
   return (
     join !== undefined &&
-    (props.data.automatic !== false || !join.automatic || port.kind === "compartment")
+    (props.data.automatic !== false ||
+      !join.automatic ||
+      port.kind === "compartment" ||
+      !!variable?.trace?.roles.has(join.id))
   );
 }
 
@@ -74,7 +84,13 @@ const groups = computed(() => {
         );
       const shown = props.data.expanded
         ? all
-        : all.filter((p) => k === "compartment" || shownJoin(p) || suggestedPorts.value.has(p.id));
+        : all.filter(
+            (p) =>
+              k === "compartment" ||
+              shownJoin(p) ||
+              suggestedPorts.value.has(p.id) ||
+              variable?.trace?.root === displayId(p),
+          );
       return { kind: k, label: PORT_LABEL[k], all, shown };
     })
     .filter((g) => g.all.length > 0);
@@ -177,6 +193,8 @@ watch(
             joined: joinedAs(port) || port.kind === 'compartment',
             suggested: suggestedPorts.has(port.id),
           }"
+          :data-trace="variable?.trace?.roles.get(displayId(port))"
+          :style="{ '--tone': tint(displayId(port)) }"
           :data-sbml="port.id"
           :data-sbml-instance="data.instance"
         >
@@ -187,7 +205,15 @@ watch(
             :class="`h-${port.kind}`"
           />
           <PortShape :kind="port.kind" />
-          <span class="pid mono" :title="displayId(port)">{{ port.id }}</span>
+          <button
+            class="pid mono trace-id nodrag"
+            :title="'Trace ' + displayId(port)"
+            :aria-label="'Trace ' + displayId(port)"
+            :disabled="!variable?.graph"
+            @click.stop="variable?.start(displayId(port))"
+          >
+            {{ port.id }}
+          </button>
           <i
             v-if="Object.values({ ...inventory.comp_ports, ...instance?.ports }).includes(port.id)"
             class="port-mark"

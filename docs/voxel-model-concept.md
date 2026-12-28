@@ -17,7 +17,7 @@ flowchart LR
 ```
 
 The [voxel transport examples](reference/voxel-transport.md) implement a
-pressure channel and a vessel tree test with SPT, domain assignments and
+1D sinusoid, a lobulus generator and a vessel tree test with SPT, domain assignments and
 an interactive concentration viewer.
 
 ## Starting point and proposed boundary
@@ -41,9 +41,11 @@ organ manifest proposed below remain future work.
 
 ## What occupies the voxel?
 
+See [HCC growth and displacement](hcc-remodeling.md) for a worked example with geometry-defined lesions, state-specific gadoxetate uptake and a movable liver boundary.
+
 Let `H` be the geometric voxel volume in litres and `theta` its tissue fraction. The available tissue volume is `Vt = theta * H`. For each disjoint material or fluid occupying tissue, store or derive a volume `Vi`. In the first saturated profile, `sum(Vi) = Vt`, `Vi >= 0`. The tissue fraction of phase i is `fi = Vi / Vt`. Its whole-voxel share is `theta * fi`. A resolved vessel outside this budget retains its own storage. Skip the tissue ODE where `Vt = 0` and mark tissue fractions undefined.
 
-Use the [standard phase keys](reference/phase-keys.md) for material identity. Local instance names such as `blood` and `hepatocyte` remain model-specific: the `phase_key` is `plasma` for plasma-equivalent blood storage and `cell` for a hepatocyte population. These keys classify material; they do not activate a new simulator law or field.
+Use the [standard phase keys](reference/phase-keys.md) for material identity. Local instance names such as `blood` and `hepatocyte` remain model-specific: the `phase_key` is `plasma` for plasma-equivalent blood storage and `hepatocyte` for a hepatocyte population. These keys classify material; they do not activate a new simulator law or field.
 
 Use a hierarchy with **only leaves contributing to the sum**. A phase is a material with a volume budget. A population identifies a biological cohort. Phenotype and drug-specific response describe that cohort separately. A process defines a rate. An SBML compartment gives the space in which a species is measured. These concepts can be related without requiring one compartment per phase. The implemented [identity and neighborhood contract](reference/identity-neighborhoods.md) binds SBML readouts to this hierarchy and keeps image uncertainty separate from physical composition.
 
@@ -81,8 +83,8 @@ version: 0.1.0
 profile: closed-fixed/1
 sbml: {file: spt_liver_cell.xml, model: spt_liver_cell, time: min, amount: mmol, volume: L}
 phases:
-  blood: {phase_key: plasma, fraction: phi, compartment: Vext, material: fluid.plasma}
-  hepatocyte: {phase_key: hepatocyte, population_id: hepatocyte, fraction: "1 - phi", compartment: Vli, material: cell.liver}
+  blood: {phase_key: plasma, fraction: phi, compartment: Vplasma, material: fluid.plasma}
+  hepatocyte: {phase_key: hepatocyte, population_id: hepatocyte, fraction: "1 - phi", compartment: Vcell, material: cell.liver}
 bindings:
   - {mode: parameter, field: lobule.position, target: position, unit: "1", when: start}
   - {mode: linked, field: S, target: S_ext, phase: blood, unit: mmol/L}
@@ -158,7 +160,7 @@ Extend this baseline with distinct experiments. Each row describes a hypothesis 
 | Experiment | Change to the voxel or protocol | Check |
 | --- | --- | --- |
 | Healthy liver | Establish a specified steady supply and removal protocol or a closed resting state. Compare periportal and pericentral parameter maps. | Stable pools where equilibrium is expected, bounded activity, exchange consistent with the boundary balance. |
-| Steatosis | Use the [fat model](https://github.com/matthiaskoenig/voxstrata-models/blob/main/src/voxstrata_models/liver/fat/models/model_fat.py), where `Vli = Vcell + Vfat`. Change lipid supply, then withdraw it. | Compare TG, intracellular fat fraction and occupied tissue volume. In fixed geometry require explicit displacement or a volume constraint before coupling this growing compartment. |
+| Steatosis | Use the [fat model](https://github.com/matthiaskoenig/voxstrata-models/blob/main/src/voxstrata_models/liver/fat/models/model_fat.py), which supplies `Vcell` and `Vfat` separately. Change lipid supply, then withdraw it. | Compare TG, intracellular fat fraction and occupied tissue volume. In fixed geometry require explicit displacement or a volume constraint before coupling this growing compartment. |
 | Ischemia and reperfusion | Reduce oxygen delivery, then restore it with the [IRI model](https://github.com/matthiaskoenig/voxstrata-models/blob/main/src/voxstrata_models/liver/iri/models/iri_liver.py). Compare against an unperturbed control. | Measure ATP minimum, lactate export, ROS trajectory and irreversible injury. Distinguish recovery of surviving cells from removal of debris. |
 | Fibrosis and scar | Add a proposed matrix synthesis, degradation and maturation module. Vary deposition with and without material feedback. | Track precursor consumption, matrix volume, displaced fluid and pressure-flow response. Compare to independent material measurements. |
 

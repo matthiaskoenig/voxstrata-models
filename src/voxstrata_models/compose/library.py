@@ -119,28 +119,28 @@ _ENTRIES = [
     LibraryModel(
         "fat.fat_liver",
         Kind.METABOLISM,
-        "Fat liver",
+        "fat_liver",
         "Triglyceride pool of the liver.",
         "voxstrata_models.liver.fat.models.model_fat:model_fat_liver",
     ),
     LibraryModel(
         "fat.droplets_liver",
         Kind.METABOLISM,
-        "Lipid droplets liver",
+        "droplets",
         "Triglyceride pool of the liver with four classes of lipid droplets.",
         "voxstrata_models.liver.fat.models.model_fat:model_droplets_liver",
     ),
     LibraryModel(
         "iri.iri_liver",
         Kind.METABOLISM,
-        "IRI liver",
+        "iri_liver",
         "Ischemia-reperfusion injury of the energy metabolism of a hepatocyte.",
         "voxstrata_models.liver.iri.models.iri_liver:model_iri_liver",
     ),
     LibraryModel(
         "spt.spt_liver",
         Kind.METABOLISM,
-        "SPT liver",
+        "spt_liver",
         "Substrate, product and toxic byproduct in a hepatocyte.",
         "voxstrata_models.liver.spt.models.spt_liver:model_spt_liver",
     ),
@@ -177,8 +177,8 @@ _ENTRIES = [
         {
             "outer": "the species of the outer compartment, `S_ext` by default",
             "inner": "the species of the inner compartment, `S` by default",
-            "outer_compartment": "the compartment of the outer species, `Vext` by default",
-            "inner_compartment": "the compartment of the inner species, `Vli` by default",
+            "outer_compartment": "the compartment of the outer species, `Vplasma` by default",
+            "inner_compartment": "the compartment of the inner species, `Vcell` by default",
             "reaction": "the id of the reaction and the prefix of its volume flow "
             "`<reaction>_k`, `TRANSPORT` by default",
         },
@@ -192,7 +192,7 @@ _ENTRIES = [
         {
             "substrate": "the species which is converted, `S` by default",
             "product": "the species which is formed, `P` by default",
-            "compartment": "the compartment of the species and the reaction, `Vli` by "
+            "compartment": "the compartment of the species and the reaction, `Vcell` by "
             "default",
             "reaction": "the id of the reaction and the prefix of its parameters "
             "`<reaction>_Vmax` and `<reaction>_Km`, `CONVERSION` by default",
@@ -206,7 +206,7 @@ _ENTRIES = [
         "voxstrata_models.compose.blocks:decay",
         {
             "species": "the species which decays, `T` by default",
-            "compartment": "the compartment of the species and the reaction, `Vli` by "
+            "compartment": "the compartment of the species and the reaction, `Vcell` by "
             "default",
             "reaction": "the id of the reaction and the prefix of its rate constant "
             "`<reaction>_k`, `DECAY` by default",

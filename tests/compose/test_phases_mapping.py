@@ -13,7 +13,8 @@ from voxstrata_models.common.document import real
 from voxstrata_models.compose import Kind, LibraryModel
 from voxstrata_models.compose.build import build, phase_values
 from voxstrata_models.compose.format import Composition, CompositionError
-from voxstrata_models.compose.matching import parts, suggest_mapping
+from voxstrata_models.compose.inventory import model_inventory
+from voxstrata_models.compose.matching import default_mapping, parts, suggest_mapping
 from voxstrata_models.compose.service import Service
 from voxstrata_models.phases import TEMPLATES, PhaseKey, match_phase_keys
 
@@ -34,7 +35,12 @@ LIVER: list[dict[str, Any]] = [
 
 #: the volumes of the liver of caffeine, a liver of the PBPK library without cells:
 #: plasma, merged tissue and the capacities of the blood of its substances
-CAFFEINE: dict[str, Any] = {"Vpl": None, "Vti": None, "Vpl_caf": None, "Vpl_px": None}
+CAFFEINE: dict[str, Any] = {
+    "Vplasma": None,
+    "Vtissue": None,
+    "Vplasma_caf": None,
+    "Vplasma_px": None,
+}
 
 
 def composition(**data: object) -> Composition:
@@ -80,6 +86,32 @@ def test_the_liver_template_is_the_typical_liver() -> None:
     assert "Blouin" in template.reference
 
 
+def test_membranes_keep_their_area_and_follow_the_flat_pools() -> None:
+    """The membrane annotation survives prefixing and is never a phase volume."""
+    draft = composition(
+        instances=[{"id": "icg", "model": "pkdb.icg_liver", "prefix": "drug"}],
+        phases=LIVER,
+    )
+    flat = build(draft).flat
+    catalog = {p["id"]: p for p in LIVER}
+    mapping = default_mapping(draft, flat, catalog)
+    info = {c["id"]: c for c in model_inventory(flat)["compartments"]}
+    assert info["drug__Vbile"]["phase_key"] == mapping["drug__Vbile"] == "bile"
+    assert info["drug__Vbaso"]["membrane"] == "basolateral"
+    assert info["drug__Vbaso"]["adjacent"] == ["drug__Vcell", "drug__Vinterstitial"]
+    assert info["drug__Vapical"]["membrane"] == "apical"
+    assert info["drug__Vapical"]["adjacent"] == ["drug__Vbile", "drug__Vcell"]
+    assert not {"drug__Vbaso", "drug__Vapical"} & mapping.keys()
+    invalid = composition(
+        instances=[{"id": "icg", "model": "pkdb.icg_liver"}],
+        phases=LIVER,
+        mapping={"Vapical": "bile"},
+    )
+    result = build(invalid)
+    assert "not-volume" in {m.code for m in result.messages}
+    assert real(result.flat, "Vapical", "size") == 1.0
+
+
 def test_a_pbpk_liver_maps_onto_the_liver_template() -> None:
     """The volumes of a liver of the PBPK library are the phases of the voxel."""
     draft = composition(
@@ -89,9 +121,9 @@ def test_a_pbpk_liver_maps_onto_the_liver_template() -> None:
     known = {p["id"]: p for p in LIVER}
     suggested = suggest_mapping(draft, built.flat, known)
     assert suggested == {
-        "Vpl": "plasma",
-        "Vis": "interstitial_fluid",
-        "Vic": "hepatocyte",
+        "Vplasma": "plasma",
+        "Vinterstitial": "interstitial_fluid",
+        "Vcell": "hepatocyte",
         "Vbile": "bile",
     }
 
@@ -105,9 +137,9 @@ def test_a_pbpk_liver_maps_onto_the_liver_template() -> None:
     model = built.flat
     assert suggest_mapping(mapped, model, known) == {}
     # the fractions of the template are the sizes of the compartments
-    assert real(model, "Vpl", "size") == pytest.approx(0.058)
-    assert real(model, "Vis", "size") == pytest.approx(0.049)
-    assert real(model, "Vic", "size") == pytest.approx(0.78)
+    assert real(model, "Vplasma", "size") == pytest.approx(0.058)
+    assert real(model, "Vinterstitial", "size") == pytest.approx(0.049)
+    assert real(model, "Vcell", "size") == pytest.approx(0.78)
     assert real(model, "Vbile", "size") == pytest.approx(0.004)
     assert real(model, "Vvoxel", "size") == pytest.approx(1.0)
 
@@ -120,13 +152,13 @@ def test_a_flow_limited_organ_maps_onto_the_hepatocytes_and_is_not_sized() -> No
     known = {p["id"]: p for p in LIVER}
     suggested = suggest_mapping(draft, build(draft).flat, known)
     assert suggested == {
-        "Vpl": "plasma",
-        "Vis": "interstitial_fluid",
-        "Vic": "hepatocyte",
+        "Vplasma": "plasma",
+        "Vinterstitial": "interstitial_fluid",
+        "Vcell": "hepatocyte",
         # 13C-CO2 in the flow limited organ
-        "Vor": "hepatocyte",
-        "Vpl_metc13": "plasma",
-        "Vpl_apap": "plasma",
+        "Vorgan": "hepatocyte",
+        "Vplasma_metc13": "plasma",
+        "Vplasma_apap": "plasma",
     }
 
     mapped = composition(
@@ -137,9 +169,9 @@ def test_a_flow_limited_organ_maps_onto_the_hepatocytes_and_is_not_sized() -> No
     built = build(mapped)
     assert built.messages == []
     model = built.flat
-    assert real(model, "Vpl", "size") == pytest.approx(0.058)
-    assert real(model, "Vic", "size") == pytest.approx(0.78)
-    assert model.attribute("Vor", "size") is None
+    assert real(model, "Vplasma", "size") == pytest.approx(0.058)
+    assert real(model, "Vcell", "size") == pytest.approx(0.78)
+    assert model.attribute("Vorgan", "size") is None
 
 
 def test_cytosol_and_mitochondria_of_the_liver_map_onto_the_hepatocytes() -> None:
@@ -153,13 +185,13 @@ def test_cytosol_and_mitochondria_of_the_liver_map_onto_the_hepatocytes() -> Non
             draft, build(draft).flat, known, annotations_only=annotations_only
         )
         assert suggested == {
-            "Vpl": "plasma",
-            "Vis": "interstitial_fluid",
-            "Vic": "hepatocyte",
+            "Vplasma": "plasma",
+            "Vinterstitial": "interstitial_fluid",
+            "Vcell": "hepatocyte",
             "Vcyto": "hepatocyte",
             "Vmito": "hepatocyte",
-            "Vpl_glc": "plasma",
-            "Vpl_lac": "plasma",
+            "Vplasma_glc": "plasma",
+            "Vplasma_lac": "plasma",
         }
     mapped = composition(
         instances=[{"id": "glucose", "model": "pkdb.glucose_liver"}],
@@ -169,7 +201,7 @@ def test_cytosol_and_mitochondria_of_the_liver_map_onto_the_hepatocytes() -> Non
     built = build(mapped)
     assert built.messages == []
     # the phase sizes the cells alone
-    assert real(built.flat, "Vic", "size") == pytest.approx(0.78)
+    assert real(built.flat, "Vcell", "size") == pytest.approx(0.78)
     assert built.flat.attribute("Vcyto", "size") is None
     assert built.flat.attribute("Vmito", "size") is None
 
@@ -182,22 +214,22 @@ def test_the_merged_tissue_of_a_pbpk_liver_is_subdivided_or_the_cells() -> None:
         instances=[{"id": "m", "model": "pkdb.apixaban_liver"}], phases=LIVER
     )
     model = build(mixed).flat
-    assert parts(model, "Vti") == ("Vic", "Vis")
-    assert suggest_mapping(mixed, model, known)["Vti"] == ["Vic", "Vis"]
+    assert parts(model, "Vtissue") == ("Vcell", "Vinterstitial")
+    assert suggest_mapping(mixed, model, known)["Vtissue"] == ["Vcell", "Vinterstitial"]
     # a liver without cells: the capacity of the blood of a substance is its plasma
     merged = composition(
         instances=[{"id": "m", "model": "pkdb.caffeine_liver"}], phases=LIVER
     )
     assert suggest_mapping(merged, build(merged).flat, known) == {
-        "Vpl": "plasma",
-        "Vti": "hepatocyte",
-        "Vpl_caf": "plasma",
-        "Vpl_px": "plasma",
+        "Vplasma": "plasma",
+        "Vtissue": "hepatocyte",
+        "Vplasma_caf": "plasma",
+        "Vplasma_px": "plasma",
     }
 
 
-def test_the_liver_volume_is_subdivided_into_cell_and_fat() -> None:
-    """`Vli` of a fat model is mapped onto its parts, which carry the phases."""
+def test_fat_maps_cell_and_lipid_without_an_aggregate_volume() -> None:
+    """Only the physical compartments of a fat model need phase mappings."""
     phases = [*LIVER, {"id": "lipid", "phase_key": "lipid", "part_of": "hepatocyte"}]
     draft = composition(
         instances=[{"id": "fat", "model": "fat.fat_liver"}], phases=phases
@@ -211,12 +243,11 @@ def test_the_liver_volume_is_subdivided_into_cell_and_fat() -> None:
     )
     assert "Vfat" not in liver
     assert liver["Vcell"] == "hepatocyte"
-    assert parts(model, "Vli") == ("Vcell", "Vfat")
+    assert model.element("Vli") is None
     suggested = suggest_mapping(draft, model, {p["id"]: p for p in phases})
-    assert suggested["Vli"] == ["Vcell", "Vfat"]
     assert suggested["Vcell"] == "hepatocyte"
     assert suggested["Vfat"] == "lipid"
-    assert suggested["Vext"] == "plasma"
+    assert suggested["Vplasma"] == "plasma"
 
     mapped = composition(
         instances=[{"id": "fat", "model": "fat.fat_liver"}],
@@ -225,7 +256,7 @@ def test_the_liver_volume_is_subdivided_into_cell_and_fat() -> None:
     )
     built = build(mapped)
     assert "unmapped" not in [m.code for m in built.errors]
-    assert Composition.from_json(mapped.to_json()).mapping["Vli"] == ("Vcell", "Vfat")
+    assert Composition.from_json(mapped.to_json()).mapping == suggested
     assert real(built.flat, "Vcell", "size") == pytest.approx(0.78)
 
 
@@ -308,13 +339,13 @@ def test_the_top_model_has_an_id_of_its_own() -> None:
             CAFFEINE,
             "unknown-phase",
         ),
-        (LIVER, CAFFEINE | {"Vti": ["Vnone", "Vpl"]}, "unknown-part"),
+        (LIVER, CAFFEINE | {"Vtissue": ["Vnone", "Vplasma"]}, "unknown-part"),
         (
             [
                 {"id": "a", "phase_key": "hepatocyte", "value": 0.1},
                 {"id": "b", "phase_key": "lipid", "part_of": "a", "value": 0.2},
             ],
-            CAFFEINE | {"Vti": "a"},
+            CAFFEINE | {"Vtissue": "a"},
             "phase-value",
         ),
     ],
@@ -373,11 +404,11 @@ def test_defaults_skip_ambiguous_names_and_respect_manual_choices(
     draft = composition(
         instances=[{"id": "cell", "model": "pkdb.icg_liver"}],
         phases=[*LIVER, {"id": "second", "phase_key": "plasma"}],
-        mapping={"Vbile": None, "Vis": "hepatocyte"},
+        mapping={"Vbile": None, "Vinterstitial": "hepatocyte"},
     )
     result = service.composition_build({"composition": draft.to_json()})
-    assert result["defaults"] == {"Vic": "hepatocyte"}
-    plasma = next(c for c in result["flat"]["compartments"] if c["id"] == "Vpl")
+    assert result["defaults"] == {"Vcell": "hepatocyte"}
+    plasma = next(c for c in result["flat"]["compartments"] if c["id"] == "Vplasma")
     assert plasma["sbo_title"] == "physical compartment"
     assert any(a["title"] == "Blood plasma" for a in plasma["annotations"])
     assert any(a["title"] == "plasma compartment" for a in plasma["annotations"])
@@ -388,13 +419,13 @@ def test_liver_phase_defaults_use_ontology_without_names() -> None:
         instances=[{"id": "cell", "model": "pkdb.icg_liver"}], phases=LIVER
     )
     flat = build(draft).flat
-    flat.set_attribute("Vic", "name", "plasma")
-    flat.set_attribute("Vis", "name", "plasma")
-    flat.set_annotation(None, "Vis")
+    flat.set_attribute("Vcell", "name", "plasma")
+    flat.set_attribute("Vinterstitial", "name", "plasma")
+    flat.set_annotation(None, "Vinterstitial")
     known = {p["id"]: p for p in LIVER}
     defaults = suggest_mapping(draft, flat, known, annotations_only=True)
-    assert defaults == {"Vpl": "plasma", "Vic": "hepatocyte", "Vbile": "bile"}
-    assert suggest_mapping(draft, flat, known)["Vis"] == "plasma"
+    assert defaults == {"Vplasma": "plasma", "Vcell": "hepatocyte", "Vbile": "bile"}
+    assert suggest_mapping(draft, flat, known)["Vinterstitial"] == "plasma"
 
 
 def test_annotation_identifiers_are_normalized() -> None:

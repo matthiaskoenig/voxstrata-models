@@ -186,4 +186,12 @@ onBeforeUnmount(onUp);
   color: var(--text);
   border-color: var(--accent);
 }
+@media (max-width: 959px) {
+  .side:not(.folded) {
+    max-width: min(320px, 46vw);
+  }
+  .tab {
+    opacity: 1;
+  }
+}
 </style>

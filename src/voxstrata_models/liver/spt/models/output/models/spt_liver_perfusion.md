@@ -1,6 +1,6 @@
 # Model for hepatic perfusion
 
-Model `spt_liver_perfusion`, SBML Level 3 Version 2, read from spt\_liver\_perfusion.xml, written by sbmlsim-core 0.105.0.
+Model `spt_liver_perfusion`, SBML Level 3 Version 2, read from spt\_liver\_perfusion.xml, written by sbmlsim-core 0.106.0.
 
 Phenomenological model for perfusion with hepatic metabolism SBML format.
 
@@ -32,8 +32,9 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 
 | Symbol | Id | Name | Size | Unit | Constant |
 | --- | --- | --- | --- | --- | :---: |
-| $\mathrm{Vext}$ | `Vext` | plasma | $1.5$ | l | ✓ |
-| $\mathrm{Vli}$ | `Vli` | liver | $1.5$ | l | ✓ |
+| $\mathrm{Vplasma}$ | `Vplasma` | plasma | $1.5$ | l | ✓ |
+| $\mathrm{Vcell}$ | `Vcell` | hepatocytes | $1.5$ | l | ✓ |
+| $\mathrm{Vbaso}$ | `Vbaso` | basolateral plasma membrane | $1$ | m<sup>2</sup> | ✓ |
 | $\mathrm{Vinflow}$ | `Vinflow` | periportal | $0.1$ | l | ✓ |
 | $\mathrm{Vvoxel}$ | `Vvoxel` | reference liver voxel volume | $3$ | l | ✓ |
 
@@ -41,12 +42,12 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 
 | Symbol | Id | Name | Compartment | Value | Unit | Properties |
 | --- | --- | --- | --- | --- | --- | --- |
-| $S_{\mathrm{ext}}$ | `S_ext` | substrate S (plasma) | $\mathrm{Vext}$ | $0$ | mmol/l | concentration |
-| $P_{\mathrm{ext}}$ | `P_ext` | product P (plasma) | $\mathrm{Vext}$ | $0$ | mmol/l | concentration |
-| $S$ | `S` | substrate S | $\mathrm{Vli}$ | $0$ | mmol/l | concentration |
-| $P$ | `P` | product P | $\mathrm{Vli}$ | $0$ | mmol/l | concentration |
-| $T$ | `T` | toxic product T | $\mathrm{Vli}$ | $0$ | mmol/l | concentration |
-| $\mathrm{protein}$ | `protein` | protein (enzyme) | $\mathrm{Vli}$ |  | \- | amount |
+| $S_{\mathrm{ext}}$ | `S_ext` | substrate S (plasma) | $\mathrm{Vplasma}$ | $0$ | mmol/l | concentration |
+| $P_{\mathrm{ext}}$ | `P_ext` | product P (plasma) | $\mathrm{Vplasma}$ | $0$ | mmol/l | concentration |
+| $S$ | `S` | substrate S | $\mathrm{Vcell}$ | $0$ | mmol/l | concentration |
+| $P$ | `P` | product P | $\mathrm{Vcell}$ | $0$ | mmol/l | concentration |
+| $T$ | `T` | toxic product T | $\mathrm{Vcell}$ | $0$ | mmol/l | concentration |
+| $\mathrm{protein}$ | `protein` | protein (enzyme) | $\mathrm{Vcell}$ |  | \- | amount |
 | $S_{\mathrm{inflow}}$ | `S_inflow` | substrate (S) (plasma inflow) | $\mathrm{Vinflow}$ | $0$ | mmol/l | concentration, boundary |
 | $P_{\mathrm{inflow}}$ | `P_inflow` | product (P) (plasma inflow) | $\mathrm{Vinflow}$ | $0$ | mmol/l | concentration, boundary |
 
@@ -82,8 +83,8 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{LIVER2BODY}_{\mathrm{S\_flux}}$ | `LIVER2BODY_S_flux` | LIVER2BODY\_S\_flux | $0$ | mmol/min | ✓ |
 | $\mathrm{BODY2LIVER}_{\mathrm{P\_flux}}$ | `BODY2LIVER_P_flux` | BODY2LIVER\_P\_flux | $0$ | mmol/min | ✓ |
 | $\mathrm{LIVER2BODY}_{\mathrm{P\_flux}}$ | `LIVER2BODY_P_flux` | LIVER2BODY\_P\_flux | $0$ | mmol/min | ✓ |
-| $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vext relative to reference voxel volume |  | \- |  |
-| $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | Vli relative to reference voxel volume |  | \- |  |
+| $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vplasma relative to reference voxel volume |  | \- |  |
+| $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | Vcell relative to reference voxel volume |  | \- |  |
 | $k_{\mathrm{inflow\_S\_ref}}$ | `k_inflow_S_ref` | inflow S at reference voxel size | $0$ | mmol/min | ✓ |
 | $\mathrm{BODY2LIVER}_{\mathrm{S\_flux\_ref}}$ | `BODY2LIVER_S_flux_ref` | BODY2LIVER\_S\_flux at reference voxel size | $0$ | mmol/min | ✓ |
 | $\mathrm{LIVER2BODY}_{\mathrm{S\_flux\_ref}}$ | `LIVER2BODY_S_flux_ref` | LIVER2BODY\_S\_flux at reference voxel size | $0$ | mmol/min | ✓ |
@@ -96,8 +97,8 @@ The model starts with these values at $t = 0$.
 
 $$
 \begin{aligned}
-\mathrm{Vext} &= 1.5 \cdot \frac{\mathrm{Vvoxel}}{3} \\[1ex]
-\mathrm{Vli} &= 1.5 \cdot \frac{\mathrm{Vvoxel}}{3} \\[1ex]
+\mathrm{Vplasma} &= 1.5 \cdot \frac{\mathrm{Vvoxel}}{3} \\[1ex]
+\mathrm{Vcell} &= 1.5 \cdot \frac{\mathrm{Vvoxel}}{3} \\[1ex]
 \mathrm{Vinflow} &= 0.1 \cdot \frac{\mathrm{Vvoxel}}{3} \\[1ex]
 S_{\mathrm{ext}} &= 0 \\[1ex]
 P_{\mathrm{ext}} &= 0 \\[1ex]
@@ -123,9 +124,9 @@ $$
 \mathrm{necrosis}_{\mathrm{cause\_spt}} &= \begin{cases} 0 & \text{if } T \leq T_{\mathrm{threshold}} \\ 1 & \text{if } T \geq T_{\mathrm{threshold}} \cdot \mathopen{}\left(1 + \mathrm{necrosis}_{\mathrm{w}}\right) \\ \mathopen{}\left(\frac{T - T_{\mathrm{threshold}}}{\mathrm{necrosis}_{\mathrm{w}} \cdot T_{\mathrm{threshold}}}\right)^{2} \cdot \mathopen{}\left(3 - 2 \cdot \frac{T - T_{\mathrm{threshold}}}{\mathrm{necrosis}_{\mathrm{w}} \cdot T_{\mathrm{threshold}}}\right) & \text{otherwise} \end{cases} \\[1ex]
 \mathrm{necrosis}_{\mathrm{trigger}} &= \mathrm{necrosis}_{\mathrm{cause\_spt}} \\[1ex]
 \mathrm{protein} &= \begin{cases} 0.5 & \text{if } \mathopen{}\left| \mathrm{pattern} - 0 \right| < 10^{-6} \\ \mathrm{position} & \text{if } \mathopen{}\left| \mathrm{pattern} - 1 \right| < 10^{-6} \\ 1 - \frac{\mathopen{}\left(1 - \mathrm{position}\right)^{10}}{\mathopen{}\left(1 - \mathrm{position}\right)^{10} + 0.25^{10}} & \text{if } \mathopen{}\left| \mathrm{pattern} - 2 \right| < 10^{-6} \\ 1 - \mathrm{position} & \text{if } \mathopen{}\left| \mathrm{pattern} - 3 \right| < 10^{-6} \\ 1 - \frac{\mathrm{position}^{10}}{\mathrm{position}^{10} + 0.25^{10}} & \text{if } \mathopen{}\left| \mathrm{pattern} - 4 \right| < 10^{-6} \\ \mathrm{protein}_{\mathrm{random}} & \text{if } \mathopen{}\left| \mathrm{pattern} - 5 \right| < 10^{-6} \\ 1 - \frac{\mathopen{}\left(1 + 0.5847^{1.954}\right) \cdot \mathopen{}\left(1 - \mathrm{position}\right)^{1.954}}{\mathopen{}\left(1 - \mathrm{position}\right)^{1.954} + 0.5847^{1.954}} & \text{if } \mathopen{}\left| \mathrm{pattern} - 6 \right| < 10^{-6} \\ \mathrm{protein}_{\mathrm{ext}} & \text{if } \mathopen{}\left| \mathrm{pattern} - 7 \right| < 10^{-6} \\ \mathrm{protein}_{\mathrm{random}} & \text{otherwise} \end{cases} \\[1ex]
-\mathrm{Qli} &= \mathrm{Vli} \cdot \mathrm{perfusion} \\[1ex]
-f_{\mathrm{voxel\_ext}} &= \frac{\mathrm{Vext}}{\mathrm{Vvoxel}} \\[1ex]
-f_{\mathrm{voxel\_tissue}} &= \frac{\mathrm{Vli}}{\mathrm{Vvoxel}}
+\mathrm{Qli} &= \mathrm{Vcell} \cdot \mathrm{perfusion} \\[1ex]
+f_{\mathrm{voxel\_ext}} &= \frac{\mathrm{Vplasma}}{\mathrm{Vvoxel}} \\[1ex]
+f_{\mathrm{voxel\_tissue}} &= \frac{\mathrm{Vcell}}{\mathrm{Vvoxel}}
 \end{aligned}
 $$
 
@@ -151,10 +152,10 @@ The rates of the reactions are:
 
 $$
 \begin{aligned}
-v_{\mathrm{SIM}} &= \frac{\frac{f_{\mathrm{metabolism}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vli} \cdot \mathrm{SIM}_{\mathrm{Vmax}}}{\mathrm{SIM}_{\mathrm{Km\_S}}} \cdot \mathopen{}\left(S_{\mathrm{ext}} - S\right)}{1 + \frac{S_{\mathrm{ext}}}{\mathrm{SIM}_{\mathrm{Km\_S}}} + \frac{S}{\mathrm{SIM}_{\mathrm{Km\_S}}}} \\[1ex]
-v_{\mathrm{PEX}} &= \frac{\frac{f_{\mathrm{metabolism}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vli} \cdot \mathrm{PEX}_{\mathrm{Vmax}}}{\mathrm{PEX}_{\mathrm{Km\_P}}} \cdot \mathopen{}\left(P - P_{\mathrm{ext}}\right)}{1 + \frac{P_{\mathrm{ext}}}{\mathrm{PEX}_{\mathrm{Km\_P}}} + \frac{P}{\mathrm{PEX}_{\mathrm{Km\_P}}}} \\[1ex]
-v_{\mathrm{S2PT}} &= f_{\mathrm{metabolism}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vli} \cdot \mathrm{protein} \cdot \mathrm{S2PT}_{\mathrm{Vmax}} \cdot \frac{S}{S + \mathrm{S2PT}_{\mathrm{Km\_S}}} \\[1ex]
-v_{\mathrm{TDETOX}} &= f_{\mathrm{metabolism}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vli} \cdot \mathrm{TDETOX}_{\mathrm{Vmax}} \cdot \frac{T}{T + \mathrm{TDETOX}_{\mathrm{Km\_T}}} \\[1ex]
+v_{\mathrm{SIM}} &= \frac{\frac{f_{\mathrm{metabolism}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vcell} \cdot \mathrm{SIM}_{\mathrm{Vmax}}}{\mathrm{SIM}_{\mathrm{Km\_S}}} \cdot \mathopen{}\left(S_{\mathrm{ext}} - S\right)}{1 + \frac{S_{\mathrm{ext}}}{\mathrm{SIM}_{\mathrm{Km\_S}}} + \frac{S}{\mathrm{SIM}_{\mathrm{Km\_S}}}} \\[1ex]
+v_{\mathrm{PEX}} &= \frac{\frac{f_{\mathrm{metabolism}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vcell} \cdot \mathrm{PEX}_{\mathrm{Vmax}}}{\mathrm{PEX}_{\mathrm{Km\_P}}} \cdot \mathopen{}\left(P - P_{\mathrm{ext}}\right)}{1 + \frac{P_{\mathrm{ext}}}{\mathrm{PEX}_{\mathrm{Km\_P}}} + \frac{P}{\mathrm{PEX}_{\mathrm{Km\_P}}}} \\[1ex]
+v_{\mathrm{S2PT}} &= f_{\mathrm{metabolism}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vcell} \cdot \mathrm{protein} \cdot \mathrm{S2PT}_{\mathrm{Vmax}} \cdot \frac{S}{S + \mathrm{S2PT}_{\mathrm{Km\_S}}} \\[1ex]
+v_{\mathrm{TDETOX}} &= f_{\mathrm{metabolism}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vcell} \cdot \mathrm{TDETOX}_{\mathrm{Vmax}} \cdot \frac{T}{T + \mathrm{TDETOX}_{\mathrm{Km\_T}}} \\[1ex]
 v_{\mathrm{BODY2LIVER\_S}} &= f_{\mathrm{tpm}} \cdot \mathrm{BODY2LIVER}_{\mathrm{S\_flux}} \\[1ex]
 v_{\mathrm{LIVER2BODY\_S}} &= f_{\mathrm{tpm}} \cdot \mathrm{LIVER2BODY}_{\mathrm{S\_flux}} \\[1ex]
 v_{\mathrm{BODY2LIVER\_P}} &= f_{\mathrm{tpm}} \cdot \mathrm{BODY2LIVER}_{\mathrm{P\_flux}} \\[1ex]
@@ -173,13 +174,13 @@ The states change in time with the rates of the reactions and the rate rules:
 
 $$
 \begin{aligned}
-\frac{\mathrm{d} S_{\mathrm{ext}}}{\mathrm{d} t} &= \frac{1}{\mathrm{Vext}} \Bigl( -v_{\mathrm{SIM}} + v_{\mathrm{BODY2LIVER\_S}} - v_{\mathrm{LIVER2BODY\_S}} + v_{\mathrm{Inflow\_S}} \\
+\frac{\mathrm{d} S_{\mathrm{ext}}}{\mathrm{d} t} &= \frac{1}{\mathrm{Vplasma}} \Bigl( -v_{\mathrm{SIM}} + v_{\mathrm{BODY2LIVER\_S}} - v_{\mathrm{LIVER2BODY\_S}} + v_{\mathrm{Inflow\_S}} \\
 &\quad {} - v_{\mathrm{Outflow\_S}} \Bigr) \\[1ex]
-\frac{\mathrm{d} P_{\mathrm{ext}}}{\mathrm{d} t} &= \frac{1}{\mathrm{Vext}} \Bigl( v_{\mathrm{PEX}} + v_{\mathrm{BODY2LIVER\_P}} - v_{\mathrm{LIVER2BODY\_P}} + v_{\mathrm{Inflow\_P}} \\
+\frac{\mathrm{d} P_{\mathrm{ext}}}{\mathrm{d} t} &= \frac{1}{\mathrm{Vplasma}} \Bigl( v_{\mathrm{PEX}} + v_{\mathrm{BODY2LIVER\_P}} - v_{\mathrm{LIVER2BODY\_P}} + v_{\mathrm{Inflow\_P}} \\
 &\quad {} - v_{\mathrm{Outflow\_P}} \Bigr) \\[1ex]
-\frac{\mathrm{d} S}{\mathrm{d} t} &= \frac{v_{\mathrm{SIM}} - v_{\mathrm{S2PT}}}{\mathrm{Vli}} \\[1ex]
-\frac{\mathrm{d} P}{\mathrm{d} t} &= \frac{-v_{\mathrm{PEX}} + v_{\mathrm{S2PT}}}{\mathrm{Vli}} \\[1ex]
-\frac{\mathrm{d} T}{\mathrm{d} t} &= \frac{v_{\mathrm{S2PT}} - v_{\mathrm{TDETOX}}}{\mathrm{Vli}} \\[1ex]
+\frac{\mathrm{d} S}{\mathrm{d} t} &= \frac{v_{\mathrm{SIM}} - v_{\mathrm{S2PT}}}{\mathrm{Vcell}} \\[1ex]
+\frac{\mathrm{d} P}{\mathrm{d} t} &= \frac{-v_{\mathrm{PEX}} + v_{\mathrm{S2PT}}}{\mathrm{Vcell}} \\[1ex]
+\frac{\mathrm{d} T}{\mathrm{d} t} &= \frac{v_{\mathrm{S2PT}} - v_{\mathrm{TDETOX}}}{\mathrm{Vcell}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{necrosis}}{\mathrm{d} t} &= \mathrm{necrosis}_{\mathrm{k}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{necrosis}_{\mathrm{trigger}} \qquad \text{(rate rule)}
 \end{aligned}
 $$

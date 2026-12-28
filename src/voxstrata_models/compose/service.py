@@ -17,6 +17,8 @@ Methods:
 - `phases.templates`: the typical phases of a tissue with their voxel fractions.
 - `composition.list`: the composition files under the root.
 - `composition.open {path}`: a composition file.
+- `composition.split {composition}`: reusable tissue graph and spatial bindings.
+- `composition.bind {composition, bindings}`: replace spatial bindings.
 - `composition.validate {composition, path?}`: the messages of a composition.
 - `composition.build {composition, path?}`: the inventory of the flat model and the
   messages.
@@ -47,6 +49,7 @@ from typing import Any
 
 from voxstrata_models.common.document import ids
 from voxstrata_models.common.ontology import title
+from voxstrata_models.compose.bindings import apply_bindings, split_composition
 from voxstrata_models.compose.build import build, flat_xml, phases
 from voxstrata_models.compose.equations import equations
 from voxstrata_models.compose.format import (
@@ -55,9 +58,15 @@ from voxstrata_models.compose.format import (
     pbpk_spec,
     save,
 )
-from voxstrata_models.compose.inventory import info, inventory, model_inventory
+from voxstrata_models.compose.inventory import (
+    info,
+    inventory,
+    library_phase_keys,
+    model_inventory,
+)
 from voxstrata_models.compose.library import LIBRARY, LibraryModel, instance_document
 from voxstrata_models.compose.matching import default_mapping, suggest_mapping
+from voxstrata_models.compose.readiness import readiness
 from voxstrata_models.compose.runner import Simulator
 from voxstrata_models.compose.studies import (
     Geometry,
@@ -66,8 +75,7 @@ from voxstrata_models.compose.studies import (
     study_files,
 )
 from voxstrata_models.domain_library import (
-    CHANNEL,
-    RECTANGLE,
+    canonical_library,
     domain_library,
     domain_preview,
 )
@@ -152,7 +160,10 @@ class Service:
 
     def library_list(self, _params: dict[str, Any]) -> list[dict[str, Any]]:
         """List the library models."""
-        return [entry.to_json() for entry in LIBRARY.values()]
+        return [
+            {**entry.to_json(), "phase_keys": list(library_phase_keys(entry.id))}
+            for entry in LIBRARY.values()
+        ]
 
     def _library(
         self,
@@ -236,7 +247,7 @@ class Service:
         return listed
 
     def composition_open(self, params: dict[str, Any]) -> dict[str, Any]:
-        """Read a composition file, the JSON as it is in the file."""
+        """Read a board, migrating retired geometry IDs without changing the file."""
         path = self._path(params.get("path"))
         if not path.is_file():
             raise RpcError(INVALID_PARAMS, f"There is no file '{params['path']}'.")
@@ -244,7 +255,29 @@ class Service:
             data = json.loads(path.read_text(encoding="utf-8"))
         except json.JSONDecodeError as err:
             raise RpcError(COMPOSITION_ERROR, f"The file is no JSON: {err}") from err
+        if isinstance(data, dict):
+            if isinstance(identifier := data.get("domain_library"), str):
+                data["domain_library"] = canonical_library(identifier)
+            if isinstance(pbpk := data.get("pbpk"), dict):
+                for organ in ("liver", "kidney"):
+                    if isinstance(identifier := pbpk.get(organ), str):
+                        pbpk[organ] = canonical_library(identifier)
         return {"path": params["path"], "composition": data}
+
+    def composition_split(self, params: dict[str, Any]) -> dict[str, Any]:
+        """Get the reusable parts of a board without writing a file."""
+        model, _ = self._composition(params)
+        tissue, bindings = split_composition(model)
+        return {"composition": tissue.to_json(), "bindings": bindings}
+
+    def composition_bind(self, params: dict[str, Any]) -> dict[str, Any]:
+        """Apply a spatial profile to the current draft. The editor rebuilds it."""
+        model, _ = self._composition(params)
+        try:
+            bound = apply_bindings(model, params.get("bindings"))
+        except CompositionError as err:
+            raise RpcError(COMPOSITION_ERROR, str(err)) from err
+        return {"composition": bound.to_json()}
 
     def composition_export(self, params: dict[str, Any]) -> dict[str, str]:
         """Validate the current board and export hierarchical and flat SBML."""
@@ -286,6 +319,10 @@ class Service:
         if flat:
             result["defaults"] = default_mapping(composition, built.flat, known)
             result["flat"] = model_inventory(built.flat)
+            if params.get("readiness"):
+                result["readiness"] = readiness(
+                    built, base, self.simulator, spatial=params["readiness"] != "model"
+                )
         return result
 
     def _tissue_files(
@@ -415,11 +452,13 @@ class Service:
             raise RpcError(INVALID_PARAMS, str(err)) from err
         result = {
             "domains": domains,
-            "edge_um": geometry.edge_um,
+            "edge_um": geometry.edge(composition),
             "runnable": bool(self.simulator and self.simulator.available(geometry)),
         }
         try:
-            files = study_files(geometry, composition)
+            files = study_files(
+                geometry, composition, high_quality=params.get("high_quality") is True
+            )
         except ValueError as err:
             return {**result, "runnable": False, "reason": str(err)}
         archive = io.BytesIO()
@@ -439,14 +478,26 @@ class Service:
                     "geometry": g,
                     "composition": replace(
                         factory(g),
-                        domain_library=CHANNEL if g == Geometry.CHANNEL else RECTANGLE,
+                        domain_library=g.library_id,
                     ).to_json(),
                 }
                 for g in Geometry
                 for factory in (example, injury_example)
             ],
+            "hosts": ["local", *self.simulator.remotes] if self.simulator else [],
+            "active": self.simulator.status() or None if self.simulator else None,
+            "web": bool(self.simulator and self.simulator.studio_web),
             "runs": self.simulator.history() if self.simulator else [],
         }
+
+    def runs_status(self, params: dict[str, Any]) -> dict[str, Any]:
+        """Poll the active or most recently completed simulation."""
+        if not self.simulator:
+            raise RpcError(COMPOSITION_ERROR, "Configure the local simulator.")
+        try:
+            return self.simulator.status(params.get("id"))
+        except ValueError as err:
+            raise RpcError(COMPOSITION_ERROR, str(err)) from err
 
     def runs_open(self, params: dict[str, Any]) -> dict[str, Any]:
         """Read a saved simulation or open its field in Studio."""
@@ -474,7 +525,13 @@ class Service:
                 raise ValueError(
                     "Configure the local voxel simulator for this geometry."
                 )
-            return self.simulator.simulate(geometry, composition)
+            return self.simulator.simulate(
+                geometry,
+                composition,
+                target=params.get("target"),
+                background=params.get("background") is True,
+                high_quality=params.get("high_quality") is True,
+            )
         except (ValueError, OSError, subprocess.TimeoutExpired) as err:
             raise RpcError(COMPOSITION_ERROR, str(err)) from err
 
@@ -524,6 +581,8 @@ class Service:
             "phases.templates": self.phases_templates,
             "composition.list": self.composition_list,
             "composition.open": self.composition_open,
+            "composition.split": self.composition_split,
+            "composition.bind": self.composition_bind,
             "composition.export": self.composition_export,
             "composition.validate": self.composition_validate,
             "composition.build": self.composition_build,
@@ -531,6 +590,7 @@ class Service:
             "composition.simulate": self.composition_simulate,
             "runs.list": self.runs_list,
             "runs.open": self.runs_open,
+            "runs.status": self.runs_status,
             "composition.equations": self.composition_equations,
             "composition.save": self.composition_save,
         }

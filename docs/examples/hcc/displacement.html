@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HCC · Tissue displacement</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f3f5f7;
+      color: #192f40;
+      font:
+        15px/1.45 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 1080px;
+      margin: auto;
+      padding: 16px 22px;
+    }
+    header {
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(24px, 4vw, 36px);
+      margin: 4px 0;
+      letter-spacing: -0.04em;
+    }
+    h2 {
+      font-size: 16px;
+      margin: 0 0 10px;
+    }
+    p {
+      margin: 6px 0;
+      color: #506173;
+    }
+    small,
+    .tag {
+      font-size: 12px;
+      color: #516475;
+    }
+    .tag {
+      color: #006d71;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 14px;
+    }
+    section,
+    form {
+      min-width: 0;
+      background: white;
+      border: 1px solid #dfe5e9;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    [hidden] {
+      display: none;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 580;
+    }
+    select,
+    button {
+      font: inherit;
+      border: 1px solid #c6d1da;
+      background: #f6f9fa;
+      color: inherit;
+      padding: 7px;
+      border-radius: 6px;
+    }
+    select {
+      width: 100%;
+      margin-top: 5px;
+    }
+    button,
+    input,
+    select {
+      cursor: pointer;
+      accent-color: #007873;
+    }
+    input[type="range"] {
+      width: 100%;
+      margin: 7px 0 0;
+    }
+    output {
+      color: #006d71;
+      font-weight: 650;
+      float: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .indicator {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .indicator input {
+      margin: 0;
+    }
+    form h2 {
+      margin-bottom: 0;
+    }
+    .ged {
+      border-top: 1px solid #dfe5e9;
+      padding-top: 12px;
+    }
+    #key {
+      display: flex;
+      gap: 5px 13px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    #key span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    i {
+      border-radius: 3px;
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+    }
+    .results {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .results div {
+      min-width: 0;
+      background: #f1f6f7;
+      padding: 10px;
+      border-radius: 7px;
+    }
+    strong {
+      font-size: clamp(16px, 2.4vw, 23px);
+      display: block;
+      font-variant-numeric: tabular-nums;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      font-family: inherit;
+    }
+    table {
+      width: 100%;
+      font-size: 13px;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+    th,
+    td {
+      text-align: right;
+      border-top: 1px solid #e1e6e9;
+      padding: 4px 3px;
+    }
+    th:first-child {
+      text-align: left;
+    }
+    #summary {
+      padding: 10px 12px;
+      border-left: 3px solid #008379;
+      background: #edf8f6;
+      font-size: 14px;
+      color: #16514e;
+    }
+    #summary.error {
+      border-color: #b13524;
+      color: #922818;
+      background: #fff2eb;
+    }
+    footer {
+      padding-top: 12px;
+      font-size: 13px;
+    }
+    @media (max-width: 740px) {
+      main {
+        padding: 16px 10px;
+      }
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      form,
+      section {
+        padding: 12px;
+      }
+      form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      form h2,
+      .ged {
+        grid-column: span 2;
+      }
+      th,
+      td {
+        font-size: 12px;
+      }
+      #key {
+        gap: 4px 9px;
+      }
+      .results div {
+        padding: 6px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <div class="tag">Voxstrata · HCC design study</div>
+      <h1>Where does new tissue fit?</h1>
+      <p>
+        One remodeling step in three adjacent liver voxels. Change the central
+        lesion and see what moves.
+      </p>
+    </header>
+    <div class="layout">
+      <form id="settings">
+        <h2>Local volume change</h2>
+        <label
+          >Process<select id="action">
+            <option value="pd">Lenvatinib response</option>
+            <option selected value="growth">Sensitive growth</option>
+            <option value="kill">Sensitive death</option>
+            <option value="clear">Debris clearance</option>
+            <option value="lipid">Lipid storage</option>
+          </select></label
+        >
+        <label
+          ><span id="amountLabel">Volume</span> <output id="quantity"></output
+          ><input id="amount" type="range" min="0" max="10" value="9" step=".5"
+        /></label>
+        <label hidden id="freeBox"
+          >Free drug <output id="freeValue"></output
+          ><input id="free" type="range" min="0" max="20" step=".1" value="4"
+        /></label>
+        <label hidden id="qBox"
+          >Sensitivity <output id="qValue"></output
+          ><input id="q" type="range" min=".05" max="2" step=".05" value="1"
+        /></label>
+        <label
+          >Capsule mobility <output id="flexValue"></output
+          ><input id="flex" type="range" min="0" max="4" value="2" step=".25"
+        /></label>
+        <label class="indicator"
+          ><input id="fluid" type="checkbox" checked /> Allow plasma
+          exchange</label
+        >
+        <label class="indicator"
+          ><input id="block" type="checkbox" /> Block right tissue face</label
+        >
+        <h2 class="ged">GED uptake per viable volume</h2>
+        <label
+          >Sensitive <output id="sValue"></output
+          ><input id="s" type="range" min="0" max="3" step=".05" value=".5"
+        /></label>
+        <label
+          >Resistant <output id="rValue"></output
+          ><input id="r" type="range" min="0" max="3" step=".05" value="1.5"
+        /></label>
+        <small
+          >Healthy activity is 1. Dead material and lipid have no active uptake.
+          Multipliers here are synthetic.</small
+        >
+        <button type="reset">Reset example</button>
+      </form>
+      <section>
+        <h2>Local source and neighboring volumes</h2>
+        <div id="key"></div>
+        <div class="results">
+          <div><small>Net source</small><strong id="source"></strong></div>
+          <div><small>Plasma out</small><strong id="out"></strong></div>
+          <div><small>Liver change</small><strong id="change"></strong></div>
+        </div>
+        <svg
+          viewBox="0 0 600 238"
+          role="img"
+          aria-labelledby="chartLabel"
+          id="chart"
+        ></svg>
+        <p id="summary" aria-live="polite"></p>
+        <label class="indicator"
+          ><input id="fraction" type="checkbox" /> Show shares of current
+          volume</label
+        >
+        <div id="data"></div>
+        <small
+          >Capacity is the healthy cell volume giving equal uptake at equal
+          substrate and affinity. Other material includes interstitium, bile and
+          matrix.</small
+        >
+      </section>
+    </div>
+    <footer>
+      Illustrative assumptions only. Each change starts from the same geometry.
+      The step uses a lumped plasma reservoir and a movable right boundary.
+      Lenvatinib mode uses the thyroid model rates at constant exposure. No
+      clinical prediction.
+    </footer>
+  </main>
+  <script src="remodel.js"></script>
+  <script>
+    "use strict";
+    let initial;
+    const colors = [
+      "#4075b6",
+      "#c75a38",
+      "#aa4485",
+      "#776d8d",
+      "#edb646",
+      "#47b8ad",
+      "#ccd5de",
+    ];
+    const names = [
+      "Healthy",
+      "Sensitive",
+      "Resistant",
+      "Dead",
+      "Lipid",
+      "Plasma",
+      "Other",
+    ];
+    const el = (id) => document.getElementById(id);
+    const fmt = (x) => Number(x.toFixed(2)).toString();
+    const signed = (x) => (x > 0 ? "+" : "") + fmt(x);
+    const text = (x, y, t, size = 13, color = "#192f40") =>
+      `<text x="${x}" y="${y}" text-anchor="middle" fill="${color}" font-size="${size}">${t}</text>`;
+    function draw(state) {
+      const rows = state?.after ?? initial;
+      let svg =
+        '<title id="chartLabel">Before and after volumes with signed face transfers</title>';
+      for (let i = 0; i < 3; i++) {
+        const x = 98 + i * 202;
+        svg += text(
+          x,
+          19,
+          ["Inner liver", "Lesion at start", "Capsule"][i],
+          15,
+        );
+        for (const [offset, v] of [
+          [-33, initial[i]],
+          [33, rows[i]],
+        ]) {
+          const mid = x + offset;
+          let y = 207;
+          for (let k = 0; k < 7; k++) {
+            const h = v[k] * 1.47;
+            y -= h;
+            svg += `<rect x="${mid - 29}" y="${y}" width="58" height="${h}" fill="${colors[k]}"><title>${names[k]} · ${fmt(v[k])} pL</title></rect>`;
+          }
+          svg +=
+            text(mid, y - 7, fmt(sum(v))) +
+            text(mid, 226, offset < 0 ? "Before" : "After");
+        }
+      }
+      for (let i = 0; i < 2; i++) {
+        const x = 199 + 202 * i,
+          q = state?.flows[i] ?? 0,
+          sign = (i === 0 ? -1 : 1) * Math.sign(q);
+        if (i === 1 && el("block").checked) {
+          svg += text(x, 130, "Closed", 13, "#945039");
+          continue;
+        }
+        svg += text(x, 117, fmt(Math.abs(q)) + " pL", 13);
+        if (sign)
+          svg += `<path d="M${x - 25 * sign} 133h${50 * sign}m${-9 * sign} -7l${9 * sign} 7l${-9 * sign} 7" stroke="#097977" fill="none" stroke-width="2.4"/>`;
+      }
+      el("chart").innerHTML = svg;
+    }
+    function render() {
+      const [a, f, s, r] = ["amount", "flex", "s", "r"].map((id) =>
+        Number(el(id).value),
+      );
+      const pd = el("action").value === "pd",
+        free = Number(el("free").value),
+        q = Number(el("q").value);
+      el("freeBox").hidden = el("qBox").hidden = !pd;
+      el("amountLabel").textContent = pd ? "Interval" : "Volume";
+      for (const [id, value] of Object.entries({
+        quantity: a + (pd ? " days" : " pL"),
+        freeValue: free + " nM",
+        qValue: q + "×",
+        flexValue: f + "×",
+        sValue: s + "×",
+        rValue: r + "×",
+      }))
+        el(id).value = value;
+      const state = step(
+        initial,
+        el("action").value,
+        a,
+        f,
+        el("fluid").checked,
+        el("block").checked,
+        free,
+        q,
+      );
+      draw(state);
+      for (const [id, key] of [
+        ["source", "g"],
+        ["out", "drain"],
+        ["change", "growth"],
+      ])
+        el(id).textContent = state ? signed(state[key]) + " pL" : "N/A";
+      el("summary").className = state ? "" : "error";
+      el("summary").textContent = !state
+        ? "Step rejected. No connected outlet or refill path. The original volumes remain unchanged."
+        : state.g === 0
+          ? "Balanced. State transfer alone changes no occupied volume."
+          : state.g > 0
+            ? fmt(state.g) +
+              " pL net gain = " +
+              fmt(state.drain) +
+              " pL plasma expelled + " +
+              fmt(state.growth) +
+              " pL liver expansion."
+            : fmt(-state.g) +
+              " pL net loss = " +
+              fmt(-state.drain) +
+              " pL plasma refill + " +
+              fmt(-state.growth) +
+              " pL liver contraction.";
+      const rows = state?.after ?? initial;
+      const fraction = el("fraction").checked;
+      const cols = [...names, "GED capacity (pL)"];
+      const values = rows.map((v) => [...v, capacity(v, s, r)]);
+      const denominators = [...rows.map(sum), sum(rows.map(sum))];
+      el("data").innerHTML =
+        "<table><tr><th>After (" +
+        (fraction ? "%" : "pL") +
+        ")</th><th>Inner</th><th>Center</th><th>Edge</th><th>Total</th></tr>" +
+        cols
+          .map(
+            (name, k) =>
+              "<tr><th>" +
+              name +
+              "</th>" +
+              [...values.map((v) => v[k]), total(values, k)]
+                .map(
+                  (x, i) =>
+                    "<td>" +
+                    fmt(fraction && k < 7 ? (100 * x) / denominators[i] : x) +
+                    "</td>",
+                )
+                .join("") +
+              "</tr>",
+          )
+          .join("") +
+        "</table>";
+    }
+    el("key").innerHTML = names
+      .map((n, k) => `<span><i style="background:${colors[k]}"></i>${n}</span>`)
+      .join("");
+    function start(study) {
+      initial = initialize(study);
+      const { pd, ged } = study.local;
+      const defaults = {
+        amount: study.example_step.increment_pL,
+        flex: study.displacement.capsule[0].mobility_pL_per_Pa_step,
+        free: pd.exposure_nM,
+        q: pd.sensitivity,
+        s: ged.activity_multipliers.sensitive.f_slco1b1,
+        r: ged.activity_multipliers.resistant.f_slco1b1,
+      };
+      for (const [id, value] of Object.entries(defaults))
+        el(id).defaultValue = value;
+      el("settings").oninput = el("fraction").oninput = render;
+      el("settings").onreset = () => {
+        el("fraction").checked = false;
+        requestAnimationFrame(render);
+      };
+      render();
+    }
+    fetch("hcc.remodeling.json")
+      .then((response) => response.json())
+      .then(start)
+      .catch(() => {
+        el("summary").className = "error";
+        el("summary").textContent =
+          "Open this example through the documentation server so it can load hcc.remodeling.json.";
+      });
+  </script>
+</html>

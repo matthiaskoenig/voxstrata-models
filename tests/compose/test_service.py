@@ -75,20 +75,30 @@ def test_library_and_catalog(root: Path) -> None:
         if m["kind"] == "metabolism" and m["package"] != "pkdb"
     }
     assert native == {
-        "fat.fat_liver": "Fat liver",
-        "fat.droplets_liver": "Lipid droplets liver",
-        "iri.iri_liver": "IRI liver",
-        "spt.spt_liver": "SPT liver",
+        "fat.fat_liver": "fat_liver",
+        "fat.droplets_liver": "droplets",
+        "iri.iri_liver": "iri_liver",
+        "spt.spt_liver": "spt_liver",
     }
     spt = next(m for m in models if m["id"] == "spt.spt_liver")
     assert spt == {
         "id": "spt.spt_liver",
         "package": "spt",
         "kind": "metabolism",
-        "name": "SPT liver",
+        "name": "spt_liver",
+        "phase_keys": ["hepatocyte", "plasma"],
         "description": "Substrate, product and toxic byproduct in a hepatocyte.",
         "parameters": {},
     }
+    phases = {m["id"]: set(m["phase_keys"]) for m in models}
+    assert phases["fat.droplets_liver"] == {"plasma", "hepatocyte", "lipid"}
+    assert phases["pkdb.icg_liver"] == {
+        "plasma",
+        "interstitial_fluid",
+        "hepatocyte",
+        "bile",
+    }
+    assert not phases["fat.beta_oxidation_atp"]
     kinds = {m["kind"] for m in models}
     assert kinds == {"metabolism", "adaptor", "block"}
     keys = {p["key"] for p in call(service, "phases.catalog")["result"]}
@@ -103,7 +113,7 @@ def test_library_info(root: Path) -> None:
     result = call(service, "library.info", model="spt.spt_liver")["result"]
     assert result["kind"] == "metabolism"
     assert result["kind_description"]
-    assert result["name"] == "SPT liver"
+    assert result["name"] == "spt_liver"
     assert result["counts"]["reactions"] == 8
     assert result["counts"]["species"] > 0
     sbml = result["sbml"]
@@ -165,7 +175,7 @@ def test_library_equations(root: Path) -> None:
     assert "S2PT" in {e["variable"] for e in sections["reactions"]}
     assert result["symbols"]["S"]["kind"] == "species"
     assert result["symbols"]["S2PT"]["kind"] == "reaction"
-    assert result["symbols"]["Vli"]["kind"] == "compartment"
+    assert result["symbols"]["Vcell"]["kind"] == "compartment"
     assert isinstance(result["warnings"], list)
     assert isinstance(result["unsupported"], list)
     missing = call(service, "library.equations", model="nowhere")

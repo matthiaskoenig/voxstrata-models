@@ -27,12 +27,14 @@ from pkpdsim.templates import terms_of_use
 from sbmlsim_core import CompileError, sbml
 from sbmlutils.notes import Notes
 
+from voxstrata_models.common.document import add_math, ids
 from voxstrata_models.compose.format import (
     ID_PATTERN,
     AutoJoin,
     Composition,
     CompositionError,
     Instance,
+    Level,
     Message,
     error,
 )
@@ -41,6 +43,7 @@ from voxstrata_models.compose.library import (
     LibraryModel,
     instance_document,
 )
+from voxstrata_models.compose.units import check_units, unit_profiles
 
 #: the kinds of the elements an instance shares with others, in the order of a model,
 #: with their lists in what `sbml.inspect` reads of a model
@@ -86,6 +89,7 @@ class ResolvedJoin:
     keep: str
     automatic: bool = False
     replacement: str = "auto"
+    conversion_factors: dict[str, float] = field(default_factory=dict)
 
 
 @dataclass
@@ -178,6 +182,27 @@ def _configure(instance: Instance, doc: sbml.CompDocument) -> set[str]:
     return deleted
 
 
+def composition_instance(
+    entry: LibraryModel, args: dict[str, object] | None = None
+) -> sbml.CompDocument:
+    """Prepare a fresh instance for both phase matching and composition."""
+    document = instance_document(entry, args)
+    if document.version == 1:
+        document.set_version(2)
+    # A PBPK drug may occupy a merged pool alongside separately sized cells
+    # and interstitium. Derive that pool before applying prefixes and joins,
+    # leaving the standalone model's original PBPK initialization intact.
+    if (
+        entry.package == "pkdb"
+        and document.element("Vtissue", by="initial_assignment") is not None
+        and {"Vcell", "Vinterstitial", "Vtissue"} <= set(ids(document, "compartment"))
+    ):
+        document.remove_element("Vtissue", by="initial_assignment")
+        document.set_attribute("Vtissue", "constant", "false")
+        add_math(document, {"Vtissue": ("liver tissue", "Vinterstitial + Vcell")}, {})
+    return document
+
+
 def plan(
     composition: Composition, library: Mapping[str, LibraryModel] = LIBRARY
 ) -> Plan:
@@ -233,11 +258,9 @@ def plan(
             )
             continue
         try:
-            documents[instance.id] = instance_document(
+            documents[instance.id] = composition_instance(
                 library[instance.model], instance.args
             )
-            if documents[instance.id].version == 1:
-                documents[instance.id].set_version(2)
         except (TypeError, ValueError) as err:
             messages.append(
                 error(
@@ -346,7 +369,15 @@ def plan(
             messages.append(
                 error("duplicate-join", f"Repeated top element '{join.id}'.", join.id)
             )
-        joins.append(ResolvedJoin(join.id, members, keep, replacement=join.replacement))
+        joins.append(
+            ResolvedJoin(
+                join.id,
+                members,
+                keep,
+                replacement=join.replacement,
+                conversion_factors=join.conversion_factors,
+            )
+        )
 
     targets = {join.id for join in joins}
     shared: dict[str, list[str]] = {}
@@ -401,6 +432,24 @@ def plan(
     )
     if messages:
         raise CompositionError(messages)
+
+    if any(len(j.members) > 1 or j.conversion_factors for j in joins):
+        profiles = {
+            i: unit_profiles(sbml.inspect(d.to_xml())) for i, d in documents.items()
+        }
+        for join in joins:
+            messages.extend(
+                check_units(
+                    join.id,
+                    join.members,
+                    join.keep,
+                    profiles,
+                    join.conversion_factors,
+                    index[join.keep][join.members[join.keep]] == "functionDefinition",
+                )
+            )
+        if any(m.level == Level.ERROR for m in messages):
+            raise CompositionError(messages)
 
     # A joined species lives in a compartment of the flat model: pull its kept
     # compartment into a join of its own if no join holds it.
@@ -597,6 +646,9 @@ def _comp_document(plan: Plan) -> sbml.CompDocument:
                     else sbml.Deletion(id_ref=target)
                 )
                 doc.add_deletion(plan.submodels[item.id], deletion)
+    taken = set(kinds) | set(plan.submodels.values()) | set(definitions.values())
+    for item in plan.composition.instances:
+        taken.update(item.flat_id(sid) for sid in index[item.id])
     for join in ordered:
         kept = join.members[join.keep]
         compartment = None
@@ -623,10 +675,28 @@ def _comp_document(plan: Plan) -> sbml.CompDocument:
             if instance == join.keep and not is_definition:
                 continue
             definition = definitions[instance]
+            factor_id = None
+            if instance in join.conversion_factors:
+                factor_id = f"cf_{join.id}_{instance}"
+                while factor_id in taken:
+                    factor_id += "_"
+                taken.add(factor_id)
+                doc.add_element(
+                    "parameter",
+                    factor_id,
+                    attributes={
+                        "value": str(join.conversion_factors[instance]),
+                        "constant": "true",
+                        "units": "dimensionless",
+                        "name": f"Unit conversion from {instance}.{sid} to {join.id}",
+                    },
+                )
             doc.add_replaced_element(
                 join.id,
                 sbml.ReplacedElement(
-                    plan.submodels[instance], _reference(doc, definition, sid)
+                    plan.submodels[instance],
+                    _reference(doc, definition, sid),
+                    conversion_factor=factor_id,
                 ),
             )
             if instance == join.keep:

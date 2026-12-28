@@ -17,7 +17,10 @@ from voxstrata_models.compose.format import (
     Phase,
 )
 from voxstrata_models.compose.library import LIBRARY
-from voxstrata_models.domain_library import LABELS, RECTANGLE
+from voxstrata_models.compose.lobulus import Lobulus
+from voxstrata_models.compose.lobulus import perfusion as lobulus_perfusion
+from voxstrata_models.compose.sinusoid import Sinusoid
+from voxstrata_models.domain_library import CHANNEL, CUBE, LABELS, LOBULUS
 from voxstrata_models.domains import VoxelType, check_native_domains, domain_map
 from voxstrata_models.phases import PhaseKey
 
@@ -28,13 +31,29 @@ TUMOR = "blocks.tumor_state"
 class Geometry(StrEnum):
     """Test geometries supported by the native voxel engine."""
 
+    LOBULUS = "lobulus"
     CHANNEL = "channel"
     TREES = "trees"
 
     @property
+    def library_id(self) -> str:
+        """The domain preset identifying this native grid."""
+        return {self.LOBULUS: LOBULUS, self.CHANNEL: CHANNEL, self.TREES: CUBE}[self]
+
+    def edge(self, composition: Composition) -> float:
+        """Return the requested spacing, including a customized lobule."""
+        if self == self.LOBULUS and composition.lobulus:
+            return composition.lobulus.voxel_um
+        if self == self.CHANNEL and composition.sinusoid:
+            return composition.sinusoid.voxel_um
+        return self.edge_um
+
+    @property
     def edge_um(self) -> int:
         """Edge of a cubic voxel in micrometres."""
-        return 100 if self == Geometry.CHANNEL else 2000
+        return {self.CHANNEL: 100, self.TREES: 2000, self.LOBULUS: Lobulus().voxel_um}[
+            self
+        ]
 
     @property
     def volume(self) -> float:
@@ -54,12 +73,13 @@ class Geometry(StrEnum):
 def example(geometry: Geometry) -> Composition:
     """A closed test budget for the simulator's blood, cells and optional bile."""
     bile = 0.004 if geometry == Geometry.TREES else 0.0
+    plasma = 0.15 if geometry == Geometry.LOBULUS else 0.2
     phases = [
-        Phase("plasma", "plasma", value=0.2),
+        Phase("plasma", "plasma", value=plasma),
         Phase(
             "hepatocyte",
             "hepatocyte",
-            value=0.8 - bile,
+            value=1 - plasma - bile,
             states={"necrotic": "necrosis"},
         ),
     ]
@@ -67,10 +87,13 @@ def example(geometry: Geometry) -> Composition:
         phases.append(Phase("bile", "bile", value=bile))
     return Composition(
         id=f"spt_{geometry}",
-        instances=(Instance("cell", SPT),),
+        instances=(Instance(LIBRARY[SPT].name, SPT),),
         phases=tuple(phases),
-        mapping={"Vext": "plasma", "Vli": "hepatocyte"},
+        mapping={"Vplasma": "plasma", "Vcell": "hepatocyte"},
         voxel_volume=geometry.volume,
+        sinusoid=Sinusoid() if geometry == Geometry.CHANNEL else None,
+        lobulus=Lobulus() if geometry == Geometry.LOBULUS else None,
+        domain_library=LOBULUS if geometry == Geometry.LOBULUS else None,
         layout={"view": "containment"},
     )
 
@@ -84,7 +107,7 @@ def injury_example(geometry: Geometry = Geometry.CHANNEL) -> Composition:
         domains=dict.fromkeys(
             LABELS if geometry == Geometry.TREES else ("parenchyma",)
         ),
-        domain_library=RECTANGLE if geometry == Geometry.TREES else None,
+        domain_library=CUBE if geometry == Geometry.TREES else tissue.domain_library,
         instances=(
             *tissue.instances,
             Instance("tumor_cells", TUMOR, {"initial": 0.25}),
@@ -151,12 +174,11 @@ def _shares(composition: Composition, geometry: Geometry) -> tuple[float, float]
             raise ValueError(
                 "Map hepatocyte states to necrosis or to tumor from the tumor block."
             )
+    volume = geometry.edge(composition) ** 3 / 1e15
     if composition.voxel_volume is not None and not isclose(
-        composition.voxel_volume, geometry.volume, rel_tol=1e-12
+        composition.voxel_volume, volume, rel_tol=1e-12
     ):
-        raise ValueError(
-            f"Set Vvoxel to {geometry.volume:g} L for this grid or clear it."
-        )
+        raise ValueError(f"Set Vvoxel to {volume:g} L for this grid or clear it.")
     by_key = {p.phase_key: p for p in composition.phases}
     keys = {PhaseKey.PLASMA, PhaseKey.HEPATOCYTE}
     if geometry == Geometry.TREES:
@@ -165,7 +187,7 @@ def _shares(composition: Composition, geometry: Geometry) -> tuple[float, float]
         raise ValueError(
             "This test needs exactly these phases: " + ", ".join(sorted(keys))
         )
-    for sid, key in (("Vext", PhaseKey.PLASMA), ("Vli", PhaseKey.HEPATOCYTE)):
+    for sid, key in (("Vplasma", PhaseKey.PLASMA), ("Vcell", PhaseKey.HEPATOCYTE)):
         sid = composition.symbol(cell, sid)
         if composition.mapping.get(sid) != by_key[key].id:
             raise ValueError(f"Map {sid} to {key}.")
@@ -185,16 +207,21 @@ def _json(data: dict[str, Any]) -> str:
 
 
 def study_files(
-    geometry: Geometry, composition: Composition, *, vessels: str = "Rectangle_quad_10"
+    geometry: Geometry,
+    composition: Composition,
+    *,
+    vessels: str = "Cube_quad_10",
+    high_quality: bool = False,
 ) -> dict[str, str]:
     """Compile the selected tissue and its domain map to a portable native study.
 
-    The trees fixture uses the graph directory of Voxstrata's Rectangle_quad_10.
-    The channel has no external data dependencies.
+    The trees fixture uses the graph directory of Voxstrata's Cube_quad_10.
+    The channel and lobulus run without external geometry files.
     """
-    check_native_domains(composition, geometry.assignments)
+    check_native_domains(composition, geometry.assignments, geometry.library_id)
     phi, beta = _shares(composition, geometry)
-    tissue = replace(composition, voxel_volume=geometry.volume)
+    h = geometry.edge(composition)
+    tissue = replace(composition, voxel_volume=h**3 / 1e15)
     # The native cell solver has no distrib draws. Use the existing deterministic
     # SPT factory (protein_random = 0.5), leaving the editor's library intact.
     entry = replace(
@@ -206,7 +233,7 @@ def study_files(
         raise CompositionError(built.errors)
     cell = next(i for i in tissue.instances if i.model == SPT)
     symbols = {
-        sid: tissue.symbol(cell, sid) for sid in ("Vext", "Vli", "S_ext", "P_ext")
+        sid: tissue.symbol(cell, sid) for sid in ("Vplasma", "Vcell", "S_ext", "P_ext")
     }
     for sid in symbols.values():
         if built.flat.element(sid) is None:
@@ -214,11 +241,12 @@ def study_files(
     domains = domain_map(tissue, geometry.assignments)
     labels = domains["assignments"]
     trees = geometry == Geometry.TREES
-    h = geometry.edge_um
+    lobulus = (tissue.lobulus or Lobulus()) if geometry == Geometry.LOBULUS else None
+    sinusoid = (tissue.sinusoid or Sinusoid()) if geometry == Geometry.CHANNEL else None
     mesh: dict[str, Any] = {
         "format": "avascular",
         "voxel_um": h,
-        "bounds_um": [[0, 0, 0], [8 * h, h, h]],
+        "bounds_um": [[0, 0, 0], [Sinusoid.length_um, h, h]],
     }
     perfusion: dict[str, Any] = {
         "viscosity": 0.001,
@@ -229,14 +257,17 @@ def study_files(
         ],
     }
     inlets = ["x_min"]
-    if trees:
+    if lobulus:
+        perfusion = lobulus_perfusion()
+        inlets = ["portal_wall"]
+    elif trees:
         mesh.update(
             format="voxels",
             path=vessels,
             terminals="trees",
             carve_lumen=True,
             terminal_ball_um=4000,
-            bounds_um=[[0, 0, 0], [100000, 100000, 20000]],
+            bounds_um=[[0, 0, 0], [116000, 116000, 116000]],
         )
         # Root tags and conductances belong to this particular vessel fixture.
         blood = [tag for tag, kind in labels.items() if kind == VoxelType.VASCULAR]
@@ -254,22 +285,45 @@ def study_files(
     fields: list[dict[str, Any]] = [
         {
             "id": sid,
-            "diffusion": 300 if trees else 1,
+            "diffusion": 700 if lobulus else 300 if trees else 1,
             "porosity": phi,
             "advection": True,
             "boundaries": [
                 {"tag": inlet, "dirichlet": concentration} for inlet in inlets
             ],
         }
-        for sid, concentration in (("S", 1), ("P", 0))
+        for sid, concentration in (("S", 5 if lobulus else 1), ("P", 0))
     ]
+    parameters = _parameters(tissue)
+    volumes = {"blood": symbols["Vplasma"], "cells": symbols["Vcell"]}
+    voxel: dict[str, Any] = {"curve_dt": 1}
+    # Resolve faster transit between neighbouring cells on finer 1D grids.
+    if high_quality and (
+        not lobulus or not (lobulus.layers or lobulus.height_um) or h != 10
+    ):
+        raise ValueError("High quality requires a 3D lobulus with 10 µm voxels.")
+    dt = 0.0625 if lobulus else 0.25
+    if high_quality:
+        dt /= 2
+    if sinusoid:
+        # Darcy speed = (permeability / viscosity) * (pressure drop / length).
+        speed = perfusion["k_across"] / perfusion["viscosity"] * 8 / sinusoid.length_um
+        while speed * dt > phi * h:
+            if dt <= 1 / 1024:
+                raise ValueError(
+                    "Increase plasma fraction or reduce sinusoid resolution."
+                )
+            dt /= 2
     study: dict[str, Any] = {
         "version": "study/1",
         "scene": "scene.json",
         "perfusion": perfusion,
         "fields": fields,
-        "time": {"dt": 0.25, "end": 20, "outputs": [0, 5, 10, 20]},
-        "voxel": {"curve_dt": 1},
+        "time": {
+            "dt": dt,
+            "end": 180 if high_quality else 20,
+            "outputs": list(range(181)) if high_quality else [0, 5, 10, 20],
+        },
         "cells": {
             "model": "cell.xml",
             "solver": "batched",
@@ -277,14 +331,10 @@ def study_files(
             "species": [
                 {"field": f["id"], "species": symbols[f["id"] + "_ext"]} for f in fields
             ],
-            "volumes": {
-                "blood": symbols["Vext"],
-                "cells": symbols["Vli"],
-                "voxel": VOXEL,
-            },
-            "parameters": _parameters(tissue),
-            "split_step": 1,
-            "rtol": 1e-4,
+            "volumes": volumes,
+            "parameters": parameters,
+            "split_step": 2 * dt if lobulus else 1,
+            "rtol": 1e-6 if lobulus else 1e-4,
             "atol": 1e-9,
         },
     }
@@ -305,7 +355,31 @@ def study_files(
         "units": {"length": "um"},
         "mesh": mesh,
     }
+    extra = {}
+    if lobulus:
+        scene = lobulus.scene()
+        voxel.update(voxel_um=h, precision="double")
+    if lobulus or sinusoid:
+        # The same SPT map applies to lobule distances and the 1D flow coordinate.
+        portal, central = (
+            (sinusoid.portal, sinusoid.central) if sinusoid else (0.1, 1.0)
+        )
+        for key, value in (
+            ("pattern", 7),
+            ("position", {"map": "zonation", "points": [[0, 0], [1, 1]]}),
+            ("protein_ext", {"map": "zonation", "points": [[0, portal], [1, central]]}),
+        ):
+            symbol = tissue.symbol(cell, key)
+            if built.flat.element(symbol) is None:
+                raise ValueError(f"SPT zonation requires {symbol}.")
+            parameters.append({"id": symbol, "value": value})
+    if lobulus and not lobulus.layers:
+        # Serialize the comparison before binding the voxel-only volume.
+        extra["comparison.study.json"] = _json(study)
+    study["voxel"] = voxel
+    volumes["voxel"] = VOXEL
     return {
+        **extra,
         "domains.json": _json(domains),
         "tissue.composition.json": _json(tissue.to_json()),
         "cell.xml": flat_xml(built.flat),
@@ -314,30 +388,49 @@ def study_files(
     }
 
 
+def cube_available(vessels: Path | None) -> bool:
+    """Reject the retired slab fixture even though it also contains four graphs."""
+    return (
+        vessels is not None
+        and vessels.resolve().name != "Rectangle_quad_10"
+        and all((vessels / "graphs" / f"{tag}.arrow").is_file() for tag in "APVB")
+    )
+
+
 def write_study(
     geometry: Geometry,
     output: Path,
     composition: Composition | None = None,
     vessels: Path | None = None,
+    *,
+    portable: bool = False,
+    high_quality: bool = False,
 ) -> Path:
     """Write the native input files, checking the external graph set first."""
     if geometry == Geometry.TREES:
-        if not vessels or not all(
-            (vessels / "graphs" / f"{tag}.arrow").is_file()
-            for tag in geometry.assignments
-            if tag != "tissue"
-        ):
+        if not cube_available(vessels):
             raise ValueError(
-                "Pass --vessels pointing to Voxstrata's Rectangle_quad_10 directory."
+                "Pass --vessels pointing to Voxstrata's Cube_quad_10 directory."
             )
     elif vessels:
-        raise ValueError("The channel has no vessel graphs.")
+        raise ValueError("This geometry has no vessel graphs.")
     files = study_files(
         geometry,
         composition or example(geometry),
-        vessels=str(vessels.resolve()) if vessels else "",
+        high_quality=high_quality,
+        vessels="Cube_quad_10"
+        if portable
+        else str(vessels.resolve())
+        if vessels
+        else "",
     )
     output.mkdir(parents=True, exist_ok=True)
+    if portable and vessels:
+        graphs = output / "Cube_quad_10/graphs"
+        graphs.mkdir(parents=True)
+        for tag in "APVB":
+            source = vessels / "graphs" / f"{tag}.arrow"
+            (graphs / source.name).write_bytes(source.read_bytes())
     for name, text in files.items():
         (output / name).write_text(text, encoding="utf-8")
     return output / "study.json"

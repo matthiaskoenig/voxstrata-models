@@ -2,7 +2,7 @@
 
 The inflow and outflow of glucose, oxygen and lactate with the blood flow of
 the liver. The model is merged with the liver model `iri_liver`, whose plasma
-compartment `Vext` and liver volume `Vli` it uses.
+compartment `Vplasma` and hepatocyte volume `Vcell` it uses.
 """
 
 from pkpdsim.templates import creators, terms_of_use

@@ -24,14 +24,25 @@ LITRE = "litre"
 DIMENSIONLESS = "dimensionless"
 #: the units of the extensive rates which scale with the voxel
 EXTENSIVE_RATE_UNITS = frozenset({U.mmole_per_min.sid, U.l_per_min.sid})
-#: the volumes of a liver of the PBPK library of pkpdsim, as `voxstrata_models.pkdb`
-#: imports it: plasma, erythrocytes, interstitium, cells, merged tissue, flow limited
-#: organ and bile
-LIBRARY_VOLUMES = ("Vpl", "Vbc", "Vis", "Vic", "Vti", "Vor", "Vbile")
+#: Physical volumes, including the legacy bile, liver and plasma IDs used
+#: by imported sbmlutils hierarchies.
+REFERENCE_VOLUMES = (
+    "Vplasma",
+    "Verythrocytes",
+    "Vinterstitial",
+    "Vcell",
+    "Vtissue",
+    "Vorgan",
+    "Vbile",
+    "Vfat",
+    "Vbi",
+    "Vli",
+    "Vext",
+)
 #: the volumes with a share of the voxel, with the label of the share
 SHARES = {
-    "ext": ("Vext", "Vpl"),
-    "tissue": ("Vli", "Vic", "Vti"),
+    "ext": ("Vplasma", "Vext"),
+    "tissue": ("Vcell", "Vtissue", "Vli"),
     "bile": ("Vbi", "Vbile"),
 }
 #: the notes of the reference voxel
@@ -133,31 +144,20 @@ def add_voxel_reference(
     if VOXEL in volumes:
         return False
 
-    # Count the cell once. Fat models calculate Vli from the cytosol and
-    # growing lipid. Count separately specified lipid volumes only once.
+    # Joined volumes count once. Calculated compartments such as growing
+    # lipid and merged tissue contribute no independent reference volume.
     if not groups:
         groups = ({sid: sid for sid in volumes},)
-    leaves: dict[str, None] = {}
-    for group in groups:
-        for local in (
-            "Vext",
-            "Vcell" if "Vcell" in group else "Vli",
-            "Vbi",
-            "Vfat",
-            *LIBRARY_VOLUMES,
-        ):
-            if local not in group:
-                continue
-            sid = group[local]
-            if local == "Vfat" and not flag(doc, sid, "constant"):
-                continue
-            if local in LIBRARY_VOLUMES and not _is_input(doc, sid):
-                continue
-            leaves[sid] = None
+    leaves = {
+        sid: None
+        for group in groups
+        for local, sid in group.items()
+        if local in REFERENCE_VOLUMES and _is_input(doc, sid)
+    }
     if not leaves:
         raise ValueError(
-            "No volume of the voxel reference: Vext, Vli or Vcell, or a volume of "
-            f"the PBPK library ({', '.join(LIBRARY_VOLUMES)})."
+            "No volume of the voxel reference: expected a physical input volume "
+            f"({', '.join(REFERENCE_VOLUMES)})."
         )
     if reference is None:
         reference = sum(_size(doc, sid) for sid in leaves)
@@ -202,14 +202,13 @@ def add_voxel_reference(
     doc.set_notes(VOXEL_NOTES, VOXEL)
     doc.set_annotation(VOXEL_ANNOTATION, VOXEL)
     for label, candidates in SHARES.items():
-        # PBPK models can have both Vic and the aggregate Vti. Report only
-        # the hepatocyte fraction when interstitium has its own volume.
-        members = list(
-            dict.fromkeys(
-                next(group[key] for key in candidates if key in group)
-                for group in groups
-                if any(key in group for key in candidates)
-            )
+        # Restrict shares to independent volumes. After a join the group's
+        # Vcell may belong to another instance, leaving only a derived Vtissue.
+        members = dict.fromkeys(
+            group[key]
+            for group in groups
+            for key in candidates
+            if key in group and group[key] in leaves
         )
         if members:
             numerator = " + ".join(members)

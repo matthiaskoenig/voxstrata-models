@@ -15,12 +15,14 @@ import {
   useVueFlow,
 } from "@vue-flow/core";
 import { PhDrop, PhGraph, PhCube } from "@phosphor-icons/vue";
-import DomainPreview from "../components/DomainPreview.vue";
-import { useDomainBoard } from "../components/domainBoard";
-import BoardDomains from "../components/BoardDomains.vue";
+import { useSpatialTools } from "../spatial";
+import VariableTrace from "../components/VariableTrace.vue";
+import { traceKey, useVariableTrace } from "../components/variableTrace";
+import { phaseLabel, traceColors } from "../model/dependencies";
+
 import PhasesPanel from "../components/PhasesPanel.vue";
 import { MiniMap } from "@vue-flow/minimap";
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from "vue";
 
 import type { Position } from "../api/types";
 import InstanceNode from "../components/nodes/InstanceNode.vue";
@@ -48,13 +50,16 @@ import { useEditor } from "../store/editor";
 
 const editor = useEditor();
 const flow = useVueFlow("wiring");
-const domainBoard = useDomainBoard();
+const spatial = useSpatialTools();
+const domainBoard = spatial?.useDomainBoard();
+const variable = useVariableTrace();
+provide(traceKey, variable);
 const tracedDomain = ref<string>();
 const pinnedTree = ref<string>();
 const activeDomain = computed(
   () =>
     tracedDomain.value ??
-    domainBoard.rows.value.find((r) => r.id === pinnedTree.value && r.enabled)?.id,
+    domainBoard?.rows.value.find((r) => r.id === pinnedTree.value && r.enabled)?.id,
 );
 const expanded = ref<Set<string>>(new Set());
 const notice = ref<string | null>(null);
@@ -121,6 +126,10 @@ const positions = computed<Record<string, Position>>(() => {
   }
   const top = saved.top ?? { x: Math.max(COLUMN, right), y: 0 };
   result.top = top;
+  if (!spatial) {
+    result.phases = saved.phases ?? { x: top.x + 450, y: top.y };
+    return result;
+  }
   // The graph has two inputs: models above, geometry below. Both feed the phases.
   const domains = saved.domains ?? {
     x: top.x + 24,
@@ -146,14 +155,16 @@ const nodes = computed<Node[]>(() => [
     position: positions.value.top!,
     data: { automatic: automatic.value, toggle: () => (automatic.value = !automatic.value) },
   },
-  ...["phases", "domains", ...(editor.preset ? ["geometry"] : [])].map((id) => ({
-    id,
-    type: id,
-    position: positions.value[id]!,
-    data: {},
-    dragHandle: ".card-head",
-    selectable: false,
-  })),
+  ...["phases", ...(spatial ? ["domains"] : []), ...(editor.preset ? ["geometry"] : [])].map(
+    (id) => ({
+      id,
+      type: id,
+      position: positions.value[id]!,
+      data: {},
+      dragHandle: ".card-head",
+      selectable: false,
+    }),
+  ),
   ...(editor.doc?.instances ?? []).map((i) => ({
     id: `i:${i.id}`,
     type: "instance",
@@ -177,7 +188,7 @@ function sides(instance: string): ["l" | "r", "l" | "r"] {
 // Vue Flow measures the handles of a node once: measure them again after the
 // nodes change, so that the edges start and end at their ports
 watch(
-  [nodes, domainBoard.rows],
+  [nodes, () => domainBoard?.rows.value],
   async () => {
     await nextTick();
     flow.updateNodeInternals();
@@ -210,7 +221,7 @@ function focus(target: CanvasFocus, duration = 220) {
             : ["domains", "phases"];
   void flow.fitView({
     nodes: ids,
-    padding: { top: "48px", left: "42px", bottom: "36px", right: "32px" },
+    padding: { top: "48px", left: "42px", bottom: "42px", right: "32px" },
     maxZoom: target === "all" ? 1.15 : 1.35,
     duration,
   });
@@ -267,13 +278,13 @@ flow.onNodesInitialized(() => {
 flow.onError((error) => console.warn(`wiring: ${error.message}`));
 
 /**
- * Whether the view shows an element of the top model: the volumes always, so that
+ * Whether the view shows an element of the top model: the compartments always, so that
  * every model is seen as a member of the top model, the other automatic joins on
  * demand.
  */
 function showsElement(element: TopElement): boolean {
-  if (!element.automatic || automatic.value) return true;
-  return editor.volumes.some((v) => v.id === element.id);
+  if (!element.automatic || automatic.value || variable.trace?.roles.has(element.id)) return true;
+  return editor.compartments.some((c) => c.id === element.id);
 }
 
 const edges = computed<Edge[]>(() => {
@@ -331,11 +342,25 @@ const edges = computed<Edge[]>(() => {
     });
   }
   const phase = selectedPhase ?? editor.volumePhases.get(selectedVolume ?? selectedJoin ?? "")?.id;
-  for (const edge of domainBoard.links(activeDomain.value, phase)) {
+  for (const edge of domainBoard?.links(activeDomain.value, phase) ?? []) {
     if (edge.id === selectedEdge.value) {
       edge.style = { ...edge.style, strokeWidth: 3.3, opacity: 1, strokeDasharray: "none" };
     }
     result.push(edge);
+  }
+  if (variable.trace) {
+    const { roles } = variable.trace;
+    for (const edge of result) {
+      const { join, volume, phase } = edge.data;
+      // Preserve the tree colors and independent domain hover.
+      if (!join && !volume && !phase) continue;
+      const role = roles.get(join ?? volume ?? phaseLabel(phase));
+      edge.style = {
+        ...edge.style,
+        ...(role ? { stroke: traceColors[role], strokeWidth: role === "focus" ? 3.5 : 2.5 } : {}),
+        opacity: role ? 1 : 0.16,
+      };
+    }
   }
   return result;
 });
@@ -395,7 +420,7 @@ function phaseConnection(connection: Connection) {
 }
 
 function isValidConnection(connection: Connection): boolean {
-  if (phaseConnection(connection) || domainBoard.connection(connection)) return true;
+  if (phaseConnection(connection) || domainBoard?.connection(connection)) return true;
   if (connection.source === "geometry" && connection.target === "domains") return true;
   // Vue Flow validates the edges it is given too: a membership is one of them
   if (isMembership(connection)) return true;
@@ -409,9 +434,9 @@ function isValidConnection(connection: Connection): boolean {
 }
 
 function onConnect(connection: Connection): void {
-  const domainLink = domainBoard.connection(connection);
+  const domainLink = domainBoard?.connection(connection);
   if (domainLink) {
-    domainBoard.bind(domainLink.domain, domainLink.phase, true);
+    domainBoard?.bind(domainLink.domain, domainLink.phase, true);
     editor.select({ type: "phase", id: domainLink.phase });
     return;
   }
@@ -433,8 +458,7 @@ function onConnect(connection: Connection): void {
     say(result.reason);
     return;
   }
-  editor.apply(() => result.composition, `Join ${result.join}`);
-  editor.select({ type: "join", id: result.join });
+  editor.reviewJoin(result.join, result.composition);
 }
 
 function onNodeClick(event: NodeMouseEvent): void {
@@ -508,7 +532,7 @@ function removeSelectedEdge(): void {
   const edge = edges.value.find((e) => e.id === selectedEdge.value);
   if (!edge || !editor.doc) return;
   if (edge.data?.domain && edge.data.phase) {
-    domainBoard.bind(edge.data.domain, edge.data.phase, false);
+    domainBoard?.bind(edge.data.domain, edge.data.phase, false);
     selectedEdge.value = null;
     editor.select(null);
     notice.value = null;
@@ -530,6 +554,10 @@ function onKey(event: KeyboardEvent): void {
   const target = event.target as HTMLElement | null;
   if (editor.inspected || target?.closest("dialog")) return;
   if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+  if (event.key === "Escape" && variable.open) {
+    variable.close();
+    return;
+  }
   // an edge first; the selected instance the shell removes
   if ((event.key === "Delete" || event.key === "Backspace") && selectedEdge.value) {
     event.preventDefault();
@@ -545,7 +573,8 @@ function onDragOver(event: DragEvent): void {
 }
 
 function onDrop(event: DragEvent): void {
-  const model = event.dataTransfer?.getData(MODEL_MIME);
+  const id = event.dataTransfer?.getData(MODEL_MIME);
+  const model = editor.library.find((entry) => entry.id === id);
   if (!model) return;
   event.preventDefault();
   const at = flow.screenToFlowCoordinate({ x: event.clientX, y: event.clientY });
@@ -554,7 +583,7 @@ function onDrop(event: DragEvent): void {
     const result = addInstance(c, editor.inventories, model);
     added = result.id;
     return placed(result.composition, "wiring", `i:${result.id}`, at);
-  }, `Add ${model}`);
+  }, `Add ${model.id}`);
   editor.select({ type: "instance", id: added });
 }
 
@@ -608,7 +637,7 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
         </section>
       </template>
       <template #node-domains>
-        <section class="card domains">
+        <section v-if="spatial" class="card domains">
           <header class="card-head">
             <PhGraph weight="bold" :size="16" />Tissue domains
             <span
@@ -619,7 +648,11 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
             </span>
           </header>
           <div class="nodrag">
-            <BoardDomains :active="activeDomain" @trace="tracedDomain = $event">
+            <component
+              :is="spatial.BoardDomains"
+              :active="activeDomain"
+              @trace="tracedDomain = $event"
+            >
               <template #ports="{ row }">
                 <Handle
                   v-if="editor.preset"
@@ -639,12 +672,12 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
                   :title="'Drag to bind a phase to ' + row.name"
                 />
               </template>
-            </BoardDomains>
+            </component>
           </div>
         </section>
       </template>
       <template #node-geometry>
-        <section v-if="editor.preset" class="card geometry">
+        <section v-if="spatial && editor.preset" class="card geometry">
           <header class="card-head">
             <PhCube weight="bold" :size="16" />Geometry
             <span class="source" :title="editor.preset.id">{{ editor.preset.name }}</span>
@@ -657,7 +690,8 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
             class="domain-handle"
           />
           <div class="nodrag">
-            <DomainPreview
+            <component
+              :is="spatial.DomainPreview"
               :preset="editor.preset"
               :trace="tracedDomain"
               @highlight="pinnedTree = $event"
@@ -677,12 +711,23 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
         node-stroke-color="#3a3f47"
       />
     </VueFlow>
+    <VariableTrace v-if="variable.open" />
     <div class="legend">
+      <button
+        class="trace-button"
+        :aria-pressed="variable.open"
+        :disabled="!variable.open && !variable.graph"
+        @click="variable.open ? variable.close() : variable.start()"
+      >
+        <PhGraph :size="13" />Trace variable
+      </button>
       <span><i class="line solid" />Model join</span>
       <span><i class="line dashed" />Automatic</span>
       <span><i class="line phase" />Phase mapping</span>
-      <span><i class="line domain" />Geometry</span>
-      <span class="muted">Drag to connect · Hover domains to trace</span>
+      <span v-if="spatial"><i class="line domain" />Geometry</span>
+      <span class="muted"
+        >Drag to connect<template v-if="spatial"> · Hover domains to trace</template></span
+      >
     </div>
     <Transition name="fade">
       <div v-if="notice" class="notice" role="status">{{ notice }}</div>
@@ -694,6 +739,51 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
 .wiring {
   position: absolute;
   inset: 0;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+}
+.wiring > .vue-flow {
+  flex: 1;
+  min-height: 0;
+}
+.wiring :deep([data-trace]) {
+  box-shadow: inset 3px 0 var(--tone);
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+}
+.wiring :deep([data-trace] .trace-id) {
+  color: var(--tone);
+}
+.wiring :deep(.trace-id),
+.trace-button {
+  border: none;
+  padding: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.wiring :deep(.trace-id:not(:disabled):hover) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.wiring :deep(.trace-id:disabled),
+.trace-button:disabled {
+  cursor: default;
+}
+.trace-button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  pointer-events: auto;
+  color: #90bdf8;
+  white-space: nowrap;
+}
+.trace-button[aria-pressed="true"],
+.trace-button:hover {
+  color: var(--text);
+}
+.trace-button:disabled {
+  color: var(--muted);
 }
 
 .card {
@@ -765,6 +855,8 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: rgb(27 29 33 / 92%);
+  max-width: calc(100% - 20px);
+  flex-wrap: wrap;
   font-size: 11px;
   pointer-events: none;
 }
@@ -808,5 +900,15 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+}
+@container (max-width: 740px) {
+  .legend span.muted {
+    display: none;
+  }
+}
+@container (max-width: 500px) {
+  .legend span {
+    display: none;
+  }
 }
 </style>

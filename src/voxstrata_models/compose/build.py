@@ -118,8 +118,7 @@ def build(
 
 def _volume_groups(plan: Plan, flat: sbml.CompDocument) -> tuple[dict[str, str], ...]:
     """Keep local compartment roles when prefixes or shared volumes change IDs."""
-    # Only the retained definition contributes a volume role. For example,
-    # IRI's Vli can be replaced by Vcell, already part of the fat model's Vli.
+    # Only the retained definition contributes a volume role.
     joined = {
         (i, s): j.id if i == j.keep else None
         for j in plan.joins
@@ -241,7 +240,7 @@ def size_phases(composition: Composition, model: sbml.CompDocument) -> list[Mess
     """
     messages: list[Message] = []
     values = phase_values(composition)
-    compartments = set(ids(model, "compartment"))
+    compartments = set(volumes(model))
     mapped: dict[str, list[str]] = {}
     for sid, phase in composition.mapping.items():
         if isinstance(phase, str) and sid in compartments:
@@ -410,6 +409,15 @@ def check_phases(
                     compartment,
                 )
             )
+        elif compartment not in held and phase is not None:
+            messages.append(
+                error(
+                    "not-volume",
+                    f"'{compartment}' is not a phase volume. Only 3D compartments in litres can be mapped.",
+                    compartment,
+                )
+            )
+            continue
         if isinstance(phase, tuple):
             # a compartment which is subdivided: its parts carry the phases
             messages.extend(

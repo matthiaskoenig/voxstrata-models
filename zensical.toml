@@ -37,6 +37,7 @@ nav = [
     ] },
   ] },
   { "Voxel model concept" = "voxel-model-concept.md" },
+  { "HCC growth and displacement" = "hcc-remodeling.md" },
   { "Research" = [
     { "Overview" = "research/index.md" },
     { "Concepts and simulators" = "research/simulators.md" },

@@ -53,7 +53,21 @@ Use `voxstrata_models.compose` to combine a cell model with the droplet model.
 The [test fixtures](../../../../tests/data/compose/fat/models) exercise this with
 IRI and SPT. The factory builds only the standalone models.
 
-The droplets calculate `Vli := Vcell + Vfat`, so the composition joins the settable `Vli` of the other model onto the volume of the cell `Vcell`, which moves its species there: their concentrations do not depend on the liver fat (a test checks it for `S`, `P` and `T` of SPT). Elements which both models define equally (compartments, `necrosis`, `f_temperature`) are joined once, the block `blocks.necrosis_combine` combines the causes of the necrosis, the cell dies from any of them. Factors of the other model, such as `f_metabolism` of SPT, stay separate. A flux between the two models is an adaptor, as `BOXATP` of `adaptor_beta_oxidation.py` in `droplets_iri_liver`. `Vext` is a point input which a coupling sets, the composition keeps the default of the droplets: `droplets_spt_liver` has `Vext` 0.1 l (droplets) where `spt_liver` has 1.5 l, so its plasma kinetics differ 15-fold by default; set `Vext` to 1.5 l to compare with `spt_liver` (a test checks that `S_ext` then agrees). The ODEs of `droplets_spt_liver` list the random initial protein value of SPT (`uniform`) as unsupported.
+All three models use `Vcell` for hepatocytes and `Vplasma` for plasma. Droplets
+store lipid in a separate volume `Vfat`, so changing the fat content leaves the
+concentrations of SPT species `S`, `P` and `T` unchanged.
+
+The composition shares compartments, `necrosis` and `f_temperature`.
+The block `blocks.necrosis_combine` allows any necrosis trigger to kill the cell.
+Model-specific factors such as `f_metabolism` of SPT stay separate. An adaptor
+can connect fluxes across models, as `BOXATP` in `adaptor_beta_oxidation.py`
+does for `droplets_iri_liver`.
+
+The coupling sets `Vplasma` at each point. By default, `droplets_spt_liver`
+uses the droplet model's 0.1 L of plasma. Standalone `spt_liver` uses 1.5 L,
+a 15-fold difference. Set `Vplasma` to 1.5 L in both models to compare
+`S_ext` under the same conditions. The ODEs of `droplets_spt_liver` list
+the random initial protein value of SPT (`uniform`) as unsupported.
 
 Limits of the calibration, the open items are in [TODO.md](./TODO.md):
 

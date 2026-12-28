@@ -96,7 +96,7 @@ it("composes and maps only the joined top volume on one board", async () => {
   expect(board.findAll(".node .mapping")).toHaveLength(0);
   expect(board.findAll(".top .mapping")).toHaveLength(1);
   expect(board.find(".board-fields").exists()).toBe(false);
-  expect(board.find(".matrix").exists()).toBe(true);
+  expect(board.find(".matrix").exists()).toBe(false);
   await board.get('[name="top-combined"]').setValue("fat");
   expect(editor.doc?.mapping).toEqual({ combined: "fat" });
   const canvas = board.getComponent(VueFlow);
@@ -356,4 +356,50 @@ it("distinguishes the native compartment from its size in the assembled voxel", 
   expect(text).toContain("Source size1");
   expect(text).toContain("In voxel (L)2e-10");
   expect(text).toContain("Vvoxel / 1 litre");
+});
+
+it("traces renamed variables across feedback, fields and phases without changing the model", async () => {
+  mockCanvas();
+  const editor = useEditor();
+  const inv = editor.sources.cell!;
+  inv.ports.push(
+    { id: "Vcell", kind: "compartment", units: "litre" },
+    { id: "injury", kind: "species", units: "dimensionless" },
+    { id: "necrosis", kind: "output", units: "dimensionless" },
+  );
+  editor.load(
+    {
+      ...editor.doc!,
+      joins: [{ id: "damage", members: ["cell.necrosis"] }],
+      fields: [{ id: "heat", targets: ["injury"] }],
+      phases: [{ id: "cell", phase_key: "hepatocyte", states: { necrotic: "damage" } }],
+    },
+    null,
+  );
+  editor.flat = {
+    ...inv,
+    dependencies: [
+      ["Vcell", "injury", "concentration"],
+      ["injury", "damage", "rate"],
+      ["damage", "injury", "assignment"],
+      ["damage", "damage", "rate"],
+    ],
+  };
+  const board = mount(WiringView);
+  await flushPromises();
+  await board.get('.node [aria-label="Trace damage"]').trigger("click");
+  expect(board.get('.top [data-sbml="damage"]').attributes("data-trace")).toBe("focus");
+  expect(board.get('.node [data-sbml="Vcell"]').attributes("data-trace")).toBe("upstream");
+  const drawer = board.get(".trace");
+  expect(drawer.text()).toContain("Self · rate");
+  expect(drawer.text()).toContain("Phase · cell");
+  const field = drawer.get('[aria-label^="Field · heat"]');
+  await field.trigger("mouseenter");
+  expect(drawer.get(".path").text()).toMatch(/heat.*field input.*injury.*rate.*damage/);
+  await drawer.get("select").setValue("injury");
+  expect(board.get('.node [data-sbml="injury"]').attributes("data-trace")).toBe("focus");
+  expect(board.get('.top [data-sbml="damage"]').attributes("data-trace")).toBe("feedback");
+  await drawer.get('[aria-label="Close trace"]').trigger("click");
+  expect(board.find(".trace").exists()).toBe(false);
+  expect(editor.dirty).toBe(false);
 });

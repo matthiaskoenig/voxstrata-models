@@ -150,15 +150,16 @@ def build_model(cell_variant: bool = False, terms: str = terms_of_use) -> Model:
     )
 
     _m.compartments = [
-        cell.vext(U, 1.5, port=not cell_variant),
-        cell.vli(U, 1.5, port=not cell_variant),
+        cell.vplasma(U, 1.5, port=not cell_variant),
+        cell.vcell(U, 1.5, port=not cell_variant),
+        cell.membrane(U, "basolateral"),
     ]
 
     _m.species = [
         Species(
             "S_ext",
             initialConcentration=0,
-            compartment="Vext",
+            compartment="Vplasma",
             substanceUnit=U.mmole,
             name="substrate S (plasma)",
             hasOnlySubstanceUnits=False,
@@ -172,7 +173,7 @@ def build_model(cell_variant: bool = False, terms: str = terms_of_use) -> Model:
         Species(
             "P_ext",
             initialConcentration=0,
-            compartment="Vext",
+            compartment="Vplasma",
             substanceUnit=U.mmole,
             name="product P (plasma)",
             hasOnlySubstanceUnits=False,
@@ -186,7 +187,7 @@ def build_model(cell_variant: bool = False, terms: str = terms_of_use) -> Model:
         Species(
             "S",
             initialConcentration=0,
-            compartment="Vli",
+            compartment="Vcell",
             substanceUnit=U.mmole,
             name="substrate S",
             hasOnlySubstanceUnits=False,
@@ -196,7 +197,7 @@ def build_model(cell_variant: bool = False, terms: str = terms_of_use) -> Model:
         Species(
             "P",
             initialConcentration=0,
-            compartment="Vli",
+            compartment="Vcell",
             substanceUnit=U.mmole,
             name="product P",
             hasOnlySubstanceUnits=False,
@@ -206,7 +207,7 @@ def build_model(cell_variant: bool = False, terms: str = terms_of_use) -> Model:
         Species(
             "T",
             initialConcentration=0,
-            compartment="Vli",
+            compartment="Vcell",
             substanceUnit=U.mmole,
             name="toxic product T",
             hasOnlySubstanceUnits=False,
@@ -216,7 +217,7 @@ def build_model(cell_variant: bool = False, terms: str = terms_of_use) -> Model:
         Species(
             sid="protein",
             name="protein (enzyme)",
-            compartment="Vli",
+            compartment="Vcell",
             initialConcentration=1.0,
             substanceUnit=U.dimensionless,
             sboTerm=SBO.MACROMOLECULE,
@@ -351,7 +352,7 @@ def build_model(cell_variant: bool = False, terms: str = terms_of_use) -> Model:
             sid="SIM",
             name="substrate import (SIM)",
             equation="S_ext <-> S",
-            compartment="Vli",
+            compartment="Vbaso",
             pars=[
                 Parameter(
                     "SIM_Vmax",
@@ -375,7 +376,7 @@ def build_model(cell_variant: bool = False, terms: str = terms_of_use) -> Model:
                 )
             ],
             formula=(
-                "f_metabolism * (1 dimensionless - necrosis) * Vli * SIM_Vmax/SIM_Km_S  * (S_ext-S)/"
+                "f_metabolism * (1 dimensionless - necrosis) * Vcell * SIM_Vmax/SIM_Km_S  * (S_ext-S)/"
                 "(1 dimensionless + S_ext/SIM_Km_S + S/SIM_Km_S)",
                 U.mmole_per_min,
             ),
@@ -385,7 +386,7 @@ def build_model(cell_variant: bool = False, terms: str = terms_of_use) -> Model:
             sid="PEX",
             name="product export (PEX)",
             equation="P <-> P_ext",
-            compartment="Vli",
+            compartment="Vbaso",
             pars=[
                 Parameter(
                     "PEX_Vmax",
@@ -409,7 +410,7 @@ def build_model(cell_variant: bool = False, terms: str = terms_of_use) -> Model:
                 )
             ],
             formula=(
-                "f_metabolism * (1 dimensionless - necrosis) * Vli * PEX_Vmax/PEX_Km_P * (P-P_ext)/"
+                "f_metabolism * (1 dimensionless - necrosis) * Vcell * PEX_Vmax/PEX_Km_P * (P-P_ext)/"
                 "(1 dimensionless + P_ext/PEX_Km_P + P/PEX_Km_P)",
                 U.mmole_per_min,
             ),
@@ -419,7 +420,7 @@ def build_model(cell_variant: bool = False, terms: str = terms_of_use) -> Model:
             sid="S2PT",
             name="substrate to product conversion (S2PT)",
             equation="S -> P + T [protein]",
-            compartment="Vli",
+            compartment="Vcell",
             pars=[
                 Parameter(
                     "S2PT_Vmax",
@@ -438,7 +439,7 @@ def build_model(cell_variant: bool = False, terms: str = terms_of_use) -> Model:
             ],
             rules=[],
             formula=(
-                "f_metabolism * (1 dimensionless - necrosis) * Vli * protein * S2PT_Vmax * (S/(S + S2PT_Km_S))",
+                "f_metabolism * (1 dimensionless - necrosis) * Vcell * protein * S2PT_Vmax * (S/(S + S2PT_Km_S))",
                 U.mmole_per_min,
             ),
             sboTerm=SBO.BIOCHEMICAL_REACTION,
@@ -447,7 +448,7 @@ def build_model(cell_variant: bool = False, terms: str = terms_of_use) -> Model:
             sid="TDETOX",
             name="detoxification T (TDETOX)",
             equation="T -> ",
-            compartment="Vli",
+            compartment="Vcell",
             pars=[
                 Parameter(
                     "TDETOX_Vmax",
@@ -466,7 +467,7 @@ def build_model(cell_variant: bool = False, terms: str = terms_of_use) -> Model:
             ],
             rules=[],
             formula=(
-                "f_metabolism * (1 dimensionless - necrosis) * Vli * TDETOX_Vmax * (T/(T + TDETOX_Km_T))",
+                "f_metabolism * (1 dimensionless - necrosis) * Vcell * TDETOX_Vmax * (T/(T + TDETOX_Km_T))",
                 U.mmole_per_min,
             ),
             sboTerm=SBO.BIOCHEMICAL_REACTION,
@@ -494,7 +495,7 @@ def build_model(cell_variant: bool = False, terms: str = terms_of_use) -> Model:
                     sid=f"BODY2LIVER_{sid}",
                     name=f"BODY2LIVER_{sid}",
                     equation=f" -> {sid}_ext",
-                    compartment="Vext",
+                    compartment="Vplasma",
                     pars=[
                         Parameter(
                             f"BODY2LIVER_{sid}_flux",
@@ -511,7 +512,7 @@ def build_model(cell_variant: bool = False, terms: str = terms_of_use) -> Model:
                     sid=f"LIVER2BODY_{sid}",
                     name=f"LIVER2BODY_{sid}",
                     equation=f"{sid}_ext -> ",
-                    compartment="Vext",
+                    compartment="Vplasma",
                     pars=[
                         Parameter(
                             f"LIVER2BODY_{sid}_flux",

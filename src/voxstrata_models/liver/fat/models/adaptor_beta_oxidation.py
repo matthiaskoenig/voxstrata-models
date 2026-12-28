@@ -32,7 +32,7 @@ model_beta_oxidation_atp = Model(
     model_units=templates.model_units,
 )
 model_beta_oxidation_atp.compartments = [
-    Compartment("Vext", 1.0, U.liter, name=_PLACEHOLDER),
+    Compartment("Vplasma", 1.0, U.liter, name=_PLACEHOLDER),
     Compartment("Vcell", 1.0, U.liter, name=_PLACEHOLDER),
 ]
 model_beta_oxidation_atp.species = [
@@ -49,7 +49,7 @@ model_beta_oxidation_atp.species = [
         ("adp", "Vcell"),
         ("atp", "Vcell"),
         ("ffa", "Vcell"),
-        ("ins_ext", "Vext"),
+        ("ins_ext", "Vplasma"),
     )
 ]
 model_beta_oxidation_atp.parameters = [

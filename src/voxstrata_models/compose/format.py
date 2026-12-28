@@ -9,19 +9,31 @@ flat model. `docs/reference/model-composition.md` describes the format,
 
 import json
 import re
+import sys
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
 from voxstrata_models.common.voxel import VOXEL, valid_volume
-from voxstrata_models.domain_library import GEOMETRY_LABELS, SETS
+from voxstrata_models.compose.lobulus import Lobulus
+from voxstrata_models.compose.sinusoid import Sinusoid
+from voxstrata_models.domain_library import GEOMETRY_LABELS, SETS, canonical_library
 from voxstrata_models.pkdb import bile
 
 SCHEMA = "voxstrata.model-composition/1"
 #: an id of an instance, a join or a phase: an SBML SId
 ID_PATTERN = r"[A-Za-z_][A-Za-z0-9_]*"
+
+
+def valid_factor(value: object) -> bool:
+    """Only finite positive numeric scale factors can be used as divisors."""
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and 0 < value <= sys.float_info.max
+    )
 
 
 def pbpk_spec(value: object) -> dict[str, Any]:
@@ -36,6 +48,10 @@ def pbpk_spec(value: object) -> dict[str, Any]:
         raise ValueError("PBPK needs a model ID and both organ geometries.")
     if not re.fullmatch(ID_PATTERN, value["model"]):
         raise ValueError("Invalid PBPK model ID.")
+    value = {
+        **value,
+        **{organ: canonical_library(value[organ]) for organ in ("liver", "kidney")},
+    }
     if value["liver"] not in {"lumped", "lobulus", "sinusoid", *SETS}:
         raise ValueError("Unknown liver geometry.")
     if value["kidney"] not in {
@@ -162,6 +178,7 @@ class Join:
     members: tuple[str, ...] | None = None
     keep: str | None = None
     replacement: str = "auto"
+    conversion_factors: dict[str, float] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -239,6 +256,8 @@ class Composition:
     #: Optional initial Vvoxel in litres, independent of the model's reference size.
     voxel_volume: float | None = None
     domain_library: str | None = None
+    lobulus: Lobulus | None = None
+    sinusoid: Sinusoid | None = None
     pbpk: dict[str, Any] | None = None
     #: None selects all domains. A null entry follows the domain's phase defaults.
     domains: dict[str, tuple[str, ...] | None] | None = None
@@ -277,6 +296,8 @@ class Composition:
             "mapping",
             "domains",
             "domain_library",
+            "lobulus",
+            "sinusoid",
             "pbpk",
             "fields",
             "layout",
@@ -359,6 +380,7 @@ class Composition:
             members = item.get("members")
             if members is not None and (
                 not isinstance(members, list)
+                or not members
                 or not all(isinstance(m, str) for m in members)
             ):
                 messages.append(
@@ -368,6 +390,18 @@ class Composition:
                     )
                 )
                 members = None
+            factors = item.get("conversion_factors", {})
+            if not isinstance(factors, dict) or not all(
+                _sid(k) and valid_factor(v) for k, v in factors.items()
+            ):
+                messages.append(
+                    error(
+                        "conversion-factor",
+                        "Conversion factors must be positive finite numbers keyed by instance ID.",
+                        item["id"],
+                    )
+                )
+                continue
             replacement = item.get("replacement", "auto")
             if (
                 not _sid(item["id"])
@@ -388,6 +422,7 @@ class Composition:
                     tuple(members) if members is not None else None,
                     item.get("keep"),
                     replacement,
+                    dict(factors),
                 )
             )
 
@@ -471,7 +506,21 @@ class Composition:
                 pbpk = pbpk_spec(data["pbpk"])
             except ValueError as err:
                 messages.append(error("pbpk", str(err)))
+        lobulus = None
+        if "lobulus" in data:
+            try:
+                lobulus = Lobulus.from_json(data["lobulus"])
+            except ValueError as err:
+                messages.append(error("lobulus", str(err)))
+        sinusoid = None
+        if "sinusoid" in data:
+            try:
+                sinusoid = Sinusoid.from_json(data["sinusoid"])
+            except ValueError as err:
+                messages.append(error("sinusoid", str(err)))
         library = data.get("domain_library")
+        if isinstance(library, str):
+            library = canonical_library(library)
         if "domain_library" in data and (
             not isinstance(library, str) or library not in GEOMETRY_LABELS
         ):
@@ -545,6 +594,8 @@ class Composition:
             voxel_volume=data.get(VOXEL),
             domains=domains,
             domain_library=library,
+            lobulus=lobulus,
+            sinusoid=sinusoid,
             pbpk=pbpk,
         )
 
@@ -576,6 +627,11 @@ class Composition:
                 "id": j.id,
                 **({"members": list(j.members)} if j.members is not None else {}),
                 **({"keep": j.keep} if j.keep is not None else {}),
+                **(
+                    {"conversion_factors": dict(j.conversion_factors)}
+                    if j.conversion_factors
+                    else {}
+                ),
                 **({"replacement": j.replacement} if j.replacement != "auto" else {}),
             }
             for j in self.joins
@@ -599,6 +655,10 @@ class Composition:
         }
         if self.pbpk is not None:
             data["pbpk"] = dict(self.pbpk)
+        if self.lobulus is not None:
+            data["lobulus"] = self.lobulus.to_json()
+        if self.sinusoid is not None:
+            data["sinusoid"] = asdict(self.sinusoid)
         if self.domain_library is not None:
             data["domain_library"] = self.domain_library
         if self.domains is not None:

@@ -502,9 +502,9 @@ def point_volumes(vol_point: float, f_fluid: float) -> dict[str, float]:
         f_fluid: [dimensionless] fluid fraction of the point.
 
     Returns:
-        The fluid phase `Vext` and the solid phase `Vli` [l].
+        The fluid phase `Vplasma` and the solid phase `Vcell` [l].
     """
-    return {"Vext": vol_point * f_fluid, "Vli": vol_point * (1 - f_fluid)}
+    return {"Vplasma": vol_point * f_fluid, "Vcell": vol_point * (1 - f_fluid)}
 
 
 def simulate_steps(

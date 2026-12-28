@@ -107,9 +107,14 @@ def test_private_submodels_shared_top_compartment() -> None:
             Instance("second", SPT, prefix="right"),
         ),
         joins=(
-            Join("blood", ("first.Vext", "second.Vext"), "second", "replacedElement"),
+            Join(
+                "blood",
+                ("first.Vplasma", "second.Vplasma"),
+                "second",
+                "replacedElement",
+            ),
         ),
-        mapping={"blood": None, "left__Vli": None, "right__Vli": None},
+        mapping={"blood": None, "left__Vcell": None, "right__Vcell": None},
     )
     built = build(c)
     assert not built.errors
@@ -117,7 +122,7 @@ def test_private_submodels_shared_top_compartment() -> None:
     assert built.comp.replaced_by("blood") is None
     for side in ["left", "right"]:
         assert built.flat.attribute(side + "__S_ext", "compartment") == "blood"
-        assert built.flat.attribute(side + "__S", "compartment") == side + "__Vli"
+        assert built.flat.attribute(side + "__S", "compartment") == side + "__Vcell"
         assert built.flat.element(side + "__necrosis", by="rule")
         assert built.flat.element(side + "__SIM")
     assert built.flat.attribute("left__S", "substanceUnits") == "mmole"
@@ -130,10 +135,10 @@ def test_native_connected_namespaces() -> None:
         c,
         instances=(replace(c.instances[0], prefix="zone"), c.instances[1]),
         joins=tuple(
-            Join(s, ("cell." + s, "tumor_cells." + s), "cell")
+            Join(s, (f"{c.instances[0].id}.{s}", f"tumor_cells.{s}"), c.instances[0].id)
             for s in ("necrosis_k", "necrosis_trigger")
         ),
-        mapping={"zone__Vli": "hepatocyte", "zone__Vext": "plasma"},
+        mapping={"zone__Vcell": "hepatocyte", "zone__Vplasma": "plasma"},
         phases=(
             c.phases[0],
             replace(
@@ -143,7 +148,7 @@ def test_native_connected_namespaces() -> None:
         fields=(replace(c.fields[0], targets=("zone__T_threshold",)),),
     )
     study = json.loads(study_files(Geometry.CHANNEL, c)["study.json"])
-    assert study["cells"]["volumes"]["cells"] == "zone__Vli"
+    assert study["cells"]["volumes"]["cells"] == "zone__Vcell"
     assert study["cells"]["species"][0]["species"] == "zone__S_ext"
     assert study["cells"]["parameters"][0]["id"] == "zone__T_threshold"
 
@@ -152,7 +157,7 @@ def test_native_connected_namespaces() -> None:
     "patch",
     [
         {"ports": {"bad": "missing"}},
-        {"deletions": ["port:Vli_port"]},
+        {"deletions": ["port:Vcell_port"]},
         {"deletions": ["missing"]},
         {"deletions": ["initial:missing"]},
         {"prefix": "7bad"},
@@ -177,7 +182,7 @@ def test_top_port_cannot_expose_deleted_reaction() -> None:
     model = replace(
         c,
         instances=(replace(c.instances[0], deletions=("TDETOX",)),),
-        ports={"detox": "cell.TDETOX"},
+        ports={"detox": f"{c.instances[0].id}.TDETOX"},
     )
     with pytest.raises(CompositionError, match="exposes deleted target"):
         build(model)

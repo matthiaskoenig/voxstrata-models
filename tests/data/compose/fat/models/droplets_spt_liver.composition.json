@@ -9,7 +9,7 @@
       "model": "fat.droplets_liver"
     },
     {
-      "id": "spt",
+      "id": "spt_liver",
       "model": "spt.spt_liver"
     },
     {
@@ -26,15 +26,7 @@
   "auto_join": "equal",
   "joins": [
     {
-      "id": "Vext",
-      "keep": "droplets"
-    },
-    {
-      "id": "Vcell",
-      "members": [
-        "droplets.Vcell",
-        "spt.Vli"
-      ],
+      "id": "Vplasma",
       "keep": "droplets"
     },
     {
@@ -62,13 +54,9 @@
     }
   ],
   "mapping": {
-    "Vext": "plasma",
+    "Vplasma": "plasma",
     "Vcell": "hepatocyte",
-    "Vfat": "lipid",
-    "Vli": [
-      "Vcell",
-      "Vfat"
-    ]
+    "Vfat": "lipid"
   },
   "fields": [
     {

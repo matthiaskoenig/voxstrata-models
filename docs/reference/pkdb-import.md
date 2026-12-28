@@ -50,9 +50,9 @@ kinetic parameters per litre retain their units and values. The equations
 determine lipid volume from stored triglycerides, so the template reserves
 no fixed lipid fraction.
 
-The glucose liver subdivides its cells `Vic` into the mitochondria,
-`Vmito = f_mito_li * Vic`, and the cytosol, `Vcyto = Vic - Vmito`. Both map
-onto the hepatocytes and follow the cells, whose phase alone sizes `Vic`.
+The glucose liver subdivides its cells `Vcell` into the mitochondria,
+`Vmito = f_mito_li * Vcell`, and the cytosol, `Vcyto = Vcell - Vmito`. Both map
+onto the hepatocytes and follow the cells, whose phase alone sizes `Vcell`.
 Glucose and lactate are in plasma, interstitium and cells, the reversible
 carriers `GLUT2` and `LACT` exchange them between interstitium and cells,
 and the liver clears insulin, glucagon, GIP and GLP-1 from its plasma. The
@@ -62,7 +62,7 @@ leaves these reference capacities unchanged.
 
 The LiMAx liver has 13C-methacetin and paracetamol in plasma, interstitium
 and cells, with CYP1A2 in the cells. 13C-CO2 is a flow limited substance in
-the organ `Vor`, which follows the liver volume and is sized by no phase.
+the organ `Vorgan`, which follows the liver volume and is sized by no phase.
 
 ## Upstream issues to track
 
@@ -76,10 +76,9 @@ interface differences to check when updating that revision.
 | ICG | `[Cpl_icg]`, `[Cic_icg]`, `[Cbile_icg]` | Bilirubin inhibition uses the parameter `C_bilirubin`. Confirm how a time-varying plasma bilirubin field should drive this parameter. |
 | Gadoxetate | `[Cpl_ged]`, `[Cic_ged]`, `[Cbile_ged]` | Both standalone and body-derived sources exist. Check their parameterization and provenance before switching the source. The importer prioritizes the flat body. |
 
-The ICG and gadoxetate models at that revision lack explicit basolateral and
-apical membrane compartments. Track membrane annotations upstream. The
-importer keeps the transport reactions and removes gut drainage, so a host
-that needs biliary outflow must supply it.
+The importer locates ICG and gadoxetate transport on the basolateral and
+apical surfaces even when the source omits those compartments. An isolated
+liver retains bile. Supply biliary outflow in the host if needed.
 
 ## Liver of the PBPK library
 
@@ -91,20 +90,23 @@ package (`min`, `mmole`, `litre`).
 
 ### Volumes and phases
 
-The volumes of the liver keep their ids and map onto the phases of a voxel.
-The suggestion of the mapping finds them by their names and annotations:
+Native and imported liver models use `Vplasma` for plasma and `Vcell` for
+hepatocytes. The importer translates older pkpdsim compartment IDs, including
+`Vpl` and `Vic`, and updates their SBML references. The PBPK parameter `Vli`
+still scales whole-liver rates. Default phase assignments use ontology terms
+and compartment relationships. Interactive suggestions also use names.
 
 | Volume | Meaning | Species | Phase |
 | --- | --- | --- | --- |
-| `Vpl` | Plasma, `Vli * f_vas_li * (1 - HCT)` in the body. | `Cpl_<s>` | `plasma` |
-| `Vbc` | Erythrocytes, of a substance with kinetic erythrocytes. | `Cbc_<s>` | `erythrocyte` |
-| `Vis` | Interstitium, `Vli * f_int_li * f_functional`. | `Cis_<s>` | `interstitial_fluid` |
-| `Vic` | Cells, `Vli * (1 - f_vas_li - f_int_li) * f_functional`. | `Cic_<s>` | `hepatocyte` |
+| `Vplasma` | Plasma, `Vli * f_vas_li * (1 - HCT)` in the body. | `Cpl_<s>` | `plasma` |
+| `Verythrocytes` | Erythrocytes, of a substance with kinetic erythrocytes. | `Cbc_<s>` | `erythrocyte` |
+| `Vinterstitial` | Interstitium, `Vli * f_int_li * f_functional`. | `Cis_<s>` | `interstitial_fluid` |
+| `Vcell` | Cells, `Vli * (1 - f_vas_li - f_int_li) * f_functional`. | `Cic_<s>` | `hepatocyte` |
 | `Vbile` | Bile, a compartment of the body. | `Cbile_<s>` | `bile` |
-| `Vti` | Merged tissue, interstitium and cells as one volume. | `Cti_<s>` | Subdivided into `Vis` and `Vic`, or `hepatocyte`. |
-| `Vor` | Flow limited organ, blood and tissue as one volume. | `Cor_<s>` | `hepatocyte`, not sized. |
-| `Vpl_<s>` | Capacity of the blood of the substance `<s>` as plasma. | `Cpl_<s>` | `plasma`, not sized. |
-| `Vbaso`, `Vapical` | Basolateral and apical membrane of the hepatocytes, areas of 1 m2. | none | No phase. |
+| `Vtissue` | Merged tissue, interstitium and cells as one volume. | `Cti_<s>` | Subdivided into `Vinterstitial` and `Vcell`, or `hepatocyte`. |
+| `Vorgan` | Flow limited organ, blood and tissue as one volume. | `Cor_<s>` | `hepatocyte`, not sized. |
+| `Vplasma_<s>` | Capacity of the blood of the substance `<s>` as plasma. | `Cpl_<s>` | `plasma`, not sized. |
+| `Vbaso`, `Vapical` | Basolateral and apical membrane of the hepatocytes, areas in m². | none | No phase. |
 
 The library builds for every substance the parts it needs, so one liver can
 have substances in the cells, in the merged tissue and in the flow limited
@@ -118,24 +120,26 @@ body calculates the volumes from follows them instead:
 
 - **Liver volume.** `Vli` scales the rates of the liver (`Vmax * Vli`,
   `PS_vas = k_vas * Vli`). It follows the cells:
-  `Vli = Vic / ((1 - f_vas_li - f_int_li) * f_functional)`. In a liver without
+  `Vli = Vcell / ((1 - f_vas_li - f_int_li) * f_functional)`. In a liver without
   cells it follows the merged tissue,
-  `Vli = Vti / ((1 - f_vas_li) * f_functional)`. The capacity of the liver
+  `Vli = Vtissue / ((1 - f_vas_li) * f_functional)`. The capacity of the liver
   therefore changes with the hepatocytes of a voxel.
-- **Merged tissue.** In a liver with cells `Vti = Vis + Vic`, an assignment
-  rule: `Vti` is mapped onto its parts. In a liver without cells `Vti` is
-  the constant volume of the tissue and maps onto the hepatocytes, which
-  stand for interstitium and cells.
-- **Flow limited organ.** `Vor = Vli`, as in the body. It follows the liver
+- **Merged tissue.** A drug in a merged tissue pool needs a compartment
+  for its concentration. The standalone model keeps the PBPK initialization
+  of `Vtissue`. When the model also has separate cells and interstitium,
+  composition sets `Vtissue = Vinterstitial + Vcell` and maps it to those two
+  parts. Otherwise `Vtissue` maps directly to the hepatocyte phase.
+- **Flow limited organ.** `Vorgan = Vli`, as in the body. It follows the liver
   volume and no phase sizes it.
 - **Capacity of the blood.** With erythrocytes in equilibrium the plasma
-  species of a substance carries its blood: it is in `Vpl_<s>`, in the body
+  species of a substance carries its blood: it is in `Vplasma_<s>`, in the body
   `Vli * f_vas_li * BP_<s>`. This is no physical volume. It follows the
-  plasma, `Vpl_<s> = Vpl * BP_<s> / (1 - HCT)`, and no phase sizes it. Its
+  plasma, `Vplasma_<s> = Vplasma * BP_<s> / (1 - HCT)`, and no phase sizes it. Its
   species are plasma concentrations, so it maps onto the plasma.
-- **Membranes.** A liver with explicit cell membranes can use `Vbaso` and `Vapical`, in which the transports across them are
-  located. They are imported when the model has them and are no phase
-  volume. The models of pkdb_models do not have them yet.
+- **Membranes.** Transport between `Vinterstitial` and `Vcell` uses `Vbaso` (basolateral).
+  Transport between `Vcell` and `Vbile` uses `Vapical` (canalicular). The
+  importer preserves source areas and supplies a 1 m² reference area when
+  missing. This metadata leaves kinetic laws and voxel fractions unchanged.
 
 The [voxel reference](voxel-volume.md) scales the constant volumes and the
 constant rates and volumes among the parameters. What an initial assignment
@@ -179,7 +183,7 @@ liver (`chlorzoxazone_liver`) or the inactivation of CYP2C19
 (`omeprazole_liver`). Otherwise it is held at its value at the start and the
 manifest lists it (`frozen`): the liver volume of a model with a changing
 body weight (`dulaglutide_liver`), or a fraction unbound which follows the
-blood of the body (`fu_lng` of `ethinylestradiol_liver`).
+blood of the body (`fu_lng` of `levonorgestrel_liver`).
 
 A species which the body starts in a steady state with its blood starts with
 that concentration (`creatinine_liver`).
@@ -209,6 +213,14 @@ and in SBML Level 3 Version 2, to which a model of Version 1 is converted.
 A model which cannot be translated is reported and keeps its last import.
 
 ## Synchronization
+
+Standard OSP studies supply `pkdb_models/osp/<id>/study.json` and
+`models/<id>_body_flat.xml` in the same study directory. A main-package
+model takes precedence for duplicate IDs. Distribution-only livers appear
+under exclusions. The manifest records a checksum for each imported body.
+Optional OSP bodies are local build outputs. Synchronizing without them
+preserves existing exports. When a study registry is available, synchronization
+removes exclusions for packages that have left the registry.
 
 pkdb_models is used from a checkout. The importer reads it from `--source`,
 from the environment variable `PKDB_MODELS`, or from `../pkdb_models` next to

@@ -15,8 +15,8 @@ from voxstrata_models.common.document import real
 from voxstrata_models.common.simulation import load_sbml
 from voxstrata_models.compose.build import build, volumes
 from voxstrata_models.compose.format import SCHEMA, Composition
-from voxstrata_models.compose.library import LIBRARY, Kind
-from voxstrata_models.compose.matching import suggest_mapping
+from voxstrata_models.compose.library import LIBRARY, Kind, instance_document
+from voxstrata_models.compose.matching import default_mapping, parts, suggest_mapping
 from voxstrata_models.phases import TEMPLATES
 from voxstrata_models.pkdb import importer
 from voxstrata_models.pkdb.__main__ import default_source, main
@@ -60,7 +60,7 @@ def test_imported_models_are_metabolism_models_of_the_library() -> None:
     description = LIBRARY["pkdb.icg_liver"].description
     assert "GU__J_bile_icg" in description
     assert "Without the blood flow" in description
-    assert "fu_lng" in LIBRARY["pkdb.ethinylestradiol_liver"].description
+    assert "fu_lng" in LIBRARY["pkdb.levonorgestrel_liver"].description
     assert "GU__J_bile_ged" in LIBRARY["pkdb.gdeobdtpa_liver"].description
     assert {"pkdb.glucose_liver", "pkdb.limax_liver"} <= set(IMPORTED)
     for entry in entries:
@@ -85,6 +85,11 @@ def test_models_without_a_liver_to_import_are_listed() -> None:
 @pytest.mark.parametrize("model", IMPORTED)
 def test_imported_model_has_no_feces_and_composes(model: str) -> None:
     """An imported model has no compartment of the gut and builds as a composition."""
+    standalone = instance_document(LIBRARY[model])
+    assert standalone.attribute("Vplasma", "name") == "plasma"
+    if standalone.element("Vcell"):
+        assert standalone.attribute("Vcell", "name") == "hepatocytes"
+    assert all(parts(standalone, sid) is None for sid in volumes(standalone))
     composition = Composition.from_json(
         {"schema": SCHEMA, "id": "one", "instances": [{"id": "m", "model": model}]}
     )
@@ -112,26 +117,32 @@ def test_imported_liver_maps_onto_the_liver_template(model: str) -> None:
     }
     draft = Composition.from_json(data)
     known = {p["id"]: p for p in LIVER}
-    suggested = suggest_mapping(draft, build(draft).flat, known)
+    source = build(draft).flat
+    suggested = suggest_mapping(draft, source, known)
+    assert default_mapping(draft, source, known) == suggested
     built = build(Composition.from_json(data | {"mapping": suggested}))
     assert built.messages == []
     flat = built.flat
     assert set(suggested) == set(volumes(flat))
     fractions = {p["id"]: p["value"] for p in LIVER}
-    expected = {"Vpl": "plasma", "Vis": "interstitial_fluid", "Vic": "hepatocyte"}
-    expected |= {"Vbc": "erythrocyte", "Vbile": "bile"}
+    expected = {
+        "Vplasma": "plasma",
+        "Vinterstitial": "interstitial_fluid",
+        "Vcell": "hepatocyte",
+    }
+    expected |= {"Verythrocytes": "erythrocyte", "Vbile": "bile"}
     for sid, phase in suggested.items():
         if sid in expected:
             assert phase == expected[sid]
             assert real(flat, sid, "size") == pytest.approx(fractions[phase])
-        elif sid.startswith("Vpl_"):
+        elif sid.startswith("Vplasma_"):
             # the plasma concentrations of a substance in the capacity of its
             # blood, which follows the plasma and is not sized
             assert phase == "plasma"
             assert flat.attribute(sid, "size") is None
-        elif sid == "Vti" and "Vic" in suggested:
-            assert phase == ["Vic", "Vis"]
-        elif sid == "Vti":
+        elif sid == "Vtissue" and "Vcell" in suggested:
+            assert phase == ["Vcell", "Vinterstitial"]
+        elif sid == "Vtissue":
             # the merged tissue stands for the cells
             assert phase == "hepatocyte"
             assert real(flat, sid, "size") == pytest.approx(fractions[phase])
@@ -142,7 +153,7 @@ def test_imported_liver_maps_onto_the_liver_template(model: str) -> None:
             assert flat.attribute(sid, "size") is None
         else:
             # the flow limited organ follows the liver volume and is not sized
-            assert (sid, phase) == ("Vor", "hepatocyte")
+            assert (sid, phase) == ("Vorgan", "hepatocyte")
             assert flat.attribute(sid, "size") is None
     assert real(flat, "Vvoxel", "size") == 1.0
 

@@ -1,26 +1,34 @@
 <script setup lang="ts">
-import {
-  PhCircleNotch,
-  PhCaretDown,
-  PhCaretUp,
-  PhCheckCircle,
-  PhWarning,
-  PhXCircle,
-} from "@phosphor-icons/vue";
+import { PhCaretDown, PhCaretUp, PhWarning, PhXCircle } from "@phosphor-icons/vue";
 import { computed, ref } from "vue";
 
 import type { Message } from "../api/types";
 import { useEditor } from "../store/editor";
+import { useSpatialTools } from "../spatial";
+import { modelReport } from "../model/readiness";
+import ReadinessSteps from "./ReadinessSteps.vue";
 
 const editor = useEditor();
 const open = ref(false);
 
+const spatial = useSpatialTools();
+const report = computed(() => spatial?.report(editor) ?? modelReport(editor));
+const details = computed(() => {
+  if (editor.building) return [];
+  const messages = editor.messages;
+  const reason = report.value.reason;
+  if (!reason || messages.some((m) => m.message === reason)) return messages;
+  const extra: Message = {
+    code: editor.readiness?.tissue ? "tissue" : "simulation",
+    level: "warning",
+    message: reason,
+  };
+  return [extra, ...messages];
+});
 const summary = computed(() => {
   const e = editor.errors.length;
   const w = editor.warnings.length;
-  if (!editor.doc) return "No composition";
-  if (editor.building) return "Validating top model…";
-  if (e === 0 && w === 0) return editor.flat ? "Top model valid" : "Awaiting validation";
+  if (editor.building) return "";
   const parts = [];
   if (e) parts.push(`${e} ${e === 1 ? "error" : "errors"}`);
   if (w) parts.push(`${w} ${w === 1 ? "warning" : "warnings"}`);
@@ -36,6 +44,8 @@ function focus(message: Message): void {
     editor.select({ type: "compartment", id: target });
   } else if (editor.phases.some((p) => p.id === target)) {
     editor.select({ type: "phase", id: target });
+  } else if (editor.doc.fields?.some((f) => f.id === target)) {
+    editor.select({ type: "field", id: target });
   } else if (editor.joins.some((j) => j.id === target)) {
     editor.select({ type: "join", id: target });
   }
@@ -47,30 +57,26 @@ function focus(message: Message): void {
     <button
       class="status"
       :class="{ bad: editor.errors.length, warn: !editor.errors.length && editor.warnings.length }"
-      :disabled="editor.messages.length === 0"
-      :aria-expanded="open"
+      :disabled="details.length === 0"
+      :title="report.reason ?? undefined"
+      :aria-expanded="open && !!details.length"
       @click="open = !open"
     >
-      <PhCircleNotch
-        v-if="editor.building || (!editor.flat && !editor.errors.length)"
-        :size="14"
-      /><PhXCircle v-else-if="editor.errors.length" :size="14" weight="fill" />
-      <PhWarning v-else-if="editor.warnings.length" :size="14" weight="fill" />
-      <PhCheckCircle v-else :size="14" weight="fill" />
-      <span>{{ summary }}</span>
-      <template v-if="editor.messages.length">
+      <ReadinessSteps :steps="report.steps" />
+      <span v-if="summary">{{ summary }}</span>
+      <template v-if="details.length">
         <PhCaretDown v-if="open" :size="11" />
         <PhCaretUp v-else :size="11" />
       </template>
     </button>
     <span class="spacer" />
     <span v-if="editor.problem" class="problem">{{ editor.problem.message }}</span>
-    <span v-if="editor.flat" class="muted mono">
+    <span v-if="editor.flat && !editor.building" class="muted mono">
       flat: {{ editor.flat.compartments.length }} compartments ·
       {{ editor.flat.species.length }} species · {{ editor.flat.reactions.length }} reactions
     </span>
-    <ul v-if="open && editor.messages.length" class="list">
-      <li v-for="(m, k) in editor.messages" :key="k" :class="m.level" @click="focus(m)">
+    <ul v-if="open && details.length" class="list">
+      <li v-for="(m, k) in details" :key="k" :class="m.level" @click="focus(m)">
         <PhXCircle v-if="m.level === 'error'" :size="13" weight="fill" />
         <PhWarning v-else :size="13" weight="fill" />
         <span class="code mono">{{ m.code }}</span>
@@ -99,7 +105,7 @@ function focus(message: Message): void {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
+  min-height: 28px;
   padding: 0;
   border: 0;
   background: transparent;

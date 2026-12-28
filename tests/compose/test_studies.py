@@ -54,6 +54,7 @@ def test_domains_keep_tissue_and_isolate_lumina() -> None:
 @pytest.mark.parametrize("geometry", list(Geometry))
 def test_export_from_editor(geometry: Geometry, tmp_path: Path) -> None:
     tissue = example(geometry)
+    assert tissue.instances[0].id == "spt_liver"
     response = Service(tmp_path).composition_domains(
         {
             "composition": tissue.to_json(),
@@ -69,17 +70,30 @@ def test_export_from_editor(geometry: Geometry, tmp_path: Path) -> None:
         study = json.loads(bundle.read("study.json"))
         mesh = json.loads(bundle.read(study["scene"]))["mesh"]
         cell = bundle.read(study["cells"]["model"])
-    assert mesh["voxel_um"] ** 3 / 1e15 == tissue.voxel_volume
+    edge = (
+        study["voxel"]["voxel_um"] if geometry == Geometry.LOBULUS else mesh["voxel_um"]
+    )
+    assert edge**3 / 1e15 == tissue.voxel_volume
     assert b"distrib:" not in cell and b'id="Vvoxel"' in cell
     assert study["cells"]["volumes"] == {
         "voxel": "Vvoxel",
-        "blood": "Vext",
-        "cells": "Vli",
+        "blood": "Vplasma",
+        "cells": "Vcell",
     }
     assert [s["species"] for s in study["cells"]["species"]] == ["S_ext", "P_ext"]
     assert all(f["advection"] for f in study["fields"])
     if geometry == Geometry.CHANNEL:
         assert mesh["bounds_um"][1] == [800, 100, 100]
+        assert "bile" not in study
+        assert set(response["domains"]["assignments"]) == {"tissue"}
+    elif geometry == Geometry.LOBULUS:
+        assert mesh["format"] == "lobules"
+        assert mesh["rings"] == 0
+        assert mesh["lobule_radius_um"] == 300
+        assert study["fields"][0]["porosity"] == 0.15
+        assert study["fields"][0]["boundaries"] == [
+            {"tag": "portal_wall", "dirichlet": 5}
+        ]
         assert "bile" not in study
         assert set(response["domains"]["assignments"]) == {"tissue"}
     else:
@@ -122,7 +136,7 @@ def test_reject_incompatible_grid_or_mixture(tmp_path: Path) -> None:
             replace(c, phases=(*c.phases, Phase("extra", "lipid", value=0.1))),
             "exactly",
         ),
-        (replace(c, mapping={"Vext": "hepatocyte"}), "Map Vext"),
+        (replace(c, mapping={"Vplasma": "hepatocyte"}), "Map Vplasma"),
         (replace(c, phases=(replace(c.phases[0], value=0.3), c.phases[1])), "sum"),
     ]:
         with pytest.raises(ValueError, match=message):
@@ -139,7 +153,7 @@ def test_study_cli_reuses_editor_mapping(tmp_path: Path) -> None:
             Phase("sinusoid", "plasma", value=0.1),
             Phase("cells", "hepatocyte", value=0.9),
         ),
-        mapping={"Vext": "sinusoid", "Vli": "cells"},
+        mapping={"Vplasma": "sinusoid", "Vcell": "cells"},
     )
     path = tmp_path / "input.composition.json"
     path.write_text(json.dumps(c.to_json()))
@@ -159,7 +173,7 @@ def test_native_transport(geometry: Geometry, tmp_path: Path) -> None:
     vessels = None
     if geometry == Geometry.TREES:
         if not (root := os.environ.get("VOXSTRATA_VESSELS")):
-            pytest.skip("Set VOXSTRATA_VESSELS to Rectangle_quad_10.")
+            pytest.skip("Set VOXSTRATA_VESSELS to Cube_quad_10.")
         vessels = Path(root)
     study = write_study(geometry, tmp_path, vessels=vessels)
     output = tmp_path / "run"
@@ -170,10 +184,18 @@ def test_native_transport(geometry: Geometry, tmp_path: Path) -> None:
     if geometry == Geometry.CHANNEL:
         assert data["dims"] == [8, 1, 1]
         assert np.all(np.diff(substrate[-8:]) < 0)
+    elif geometry == Geometry.LOBULUS:
+        assert data["dims"] == [29, 33, 1]
+        flow = {r["tag"]: r["flow_um3_per_s"] for r in summary["perfusion"]["held"]}
+        assert flow["portal_wall"] > 0 > flow["central_wall"]
+        assert flow["portal_wall"] == pytest.approx(-flow["central_wall"])
+        assert np.nanmax(substrate) > 0
     else:
-        assert data["dims"] == [50, 50, 10]
+        assert data["dims"] == [58, 58, 58]
         assert "tracer" in data["fields"]
-    assert summary["cells"]["split_steps"] == 20
+    assert summary["cells"]["split_steps"] == (
+        160 if geometry == Geometry.LOBULUS else 20
+    )
     transport = {row["field"]: row["phase"] for row in summary["transport"]}
     assert transport["S"] == transport["P"] == "blood"
     assert all(abs(row["residual"]) < 1e-10 for row in summary["transport"])
@@ -186,7 +208,11 @@ def test_native_transport(geometry: Geometry, tmp_path: Path) -> None:
         return np.asarray(totals[name])
 
     assert series("cells.P.amount")[-1] > 0
-    outlet = "V_root" if vessels else "x_max"
+    outlet = {
+        Geometry.CHANNEL: "x_max",
+        Geometry.LOBULUS: "central_wall",
+        Geometry.TREES: "V_root",
+    }[geometry]
     for species in ("S", "P"):
         assert series(f"{species}.outflow.{outlet}")[-1] > 0
     if vessels:
@@ -290,15 +316,14 @@ def test_injury_study(geometry: Geometry) -> None:
     files = study_files(geometry, tissue)
     phase = json.loads(files["domains.json"])["voxel_types"]["tissue"]
     assert phase["states"] == {"hepatocyte": {"necrotic": "necrosis", "tumor": "tumor"}}
-    assert json.loads(files["study.json"])["cells"]["parameters"] == [
-        {"id": "T_threshold", "value": 0.001}
-    ]
-    assert (
-        json.loads(study_files(geometry, example(geometry))["study.json"])["cells"][
-            "parameters"
-        ]
-        == []
-    )
+    params = json.loads(files["study.json"])["cells"]["parameters"]
+    assert params[:1] == [{"id": "T_threshold", "value": 0.001}]
+    control = json.loads(study_files(geometry, example(geometry))["study.json"])
+    assert params[1:] == control["cells"]["parameters"]
+    if geometry in (Geometry.LOBULUS, Geometry.CHANNEL):
+        assert [p["id"] for p in params[1:]] == ["pattern", "position", "protein_ext"]
+    else:
+        assert len(params) == 1
     with pytest.raises(ValueError, match="tumor block"):
         study_files(geometry, replace(tissue, instances=tissue.instances[:1]))
     with pytest.raises(ValueError, match="positive threshold"):
@@ -322,8 +347,8 @@ def test_native_injury_history(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
         )
 
     catalog = service().runs_list({})
-    assert catalog["available"] == ["channel"]
-    assert len(catalog["examples"]) == 4
+    assert catalog["available"] == ["lobulus", "channel"]
+    assert len(catalog["examples"]) == 6
     response = service().composition_simulate(
         {"geometry": "channel", "composition": injury_example().to_json()}
     )
@@ -343,7 +368,11 @@ def test_native_injury_history(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
         ).reshape(4, 8)
 
     dead, tumor = fraction("necrosis"), fraction("tumor")
-    assert dead[-1, 0] > 0.1 and dead[-1, -1] == 0
+    # Rising protein and falling substrate give a mid-sinusoid toxicity maximum.
+    toxin = fraction("T")[-1]
+    assert 0 < toxin.argmax() < len(toxin) - 1
+    assert dead[-1].argmax() == toxin.argmax()
+    np.testing.assert_array_equal(dead[-1] > 0, toxin > 0.001)
     assert np.all(np.diff(dead, axis=0) >= 0)
     np.testing.assert_allclose(tumor, 0.25 * (1 - dead), atol=1e-6)
     assert np.all((dead + tumor) <= 1)

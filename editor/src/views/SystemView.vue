@@ -20,10 +20,11 @@ import type {
 import { loadPanels, savePanels } from "../model/panels";
 import { TREE_COLORS } from "../model/ui";
 import { useEditor } from "../store/editor";
-import DomainPreview from "../components/DomainPreview.vue";
+import { useSpatialTools } from "../spatial";
 import SidePanel from "../components/SidePanel.vue";
 import PerfusionSketch from "../components/PerfusionSketch.vue";
 
+const spatial = useSpatialTools();
 const editor = useEditor();
 const panels = reactive(loadPanels());
 watch(panels, (value) => savePanels(value));
@@ -65,7 +66,7 @@ const focused = computed(() =>
 const visible = computed(() => (focused.value ? [focused.value] : organs));
 const presets = (organ: Organ) =>
   editor.domainLibrary.filter(
-    (p) => p.shape !== "channel" && (organ === "liver" || p.shape !== "liver"),
+    (p) => p.shape === "cube" || (organ === "liver" && p.shape === "liver"),
   );
 function geometry(organ: Organ) {
   return spec.value?.[organ] ?? "lumped";
@@ -135,9 +136,15 @@ function reset() {
     .map((i) => i.model.match(/^pkdb\.(.+)_liver$/)?.[1])
     .find((id) => id && models.value.includes(id));
   const model = match ?? (models.value.includes("icg") ? "icg" : models.value[0]);
-  draft.value = model
-    ? { model, liver: editor.preset?.id ?? "lumped", kidney: "lumped" }
-    : undefined;
+  // A generated grid is not a PBPK vessel set. Use its reduced organ model.
+  const grid = editor.preset;
+  const liver =
+    grid?.shape === "channel"
+      ? "sinusoid"
+      : grid?.shape === "lobulus"
+        ? "lobulus"
+        : (grid?.id ?? "lumped");
+  draft.value = model ? { model, liver, kidney: "lumped" } : undefined;
   selected.value = "";
 }
 watch(() => editor.path, reset);
@@ -154,7 +161,7 @@ onMounted(async () => {
   }
 });
 watch(
-  () => JSON.stringify([editor.path, spec.value]),
+  () => JSON.stringify([editor.path, spec.value, editor.doc]),
   async (_, _previous, cleanup) => {
     let live = true;
     cleanup(() => {
@@ -257,7 +264,13 @@ async function download() {
                 {{ name }}
               </option>
             </optgroup>
-            <optgroup label="External vessel trees">
+            <option
+              v-if="!preset(organ) && !abstracts[organ].some(([id]) => id === geometry(organ))"
+              :value="geometry(organ)"
+            >
+              {{ geometry(organ) }} (Studio)
+            </option>
+            <optgroup v-if="presets(organ).length" label="External vessel trees">
               <option v-for="item in presets(organ)" :key="item.id" :value="item.id">
                 {{ item.name }}
               </option>
@@ -432,8 +445,9 @@ async function download() {
                 <b>{{ titles[organ] }}</b><span>{{ label(organ) }}</span
                 ><PhCaretRight v-if="!focused" />
               </button>
-              <DomainPreview
-                v-if="preset(organ)"
+              <component
+                :is="spatial.DomainPreview"
+                v-if="spatial && preset(organ)"
                 :preset="preset(organ)!"
                 :active-trees="
                   organ === 'kidney' ? ['A', 'V'] : hasBile ? ['A', 'P', 'V', 'B'] : ['A', 'P', 'V']

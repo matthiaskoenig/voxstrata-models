@@ -14,6 +14,7 @@ from pathlib import Path
 
 from voxstrata_models.compose.runner import Simulator
 from voxstrata_models.compose.service import Service
+from voxstrata_models.compose.studio import serve_studio
 
 #: the built editor of the repository
 EDITOR_DIST = Path(__file__).parents[3] / "editor" / "dist"
@@ -51,11 +52,16 @@ class Handler(BaseHTTPRequestHandler):
             return
         if (
             self.service.simulator
-            and self.service.simulator.studio
+            and (
+                self.service.simulator.studio
+                or self.service.simulator.remotes
+                or self.service.simulator.studio_web
+            )
             and self.headers.get("Origin")
             and (
                 self.headers.get_content_type() != "application/json"
                 or self.headers.get("Sec-Fetch-Site") == "cross-site"
+                or self.headers.get("Origin") != f"http://{self.headers.get('Host')}"
             )
         ):
             self._send(HTTPStatus.FORBIDDEN, b"local editor only", "text/plain")
@@ -71,8 +77,18 @@ class Handler(BaseHTTPRequestHandler):
             return
         self._send(HTTPStatus.OK, response, "application/json")
 
+    def do_HEAD(self) -> None:
+        """Report file and shard sizes to Studio."""
+        if self.path.startswith("/studio/"):
+            serve_studio(self, self.service.simulator)
+        else:
+            self.send_error(404)
+
     def do_GET(self) -> None:
         """Serve a file of the built editor."""
+        if self.path.startswith("/studio/"):
+            serve_studio(self, self.service.simulator)
+            return
         if self.static is None or not (self.static / "index.html").is_file():
             body = (
                 b"The editor is not built: run `npm install` and `npm run build` "

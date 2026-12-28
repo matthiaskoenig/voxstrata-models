@@ -100,10 +100,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-22T13:55:16Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-27T13:32:50Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-22T13:55:16Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-27T13:32:50Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:hasTaxon>
             <rdf:Bag>
@@ -148,17 +148,17 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       </unitDefinition>
     </listOfUnitDefinitions>
     <listOfCompartments>
-      <compartment metaid="meta_standard_li__Vpl" sboTerm="SBO:0000290" id="Vpl" name="plasma liver" units="litre" constant="true" size="0.3021">
+      <compartment metaid="meta_standard_li__Vplasma" sboTerm="SBO:0000290" id="Vplasma" name="plasma" units="litre" constant="true" size="0.3021">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>
-              <code>Vpl = Vli * f_vas_li * (1 dimensionless - HCT)</code>
+              <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vpl">
+            <rdf:Description rdf:about="#meta_standard_li__Vplasma">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00488"/>
@@ -185,18 +185,18 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vti" sboTerm="SBO:0000290" id="Vti" name="tissue liver" units="litre" constant="true" size="1.8">
+      <compartment metaid="meta_standard_li__Vtissue" sboTerm="SBO:0000290" id="Vtissue" name="liver tissue" units="litre" constant="true" size="1.8">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vti = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
+              <code>Vtissue = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vti">
+            <rdf:Description rdf:about="#meta_standard_li__Vtissue">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
@@ -221,18 +221,18 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vpl_sem" sboTerm="SBO:0000410" id="Vpl_sem" name="plasma-equivalent capacity V*f_vas*BP of sem, liver" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_sem" sboTerm="SBO:0000410" id="Vplasma_sem" name="plasma-equivalent capacity V*f_vas*BP of sem (liver)" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vpl_sem = Vli * f_vas_li * BP_sem</code>
+              <code>Vplasma_sem = Vli * f_vas_li * BP_sem</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vpl_sem">
+            <rdf:Description rdf:about="#meta_standard_li__Vplasma_sem">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
@@ -261,18 +261,18 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vpl_snac" sboTerm="SBO:0000410" id="Vpl_snac" name="plasma-equivalent capacity V*f_vas*BP of snac, liver" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_snac" sboTerm="SBO:0000410" id="Vplasma_snac" name="plasma-equivalent capacity V*f_vas*BP of snac (liver)" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vpl_snac = Vli * f_vas_li * BP_snac</code>
+              <code>Vplasma_snac = Vli * f_vas_li * BP_snac</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vpl_snac">
+            <rdf:Description rdf:about="#meta_standard_li__Vplasma_snac">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
@@ -301,18 +301,18 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vpl_snacmet" sboTerm="SBO:0000410" id="Vpl_snacmet" name="plasma-equivalent capacity V*f_vas*BP of snacmet, liver" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_snacmet" sboTerm="SBO:0000410" id="Vplasma_snacmet" name="plasma-equivalent capacity V*f_vas*BP of snacmet (liver)" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vpl_snacmet = Vli * f_vas_li * BP_snacmet</code>
+              <code>Vplasma_snacmet = Vli * f_vas_li * BP_snacmet</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vpl_snacmet">
+            <rdf:Description rdf:about="#meta_standard_li__Vplasma_snacmet">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
@@ -343,7 +343,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       </compartment>
     </listOfCompartments>
     <listOfSpecies>
-      <species metaid="meta_standard_li__Cpl_sem" sboTerm="SBO:0000247" id="Cpl_sem" name="semaglutide (plasma, liver)" compartment="Vpl_sem" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cpl_sem" sboTerm="SBO:0000247" id="Cpl_sem" name="semaglutide (plasma, liver)" compartment="Vplasma_sem" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cpl_sem">
@@ -361,7 +361,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cti_sem" sboTerm="SBO:0000247" id="Cti_sem" name="semaglutide (tissue, liver)" compartment="Vti" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cti_sem" sboTerm="SBO:0000247" id="Cti_sem" name="semaglutide (tissue, liver)" compartment="Vtissue" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cti_sem">
@@ -379,7 +379,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cpl_snac" sboTerm="SBO:0000247" id="Cpl_snac" name="SNAC (plasma, liver)" compartment="Vpl_snac" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cpl_snac" sboTerm="SBO:0000247" id="Cpl_snac" name="SNAC (plasma, liver)" compartment="Vplasma_snac" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cpl_snac">
@@ -397,7 +397,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cti_snac" sboTerm="SBO:0000247" id="Cti_snac" name="SNAC (tissue, liver)" compartment="Vti" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cti_snac" sboTerm="SBO:0000247" id="Cti_snac" name="SNAC (tissue, liver)" compartment="Vtissue" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cti_snac">
@@ -415,7 +415,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cpl_snacmet" sboTerm="SBO:0000247" id="Cpl_snacmet" name="SNAC metabolites (plasma, liver)" compartment="Vpl_snacmet" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cpl_snacmet" sboTerm="SBO:0000247" id="Cpl_snacmet" name="SNAC metabolites (plasma, liver)" compartment="Vplasma_snacmet" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cpl_snacmet">
@@ -433,7 +433,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cti_snacmet" sboTerm="SBO:0000247" id="Cti_snacmet" name="SNAC metabolites (tissue, liver)" compartment="Vti" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cti_snacmet" sboTerm="SBO:0000247" id="Cti_snacmet" name="SNAC metabolites (tissue, liver)" compartment="Vtissue" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cti_snacmet">
@@ -1205,13 +1205,13 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </apply>
         </math>
       </initialAssignment>
-      <initialAssignment symbol="Vpl_sem">
+      <initialAssignment symbol="Vplasma_sem">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
             <apply>
               <times/>
-              <ci> Vpl </ci>
+              <ci> Vplasma </ci>
               <ci> BP_sem </ci>
             </apply>
             <apply>
@@ -1222,13 +1222,13 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </apply>
         </math>
       </initialAssignment>
-      <initialAssignment symbol="Vpl_snac">
+      <initialAssignment symbol="Vplasma_snac">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
             <apply>
               <times/>
-              <ci> Vpl </ci>
+              <ci> Vplasma </ci>
               <ci> BP_snac </ci>
             </apply>
             <apply>
@@ -1239,13 +1239,13 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </apply>
         </math>
       </initialAssignment>
-      <initialAssignment symbol="Vpl_snacmet">
+      <initialAssignment symbol="Vplasma_snacmet">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
             <apply>
               <times/>
-              <ci> Vpl </ci>
+              <ci> Vplasma </ci>
               <ci> BP_snacmet </ci>
             </apply>
             <apply>
@@ -1260,7 +1260,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
-            <ci> Vti </ci>
+            <ci> Vtissue </ci>
             <apply>
               <times/>
               <apply>
@@ -1410,7 +1410,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__SNACMET" sboTerm="SBO:0000176" id="SNACMET" name="snac -&gt; snacmet" reversible="false" compartment="Vti">
+      <reaction metaid="meta_standard_li__SNACMET" sboTerm="SBO:0000176" id="SNACMET" name="snac -&gt; snacmet" reversible="false" compartment="Vtissue">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Metabolism in the tissue part on the unbound concentration <code>fu_snac / Kp_snac * Cti_snac</code>.</p>

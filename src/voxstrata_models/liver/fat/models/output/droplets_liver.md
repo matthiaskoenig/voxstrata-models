@@ -1,6 +1,6 @@
 # Model for hepatic fat accumulation in lipid droplets
 
-Model `droplets_liver`, SBML Level 3 Version 2, read from droplets\_liver.xml, written by sbmlsim-core 0.105.0.
+Model `droplets_liver`, SBML Level 3 Version 2, read from droplets\_liver.xml, written by sbmlsim-core 0.106.0.
 
 Phenomenological model for hepatic fat accumulation SBML format.
 
@@ -42,22 +42,21 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 
 | Symbol | Id | Name | Size | Unit | Constant |
 | --- | --- | --- | --- | --- | :---: |
-| $\mathrm{Vext}$ | `Vext` | plasma | $0.1$ | l | ✓ |
-| $\mathrm{Vli}$ | `Vli` | liver |  | l |  |
-| $\mathrm{Vcell}$ | `Vcell` | hepatocytes without lipid | $1.5$ | l | ✓ |
+| $\mathrm{Vplasma}$ | `Vplasma` | plasma | $0.1$ | l | ✓ |
+| $\mathrm{Vcell}$ | `Vcell` | hepatocytes | $1.5$ | l | ✓ |
 | $\mathrm{Vfat}$ | `Vfat` | lipid of the hepatocytes |  | l |  |
-| $\mathrm{Vmem}$ | `Vmem` | plasma membrane | $1$ | m<sup>2</sup> | ✓ |
+| $\mathrm{Vbaso}$ | `Vbaso` | basolateral plasma membrane | $1$ | m<sup>2</sup> | ✓ |
 | $\mathrm{Vvoxel}$ | `Vvoxel` | reference liver voxel volume | $1.6$ | l | ✓ |
 
 ## Species
 
 | Symbol | Id | Name | Compartment | Value | Unit | Properties |
 | --- | --- | --- | --- | --- | --- | --- |
-| $\mathrm{ins}_{\mathrm{ext}}$ | `ins_ext` | insulin | $\mathrm{Vext}$ | $5 \times 10^{-7}$ | mmol/l | concentration |
-| $\mathrm{ffa}_{\mathrm{ext}}$ | `ffa_ext` | FFA (plasma) | $\mathrm{Vext}$ | $1$ | mmol/l | concentration |
+| $\mathrm{ins}_{\mathrm{ext}}$ | `ins_ext` | insulin | $\mathrm{Vplasma}$ | $5 \times 10^{-7}$ | mmol/l | concentration |
+| $\mathrm{ffa}_{\mathrm{ext}}$ | `ffa_ext` | FFA (plasma) | $\mathrm{Vplasma}$ | $1$ | mmol/l | concentration |
 | $\mathrm{ffa}$ | `ffa` | FFA | $\mathrm{Vcell}$ | $1$ | mmol/l | concentration |
 | $\mathrm{acoa}$ | `acoa` | acetyl-CoA | $\mathrm{Vcell}$ | $0.1$ | mmol/l | concentration, boundary |
-| $\mathrm{vldl}_{\mathrm{ext}}$ | `vldl_ext` | VLDL (plasma) | $\mathrm{Vext}$ | $0$ | mmol/l | concentration |
+| $\mathrm{vldl}_{\mathrm{ext}}$ | `vldl_ext` | VLDL (plasma) | $\mathrm{Vplasma}$ | $0$ | mmol/l | concentration |
 | $\mathrm{dg}$ | `dg` | DG | $\mathrm{Vcell}$ | $0.8$ | mmol/l | concentration |
 | $\mathrm{tg}$ | `tg` | TG | $\mathrm{Vcell}$ | $0.8$ | mmol/l | concentration |
 | $\mathrm{protein}_{\mathrm{dgat2}}$ | `protein_dgat2` | protein DGAT2 | $\mathrm{Vcell}$ | $1$ | \- | amount |
@@ -148,8 +147,8 @@ This model is distributed in the hope that it will be useful, but WITHOUT ANY WA
 | $\mathrm{VLDLS}_{\mathrm{ki}}$ | `VLDLS_ki` | maximal inhibition of the VLDL secretion via insulin | $0.3$ | \- | ✓ |
 | $\mathrm{VLDLCL}_{\mathrm{k}}$ | `VLDLCL_k` | rate of the VLDL clearance | $0.0058$ | 1/min | ✓ |
 | $\mathrm{TGDEG}_{\mathrm{Vmax}}$ | `TGDEG_Vmax` | rate of the TG degradation | $8 \times 10^{-5}$ | 1/min | ✓ |
-| $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vext relative to reference voxel volume |  | \- |  |
-| $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | Vli relative to reference voxel volume |  | \- |  |
+| $f_{\mathrm{voxel\_ext}}$ | `f_voxel_ext` | Vplasma relative to reference voxel volume |  | \- |  |
+| $f_{\mathrm{voxel\_tissue}}$ | `f_voxel_tissue` | Vcell relative to reference voxel volume |  | \- |  |
 
 ## Initial values and assignment rules
 
@@ -157,7 +156,7 @@ The model starts with these values at $t = 0$.
 
 $$
 \begin{aligned}
-\mathrm{Vext} &= 0.1 \cdot \frac{\mathrm{Vvoxel}}{1.6} \\[1ex]
+\mathrm{Vplasma} &= 0.1 \cdot \frac{\mathrm{Vvoxel}}{1.6} \\[1ex]
 \mathrm{Vcell} &= 1.5 \cdot \frac{\mathrm{Vvoxel}}{1.6} \\[1ex]
 \mathrm{ins}_{\mathrm{ext}} &= 5 \times 10^{-7} \\[1ex]
 \mathrm{ffa}_{\mathrm{ext}} &= 1 \\[1ex]
@@ -190,7 +189,6 @@ f_{\mathrm{temperature}} &= \frac{f_{\mathrm{scale}} \cdot \exp\mathopen{}\left(
 \mathrm{tg4}_{\mathrm{max}} &= \mathrm{tg}_{\mathrm{max}} - \mathrm{tg}_{1} - \mathrm{tg}_{2} - \mathrm{tg}_{3} \\[1ex]
 \mathrm{tgd} &= \mathrm{tg}_{1} + \mathrm{tg}_{2} + \mathrm{tg}_{3} + \mathrm{tg}_{4} \\[1ex]
 \mathrm{Vfat} &= \mathrm{tg}_{\mathrm{vbar}} \cdot \mathopen{}\left(\mathrm{tg} + \mathrm{tgd}\right) \cdot \mathrm{Vcell} \\[1ex]
-\mathrm{Vli} &= \mathrm{Vcell} + \mathrm{Vfat} \\[1ex]
 f_{\mathrm{fat}} &= \frac{\mathrm{Vfat}}{\mathrm{Vfat} + \mathrm{Vcell}} \\[1ex]
 \mathrm{tg1}_{\mathrm{f}} &= \frac{\mathrm{tg}_{1}}{\mathrm{tg}_{\mathrm{max}}} \\[1ex]
 \mathrm{tg2}_{\mathrm{f}} &= \frac{\mathrm{tg}_{2}}{\mathrm{tg}_{\mathrm{max}}} \\[1ex]
@@ -201,8 +199,8 @@ n_{1} &= \frac{3 \cdot \mathrm{tg}_{\mathrm{vbar}} \cdot \mathrm{tg}_{1} \cdot \
 n_{2} &= \frac{3 \cdot \mathrm{tg}_{\mathrm{vbar}} \cdot \mathrm{tg}_{2} \cdot \mathrm{Vcell} \cdot \mathrm{cf}_{\mathrm{um3\_per\_l}}}{4 \cdot \pi \cdot r_{2}^{3}} \\[1ex]
 n_{3} &= \frac{3 \cdot \mathrm{tg}_{\mathrm{vbar}} \cdot \mathrm{tg}_{3} \cdot \mathrm{Vcell} \cdot \mathrm{cf}_{\mathrm{um3\_per\_l}}}{4 \cdot \pi \cdot r_{3}^{3}} \\[1ex]
 n_{4} &= \frac{3 \cdot \mathrm{tg}_{\mathrm{vbar}} \cdot \mathrm{tg}_{4} \cdot \mathrm{Vcell} \cdot \mathrm{cf}_{\mathrm{um3\_per\_l}}}{4 \cdot \pi \cdot r_{4}^{3}} \\[1ex]
-f_{\mathrm{voxel\_ext}} &= \frac{\mathrm{Vext}}{\mathrm{Vvoxel}} \\[1ex]
-f_{\mathrm{voxel\_tissue}} &= \frac{\mathrm{Vli}}{\mathrm{Vvoxel}}
+f_{\mathrm{voxel\_ext}} &= \frac{\mathrm{Vplasma}}{\mathrm{Vvoxel}} \\[1ex]
+f_{\mathrm{voxel\_tissue}} &= \frac{\mathrm{Vcell}}{\mathrm{Vvoxel}}
 \end{aligned}
 $$
 
@@ -245,7 +243,7 @@ v_{\mathrm{BOX}} &= \frac{f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \m
 v_{\mathrm{DGSYN}} &= f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vcell} \cdot \mathrm{DGSYN}_{\mathrm{Vmax}} \cdot \mathrm{ffa} \cdot f_{\mathrm{insulin}} \\[1ex]
 v_{\mathrm{TGSYN}} &= f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vcell} \cdot \mathrm{protein}_{\mathrm{dgat2}} \cdot \mathrm{TGSYN}_{\mathrm{Vmax}} \cdot \mathrm{ffa} \cdot \mathrm{dg} \cdot \mathopen{}\left(1 - \frac{\mathrm{tg}}{\mathrm{TGSYN}_{\mathrm{tg\_max}}}\right) \\[1ex]
 v_{\mathrm{VLDLS}} &= \frac{f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vcell} \cdot \mathrm{VLDLS}_{\mathrm{Vmax}} \cdot f_{\mathrm{tg\_store}} \cdot \mathrm{tg}}{f_{\mathrm{tg\_store}} \cdot \mathrm{tg} + \mathrm{VLDLS}_{\mathrm{Km}}} \cdot \mathopen{}\left(1 - \mathrm{VLDLS}_{\mathrm{ki}} \cdot \mathopen{}\left(1 - f_{\mathrm{ins\_inhibition}}\right)\right) \\[1ex]
-v_{\mathrm{VLDLCL}} &= f_{\mathrm{temperature}} \cdot \mathrm{Vext} \cdot \mathrm{VLDLCL}_{\mathrm{k}} \cdot \mathrm{vldl}_{\mathrm{ext}} \\[1ex]
+v_{\mathrm{VLDLCL}} &= f_{\mathrm{temperature}} \cdot \mathrm{Vplasma} \cdot \mathrm{VLDLCL}_{\mathrm{k}} \cdot \mathrm{vldl}_{\mathrm{ext}} \\[1ex]
 v_{\mathrm{TGDEG}} &= f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vcell} \cdot \mathrm{TGDEG}_{\mathrm{Vmax}} \cdot f_{\mathrm{ins\_inhibition}} \cdot f_{\mathrm{tg\_store}} \cdot \mathrm{tg} \\[1ex]
 v_{\mathrm{TGDSYN\_v1}} &= f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot f_{\mathrm{insulin}} \cdot \mathrm{protein}_{\mathrm{ldsyn}} \cdot \mathrm{Vcell} \cdot f_{1} \cdot \mathrm{TGDSYN}_{\mathrm{Vmax}} \cdot \mathrm{tg} \cdot \mathopen{}\left(1 - \frac{\mathrm{tg}_{1}}{\mathrm{tg1}_{\mathrm{max}}}\right) \\[1ex]
 v_{\mathrm{TGDDEG1}} &= \frac{f_{\mathrm{temperature}} \cdot \mathopen{}\left(1 - \mathrm{necrosis}\right) \cdot \mathrm{Vcell} \cdot \mathrm{TGDDEG}_{\mathrm{Vmax}} \cdot f_{\mathrm{ins\_inhibition}} \cdot \mathrm{tg}_{1}}{\mathrm{tg}_{1} + \mathrm{TGDDEG}_{\mathrm{Km}}} \\[1ex]
@@ -270,12 +268,12 @@ The states change in time with the rates of the reactions and the rate rules:
 
 $$
 \begin{aligned}
-\frac{\mathrm{d} \,\mathrm{ins}_{\mathrm{ext}}}{\mathrm{d} t} &= \frac{-v_{\mathrm{INSCL}}}{\mathrm{Vext}} \\[1ex]
-\frac{\mathrm{d} \,\mathrm{ffa}_{\mathrm{ext}}}{\mathrm{d} t} &= \frac{-v_{\mathrm{FFAIM}}}{\mathrm{Vext}} \\[1ex]
+\frac{\mathrm{d} \,\mathrm{ins}_{\mathrm{ext}}}{\mathrm{d} t} &= \frac{-v_{\mathrm{INSCL}}}{\mathrm{Vplasma}} \\[1ex]
+\frac{\mathrm{d} \,\mathrm{ffa}_{\mathrm{ext}}}{\mathrm{d} t} &= \frac{-v_{\mathrm{FFAIM}}}{\mathrm{Vplasma}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{ffa}}{\mathrm{d} t} &= \frac{1}{\mathrm{Vcell}} \Bigl( v_{\mathrm{FFAIM}} + v_{\mathrm{DNL}} - v_{\mathrm{BOX}} - 2 \cdot v_{\mathrm{DGSYN}} \\
 &\quad {} - v_{\mathrm{TGSYN}} + 3 \cdot v_{\mathrm{TGDEG}} + 3 \cdot v_{\mathrm{TGLIP1}} + 3 \cdot v_{\mathrm{TGLIP2}} \\
 &\quad {} + 3 \cdot v_{\mathrm{TGLIP3}} + 3 \cdot v_{\mathrm{LIPOPH3}} + 3 \cdot v_{\mathrm{TGLIP4}} + 3 \cdot v_{\mathrm{LIPOPH4}} \Bigr) \\[1ex]
-\frac{\mathrm{d} \,\mathrm{vldl}_{\mathrm{ext}}}{\mathrm{d} t} &= \frac{v_{\mathrm{VLDLS}} - v_{\mathrm{VLDLCL}}}{\mathrm{Vext}} \\[1ex]
+\frac{\mathrm{d} \,\mathrm{vldl}_{\mathrm{ext}}}{\mathrm{d} t} &= \frac{v_{\mathrm{VLDLS}} - v_{\mathrm{VLDLCL}}}{\mathrm{Vplasma}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{dg}}{\mathrm{d} t} &= \frac{v_{\mathrm{DGSYN}} - v_{\mathrm{TGSYN}}}{\mathrm{Vcell}} \\[1ex]
 \frac{\mathrm{d} \,\mathrm{tg}}{\mathrm{d} t} &= \frac{1}{\mathrm{Vcell}} \Bigl( v_{\mathrm{TGSYN}} - v_{\mathrm{VLDLS}} - v_{\mathrm{TGDEG}} - v_{\mathrm{TGDSYN\_v1}} \\
 &\quad {} + v_{\mathrm{TGDDEG1}} \Bigr) \\[1ex]

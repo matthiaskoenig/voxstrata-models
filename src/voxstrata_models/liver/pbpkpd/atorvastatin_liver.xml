@@ -61,10 +61,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T11:21:46Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-27T13:31:24Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-21T11:21:46Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-27T13:31:24Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:hasTaxon>
             <rdf:Bag>
@@ -138,17 +138,17 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vpl" sboTerm="SBO:0000290" id="Vpl" name="plasma liver" units="litre" constant="true" size="0.3021">
+      <compartment metaid="meta_standard_li__Vplasma" sboTerm="SBO:0000290" id="Vplasma" name="plasma" units="litre" constant="true" size="0.3021">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>
-              <code>Vpl = Vli * f_vas_li * (1 dimensionless - HCT)</code>
+              <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vpl">
+            <rdf:Description rdf:about="#meta_standard_li__Vplasma">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00488"/>
@@ -175,18 +175,18 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vis" sboTerm="SBO:0000290" id="Vis" name="interstitium liver" units="litre" constant="true" size="0.414058252427185">
+      <compartment metaid="meta_standard_li__Vinterstitial" sboTerm="SBO:0000290" id="Vinterstitial" name="interstitial fluid" units="litre" constant="true" size="0.414058252427185">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vis = Vli * f_int_li * f_functional</code>
+              <code>Vinterstitial = Vli * f_int_li * f_functional</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vis">
+            <rdf:Description rdf:about="#meta_standard_li__Vinterstitial">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
@@ -212,18 +212,18 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vic" sboTerm="SBO:0000290" id="Vic" name="intracellular space liver" units="litre" constant="true" size="1.38594174757282">
+      <compartment metaid="meta_standard_li__Vcell" sboTerm="SBO:0000290" id="Vcell" name="hepatocytes" units="litre" constant="true" size="1.38594174757282">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vic = Vli * (1 dimensionless - f_vas_li - f_int_li) * f_functional</code>
+              <code>Vcell = Vli * (1 dimensionless - f_vas_li - f_int_li) * f_functional</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vic">
+            <rdf:Description rdf:about="#meta_standard_li__Vcell">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:02011"/>
@@ -248,18 +248,18 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vti" sboTerm="SBO:0000290" id="Vti" name="tissue liver" units="litre" constant="false">
+      <compartment metaid="meta_standard_li__Vtissue" sboTerm="SBO:0000290" id="Vtissue" name="liver tissue" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vti = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
+              <code>Vtissue = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vti">
+            <rdf:Description rdf:about="#meta_standard_li__Vtissue">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
@@ -284,18 +284,86 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vpl_ato" sboTerm="SBO:0000410" id="Vpl_ato" name="plasma-equivalent capacity V*f_vas*BP of ato, liver" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vbaso" sboTerm="SBO:0000290" id="Vbaso" name="basolateral plasma membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Basolateral (sinusoidal) membrane of the hepatocytes, a reference area: the rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Vbaso">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:84669"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0016323"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPartOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00558"/>
+                </rdf:Bag>
+              </bqbiol:isPartOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </compartment>
+      <compartment metaid="meta_standard_li__Vapical" sboTerm="SBO:0000290" id="Vapical" name="apical plasma membrane" spatialDimensions="2" size="1" units="m2" constant="true">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Apical (canalicular) membrane of the hepatocytes, a reference area: the rates of the transport do not scale with it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_standard_li__Vapical">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:84666"/>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0016324"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isPartOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/FMA:7197"/>
+                  <rdf:li rdf:resource="https://identifiers.org/BTO:0000759"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncit:C12392"/>
+                  <rdf:li rdf:resource="https://identifiers.org/UBERON:0002107"/>
+                  <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00558"/>
+                </rdf:Bag>
+              </bqbiol:isPartOf>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <distrib:listOfUncertainties>
+          <distrib:uncertainty name="domain">
+            <distrib:uncertSpan distrib:type="range" distrib:valueLower="0" distrib:valueUpper="INF"/>
+          </distrib:uncertainty>
+        </distrib:listOfUncertainties>
+      </compartment>
+      <compartment metaid="meta_standard_li__Vplasma_ato" sboTerm="SBO:0000410" id="Vplasma_ato" name="plasma-equivalent capacity V*f_vas*BP of ato (liver)" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vpl_ato = Vli * f_vas_li * BP_ato</code>
+              <code>Vplasma_ato = Vli * f_vas_li * BP_ato</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vpl_ato">
+            <rdf:Description rdf:about="#meta_standard_li__Vplasma_ato">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
@@ -324,18 +392,18 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vpl_ato_lactone" sboTerm="SBO:0000410" id="Vpl_ato_lactone" name="plasma-equivalent capacity V*f_vas*BP of ato_lactone, liver" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_ato_lactone" sboTerm="SBO:0000410" id="Vplasma_ato_lactone" name="plasma-equivalent capacity V*f_vas*BP of ato_lactone (liver)" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vpl_ato_lactone = Vli * f_vas_li * BP_ato_lactone</code>
+              <code>Vplasma_ato_lactone = Vli * f_vas_li * BP_ato_lactone</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vpl_ato_lactone">
+            <rdf:Description rdf:about="#meta_standard_li__Vplasma_ato_lactone">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
@@ -364,18 +432,18 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vpl_Hyd2AtoAcid" sboTerm="SBO:0000410" id="Vpl_Hyd2AtoAcid" name="plasma-equivalent capacity V*f_vas*BP of Hyd2AtoAcid, liver" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_Hyd2AtoAcid" sboTerm="SBO:0000410" id="Vplasma_Hyd2AtoAcid" name="plasma-equivalent capacity V*f_vas*BP of Hyd2AtoAcid (liver)" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vpl_Hyd2AtoAcid = Vli * f_vas_li * BP_Hyd2AtoAcid</code>
+              <code>Vplasma_Hyd2AtoAcid = Vli * f_vas_li * BP_Hyd2AtoAcid</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vpl_Hyd2AtoAcid">
+            <rdf:Description rdf:about="#meta_standard_li__Vplasma_Hyd2AtoAcid">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
@@ -404,18 +472,18 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vpl_Hyd4AtoAcid" sboTerm="SBO:0000410" id="Vpl_Hyd4AtoAcid" name="plasma-equivalent capacity V*f_vas*BP of Hyd4AtoAcid, liver" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_Hyd4AtoAcid" sboTerm="SBO:0000410" id="Vplasma_Hyd4AtoAcid" name="plasma-equivalent capacity V*f_vas*BP of Hyd4AtoAcid (liver)" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vpl_Hyd4AtoAcid = Vli * f_vas_li * BP_Hyd4AtoAcid</code>
+              <code>Vplasma_Hyd4AtoAcid = Vli * f_vas_li * BP_Hyd4AtoAcid</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vpl_Hyd4AtoAcid">
+            <rdf:Description rdf:about="#meta_standard_li__Vplasma_Hyd4AtoAcid">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
@@ -444,18 +512,18 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vpl_Hyd2AtoLac" sboTerm="SBO:0000410" id="Vpl_Hyd2AtoLac" name="plasma-equivalent capacity V*f_vas*BP of Hyd2AtoLac, liver" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_Hyd2AtoLac" sboTerm="SBO:0000410" id="Vplasma_Hyd2AtoLac" name="plasma-equivalent capacity V*f_vas*BP of Hyd2AtoLac (liver)" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vpl_Hyd2AtoLac = Vli * f_vas_li * BP_Hyd2AtoLac</code>
+              <code>Vplasma_Hyd2AtoLac = Vli * f_vas_li * BP_Hyd2AtoLac</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vpl_Hyd2AtoLac">
+            <rdf:Description rdf:about="#meta_standard_li__Vplasma_Hyd2AtoLac">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
@@ -484,18 +552,18 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vpl_Hyd4AtoLac" sboTerm="SBO:0000410" id="Vpl_Hyd4AtoLac" name="plasma-equivalent capacity V*f_vas*BP of Hyd4AtoLac, liver" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_Hyd4AtoLac" sboTerm="SBO:0000410" id="Vplasma_Hyd4AtoLac" name="plasma-equivalent capacity V*f_vas*BP of Hyd4AtoLac (liver)" units="litre" constant="true">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vpl_Hyd4AtoLac = Vli * f_vas_li * BP_Hyd4AtoLac</code>
+              <code>Vplasma_Hyd4AtoLac = Vli * f_vas_li * BP_Hyd4AtoLac</code>
             </p>
           </body>
         </notes>
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
-            <rdf:Description rdf:about="#meta_standard_li__Vpl_Hyd4AtoLac">
+            <rdf:Description rdf:about="#meta_standard_li__Vplasma_Hyd4AtoLac">
               <bqbiol:is>
                 <rdf:Bag>
                   <rdf:li rdf:resource="https://bioregistry.io/PBPKO:00446"/>
@@ -582,7 +650,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cpl_ato" sboTerm="SBO:0000247" id="Cpl_ato" name="atorvastatin (plasma, liver)" compartment="Vpl_ato" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cpl_ato" sboTerm="SBO:0000247" id="Cpl_ato" name="atorvastatin (plasma, liver)" compartment="Vplasma_ato" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cpl_ato">
@@ -602,7 +670,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cis_ato" sboTerm="SBO:0000247" id="Cis_ato" name="atorvastatin (interstitial, liver)" compartment="Vis" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cis_ato" sboTerm="SBO:0000247" id="Cis_ato" name="atorvastatin (interstitial, liver)" compartment="Vinterstitial" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cis_ato">
@@ -622,7 +690,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cic_ato" sboTerm="SBO:0000247" id="Cic_ato" name="atorvastatin (intracellular, liver)" compartment="Vic" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cic_ato" sboTerm="SBO:0000247" id="Cic_ato" name="atorvastatin (intracellular, liver)" compartment="Vcell" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cic_ato">
@@ -642,7 +710,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cpl_ato_lactone" sboTerm="SBO:0000247" id="Cpl_ato_lactone" name="atorvastatin lactone (plasma, liver)" compartment="Vpl_ato_lactone" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cpl_ato_lactone" sboTerm="SBO:0000247" id="Cpl_ato_lactone" name="atorvastatin lactone (plasma, liver)" compartment="Vplasma_ato_lactone" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cpl_ato_lactone">
@@ -660,7 +728,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cti_ato_lactone" sboTerm="SBO:0000247" id="Cti_ato_lactone" name="atorvastatin lactone (tissue, liver)" compartment="Vti" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cti_ato_lactone" sboTerm="SBO:0000247" id="Cti_ato_lactone" name="atorvastatin lactone (tissue, liver)" compartment="Vtissue" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cti_ato_lactone">
@@ -678,7 +746,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cpl_Hyd2AtoAcid" sboTerm="SBO:0000247" id="Cpl_Hyd2AtoAcid" name="2-hydroxyatorvastatin acid (plasma, liver)" compartment="Vpl_Hyd2AtoAcid" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cpl_Hyd2AtoAcid" sboTerm="SBO:0000247" id="Cpl_Hyd2AtoAcid" name="2-hydroxyatorvastatin acid (plasma, liver)" compartment="Vplasma_Hyd2AtoAcid" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cpl_Hyd2AtoAcid">
@@ -696,7 +764,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cis_Hyd2AtoAcid" sboTerm="SBO:0000247" id="Cis_Hyd2AtoAcid" name="2-hydroxyatorvastatin acid (interstitial, liver)" compartment="Vis" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cis_Hyd2AtoAcid" sboTerm="SBO:0000247" id="Cis_Hyd2AtoAcid" name="2-hydroxyatorvastatin acid (interstitial, liver)" compartment="Vinterstitial" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cis_Hyd2AtoAcid">
@@ -714,7 +782,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cic_Hyd2AtoAcid" sboTerm="SBO:0000247" id="Cic_Hyd2AtoAcid" name="2-hydroxyatorvastatin acid (intracellular, liver)" compartment="Vic" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cic_Hyd2AtoAcid" sboTerm="SBO:0000247" id="Cic_Hyd2AtoAcid" name="2-hydroxyatorvastatin acid (intracellular, liver)" compartment="Vcell" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cic_Hyd2AtoAcid">
@@ -732,7 +800,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cpl_Hyd4AtoAcid" sboTerm="SBO:0000247" id="Cpl_Hyd4AtoAcid" name="4-hydroxyatorvastatin acid (plasma, liver)" compartment="Vpl_Hyd4AtoAcid" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cpl_Hyd4AtoAcid" sboTerm="SBO:0000247" id="Cpl_Hyd4AtoAcid" name="4-hydroxyatorvastatin acid (plasma, liver)" compartment="Vplasma_Hyd4AtoAcid" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cpl_Hyd4AtoAcid">
@@ -750,7 +818,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cis_Hyd4AtoAcid" sboTerm="SBO:0000247" id="Cis_Hyd4AtoAcid" name="4-hydroxyatorvastatin acid (interstitial, liver)" compartment="Vis" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cis_Hyd4AtoAcid" sboTerm="SBO:0000247" id="Cis_Hyd4AtoAcid" name="4-hydroxyatorvastatin acid (interstitial, liver)" compartment="Vinterstitial" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cis_Hyd4AtoAcid">
@@ -768,7 +836,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cic_Hyd4AtoAcid" sboTerm="SBO:0000247" id="Cic_Hyd4AtoAcid" name="4-hydroxyatorvastatin acid (intracellular, liver)" compartment="Vic" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cic_Hyd4AtoAcid" sboTerm="SBO:0000247" id="Cic_Hyd4AtoAcid" name="4-hydroxyatorvastatin acid (intracellular, liver)" compartment="Vcell" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cic_Hyd4AtoAcid">
@@ -786,7 +854,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cpl_Hyd2AtoLac" sboTerm="SBO:0000247" id="Cpl_Hyd2AtoLac" name="2-hydroxyatorvastatin lactone (plasma, liver)" compartment="Vpl_Hyd2AtoLac" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cpl_Hyd2AtoLac" sboTerm="SBO:0000247" id="Cpl_Hyd2AtoLac" name="2-hydroxyatorvastatin lactone (plasma, liver)" compartment="Vplasma_Hyd2AtoLac" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cpl_Hyd2AtoLac">
@@ -804,7 +872,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cti_Hyd2AtoLac" sboTerm="SBO:0000247" id="Cti_Hyd2AtoLac" name="2-hydroxyatorvastatin lactone (tissue, liver)" compartment="Vti" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cti_Hyd2AtoLac" sboTerm="SBO:0000247" id="Cti_Hyd2AtoLac" name="2-hydroxyatorvastatin lactone (tissue, liver)" compartment="Vtissue" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cti_Hyd2AtoLac">
@@ -822,7 +890,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cpl_Hyd4AtoLac" sboTerm="SBO:0000247" id="Cpl_Hyd4AtoLac" name="4-hydroxyatorvastatin lactone (plasma, liver)" compartment="Vpl_Hyd4AtoLac" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cpl_Hyd4AtoLac" sboTerm="SBO:0000247" id="Cpl_Hyd4AtoLac" name="4-hydroxyatorvastatin lactone (plasma, liver)" compartment="Vplasma_Hyd4AtoLac" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cpl_Hyd4AtoLac">
@@ -840,7 +908,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </species>
-      <species metaid="meta_standard_li__Cti_Hyd4AtoLac" sboTerm="SBO:0000247" id="Cti_Hyd4AtoLac" name="4-hydroxyatorvastatin lactone (tissue, liver)" compartment="Vti" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+      <species metaid="meta_standard_li__Cti_Hyd4AtoLac" sboTerm="SBO:0000247" id="Cti_Hyd4AtoLac" name="4-hydroxyatorvastatin lactone (tissue, liver)" compartment="Vtissue" initialConcentration="0" substanceUnits="mmole" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__Cti_Hyd4AtoLac">
@@ -3711,6 +3779,20 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       </parameter>
     </listOfParameters>
     <listOfInitialAssignments>
+      <initialAssignment sboTerm="SBO:0000064" name="tissue (liver)" symbol="Vtissue">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <times/>
+            <ci> Vli </ci>
+            <apply>
+              <minus/>
+              <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+              <ci> f_vas_li </ci>
+            </apply>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </initialAssignment>
       <initialAssignment sboTerm="SBO:0000064" name="interstitial to plasma coefficient ato" symbol="K_int_pls_ato">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
@@ -4240,13 +4322,13 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </apply>
         </math>
       </initialAssignment>
-      <initialAssignment symbol="Vpl_ato">
+      <initialAssignment symbol="Vplasma_ato">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
             <apply>
               <times/>
-              <ci> Vpl </ci>
+              <ci> Vplasma </ci>
               <ci> BP_ato </ci>
             </apply>
             <apply>
@@ -4257,13 +4339,13 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </apply>
         </math>
       </initialAssignment>
-      <initialAssignment symbol="Vpl_ato_lactone">
+      <initialAssignment symbol="Vplasma_ato_lactone">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
             <apply>
               <times/>
-              <ci> Vpl </ci>
+              <ci> Vplasma </ci>
               <ci> BP_ato_lactone </ci>
             </apply>
             <apply>
@@ -4274,13 +4356,13 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </apply>
         </math>
       </initialAssignment>
-      <initialAssignment symbol="Vpl_Hyd2AtoAcid">
+      <initialAssignment symbol="Vplasma_Hyd2AtoAcid">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
             <apply>
               <times/>
-              <ci> Vpl </ci>
+              <ci> Vplasma </ci>
               <ci> BP_Hyd2AtoAcid </ci>
             </apply>
             <apply>
@@ -4291,13 +4373,13 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </apply>
         </math>
       </initialAssignment>
-      <initialAssignment symbol="Vpl_Hyd4AtoAcid">
+      <initialAssignment symbol="Vplasma_Hyd4AtoAcid">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
             <apply>
               <times/>
-              <ci> Vpl </ci>
+              <ci> Vplasma </ci>
               <ci> BP_Hyd4AtoAcid </ci>
             </apply>
             <apply>
@@ -4308,13 +4390,13 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </apply>
         </math>
       </initialAssignment>
-      <initialAssignment symbol="Vpl_Hyd2AtoLac">
+      <initialAssignment symbol="Vplasma_Hyd2AtoLac">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
             <apply>
               <times/>
-              <ci> Vpl </ci>
+              <ci> Vplasma </ci>
               <ci> BP_Hyd2AtoLac </ci>
             </apply>
             <apply>
@@ -4325,13 +4407,13 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </apply>
         </math>
       </initialAssignment>
-      <initialAssignment symbol="Vpl_Hyd4AtoLac">
+      <initialAssignment symbol="Vplasma_Hyd4AtoLac">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
             <apply>
               <times/>
-              <ci> Vpl </ci>
+              <ci> Vplasma </ci>
               <ci> BP_Hyd4AtoLac </ci>
             </apply>
             <apply>
@@ -4346,7 +4428,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
-            <ci> Vic </ci>
+            <ci> Vcell </ci>
             <apply>
               <times/>
               <apply>
@@ -4364,17 +4446,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         </math>
       </initialAssignment>
     </listOfInitialAssignments>
-    <listOfRules>
-      <assignmentRule name="tissue liver" variable="Vti">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <plus/>
-            <ci> Vis </ci>
-            <ci> Vic </ci>
-          </apply>
-        </math>
-      </assignmentRule>
-    </listOfRules>
     <listOfReactions>
       <reaction metaid="meta_standard_li__J_is_ato" sboTerm="SBO:0000655" id="J_is_ato" name="exchange ato plasma and interstitium" reversible="true">
         <annotation>
@@ -4421,7 +4492,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__J_ic_ato" sboTerm="SBO:0000655" id="J_ic_ato" name="passive exchange ato interstitium and cells" reversible="true">
+      <reaction metaid="meta_standard_li__J_ic_ato" sboTerm="SBO:0000655" id="J_ic_ato" name="passive exchange ato interstitium and cells" reversible="true" compartment="Vbaso">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__J_ic_ato">
@@ -4567,7 +4638,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__J_ic_Hyd2AtoAcid" sboTerm="SBO:0000655" id="J_ic_Hyd2AtoAcid" name="passive exchange Hyd2AtoAcid interstitium and cells" reversible="true">
+      <reaction metaid="meta_standard_li__J_ic_Hyd2AtoAcid" sboTerm="SBO:0000655" id="J_ic_Hyd2AtoAcid" name="passive exchange Hyd2AtoAcid interstitium and cells" reversible="true" compartment="Vbaso">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__J_ic_Hyd2AtoAcid">
@@ -4668,7 +4739,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__J_ic_Hyd4AtoAcid" sboTerm="SBO:0000655" id="J_ic_Hyd4AtoAcid" name="passive exchange Hyd4AtoAcid interstitium and cells" reversible="true">
+      <reaction metaid="meta_standard_li__J_ic_Hyd4AtoAcid" sboTerm="SBO:0000655" id="J_ic_Hyd4AtoAcid" name="passive exchange Hyd4AtoAcid interstitium and cells" reversible="true" compartment="Vbaso">
         <annotation>
           <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
             <rdf:Description rdf:about="#meta_standard_li__J_ic_Hyd4AtoAcid">
@@ -4814,7 +4885,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__ATOIM" sboTerm="SBO:0000655" id="ATOIM" name="influx ato basolateral (SLCO1B1)" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__ATOIM" sboTerm="SBO:0000655" id="ATOIM" name="influx ato basolateral (SLCO1B1)" reversible="false" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Basolateral influx between the cell and the interstitium on the unbound concentration <code>fu_ato / K_int_pls_ato * Cis_ato</code>.</p>
@@ -4870,7 +4941,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__H2AIM" sboTerm="SBO:0000655" id="H2AIM" name="influx Hyd2AtoAcid basolateral (SLCO1B1)" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__H2AIM" sboTerm="SBO:0000655" id="H2AIM" name="influx Hyd2AtoAcid basolateral (SLCO1B1)" reversible="false" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Basolateral influx between the cell and the interstitium on the unbound concentration <code>fu_Hyd2AtoAcid / K_int_pls_Hyd2AtoAcid * Cis_Hyd2AtoAcid</code>.</p>
@@ -4926,7 +4997,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__H4AIM" sboTerm="SBO:0000655" id="H4AIM" name="influx Hyd4AtoAcid basolateral (SLCO1B1)" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__H4AIM" sboTerm="SBO:0000655" id="H4AIM" name="influx Hyd4AtoAcid basolateral (SLCO1B1)" reversible="false" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Basolateral influx between the cell and the interstitium on the unbound concentration <code>fu_Hyd4AtoAcid / K_int_pls_Hyd4AtoAcid * Cis_Hyd4AtoAcid</code>.</p>
@@ -4982,7 +5053,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__ATOEX" sboTerm="SBO:0000655" id="ATOEX" name="efflux ato basolateral" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__ATOEX" sboTerm="SBO:0000655" id="ATOEX" name="efflux ato basolateral" reversible="false" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Basolateral efflux between the cell and the interstitium on the unbound concentration <code>fu_ato / K_cell_pls_ato * Cic_ato</code>.</p>
@@ -5034,7 +5105,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__H2AEX" sboTerm="SBO:0000655" id="H2AEX" name="efflux Hyd2AtoAcid basolateral" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__H2AEX" sboTerm="SBO:0000655" id="H2AEX" name="efflux Hyd2AtoAcid basolateral" reversible="false" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Basolateral efflux between the cell and the interstitium on the unbound concentration <code>fu_Hyd2AtoAcid / K_cell_pls_Hyd2AtoAcid * Cic_Hyd2AtoAcid</code>.</p>
@@ -5086,7 +5157,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__H4AEX" sboTerm="SBO:0000655" id="H4AEX" name="efflux Hyd4AtoAcid basolateral" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__H4AEX" sboTerm="SBO:0000655" id="H4AEX" name="efflux Hyd4AtoAcid basolateral" reversible="false" compartment="Vbaso">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Basolateral efflux between the cell and the interstitium on the unbound concentration <code>fu_Hyd4AtoAcid / K_cell_pls_Hyd4AtoAcid * Cic_Hyd4AtoAcid</code>.</p>
@@ -5138,7 +5209,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__ATOLAC" sboTerm="SBO:0000176" id="ATOLAC" name="ato -&gt; ato_lactone" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__ATOLAC" sboTerm="SBO:0000176" id="ATOLAC" name="ato -&gt; ato_lactone" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Metabolism in the intracellular part on the unbound concentration <code>fu_ato / K_cell_pls_ato * Cic_ato</code>.</p>
@@ -5190,7 +5261,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__H2ALAC" sboTerm="SBO:0000176" id="H2ALAC" name="Hyd2AtoAcid -&gt; Hyd2AtoLac" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__H2ALAC" sboTerm="SBO:0000176" id="H2ALAC" name="Hyd2AtoAcid -&gt; Hyd2AtoLac" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Metabolism in the intracellular part on the unbound concentration <code>fu_Hyd2AtoAcid / K_cell_pls_Hyd2AtoAcid * Cic_Hyd2AtoAcid</code>.</p>
@@ -5242,7 +5313,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__H4ALAC" sboTerm="SBO:0000176" id="H4ALAC" name="Hyd4AtoAcid -&gt; Hyd4AtoLac" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__H4ALAC" sboTerm="SBO:0000176" id="H4ALAC" name="Hyd4AtoAcid -&gt; Hyd4AtoLac" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Metabolism in the intracellular part on the unbound concentration <code>fu_Hyd4AtoAcid / K_cell_pls_Hyd4AtoAcid * Cic_Hyd4AtoAcid</code>.</p>
@@ -5294,7 +5365,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__LACHYD" sboTerm="SBO:0000176" id="LACHYD" name="ato_lactone -&gt; ato" reversible="false" compartment="Vti">
+      <reaction metaid="meta_standard_li__LACHYD" sboTerm="SBO:0000176" id="LACHYD" name="ato_lactone -&gt; ato" reversible="false" compartment="Vtissue">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Metabolism in the tissue part on the unbound concentration <code>fu_ato_lactone / Kp_ato_lactone * Cti_ato_lactone</code>.</p>
@@ -5346,7 +5417,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__H2LHYD" sboTerm="SBO:0000176" id="H2LHYD" name="Hyd2AtoLac -&gt; Hyd2AtoAcid" reversible="false" compartment="Vti">
+      <reaction metaid="meta_standard_li__H2LHYD" sboTerm="SBO:0000176" id="H2LHYD" name="Hyd2AtoLac -&gt; Hyd2AtoAcid" reversible="false" compartment="Vtissue">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Metabolism in the tissue part on the unbound concentration <code>fu_Hyd2AtoLac / Kp_Hyd2AtoLac * Cti_Hyd2AtoLac</code>.</p>
@@ -5398,7 +5469,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__H4LHYD" sboTerm="SBO:0000176" id="H4LHYD" name="Hyd4AtoLac -&gt; Hyd4AtoAcid" reversible="false" compartment="Vti">
+      <reaction metaid="meta_standard_li__H4LHYD" sboTerm="SBO:0000176" id="H4LHYD" name="Hyd4AtoLac -&gt; Hyd4AtoAcid" reversible="false" compartment="Vtissue">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Metabolism in the tissue part on the unbound concentration <code>fu_Hyd4AtoLac / Kp_Hyd4AtoLac * Cti_Hyd4AtoLac</code>.</p>
@@ -5450,7 +5521,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__ATOBEX" sboTerm="SBO:0000655" id="ATOBEX" name="efflux ato apical" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__ATOBEX" sboTerm="SBO:0000655" id="ATOBEX" name="efflux ato apical" reversible="false" compartment="Vapical">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Apical efflux between the cell and the bile on the unbound concentration <code>fu_ato / K_cell_pls_ato * Cic_ato</code>.</p>
@@ -5502,7 +5573,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__H2ABEX" sboTerm="SBO:0000655" id="H2ABEX" name="efflux Hyd2AtoAcid apical" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__H2ABEX" sboTerm="SBO:0000655" id="H2ABEX" name="efflux Hyd2AtoAcid apical" reversible="false" compartment="Vapical">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Apical efflux between the cell and the bile on the unbound concentration <code>fu_Hyd2AtoAcid / K_cell_pls_Hyd2AtoAcid * Cic_Hyd2AtoAcid</code>.</p>
@@ -5554,7 +5625,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__H4ABEX" sboTerm="SBO:0000655" id="H4ABEX" name="efflux Hyd4AtoAcid apical" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__H4ABEX" sboTerm="SBO:0000655" id="H4ABEX" name="efflux Hyd4AtoAcid apical" reversible="false" compartment="Vapical">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Apical efflux between the cell and the bile on the unbound concentration <code>fu_Hyd4AtoAcid / K_cell_pls_Hyd4AtoAcid * Cic_Hyd4AtoAcid</code>.</p>
@@ -5606,7 +5677,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__ATOOH2" sboTerm="SBO:0000176" id="ATOOH2" name="ato -&gt; Hyd2AtoAcid (CYP3A4)" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__ATOOH2" sboTerm="SBO:0000176" id="ATOOH2" name="ato -&gt; Hyd2AtoAcid (CYP3A4)" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Metabolism in the intracellular part on the unbound concentration <code>fu_ato / K_cell_pls_ato * Cic_ato</code>.</p>
@@ -5662,7 +5733,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__ATOOH4" sboTerm="SBO:0000176" id="ATOOH4" name="ato -&gt; Hyd4AtoAcid (CYP3A4)" reversible="false" compartment="Vic">
+      <reaction metaid="meta_standard_li__ATOOH4" sboTerm="SBO:0000176" id="ATOOH4" name="ato -&gt; Hyd4AtoAcid (CYP3A4)" reversible="false" compartment="Vcell">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Metabolism in the intracellular part on the unbound concentration <code>fu_ato / K_cell_pls_ato * Cic_ato</code>.</p>
@@ -5718,7 +5789,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__LACOH2" sboTerm="SBO:0000176" id="LACOH2" name="ato_lactone -&gt; Hyd2AtoLac (CYP3A4)" reversible="false" compartment="Vti">
+      <reaction metaid="meta_standard_li__LACOH2" sboTerm="SBO:0000176" id="LACOH2" name="ato_lactone -&gt; Hyd2AtoLac (CYP3A4)" reversible="false" compartment="Vtissue">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Metabolism in the tissue part on the unbound concentration <code>fu_ato_lactone / Kp_ato_lactone * Cti_ato_lactone</code>.</p>
@@ -5774,7 +5845,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </math>
         </kineticLaw>
       </reaction>
-      <reaction metaid="meta_standard_li__LACOH4" sboTerm="SBO:0000176" id="LACOH4" name="ato_lactone -&gt; Hyd4AtoLac (CYP3A4)" reversible="false" compartment="Vti">
+      <reaction metaid="meta_standard_li__LACOH4" sboTerm="SBO:0000176" id="LACOH4" name="ato_lactone -&gt; Hyd4AtoLac (CYP3A4)" reversible="false" compartment="Vtissue">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Metabolism in the tissue part on the unbound concentration <code>fu_ato_lactone / Kp_ato_lactone * Cti_ato_lactone</code>.</p>

@@ -7,9 +7,19 @@ the same entry in every model.
 from pkpdsim.annotations import compartments
 from sbmlutils.metadata import BQB
 
-__all__ = ["compartments", "parts", "species"]
+__all__ = ["MEMBRANES", "MEMBRANE_TERMS", "compartments", "parts", "species"]
 
-#: the parts of the liver volume `Vli`, which the phases are matched by
+MEMBRANES = {"Vbaso": "basolateral", "Vapical": "apical"}
+MEMBRANE_TERMS = {
+    side: tuple(
+        uri.split("/")[-1]
+        for qualifier, uri in compartments[side]
+        if qualifier == BQB.IS
+    )
+    for side in MEMBRANES.values()
+}
+
+#: identities used to match the cell and lipid phases
 parts: dict[str, list[tuple[BQB, str]]] = {
     "hepatocyte": [
         (BQB.IS, "cl/CL:0000182"),  # hepatocyte

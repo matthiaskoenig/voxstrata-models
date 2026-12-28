@@ -7,8 +7,6 @@ import {
   isId,
   joinOf,
   parseMember,
-  makeExplicit,
-  setKeep,
   removeJoin,
   updateInstance,
   uniqueId,
@@ -129,13 +127,10 @@ function add() {
   if (tab.value === "Ports") changePorts({ ...ports.value, [id]: ref });
   else if (tab.value === "Deletions") changeDeletions([...deletions.value, ref]);
   else
-    editor.apply(
-      (c) => ({
-        ...c,
-        joins: [...(c.joins ?? []), { id, members: [ref], keep: parseMember(ref).instance }],
-      }),
-      "Promote " + ref,
-    );
+    editor.reviewJoin(id, {
+      ...doc.value,
+      joins: [...(doc.value.joins ?? []), { id, members: [ref], keep: parseMember(ref).instance }],
+    });
   target.value = "";
   name.value = "";
 }
@@ -170,12 +165,6 @@ const derived = computed(() =>
     )
     .filter((ref) => !deletions.value.includes(ref)),
 );
-function keep(id: string, instance: string) {
-  editor.apply((c) => {
-    const next = makeExplicit(c, editor.inventories, editor.kinds, id);
-    return setKeep(next, next.joins?.findIndex((j) => j.id === id) ?? -1, instance);
-  }, "Set definition of " + id);
-}
 function reference(m: { instance: string; element: string }) {
   const source = editor.sources[m.instance];
   const custom = doc.value.instances.find((i) => i.id === m.instance)?.ports;
@@ -209,8 +198,8 @@ function reference(m: { instance: string; element: string }) {
       <button v-for="t in tabs" :key="t" :aria-pressed="tab === t" @click="tab = t">{{ t }}</button>
     </nav>
     <p class="muted" v-if="tab === 'Replacements'">
-      Promote a symbol to the top model. Drag between compatible symbols on the board to share a
-      definition.
+      Promote a symbol or preview an existing join to add members, choose the definition and check
+      units.
     </p>
     <p class="muted" v-else-if="tab === 'Ports'">
       {{
@@ -262,18 +251,6 @@ function reference(m: { instance: string; element: string }) {
               </div>
             </div>
             <div class="settings">
-              <select
-                v-if="j.members.length > 1"
-                :name="'keep-' + j.id"
-                class="field mono"
-                :aria-label="'Definition of ' + j.id"
-                :value="j.keep ?? j.members[0]?.instance"
-                @change="keep(j.id, ($event.target as HTMLSelectElement).value)"
-              >
-                <option v-for="m in j.members" :key="m.instance" :value="m.instance">
-                  Keep {{ m.instance }}
-                </option>
-              </select>
               <ReplacementMode :join="j" />
             </div>
             <button

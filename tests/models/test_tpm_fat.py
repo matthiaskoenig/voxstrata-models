@@ -44,9 +44,8 @@ DROPLET_MODELS = ("droplets_liver", "droplets_liver_fixed")
 PERFUSED_VOLUME = 1e6
 # the ids which every fat model has
 KEPT_IDS = {
-    "Vext",
-    "Vmem",
-    "Vli",
+    "Vplasma",
+    "Vbaso",
     "Vcell",
     "Vfat",
     "f_fat",
@@ -125,11 +124,11 @@ def fatty_acids(r: simulation.CellModel) -> float:
         + 3 * (r.value("[tg]") + r.value("[tgd]"))
     )
     plasma = r.value("[ffa_ext]") + 3 * r.value("[vldl_ext]")
-    return float(cell * r.value("Vcell") + plasma * r.value("Vext"))
+    return float(cell * r.value("Vcell") + plasma * r.value("Vplasma"))
 
 
 def at_volumes(
-    vcell: float, vext: float, name: str = "droplets_liver"
+    vcell: float, vplasma: float, name: str = "droplets_liver"
 ) -> simulation.CellModel:
     """Get a droplet model at volumes with the default concentrations.
 
@@ -138,7 +137,7 @@ def at_volumes(
 
     Args:
         vcell: [l] the volume of the cell.
-        vext: [l] the volume of the plasma.
+        vplasma: [l] the volume of the plasma.
         name: the id of the model.
 
     Returns:
@@ -150,7 +149,7 @@ def at_volumes(
         relative_tolerance=simulation.POINT_RELATIVE_TOLERANCE,
     )
     defaults = {key: r.value(key) for key in READOUTS}
-    simulation.set_values(r, {"Vcell": vcell, "Vext": vext, **defaults})
+    simulation.set_values(r, {"Vcell": vcell, "Vplasma": vplasma, **defaults})
     return r
 
 
@@ -281,7 +280,7 @@ def test_vldl_is_cleared() -> None:
     r = load("droplets_liver")
     r.set_values({"VLDLS_Vmax": 0})
     r.set_values({"[vldl_ext]": 2.0})
-    expected = r.value("f_temperature") * r.value("Vext") * r.value("VLDLCL_k") * 2.0
+    expected = r.value("f_temperature") * r.value("Vplasma") * r.value("VLDLCL_k") * 2.0
     assert r.value("VLDLCL") == pytest.approx(expected)
     kill(r)
     assert r.value("necrosis") == 1
@@ -299,17 +298,16 @@ def test_volume_balance() -> None:
     """The volume is the cell and the fat, 100 mM TG give a fat fraction of 0.089."""
     r = load("droplets_liver")
     r.set_values({"[tg]": 100})
-    assert r.value("Vli") == pytest.approx(r.value("Vcell") + r.value("Vfat"))
     assert r.value("Vfat") == pytest.approx(0.000973 * 100 * 1.5)
     assert r.value("f_fat") == pytest.approx(0.089, abs=5e-4)
 
 
 def test_cell_volume_is_settable() -> None:
-    """The total volume follows the volume of the cell."""
+    """At fixed TG concentration, fat volume scales with cell volume."""
     r = load("droplets_liver")
     r.set_values({"Vcell": 3.0})
     r.set_values({"[tg]": 100})
-    assert r.value("Vli") == pytest.approx(3.0 * (1 + 0.000973 * 100))
+    assert r.value("Vfat") == pytest.approx(3.0 * 0.000973 * 100)
 
 
 def test_small_point_volume() -> None:
@@ -360,7 +358,7 @@ def test_stepwise_equals_single() -> None:
     for k in range(10):
         stepwise.simulate(k * dt, (k + 1) * dt, 50)
 
-    for key in [*READOUTS, "Vli", "f_fat"]:
+    for key in [*READOUTS, "Vfat", "f_fat"]:
         assert stepwise.value(key) == pytest.approx(single.value(key), rel=1e-4), key
 
 
@@ -369,8 +367,8 @@ def test_droplets_iri_is_on_the_cell_volume(composed_models: dict[str, Path]) ->
     document = libsbml.readSBMLFromFile(str(composed_models["droplets_iri_liver"]))
     assert document.getModel().getSpecies("atp").getCompartment() == "Vcell"
     r = simulation.load_model(composed_models["droplets_iri_liver"])
-    s = arrays(r.simulate(0, 60, 50, selections=["time", "Vli", "[atp]"]))
-    assert s["Vli"][-1] > 0
+    s = arrays(r.simulate(0, 60, 50, selections=["time", "Vcell", "[atp]"]))
+    assert s["Vcell"][-1] > 0
 
 
 def test_insulin_half_life() -> None:
@@ -623,7 +621,7 @@ def perfused(r: simulation.CellModel) -> None:
         for sid in species_ids(r)
         if sid.endswith("_ext")
     }
-    simulation.set_values(r, {"Vext": PERFUSED_VOLUME, **plasma})
+    simulation.set_values(r, {"Vplasma": PERFUSED_VOLUME, **plasma})
 
 
 def test_ischemia_stops_box(composed_models: dict[str, Path]) -> None:
@@ -1144,9 +1142,9 @@ def test_droplets_spt_merges_and_simulates(composed_models: dict[str, Path]) -> 
         r.set_values({"position": 0.5})
         r.set_values({"[S]": 1.0})
         s = arrays(
-            r.simulate(0, 60, 50, selections=["time", "Vli", "[S]", "[P]", "[T]"])
+            r.simulate(0, 60, 50, selections=["time", "Vcell", "[S]", "[P]", "[T]"])
         )
-        assert s["Vli"][-1] > 0, pattern
+        assert s["Vcell"][-1] > 0, pattern
         assert all(np.isfinite(s[key]).all() for key in s if key != "time"), pattern
         assert s["[S]"][-1] < s["[S]"][0], pattern
         assert s["[P]"][-1] > s["[P]"][0], pattern
@@ -1155,7 +1153,7 @@ def test_droplets_spt_merges_and_simulates(composed_models: dict[str, Path]) -> 
 def test_spt_species_on_the_cell_volume(composed_models: dict[str, Path]) -> None:
     """The concentrations of S, P and T do not depend on the liver fat.
 
-    The volume of the cell of spt is `Vcell`, the fat changes `Vli` only.
+    The volume of the cell of spt is `Vcell`, the fat changes `Vfat` only.
     """
     selections = ["time", "[S]", "[P]", "[T]"]
     runs = []
@@ -1174,7 +1172,7 @@ def test_spt_species_on_the_cell_volume(composed_models: dict[str, Path]) -> Non
     lean = simulation.load_model(composed_models["droplets_spt_liver"])
     fatty = simulation.load_model(composed_models["droplets_spt_liver"])
     fatty.set_values({"[tg]": 50 * fatty.value("[tg]") + 1.0})
-    assert fatty.value("Vli") > 1.02 * lean.value("Vli")
+    assert fatty.value("Vfat") > lean.value("Vfat") + 0.02 * lean.value("Vcell")
     assert fatty.value("Vcell") == pytest.approx(lean.value("Vcell"))
     for key in ("[S]", "[P]", "[T]"):
         assert runs[1][key] == pytest.approx(runs[0][key], rel=1e-6, abs=1e-12), key
@@ -1194,19 +1192,21 @@ def test_necrosis_triggers_of_spt_and_fat_combine(
     assert r.value("necrosis_trigger") == 1
 
 
-def test_droplets_spt_vext_is_the_point_input(composed_models: dict[str, Path]) -> None:
-    """`Vext` of the merged model is the 0.1 l of the droplets, a point input.
+def test_droplets_spt_vplasma_is_the_point_input(
+    composed_models: dict[str, Path],
+) -> None:
+    """`Vplasma` of the merged model is the 0.1 l of the droplets, a point input.
 
-    With `Vext` of the standalone `spt_liver`, 1.5 l, the course of `S_ext` is the
+    With `Vplasma` of the standalone `spt_liver`, 1.5 l, the course of `S_ext` is the
     one of `spt_liver` (before necrosis; the fat reactions do not touch S or P).
     """
     merged = simulation.load_model(composed_models["droplets_spt_liver"])
-    assert merged.value("Vext") == pytest.approx(0.1)
+    assert merged.value("Vplasma") == pytest.approx(0.1)
     alone = simulation.load_model(SPT_MODEL_BASE_PATH / "spt_liver.xml")
-    assert alone.value("Vext") == pytest.approx(1.5)
+    assert alone.value("Vplasma") == pytest.approx(1.5)
     runs = []
     for r in (merged, alone):
-        r.set_values({"Vext": 1.5})
+        r.set_values({"Vplasma": 1.5})
         r.set_values({"pattern": 0})
         r.set_values({"position": 0.5})
         r.set_values({"[S_ext]": 1.0})

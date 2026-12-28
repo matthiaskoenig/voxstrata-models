@@ -37,17 +37,15 @@ FIXTURES = Path(__file__).parents[1] / "data" / "compose"
 COMPOSITIONS = sorted(FIXTURES.glob("*/models/*.composition.json"))
 U = templates.U
 #: every volume of the library models, on no phase
-MAPPED = dict.fromkeys(
-    ("Vext", "Vli", "Vcell", "Vfat", "Vmem", "Vbi", "Vbil", "Vfeces")
-)
+MAPPED = dict.fromkeys(("Vplasma", "Vcell", "Vfat", "Vbaso", "Vbi", "Vbil", "Vfeces"))
 
 
 def part(sid: str, *species: Species) -> Model:
     """Get a model with the plasma, the liver, another volume and species."""
     model = Model(sid, units=U, model_units=templates.model_units)
     model.compartments = [
-        cell.vext(U, 0.1),
-        cell.vli(U, 1.5),
+        cell.vplasma(U, 0.1),
+        cell.vcell(U, 1.5),
         Compartment("Vother", value=1.0, unit=U.liter),
     ]
     model.species = list(species)
@@ -153,7 +151,7 @@ def test_malformed_composition(data: dict[str, Any], code: str) -> None:
 
 def test_unknown_model_instance_member_and_keep() -> None:
     """Unknown names are errors which name them, no traceback."""
-    models = library(part("a", mmole_species("x", "Vli")))
+    models = library(part("a", mmole_species("x", "Vcell")))
     with pytest.raises(CompositionError) as err:
         plan(composition("a", "b:nowhere"), models)
     assert codes(err) == ["unknown-model"]
@@ -175,14 +173,14 @@ def test_unknown_model_instance_member_and_keep() -> None:
 def test_equal_elements_are_joined_once() -> None:
     """Instances which share equal elements have each of them once."""
     models = library(
-        part("a", mmole_species("x", "Vli")), part("b", mmole_species("y", "Vli"))
+        part("a", mmole_species("x", "Vcell")), part("b", mmole_species("y", "Vcell"))
     )
     flat = flat_model(
-        composition("a", "b", mapping={"Vext": None, "Vli": None, "Vother": None}),
+        composition("a", "b", mapping={"Vplasma": None, "Vcell": None, "Vother": None}),
         models,
     )
     assert sorted(ids(flat, "compartment")) == sorted(
-        ["Vext", "Vli", "Vother", "Vvoxel"]
+        ["Vplasma", "Vcell", "Vother", "Vvoxel"]
     )
     assert sorted(ids(flat, "species")) == ["x", "y"]
     assert not [e.id for e in flat.elements() if e.id and "__" in e.id]
@@ -191,10 +189,10 @@ def test_equal_elements_are_joined_once() -> None:
 @pytest.mark.parametrize(
     ("first", "second", "differing"),
     [
-        (mmole_species("x", "Vext"), mmole_species("x", "Vli"), "x"),
+        (mmole_species("x", "Vplasma"), mmole_species("x", "Vcell"), "x"),
         (
-            mmole_species("x", "Vli", name="glucose"),
-            mmole_species("x", "Vli", name="lactate"),
+            mmole_species("x", "Vcell", name="glucose"),
+            mmole_species("x", "Vcell", name="lactate"),
             "x",
         ),
     ],
@@ -213,9 +211,9 @@ def test_differing_definitions_are_errors(
 
 def test_constant_against_rule_and_kind_conflict_are_errors() -> None:
     """A constant is not replaced by the rule of another model, nor a species by a parameter."""
-    first = part("a", mmole_species("x", "Vli"))
+    first = part("a", mmole_species("x", "Vcell"))
     first.parameters = [Parameter("p", 5.0, U.dimensionless)]
-    second = part("b", mmole_species("y", "Vli"))
+    second = part("b", mmole_species("y", "Vcell"))
     second.parameters = [
         Parameter("p", None, U.dimensionless, constant=False),
         Parameter("x", 5.0, U.dimensionless),
@@ -229,9 +227,9 @@ def test_constant_against_rule_and_kind_conflict_are_errors() -> None:
 
 def test_conflicting_initial_assignments_are_errors() -> None:
     """Two initial assignments of one symbol have to be equal."""
-    first = part("a", mmole_species("x", "Vli"))
+    first = part("a", mmole_species("x", "Vcell"))
     first.assignments = [InitialAssignment("x", "1 mM", U.mM)]
-    second = part("b", mmole_species("x", "Vli"))
+    second = part("b", mmole_species("x", "Vcell"))
     second.assignments = [InitialAssignment("x", "2 mM", U.mM)]
     with pytest.raises(CompositionError) as err:
         plan(composition("a", "b"), library(first, second))
@@ -250,28 +248,29 @@ def test_model_with_its_copy_has_each_element_once(model: str) -> None:
 
 
 @pytest.mark.parametrize("fat", ["fat.fat_liver", "fat.droplets_liver"])
-def test_fixed_tissue_rejects_growing_liver(fat: str) -> None:
-    """An initial assignment conflicts with the growing liver volume."""
+def test_fixed_lipid_rejects_growing_lipid(fat: str) -> None:
+    """An initial assignment conflicts with the growing lipid volume."""
     fixed = part("fixed")
-    fixed.assignments = [InitialAssignment("Vli", "1.5 litre", U.liter)]
+    fixed.compartments.append(cell.vfat(U, 0.1))
+    fixed.assignments = [InitialAssignment("Vfat", "0.1 litre", U.liter)]
     models = {**library(fixed), fat: LIBRARY[fat]}
     for first, second in ((fat, "fixed"), ("fixed", fat)):
-        with pytest.raises(CompositionError, match=r"\bVli\b"):
+        with pytest.raises(CompositionError, match=r"\bVfat\b"):
             plan(composition(f"a:{first}", f"b:{second}"), models)
 
 
 def test_auto_join_first_keeps_the_first_definition() -> None:
     """With `first`, the definition of the first instance wins."""
     models = library(
-        part("a", mmole_species("x", "Vli", initialConcentration=1.0)),
-        part("b", mmole_species("x", "Vli", initialConcentration=2.0)),
+        part("a", mmole_species("x", "Vcell", initialConcentration=1.0)),
+        part("b", mmole_species("x", "Vcell", initialConcentration=2.0)),
     )
     flat = flat_model(
         composition(
             "a",
             "b",
             auto_join="first",
-            mapping={"Vext": None, "Vli": None, "Vother": None},
+            mapping={"Vplasma": None, "Vcell": None, "Vother": None},
         ),
         models,
     )
@@ -280,9 +279,9 @@ def test_auto_join_first_keeps_the_first_definition() -> None:
 
 def test_kept_member_brings_its_rule_and_drops_the_others() -> None:
     """A join keeps the rule of the kept member and deletes the rules of the others."""
-    first = part("a", mmole_species("x", "Vli"))
+    first = part("a", mmole_species("x", "Vcell"))
     first.compartments.append(Compartment("Vfat", value=0.0, unit=U.liter))
-    second = part("b", mmole_species("y", "Vli"))
+    second = part("b", mmole_species("y", "Vcell"))
     second.compartments.append(
         Compartment("Vfat", value=None, unit=U.liter, constant=False)
     )
@@ -292,7 +291,7 @@ def test_kept_member_brings_its_rule_and_drops_the_others() -> None:
             "a",
             "b",
             joins=[{"id": "Vfat", "keep": "b"}],
-            mapping={"Vext": None, "Vli": None, "Vother": None, "Vfat": None},
+            mapping={"Vplasma": None, "Vcell": None, "Vother": None, "Vfat": None},
         ),
         library(first, second),
     )
@@ -301,20 +300,20 @@ def test_kept_member_brings_its_rule_and_drops_the_others() -> None:
 
 
 def test_join_of_different_ids_moves_the_species() -> None:
-    """A join of `Vli` onto `Vother` moves the species of `Vli` and its formulas."""
-    first = part("a", mmole_species("x", "Vli"))
-    first.parameters = [Parameter("y", "Vli * 1 mM", U.mmole, constant=False)]
+    """A join of `Vcell` onto `Vother` moves the species of `Vcell` and its formulas."""
+    first = part("a", mmole_species("x", "Vcell"))
+    first.parameters = [Parameter("y", "Vcell * 1 mM", U.mmole, constant=False)]
     second = part("b", mmole_species("z", "Vother"))
     flat = flat_model(
         composition(
             "a",
             "b",
             joins=[
-                {"id": "Vother", "members": ["a.Vli", "b.Vother"], "keep": "b"},
-                {"id": "Vli", "members": ["b.Vli"]},
+                {"id": "Vother", "members": ["a.Vcell", "b.Vother"], "keep": "b"},
+                {"id": "Vcell", "members": ["b.Vcell"]},
                 {"id": "Vfree", "members": ["a.Vother"]},
             ],
-            mapping={"Vext": None, "Vli": None, "Vother": None, "Vfree": None},
+            mapping={"Vplasma": None, "Vcell": None, "Vother": None, "Vfree": None},
         ),
         library(first, second),
     )
@@ -325,25 +324,25 @@ def test_join_of_different_ids_moves_the_species() -> None:
 def test_one_member_join_renames() -> None:
     """A join with one member renames the element."""
     models = library(
-        part("a", mmole_species("x", "Vli")), part("b", mmole_species("x", "Vother"))
+        part("a", mmole_species("x", "Vcell")), part("b", mmole_species("x", "Vother"))
     )
     flat = flat_model(
         composition(
             "a",
             "b",
             joins=[{"id": "x_b", "members": ["b.x"]}],
-            mapping={"Vext": None, "Vli": None, "Vother": None},
+            mapping={"Vplasma": None, "Vcell": None, "Vother": None},
         ),
         models,
     )
-    assert flat.attribute("x", "compartment") == "Vli"
+    assert flat.attribute("x", "compartment") == "Vcell"
     assert flat.attribute("x_b", "compartment") == "Vother"
 
 
 def test_join_id_of_an_unjoined_element_is_an_error() -> None:
     """A join's id which an element outside the join has collides."""
     models = library(
-        part("a", mmole_species("x", "Vli")), part("b", mmole_species("y", "Vother"))
+        part("a", mmole_species("x", "Vcell")), part("b", mmole_species("y", "Vother"))
     )
     with pytest.raises(CompositionError) as err:
         plan(composition("a", "b", joins=[{"id": "y", "members": ["a.x"]}]), models)
@@ -358,8 +357,8 @@ def test_units_of_one_id_must_agree() -> None:
 
         mM = UnitDefinition("mM", "mole/liter")
 
-    first = part("a", mmole_species("x", "Vli"))
-    second = part("b", mmole_species("y", "Vli"))
+    first = part("a", mmole_species("x", "Vcell"))
+    second = part("b", mmole_species("y", "Vcell"))
     second.units = Model("other", units=Other).units
     with pytest.raises(CompositionError, match="'mM'"):
         build(composition("a", "b"), library=library(first, second))
@@ -368,7 +367,7 @@ def test_units_of_one_id_must_agree() -> None:
 def necrosis_part(sid: str, threshold: str) -> Model:
     """Get a model with a necrosis which a parameter `x` above `threshold` causes."""
     model = Model(sid, units=U, model_units=templates.model_units)
-    model.compartments = [cell.vext(U, 0.1), cell.vli(U, 1.5)]
+    model.compartments = [cell.vplasma(U, 0.1), cell.vcell(U, 1.5)]
     parameters, rules, rate_rules = cell.necrosis_elements(
         U, cell.above("x", threshold), name="cause", cause=sid
     )
@@ -397,7 +396,7 @@ def test_necrosis_combines_three_causes(tmp_path: Path) -> None:
                 },
             ],
             "joins": [{"id": "necrosis_trigger", "keep": "necrosis"}],
-            "mapping": {"Vext": None, "Vli": None},
+            "mapping": {"Vplasma": None, "Vcell": None},
         }
     )
     models = {
@@ -425,10 +424,6 @@ def test_all_cell_models_compose(tmp_path: Path) -> None:
             "args": {"causes": ["fat", "iri", "spt"]},
         }
     )
-    members = [
-        "droplets.Vcell",
-        *(f"{m.split('.')[1]}.Vli" for m in cells),
-    ]
     c = Composition.from_json(
         {
             "schema": SCHEMA,
@@ -436,7 +431,6 @@ def test_all_cell_models_compose(tmp_path: Path) -> None:
             "instances": instances,
             "auto_join": "first",
             "joins": [
-                {"id": "Vcell", "members": members, "keep": "droplets"},
                 {"id": "necrosis_trigger", "keep": "necrosis"},
             ],
             "phases": [
@@ -445,10 +439,9 @@ def test_all_cell_models_compose(tmp_path: Path) -> None:
                 {"id": "lipid", "phase_key": "lipid"},
             ],
             "mapping": {
-                "Vext": "plasma",
+                "Vplasma": "plasma",
                 "Vcell": "cell",
                 "Vfat": "lipid",
-                "Vli": None,
             },
         }
     )
@@ -464,7 +457,7 @@ def test_all_cell_models_compose(tmp_path: Path) -> None:
 
 def test_unmapped_and_unknown_phases_are_errors() -> None:
     """Every volume is mapped onto a phase or null, and only onto known phases."""
-    models = library(part("a", mmole_species("x", "Vli")))
+    models = library(part("a", mmole_species("x", "Vcell")))
     built = build(
         composition(
             "a",
@@ -472,7 +465,7 @@ def test_unmapped_and_unknown_phases_are_errors() -> None:
                 {"id": "plasma", "phase_key": "plasma"},
                 {"id": "odd", "phase_key": "Odd"},
             ],
-            mapping={"Vext": "plasma", "Vli": "nowhere", "Vmissing": None},
+            mapping={"Vplasma": "plasma", "Vcell": "nowhere", "Vmissing": None},
         ),
         library=models,
     )
@@ -506,12 +499,12 @@ def test_composition_is_valid_comp(path: Path) -> None:
 
 def test_comp_document_joins_equal_members() -> None:
     """A join is an element of the top model which replaces the one of every member."""
-    first = part("a", mmole_species("x", "Vli"))
+    first = part("a", mmole_species("x", "Vcell"))
     first.rules = [AssignmentRule("Vother", "2 litre", U.liter)]
     first.compartments[2] = Compartment(
         "Vother", value=None, unit=U.liter, constant=False
     )
-    second = part("b", mmole_species("x", "Vli"))
+    second = part("b", mmole_species("x", "Vcell"))
     second.rules = [AssignmentRule("Vother", "3 litre", U.liter)]
     second.compartments[2] = Compartment(
         "Vother", value=None, unit=U.liter, constant=False
@@ -526,15 +519,15 @@ def test_comp_document_joins_equal_members() -> None:
         ("a", "a__model"),
         ("b", "b__model"),
     ]
-    for sid in ("Vother", "Vli", "x"):
+    for sid in ("Vother", "Vcell", "x"):
         assert doc.attribute(sid, "metaid") == f"join__{sid}"
         assert [r.submodel_ref for r in doc.replaced_elements(sid)] == ["a", "b"]
     # a member is named by its port if it has one, else by its id
     ports = {p.id_ref: p.id for p in doc.ports(model="a__model")}
-    assert "Vli" in ports
-    assert [r.port_ref for r in doc.replaced_elements("Vli")] == [ports["Vli"]] * 2
+    assert "Vcell" in ports
+    assert [r.port_ref for r in doc.replaced_elements("Vcell")] == [ports["Vcell"]] * 2
     assert [r.id_ref for r in doc.replaced_elements("x")] == ["x", "x"]
-    assert doc.attribute("x", "compartment") == "Vli"
+    assert doc.attribute("x", "compartment") == "Vcell"
     # the rule of the member which is not kept is deleted, by the metaid it gets
     deletions = {s.id: [d.meta_id_ref for d in s.deletions] for s in doc.submodels()}
     assert deletions == {"a": ["a__deleted_1"], "b": []}
@@ -545,7 +538,7 @@ def test_comp_document_joins_equal_members() -> None:
 
 def test_comp_document_which_cannot_be_assembled_is_an_error() -> None:
     """An edit the comp document refuses is an error of the composition."""
-    models = library(part("a", mmole_species("x", "Vli")), part("b"))
+    models = library(part("a", mmole_species("x", "Vcell")), part("b"))
     resolved = plan(composition("a", "b"), models)
     resolved.submodels["b"] = resolved.submodels["a"]
     with pytest.raises(CompositionError, match="cannot be assembled") as err:
@@ -555,7 +548,7 @@ def test_comp_document_which_cannot_be_assembled_is_an_error() -> None:
 
 def test_comp_document_which_cannot_be_flattened_is_an_error() -> None:
     """A reference which does not resolve is an error of the flattening."""
-    models = library(part("a", mmole_species("x", "Vli")), part("b"))
+    models = library(part("a", mmole_species("x", "Vcell")), part("b"))
     resolved = plan(composition("a", "b"), models)
     instances = list(resolved.submodels.values())
 
@@ -575,15 +568,15 @@ def test_replacement_of_another_class_is_refused_as_it_is_added() -> None:
     to the flattening; the composition reports it as it assembles the document.
     """
     models = library(
-        part("a", mmole_species("x", "Vli")), part("b", mmole_species("y", "Vother"))
+        part("a", mmole_species("x", "Vcell")), part("b", mmole_species("y", "Vother"))
     )
     resolved = plan(composition("a", "b"), models)
 
     document = comp_document(resolved)
     with pytest.raises(ValueError, match="cannot replace the species 'y'"):
-        document.add_replaced_element("Vli", sbml.ReplacedElement("b", id_ref="y"))
+        document.add_replaced_element("Vcell", sbml.ReplacedElement("b", id_ref="y"))
 
-    join = next(j for j in resolved.joins if j.id == "Vli")
+    join = next(j for j in resolved.joins if j.id == "Vcell")
     assert join.keep == "a"
     join.members["b"] = "y"
     with pytest.raises(
@@ -597,7 +590,7 @@ def test_flat_model_keeps_math_and_annotations() -> None:
     """The flat model has the nested products and the annotations of its members."""
     first = part(
         "a",
-        mmole_species("x", "Vli", annotations=[(BQB.IS, "chebi/CHEBI:17234")]),
+        mmole_species("x", "Vcell", annotations=[(BQB.IS, "chebi/CHEBI:17234")]),
     )
     first.parameters = [
         Parameter("k", 2.0, U.dimensionless),
@@ -609,7 +602,7 @@ def test_flat_model_keeps_math_and_annotations() -> None:
         AssignmentRule("q", "k + k + (k + k) + (k * k) * k", U.dimensionless),
     ]
     built = build(
-        composition("a", "b", mapping={"Vext": None, "Vli": None, "Vother": None}),
+        composition("a", "b", mapping={"Vplasma": None, "Vcell": None, "Vother": None}),
         library=library(first, part("b")),
     )
     source = instance_document(library(first)["a"])
@@ -655,3 +648,72 @@ def test_library_models_build() -> None:
     for entry in LIBRARY.values():
         args = {"causes": ["a", "b"]} if entry.id == "blocks.necrosis_combine" else None
         assert instance_document(entry, args).model_attribute("id"), entry.id
+
+
+def test_replacement_converts_local_reference_and_round_trips() -> None:
+    """A local equation in seconds still reads 120 when the top variable holds two minutes."""
+    a, b = part("a"), part("b")
+    a.parameters = [Parameter("minutes", 2, U.min)]
+    b.parameters = [
+        Parameter("seconds", 120, U.second),
+        Parameter("duration", "seconds", U.second, constant=False),
+    ]
+    models = library(a, b)
+    join = {"id": "period", "members": ["a.minutes", "b.seconds"], "keep": "a"}
+    c = composition(
+        "a", "b", joins=[join], mapping={"Vplasma": None, "Vcell": None, "Vother": None}
+    )
+    with pytest.raises(CompositionError, match="conversion factor"):
+        build(c, library=models)
+    data = c.to_json()
+    for factor in [60, 0, -1, float("inf"), False, "1"]:
+        data["joins"][0]["conversion_factors"] = {"b": factor}
+        with pytest.raises(CompositionError, match=r"(?i)conversion factor"):
+            build(Composition.from_json(data), library=models)
+    data["joins"][0]["conversion_factors"] = {"b": 1 / 60}
+    c = Composition.from_json(data)
+    assert c.to_json() == data
+    built = build(c, library=models)
+    assert not built.errors
+    ref = next(
+        r for r in built.comp.replaced_elements("period") if r.submodel_ref == "b"
+    )
+    assert ref.conversion_factor
+    assert real(built.flat, ref.conversion_factor, "value") == pytest.approx(1 / 60)
+    assert flag(built.flat, ref.conversion_factor, "constant")
+    assert (
+        sbml.mathml_formula(built.flat.math("duration", by="rule") or "")
+        == f"period / {ref.conversion_factor}"
+    )
+
+
+def test_replacement_rejects_different_dimensions_even_with_factor() -> None:
+    a, b = part("a"), part("b")
+    a.parameters = [Parameter("p", 1, U.mmole)]
+    b.parameters = [Parameter("q", 1, U.second)]
+    with pytest.raises(CompositionError, match="incompatible units"):
+        plan(
+            composition(
+                "a",
+                "b",
+                joins=[
+                    {
+                        "id": "p",
+                        "members": ["a.p", "b.q"],
+                        "conversion_factors": {"b": 1},
+                    }
+                ],
+            ),
+            library(a, b),
+        )
+
+
+def test_replacement_checks_species_symbol_units() -> None:
+    """Equal substance units do not imply compatible amount and concentration symbols."""
+    a = part("a", mmole_species("x", "Vcell", hasOnlySubstanceUnits=True))
+    b = part("b", mmole_species("y", "Vcell", hasOnlySubstanceUnits=False))
+    with pytest.raises(CompositionError, match="incompatible units"):
+        plan(
+            composition("a", "b", joins=[{"id": "x", "members": ["a.x", "b.y"]}]),
+            library(a, b),
+        )

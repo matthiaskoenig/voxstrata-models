@@ -6,6 +6,7 @@ import type { LibraryModel } from "../api/types";
 import { addInstance } from "../model/composition";
 import { KINDS, KIND_COLOR, MODEL_MIME, SOURCES, couples, sourceOf } from "../model/ui";
 import { useEditor } from "../store/editor";
+import PhaseIcon from "./PhaseIcon.vue";
 
 const editor = useEditor();
 const query = ref("");
@@ -17,7 +18,9 @@ const groups = computed(() => {
     !q ||
     m.id.toLowerCase().includes(q) ||
     m.name.toLowerCase().includes(q) ||
-    m.description.toLowerCase().includes(q);
+    m.description.toLowerCase().includes(q) ||
+    (m.package === "pkdb" && "pbpk".includes(q)) ||
+    m.phase_keys?.some((key) => key.replaceAll("_", " ").includes(q));
   return KINDS.filter((k) => couples(k.id) === tools.value)
     .map((k) => {
       const models = editor.library.filter((m) => m.kind === k.id && matches(m));
@@ -57,7 +60,7 @@ function select(model: LibraryModel): void {
 function add(model: LibraryModel): void {
   let added = "";
   editor.apply((c) => {
-    const result = addInstance(c, editor.inventories, model.id);
+    const result = addInstance(c, editor.inventories, model);
     added = result.id;
     return result.composition;
   }, `Add ${model.id}`);
@@ -130,6 +133,20 @@ function drag(event: DragEvent, model: LibraryModel): void {
             >
               <button class="name" :aria-label="'Inspect ' + model.id">
                 <span class="title">{{ model.name }}</span>
+                <span class="badges">
+                  <span v-if="s.id === 'pkdb'" class="pbpk">{{ s.badge }}</span>
+                  <span
+                    v-for="key in model.phase_keys"
+                    :key="key"
+                    class="phase"
+                    role="img"
+                    :aria-label="key.replaceAll('_', ' ')"
+                    :title="key.replaceAll('_', ' ')"
+                    :style="{ color: editor.colorOf(key) }"
+                  >
+                    <PhaseIcon :phase-key="key" :size="14" />
+                  </span>
+                </span>
                 <span class="mono muted sub">{{ model.id }}</span>
               </button>
               <span v-if="used[model.id]" class="count mono" title="Instances in the composition">{{
@@ -309,9 +326,11 @@ ul {
 }
 
 .name {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  text-align: left;
+  gap: 2px 6px;
   flex: 1;
   min-width: 0;
   padding: 2px 0;
@@ -327,12 +346,29 @@ ul {
 }
 
 .title {
-  max-width: 65%;
-  flex-shrink: 0;
   color: var(--text);
 }
 
+.badges,
+.phase {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.pbpk {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--kind) 14%, transparent);
+  color: var(--text);
+  font-size: 9px;
+  line-height: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
 .sub {
+  grid-column: 1 / -1;
   font-size: 10px;
 }
 

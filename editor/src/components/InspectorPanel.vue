@@ -7,38 +7,32 @@ import {
   PhLinkBreak,
   PhPlus,
   PhTrash,
-  PhWaveform,
 } from "@phosphor-icons/vue";
 import { computed, ref, watch } from "vue";
 
-import type { Composition, Field, LibraryInfo } from "../api/types";
+import type { Composition, LibraryInfo } from "../api/types";
 import {
-  type Target,
   addInstance,
-  bindField,
   connect,
   disconnect,
   formatMember,
   isId,
-  makeExplicit,
   renameJoin,
   setArgs,
-  setKeep,
   phaseValues,
   setMapping,
-  unbindField,
-  updateField,
   updatePhase,
 } from "../model/composition";
 import { KINDS, KIND_COLOR } from "../model/ui";
 import { sanitize } from "../model/notes";
 import ReplacementMode from "./ReplacementMode.vue";
+import { useSpatialTools } from "../spatial";
 import PhaseSelect from "./PhaseSelect.vue";
 import PhaseIcon from "./PhaseIcon.vue";
 import PhaseStates from "./PhaseStates.vue";
-import PortShape from "./nodes/PortShape.vue";
 import { useEditor } from "../store/editor";
 
+const spatial = useSpatialTools();
 const editor = useEditor();
 const doc = computed(() => editor.doc);
 const selection = computed(() => editor.selection);
@@ -97,7 +91,7 @@ function addLibraryModel(): void {
   if (!model) return;
   let added = "";
   editor.apply((c) => {
-    const result = addInstance(c, editor.inventories, model.id);
+    const result = addInstance(c, editor.inventories, model);
     added = result.id;
     return result.composition;
   }, `Add ${model.id}`);
@@ -160,7 +154,7 @@ function acceptSuggestion(k: number): void {
   const s = instanceSuggestions.value[k];
   if (!s || !doc.value) return;
   const result = connect(doc.value, editor.inventories, editor.kinds, s.a, s.b);
-  if (result.ok) editor.apply(() => result.composition, `Join ${result.join}`);
+  if (result.ok) editor.reviewJoin(result.join, result.composition);
 }
 
 // --- join ------------------------------------------------------------------------
@@ -184,25 +178,6 @@ function renameSelectedJoin(): void {
   editor.select({ type: "join", id });
 }
 
-function setJoinKeep(value: string): void {
-  const j = join.value;
-  if (!j) return;
-  if (j.index === null) {
-    editor.apply(
-      (c) => {
-        const next = makeExplicit(c, editor.inventories, editor.kinds, j.id);
-        return setKeep(next, (next.joins?.length ?? 1) - 1, value || null);
-      },
-      `Keep ${value || "the first"} in ${j.id}`,
-    );
-  } else {
-    editor.apply(
-      (c) => setKeep(c, j.index as number, value || null),
-      `Keep ${value || "the first"} in ${j.id}`,
-    );
-  }
-}
-
 function removeMember(k: number): void {
   const j = join.value;
   const member = j?.members[k];
@@ -222,7 +197,7 @@ function removeSelectedJoin(): void {
 
 const compartment = computed(() =>
   selection.value?.type === "compartment"
-    ? editor.volumes.find((v) => v.id === selection.value?.id)
+    ? editor.compartments.find((c) => c.id === selection.value?.id)
     : undefined,
 );
 const compartmentInfo = computed(() =>
@@ -310,81 +285,6 @@ function removeSelectedPhase(): void {
   editor.removeSelection();
 }
 
-// --- field -----------------------------------------------------------------------
-
-const field = computed(() =>
-  selection.value?.type === "field"
-    ? doc.value?.fields?.find((f) => f.id === selection.value?.id)
-    : undefined,
-);
-const fieldMessages = computed(() =>
-  editor.messages.filter((m) => field.value && m.target === field.value.id),
-);
-/** the inputs a field can set, by instance, which the field does not set yet */
-const freeTargets = computed(() =>
-  Object.entries(editor.targets)
-    .map(([instance, targets]) => ({
-      instance,
-      targets: targets.filter((t) => !field.value?.targets.includes(t.id)),
-    }))
-    .filter((g) => g.targets.length > 0),
-);
-const targetInfo = computed(() => {
-  const result: Record<string, Target & { instance: string }> = {};
-  for (const [instance, targets] of Object.entries(editor.targets))
-    for (const t of targets) result[t.id] = { ...t, instance };
-  return result;
-});
-const units = computed(() =>
-  [...new Set(Object.values(editor.targets).flatMap((ts) => ts.map((t) => t.units ?? "")))]
-    .filter(Boolean)
-    .sort(),
-);
-const boundElsewhere = computed(() => {
-  const result: Record<string, string> = {};
-  for (const f of doc.value?.fields ?? [])
-    if (f.id !== field.value?.id) for (const t of f.targets) result[t] = f.id;
-  return result;
-});
-
-function patchField(patch: Partial<Record<keyof Field, unknown>>): void {
-  const f = field.value;
-  if (!f) return;
-  if (
-    patch.id !== undefined &&
-    (typeof patch.id !== "string" ||
-      !isId(patch.id) ||
-      (doc.value?.fields ?? []).some((x) => x.id === patch.id))
-  )
-    return;
-  editor.apply((c) => updateField(c, f.id, patch), `Change field ${f.id}`);
-  if (typeof patch.id === "string") editor.select({ type: "field", id: patch.id });
-}
-
-function numberOf(event: Event): number | undefined {
-  const text = (event.target as HTMLInputElement).value.trim();
-  return text === "" ? undefined : Number(text);
-}
-
-function addTarget(event: Event): void {
-  const select = event.target as HTMLSelectElement;
-  const target = select.value;
-  const f = field.value;
-  select.value = "";
-  if (!f || !target) return;
-  editor.apply((c) => bindField(c, f.id, target), `Set ${target} from field ${f.id}`);
-}
-
-function removeTarget(target: string): void {
-  const f = field.value;
-  if (!f) return;
-  editor.apply((c) => unbindField(c, f.id, target), `Unset ${target} from field ${f.id}`);
-}
-
-function removeSelectedField(): void {
-  editor.removeSelection();
-}
-
 const counts = computed(() => ({
   instances: doc.value?.instances.length ?? 0,
   joins: editor.joins.filter((j) => !j.automatic).length,
@@ -398,8 +298,13 @@ const counts = computed(() => ({
 
 <template>
   <aside class="insp">
+    <component
+      :is="spatial.BranchInspector"
+      v-if="spatial && selection?.type === 'branch'"
+      :branch="selection"
+    />
     <!-- library model -->
-    <template v-if="libraryModel">
+    <template v-else-if="libraryModel">
       <h5 class="section-title">Library model</h5>
       <div class="head">
         <span class="dot" :style="{ background: KIND_COLOR[libraryModel.kind] }" />
@@ -564,20 +469,6 @@ const counts = computed(() => ({
           @change="renameSelectedJoin"
         />
       </label>
-      <label class="row">
-        <span class="muted">Definition from</span>
-        <select
-          class="field mono"
-          name="join-definition"
-          :value="join.keep ?? ''"
-          @change="setJoinKeep(($event.target as HTMLSelectElement).value)"
-        >
-          <option value="">first instance</option>
-          <option v-for="m in join.members" :key="m.instance" :value="m.instance">
-            {{ m.instance }}
-          </option>
-        </select>
-      </label>
       <h5 class="section-title">Members</h5>
       <div v-for="(m, k) in join.members" :key="formatMember(m)" class="member">
         <span class="dot" :style="{ background: KIND_COLOR[editor.kinds[m.instance] ?? ''] }" />
@@ -611,7 +502,7 @@ const counts = computed(() => ({
       <div v-if="compartmentInfo?.calculated" class="kv">
         <span>Set by</span><span class="mono">{{ compartmentInfo.calculated }}</span>
       </div>
-      <label class="row">
+      <label v-if="compartment.volume" class="row">
         <span class="muted">Phase</span>
         <PhaseSelect :volume="compartment.id" />
       </label>
@@ -806,128 +697,7 @@ const counts = computed(() => ({
       </button>
     </template>
 
-    <!-- field -->
-    <template v-else-if="field">
-      <h5 class="section-title">Field</h5>
-      <div class="head">
-        <PhWaveform :size="14" weight="bold" class="field-icon" />
-        <b class="mono">{{ field.id }}</b>
-        <span v-if="field.unit" class="badge mono unit">{{ field.unit }}</span>
-      </div>
-      <p class="desc muted">
-        External numerical information of the voxel, which a study supplies for every voxel. It sets
-        its inputs once, at the start of a simulation.
-      </p>
-      <label class="row">
-        <span class="muted">Id</span>
-        <input
-          class="field mono"
-          name="field-id"
-          :value="field.id"
-          @change="patchField({ id: ($event.target as HTMLInputElement).value })"
-        />
-      </label>
-      <label class="row">
-        <span class="muted">Name</span>
-        <input
-          class="field"
-          name="field-name"
-          :value="field.name ?? ''"
-          @change="patchField({ name: ($event.target as HTMLInputElement).value })"
-        />
-      </label>
-      <label class="row">
-        <span class="muted">Description</span>
-        <textarea
-          class="field"
-          name="field-description"
-          :value="field.description ?? ''"
-          @change="patchField({ description: ($event.target as HTMLTextAreaElement).value })"
-        />
-      </label>
-      <label class="row">
-        <span class="muted">Unit (SBML unit id)</span>
-        <input
-          class="field mono"
-          list="field-units"
-          name="field-unit"
-          :value="field.unit ?? ''"
-          @change="patchField({ unit: ($event.target as HTMLInputElement).value.trim() })"
-        />
-        <datalist id="field-units">
-          <option v-for="u in units" :key="u" :value="u" />
-        </datalist>
-      </label>
-      <div class="numbers">
-        <label class="row">
-          <span class="muted">Min</span>
-          <input
-            class="field mono"
-            type="number"
-            step="any"
-            name="field-min"
-            :value="field.min ?? ''"
-            @change="patchField({ min: numberOf($event) })"
-          />
-        </label>
-        <label class="row">
-          <span class="muted">Default</span>
-          <input
-            class="field mono"
-            type="number"
-            step="any"
-            name="field-default"
-            :value="field.default ?? ''"
-            @change="patchField({ default: numberOf($event) })"
-          />
-        </label>
-        <label class="row">
-          <span class="muted">Max</span>
-          <input
-            class="field mono"
-            type="number"
-            step="any"
-            name="field-max"
-            :value="field.max ?? ''"
-            @change="patchField({ max: numberOf($event) })"
-          />
-        </label>
-      </div>
-      <p v-for="m in fieldMessages" :key="m.code + m.message" :class="`${m.level}-text desc`">
-        {{ m.message }}
-      </p>
-      <h5 class="section-title">Sets</h5>
-      <p v-if="field.targets.length === 0" class="desc muted">
-        Choose a variable on the Fields card or pick an input below.
-      </p>
-      <div v-for="t in field.targets" :key="t" class="member">
-        <PortShape v-if="targetInfo[t]" :kind="targetInfo[t]!.kind" />
-        <span class="mono" :data-sbml="t">{{ t }}</span>
-        <span class="muted mono small">{{ targetInfo[t]?.instance ?? "not in the model" }}</span>
-        <span class="fill" />
-        <span class="muted mono small">{{ targetInfo[t]?.units ?? "" }}</span>
-        <button class="btn icon ghost" :title="`Unset ${t}`" @click="removeTarget(t)">
-          <PhLinkBreak :size="12" />
-        </button>
-      </div>
-      <select
-        name="inspector-target"
-        class="field mono add-target"
-        aria-label="Add an input"
-        @change="addTarget"
-      >
-        <option value="">add an input...</option>
-        <optgroup v-for="g in freeTargets" :key="g.instance" :label="g.instance">
-          <option v-for="t in g.targets" :key="t.id" :value="t.id">
-            {{ t.id }}{{ t.units ? ` [${t.units}]` : ""
-            }}{{ boundElsewhere[t.id] ? ` (from ${boundElsewhere[t.id]})` : "" }}
-          </option>
-        </optgroup>
-      </select>
-      <button class="btn danger wide" @click="removeSelectedField">
-        <PhTrash :size="13" /> Remove the field
-      </button>
-    </template>
+    <component v-else-if="spatial && selection?.type === 'field'" :is="spatial.FieldInspector" />
 
     <!-- composition -->
     <template v-else-if="doc">
@@ -991,7 +761,9 @@ const counts = computed(() => ({
         <span>Phases</span><span class="mono">{{ counts.phases }}</span>
       </div>
       <div class="kv">
-        <span>Fields</span><span class="mono">{{ counts.fields }}</span>
+        <template v-if="spatial"
+          ><span>Fields</span><span class="mono">{{ counts.fields }}</span></template
+        >
       </div>
       <div v-if="doc.phase_source" class="kv">
         <span>Phase source</span><span class="mono">{{ doc.phase_source }}</span>
@@ -1015,44 +787,11 @@ const counts = computed(() => ({
   background: var(--panel);
 }
 
-.head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 2px 2px 6px;
-}
-
-.head b {
-  font-size: 13px;
-}
-
 .dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   flex: none;
-}
-
-.desc {
-  margin: 4px 2px 8px;
-  font-size: 11px;
-}
-
-.row {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 8px 2px;
-}
-
-.member,
-.suggestion {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 26px;
-  padding: 0 4px;
-  border-bottom: 1px solid var(--line);
 }
 
 .member.clickable {
@@ -1068,20 +807,6 @@ const counts = computed(() => ({
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.fill {
-  flex: 1;
-}
-
-.wide {
-  width: 100%;
-  justify-content: center;
-  margin-top: 14px;
-}
-
-.warn-text {
-  color: var(--warn);
 }
 
 .actions {
@@ -1161,37 +886,6 @@ const counts = computed(() => ({
   color: var(--port-species);
 }
 
-.numbers {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-}
-
-.numbers .row {
-  margin: 4px 2px;
-}
-
-.badge.unit {
-  text-transform: none;
-}
-
-.field-icon {
-  color: var(--field);
-}
-
-.small {
-  font-size: 10px;
-}
-
-.add-target {
-  width: 100%;
-  margin-top: 8px;
-}
-
-.error-text {
-  color: var(--error);
-}
-
 .notes {
   min-height: 140px;
 }
@@ -1211,3 +905,5 @@ const counts = computed(() => ({
   white-space: nowrap;
 }
 </style>
+
+<style scoped src="../styles/inspector.css"></style>

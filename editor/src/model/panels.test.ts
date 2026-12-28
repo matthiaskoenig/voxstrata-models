@@ -9,7 +9,7 @@ describe("panels", () => {
     expect(clampWidth(333.4)).toBe(333);
   });
 
-  it("reads a stored layout and falls back to the defaults", () => {
+  it("restores the width and starts each session with only the library open", () => {
     expect(parsePanels(null)).toEqual(DEFAULT_PANELS);
     expect(parsePanels("not json")).toEqual(DEFAULT_PANELS);
     expect(parsePanels('{"tools": 400, "swapped": true, "inspector": "wide"}')).toEqual({
@@ -18,7 +18,7 @@ describe("panels", () => {
     });
     expect(parsePanels('{"tools": 9999}').width).toBe(MAX_WIDTH);
     expect(parsePanels('{"width":361,"folded":true,"closed":["models","other","fields"]}')).toEqual(
-      { width: 361, folded: true, closed: ["models", "fields"] },
+      { width: 361, folded: false, closed: ["domains", "fields", "inspector"] },
     );
   });
 });

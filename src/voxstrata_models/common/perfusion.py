@@ -1,7 +1,7 @@
 """The perfusion of a cell model: inflow and outflow of substances with the blood.
 
-The perfusion model is merged with a cell model, whose plasma compartment `Vext` and
-liver volume `Vli` it uses.
+The perfusion model is merged with a cell model, whose plasma compartment `Vplasma` and
+hepatocyte volume `Vcell` it uses.
 """
 
 from collections.abc import Sequence
@@ -60,7 +60,7 @@ def blood_flow_rule(U: type[templates.U]) -> AssignmentRule:
     """Get the rule of the blood flow `Qli` of the liver."""
     return AssignmentRule(
         "Qli",
-        value="Vli * perfusion",
+        value="Vcell * perfusion",
         unit=U.l_per_min,
         name="liver blood flow [l/min]",
     )

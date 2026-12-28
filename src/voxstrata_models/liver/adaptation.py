@@ -5,6 +5,7 @@ from dataclasses import replace
 from voxstrata_models.common.document import ids
 from voxstrata_models.common.voxel import UNIT_VOXEL
 from voxstrata_models.compose.build import Built, build, phases
+from voxstrata_models.compose.comp import composition_instance
 from voxstrata_models.compose.format import (
     Composition,
     CompositionError,
@@ -12,7 +13,7 @@ from voxstrata_models.compose.format import (
     Phase,
     error,
 )
-from voxstrata_models.compose.library import LIBRARY, Kind, instance_document
+from voxstrata_models.compose.library import LIBRARY, Kind
 from voxstrata_models.compose.matching import default_mapping
 from voxstrata_models.phases import TEMPLATES
 
@@ -31,7 +32,7 @@ def voxel_composition(model: str) -> Composition:
         raise CompositionError(
             [error("model", f"Expected a liver metabolism model, got '{model}'.")]
         )
-    document = instance_document(entry)
+    document = composition_instance(entry)
     compartments = set(ids(document, "compartment"))
     states = {"necrotic": "necrosis"} if document.element("necrosis", by="rule") else {}
     template = tuple(
@@ -48,11 +49,13 @@ def voxel_composition(model: str) -> Composition:
         # The lipid pool grows from the stored triglycerides. Reserve no fixed
         # share of the hepatocyte volume for this rule-defined compartment.
         template += (Phase("lipid", "lipid", part_of="hepatocyte", value=0.0),)
+    # Native model names double as instance IDs in the composition editor.
+    instance_id = "cell" if entry.package == "pkdb" else entry.name
     draft = Composition(
         id=f"{model.split('.', 1)[1]}_voxel",
         name=entry.name,
         notes=entry.description,
-        instances=(Instance("cell", model),),
+        instances=(Instance(instance_id, model),),
         phases=template,
     )
     suggested = default_mapping(draft, document, phases(draft))

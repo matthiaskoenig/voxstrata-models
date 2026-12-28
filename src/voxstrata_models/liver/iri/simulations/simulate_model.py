@@ -399,8 +399,8 @@ if __name__ == "__main__":
 
     changes = {
         # setting volumes
-        "Vext": vol_point * f_fluid,  # [liter] fluid phase volume
-        "Vli": vol_point * f_solid,  # [liter] solid phase volume
+        "Vplasma": vol_point * f_fluid,  # [liter] fluid phase volume
+        "Vcell": vol_point * f_solid,  # [liter] solid phase volume
         # concentrations of external concentrations in fluid phase
         "[glc_ext]": 5.0,  # [mM]
         "[lac_ext]": 1.0,  # [mM]
