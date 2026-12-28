@@ -1339,7 +1339,7 @@ requires-dist = [
     { name = "pymetadata", specifier = ">=0.10.0" },
     { name = "python-libsbml", specifier = ">=5.21.1" },
     { name = "sbmlsim", specifier = ">=0.89.0" },
-    { name = "sbmlsim-core", specifier = ">=0.105.0" },
+    { name = "sbmlsim-core", specifier = ">=0.106.0" },
     { name = "sbmlutils", specifier = ">=0.31.0" },
     { name = "zarr", specifier = ">=3.1" },
 ]
