@@ -358,6 +358,39 @@ assert not built.errors, built.errors
 write(built, Path("out"), comp=True)
 ```
 
+### Two PBPK livers in one top model
+
+`docs/examples/ged_icg/ged_icg_liver.composition.json` is the top model of the
+livers of gadoxetate (`pkdb.gdeobdtpa_liver`) and indocyanine green
+(`pkdb.icg_liver`) for the voxel engine of Voxstrata. Both come from the PBPK
+library, so `auto_join` joins what they share: the volumes, the liver volume
+`Vli`, the exchange `PS_vas` and the transporter activities. Each substance
+keeps its species and reactions.
+
+```bash
+uv run python -m voxstrata_models.compose build docs/examples/ged_icg/ged_icg_liver.composition.json -o out
+```
+
+The phases size the joined volumes, and what follows a volume follows the
+phases by its [assignment rule](pkdb-import.md#volumes-and-phases): a model
+reaches a voxel through a top model, which gives it the composition of the
+voxel, also where it is the only member.
+
+| Phase | Compartment | Fraction |
+| --- | --- | --- |
+| `plasma` | `Vplasma` | 0.058 |
+| `erythrocyte` | none | 0.048 |
+| `interstitial_fluid` | `Vinterstitial` | 0.049 |
+| `hepatocyte` | `Vcell` | 0.78 |
+| `bile` | `Vbile` | 0.004 |
+
+These are the fractions of the [liver template](#phases-of-the-liver), which
+do not fill the voxel. The voxel engine takes the plasma's share as the
+`porosity` of the fields and the bile's as `bile.fraction`, checks both
+against the model, and takes the hepatocytes' share from the model
+(`cells.volumes.voxel`). The interstitium is a volume of the model beside its
+phases, a share of the whole voxel.
+
 ## Reuse a graph
 
 Use **Reuse** to download a model and, in Studio, its spatial bindings.

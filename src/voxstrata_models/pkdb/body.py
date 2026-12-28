@@ -24,10 +24,13 @@ around it.
   which the body starts from its blood, in a steady state, starts with that value.
 - **Volumes.** The volumes of the liver (`VOLUMES`) are constants with the sizes
   they have in the body, so that a phase of a voxel can size them. What the body
-  calculates them from follows them instead: the liver volume `Vli` of the rates
-  follows the cells (`ROOTS`), merged tissue keeps its PBPK sizing formula
-  when the cells are present, and the capacity `Vplasma_<s>` of a substance with
-  erythrocytes in equilibrium follows the plasma.
+  calculates them from follows them instead, by an assignment rule: the liver
+  volume `Vli` of the rates follows the cells (`ROOTS`), merged tissue keeps its
+  PBPK sizing formula when the cells are present, and the capacity `Vplasma_<s>`
+  of a substance with erythrocytes in equilibrium follows the plasma. A parameter
+  or a compartment whose initial assignment reads a volume, directly or through
+  these (`PS_vas = k_vas * Vli`), is an assignment rule as well: an initial
+  assignment would keep the sizes of the start where a host sizes the volumes.
 
 The values are those of the body at the start of a simulation (`values`), read by
 the importer with the engine. The model is edited with the `CompDocument` of
@@ -341,6 +344,12 @@ def _set_volumes(
 ) -> None:
     """Make the volumes of a liver constants, and what they are calculated from follow.
 
+    What follows a volume follows it by an assignment rule: the liver volume, the
+    capacities, and every parameter and compartment whose initial assignment reads
+    a volume, directly or through the ones which follow (`PS_vas = k_vas * Vli`).
+    It then has the value of the volumes at every time and in every voxel, also
+    where a host sizes the volumes after the start.
+
     Raises:
         TranslationError: for a liver without a volume of its tissue, or a capacity
             which is not `Vli * f_vas_li * BP_<s>`.
@@ -352,7 +361,7 @@ def _set_volumes(
         raise TranslationError(
             f"'{model_id}': the liver has no volume of its tissue ({', '.join(ROOTS)})."
         )
-    initial: dict[str, str] = {}
+    follows: dict[str, str] = {}
     for sid in compartments:
         if sid.startswith(CAPACITY):
             # the blood of a substance as plasma: the plasma by `BP / (1 - HCT)`
@@ -364,12 +373,12 @@ def _set_volumes(
                     f"'{LIVER} * {VASCULAR} * BP' of its substance."
                 )
             _unset(document, body, sid)
-            initial[sid] = (
+            follows[sid] = (
                 f"{PLASMA} * {ratio.pop()} / (1 dimensionless - {HEMATOCRIT})"
             )
         elif sid == "Vtissue" and {"Vinterstitial", "Vcell"} <= set(compartments):
-            # Merged-tissue species require this compartment. Keep its original
-            # PBPK initialization until composition sizes the phases separately.
+            # Merged-tissue species require this compartment. It keeps its PBPK
+            # sizing formula, until composition sizes the phases separately.
             continue
         elif sid == root or (sid in VOLUMES and sid != "Vorgan"):
             size = _value(values, PREFIX + sid, model_id)
@@ -377,5 +386,47 @@ def _set_volumes(
             document.set_attribute(sid, "size", size)
             document.set_attribute(sid, "constant", "true")
     if body.kinds.get(LIVER) == "parameter":
-        initial[LIVER] = ROOTS[root]
-    add_math(document, {}, initial)
+        _unset(document, body, LIVER)
+        follows[LIVER] = ROOTS[root]
+    for sid in follows:
+        document.set_attribute(sid, "constant", "false")
+    add_math(
+        document,
+        {sid: (_rule_name(document, sid), text) for sid, text in follows.items()},
+        {},
+    )
+    _follow_volumes(document)
+
+
+def _rule_name(document: sbml.CompDocument, sid: str) -> str:
+    """Get the name of the assignment rule of an element: the name of the element."""
+    return document.attribute(sid, "name") or sid
+
+
+def _follow_volumes(document: sbml.CompDocument) -> None:
+    """Make an assignment rule of every initial assignment which reads a volume.
+
+    A parameter or a compartment which an initial assignment calculates from a
+    compartment, directly or through other initial assignments and rules, would
+    keep the value of the sizes at the start. The assignment rule with the same
+    formula follows them. The start of a species is not changed.
+    """
+    body = _Body(document)
+    for sid, rules in list(body.rules.items()):
+        if rules != ["initialAssignment"]:
+            continue
+        if body.kinds.get(sid) not in ("parameter", "compartment"):
+            continue
+        if not any(
+            body.kinds[dependency] == "compartment"
+            for dependency in body.reach(sid) - {sid}
+        ):
+            continue
+        formula = document.math(sid, by="initial_assignment")
+        document.remove_element(sid, by="initial_assignment")
+        document.set_attribute(sid, "constant", "false")
+        # the rule is copied from a document of formulas, then takes the MathML
+        # of the initial assignment as it is, with the units of its numbers
+        add_math(document, {sid: (_rule_name(document, sid), sid)}, {})
+        document.set_math(sid, formula, by="rule")
+        body.rules[sid] = ["assignmentRule"]

@@ -191,14 +191,13 @@ def composition_instance(
         document.set_version(2)
     # A PBPK drug may occupy a merged pool alongside separately sized cells
     # and interstitium. Derive that pool before applying prefixes and joins,
-    # leaving the standalone model's original PBPK initialization intact.
+    # leaving the standalone model's PBPK sizing rule intact.
     if (
         entry.package == "pkdb"
-        and document.element("Vtissue", by="initial_assignment") is not None
+        and document.element("Vtissue", by="rule") is not None
         and {"Vcell", "Vinterstitial", "Vtissue"} <= set(ids(document, "compartment"))
     ):
-        document.remove_element("Vtissue", by="initial_assignment")
-        document.set_attribute("Vtissue", "constant", "false")
+        document.remove_element("Vtissue", by="rule")
         add_math(document, {"Vtissue": ("liver tissue", "Vinterstitial + Vcell")}, {})
     return document
 

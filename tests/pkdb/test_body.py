@@ -333,7 +333,7 @@ def test_import_legacy_compartments(tmp_path: Path) -> None:
     assert "Vplasma_met, Vplasma, Vcell and Vti_total_ref_met" in (
         liver.notes("Vplasma_met") or ""
     )
-    assert formula(liver, "Vplasma_met", "initial_assignment") == (
+    assert formula(liver, "Vplasma_met", "rule") == (
         "Vplasma * BP_met / (1 dimensionless - HCT)"
     )
 
@@ -414,17 +414,18 @@ def test_the_volumes_are_constants_which_the_liver_volume_follows() -> None:
         assert real(document, sid, "size") == pytest.approx(size)
         assert flag(document, sid, "constant")
         assert document.element(sid, by="initial_assignment") is None
-    assert formula(document, "Vli", "initial_assignment") == (
+    assert formula(document, "Vli", "rule") == (
         "Vcell / ((1 dimensionless - f_vas_li - f_int_li) * f_functional)"
     )
     # Only composition knows the independent phase sizes.
-    assert document.element("Vtissue", by="rule") is None
-    assert formula(document, "Vtissue", "initial_assignment") == (
+    assert formula(document, "Vtissue", "rule") == (
         "Vli * (1 - f_vas_li) * f_functional"
     )
-    assert flag(document, "Vtissue", "constant")
-    # what follows the liver volume keeps its definition
-    assert formula(document, "PS_vas", "initial_assignment") == "k_vas * Vli"
+    # what follows a volume follows it by an assignment rule, not at the start alone
+    for sid in ("Vli", "Vtissue", "PS_vas"):
+        assert not flag(document, sid, "constant")
+        assert document.element(sid, by="initial_assignment") is None
+    assert formula(document, "PS_vas", "rule") == "k_vas * Vli"
     values = importer.initial_values(document.to_xml(), "drug")
     assert values["Vli"] == pytest.approx(1.5)
     assert values["Vtissue"] == pytest.approx(VIS + VIC)
@@ -436,7 +437,7 @@ def test_a_liver_without_cells_follows_its_merged_tissue() -> None:
     translated(document)
     assert real(document, "Vtissue", "size") == pytest.approx(1.2)
     assert flag(document, "Vtissue", "constant")
-    assert formula(document, "Vli", "initial_assignment") == (
+    assert formula(document, "Vli", "rule") == (
         "Vtissue / ((1 dimensionless - f_vas_li) * f_functional)"
     )
     assert document.element("Vcell") is None
@@ -446,9 +447,10 @@ def test_the_capacity_of_the_blood_follows_the_plasma() -> None:
     """`Vplasma_<s>` is no volume of a phase: it is the plasma by `BP / (1 - HCT)`."""
     document = body_model()
     translated(document)
-    assert flag(document, "Vplasma_met", "constant")
+    assert not flag(document, "Vplasma_met", "constant")
     assert document.attribute("Vplasma_met", "size") is None
-    assert formula(document, "Vplasma_met", "initial_assignment") == (
+    assert document.element("Vplasma_met", by="initial_assignment") is None
+    assert formula(document, "Vplasma_met", "rule") == (
         "Vplasma * BP_met / (1 dimensionless - HCT)"
     )
     values = importer.initial_values(document.to_xml(), "drug")
