@@ -109,10 +109,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-27T13:31:48Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-28T13:05:18Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-27T13:31:48Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-28T13:05:18Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:hasTaxon>
             <rdf:Bag>
@@ -174,8 +174,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>
-              <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
-            </p>
+                <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -212,8 +212,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vtissue = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
-            </p>
+                <code>Vtissue = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1005,8 +1005,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_dxm = kps_dxm * Vli * f_functional</code>
-            </p>
+                <code>PS_dxm = kps_dxm * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1071,8 +1071,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_dxo = kps_dxo * Vli * f_functional</code>
-            </p>
+                <code>PS_dxo = kps_dxo * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1137,8 +1137,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_dxo_glu = kps_dxo_glu * Vli * f_functional</code>
-            </p>
+                <code>PS_dxo_glu = kps_dxo_glu * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1203,8 +1203,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_mm = kps_mm * Vli * f_functional</code>
-            </p>
+                <code>PS_mm = kps_mm * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -2120,11 +2120,14 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <ci> DXMCYP2D6_Vmax </ci>
                 <ci> Vli </ci>
                 <apply>
-                  <divide/>
-                  <ci> fu_dxm </ci>
-                  <ci> Kp_dxm </ci>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_dxm </ci>
+                    <ci> Kp_dxm </ci>
+                  </apply>
+                  <ci> Cti_dxm </ci>
                 </apply>
-                <ci> Cti_dxm </ci>
               </apply>
               <apply>
                 <plus/>
@@ -2189,11 +2192,14 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <ci> DXMCYPX_Vmax </ci>
                 <ci> Vli </ci>
                 <apply>
-                  <divide/>
-                  <ci> fu_dxm </ci>
-                  <ci> Kp_dxm </ci>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_dxm </ci>
+                    <ci> Kp_dxm </ci>
+                  </apply>
+                  <ci> Cti_dxm </ci>
                 </apply>
-                <ci> Cti_dxm </ci>
               </apply>
               <apply>
                 <plus/>
@@ -2258,11 +2264,14 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <ci> DXMNDM_Vmax </ci>
                 <ci> Vli </ci>
                 <apply>
-                  <divide/>
-                  <ci> fu_dxm </ci>
-                  <ci> Kp_dxm </ci>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_dxm </ci>
+                    <ci> Kp_dxm </ci>
+                  </apply>
+                  <ci> Cti_dxm </ci>
                 </apply>
-                <ci> Cti_dxm </ci>
               </apply>
               <apply>
                 <plus/>
@@ -2327,11 +2336,14 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <ci> DXONDM_Vmax </ci>
                 <ci> Vli </ci>
                 <apply>
-                  <divide/>
-                  <ci> fu_dxo </ci>
-                  <ci> Kp_dxo </ci>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_dxo </ci>
+                    <ci> Kp_dxo </ci>
+                  </apply>
+                  <ci> Cti_dxo </ci>
                 </apply>
-                <ci> Cti_dxo </ci>
               </apply>
               <apply>
                 <plus/>
@@ -2396,11 +2408,14 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <ci> DXOUGT_Vmax </ci>
                 <ci> Vli </ci>
                 <apply>
-                  <divide/>
-                  <ci> fu_dxo </ci>
-                  <ci> Kp_dxo </ci>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_dxo </ci>
+                    <ci> Kp_dxo </ci>
+                  </apply>
+                  <ci> Cti_dxo </ci>
                 </apply>
-                <ci> Cti_dxo </ci>
               </apply>
               <apply>
                 <plus/>

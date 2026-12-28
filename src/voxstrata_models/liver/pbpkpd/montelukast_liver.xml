@@ -124,10 +124,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-27T13:32:29Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-28T13:07:00Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-27T13:32:29Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-28T13:07:00Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:hasTaxon>
             <rdf:Bag>
@@ -205,8 +205,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>
-              <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
-            </p>
+                <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -243,8 +243,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vinterstitial = Vli * f_int_li * f_functional</code>
-            </p>
+                <code>Vinterstitial = Vli * f_int_li * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -280,8 +280,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vcell = Vli * (1 dimensionless - f_vas_li - f_int_li) * f_functional</code>
-            </p>
+                <code>Vcell = Vli * (1 dimensionless - f_vas_li - f_int_li) * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -384,8 +384,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vplasma_mon = Vli * f_vas_li * BP_mon</code>
-            </p>
+                <code>Vplasma_mon = Vli * f_vas_li * BP_mon</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1657,8 +1657,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Interstitial to plasma coefficient (Schmitt 2008): the water of the interstitium and the plasma proteins of the interstitial fluid.</p>
             <p>
-              <code>K_int_pls_mon = (f_water_int + r_protein_int_pls * (1 dimensionless / fu_mon - f_water_pls)) * fu_mon</code>
-            </p>
+                <code>K_int_pls_mon = (f_water_int + r_protein_int_pls * (1 dimensionless / fu_mon - f_water_pls)) * fu_mon</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1691,8 +1691,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Intracellular to plasma coefficient such that interstitium and cells together have the whole-tissue Kp, <code>(f_int*K_int_pls + f_cell*K_cell_pls)/(f_int + f_cell) = Kp</code>. The Kp must exceed the interstitial share <code>f_int*K_int_pls/(f_int + f_cell)</code> (the lower bound of a fitted Kp); below it the coefficient is floored at 1e-06.</p>
             <p>
-              <code>K_cell_pls_mon = piecewise((Kp_mon * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_mon) / (1 dimensionless - f_vas_li - f_int_li), (Kp_mon * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_mon) / (1 dimensionless - f_vas_li - f_int_li) &gt; 1e-06 dimensionless, 1e-06 dimensionless)</code>
-            </p>
+                <code>K_cell_pls_mon = piecewise((Kp_mon * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_mon) / (1 dimensionless - f_vas_li - f_int_li), (Kp_mon * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_mon) / (1 dimensionless - f_vas_li - f_int_li) &gt; 1e-06 dimensionless, 1e-06 dimensionless)</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1752,8 +1752,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Exchange between plasma and interstitium across the endothelium.</p>
             <p>
-              <code>PS_vas = k_vas * Vli</code>
-            </p>
+                <code>PS_vas = k_vas * Vli</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1818,8 +1818,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_mon = kps_mon * Vli * f_functional</code>
-            </p>
+                <code>PS_mon = kps_mon * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1852,8 +1852,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Interstitial to plasma coefficient (Schmitt 2008): the water of the interstitium and the plasma proteins of the interstitial fluid.</p>
             <p>
-              <code>K_int_pls_m1 = (f_water_int + r_protein_int_pls * (1 dimensionless / fu_m1 - f_water_pls)) * fu_m1</code>
-            </p>
+                <code>K_int_pls_m1 = (f_water_int + r_protein_int_pls * (1 dimensionless / fu_m1 - f_water_pls)) * fu_m1</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1886,8 +1886,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Intracellular to plasma coefficient such that interstitium and cells together have the whole-tissue Kp, <code>(f_int*K_int_pls + f_cell*K_cell_pls)/(f_int + f_cell) = Kp</code>. The Kp must exceed the interstitial share <code>f_int*K_int_pls/(f_int + f_cell)</code> (the lower bound of a fitted Kp); below it the coefficient is floored at 1e-06.</p>
             <p>
-              <code>K_cell_pls_m1 = piecewise((Kp_m1 * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_m1) / (1 dimensionless - f_vas_li - f_int_li), (Kp_m1 * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_m1) / (1 dimensionless - f_vas_li - f_int_li) &gt; 1e-06 dimensionless, 1e-06 dimensionless)</code>
-            </p>
+                <code>K_cell_pls_m1 = piecewise((Kp_m1 * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_m1) / (1 dimensionless - f_vas_li - f_int_li), (Kp_m1 * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_m1) / (1 dimensionless - f_vas_li - f_int_li) &gt; 1e-06 dimensionless, 1e-06 dimensionless)</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1952,8 +1952,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_m1 = kps_m1 * Vli * f_functional</code>
-            </p>
+                <code>PS_m1 = kps_m1 * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1986,8 +1986,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Interstitial to plasma coefficient (Schmitt 2008): the water of the interstitium and the plasma proteins of the interstitial fluid.</p>
             <p>
-              <code>K_int_pls_m4 = (f_water_int + r_protein_int_pls * (1 dimensionless / fu_m4 - f_water_pls)) * fu_m4</code>
-            </p>
+                <code>K_int_pls_m4 = (f_water_int + r_protein_int_pls * (1 dimensionless / fu_m4 - f_water_pls)) * fu_m4</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -2020,8 +2020,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Intracellular to plasma coefficient such that interstitium and cells together have the whole-tissue Kp, <code>(f_int*K_int_pls + f_cell*K_cell_pls)/(f_int + f_cell) = Kp</code>. The Kp must exceed the interstitial share <code>f_int*K_int_pls/(f_int + f_cell)</code> (the lower bound of a fitted Kp); below it the coefficient is floored at 1e-06.</p>
             <p>
-              <code>K_cell_pls_m4 = piecewise((Kp_m4 * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_m4) / (1 dimensionless - f_vas_li - f_int_li), (Kp_m4 * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_m4) / (1 dimensionless - f_vas_li - f_int_li) &gt; 1e-06 dimensionless, 1e-06 dimensionless)</code>
-            </p>
+                <code>K_cell_pls_m4 = piecewise((Kp_m4 * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_m4) / (1 dimensionless - f_vas_li - f_int_li), (Kp_m4 * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_m4) / (1 dimensionless - f_vas_li - f_int_li) &gt; 1e-06 dimensionless, 1e-06 dimensionless)</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -2086,8 +2086,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_m4 = kps_m4 * Vli * f_functional</code>
-            </p>
+                <code>PS_m4 = kps_m4 * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -2120,8 +2120,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Interstitial to plasma coefficient (Schmitt 2008): the water of the interstitium and the plasma proteins of the interstitial fluid.</p>
             <p>
-              <code>K_int_pls_m5a = (f_water_int + r_protein_int_pls * (1 dimensionless / fu_m5a - f_water_pls)) * fu_m5a</code>
-            </p>
+                <code>K_int_pls_m5a = (f_water_int + r_protein_int_pls * (1 dimensionless / fu_m5a - f_water_pls)) * fu_m5a</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -2154,8 +2154,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Intracellular to plasma coefficient such that interstitium and cells together have the whole-tissue Kp, <code>(f_int*K_int_pls + f_cell*K_cell_pls)/(f_int + f_cell) = Kp</code>. The Kp must exceed the interstitial share <code>f_int*K_int_pls/(f_int + f_cell)</code> (the lower bound of a fitted Kp); below it the coefficient is floored at 1e-06.</p>
             <p>
-              <code>K_cell_pls_m5a = piecewise((Kp_m5a * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_m5a) / (1 dimensionless - f_vas_li - f_int_li), (Kp_m5a * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_m5a) / (1 dimensionless - f_vas_li - f_int_li) &gt; 1e-06 dimensionless, 1e-06 dimensionless)</code>
-            </p>
+                <code>K_cell_pls_m5a = piecewise((Kp_m5a * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_m5a) / (1 dimensionless - f_vas_li - f_int_li), (Kp_m5a * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_m5a) / (1 dimensionless - f_vas_li - f_int_li) &gt; 1e-06 dimensionless, 1e-06 dimensionless)</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -2220,8 +2220,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_m5a = kps_m5a * Vli * f_functional</code>
-            </p>
+                <code>PS_m5a = kps_m5a * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -2254,8 +2254,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Interstitial to plasma coefficient (Schmitt 2008): the water of the interstitium and the plasma proteins of the interstitial fluid.</p>
             <p>
-              <code>K_int_pls_m5b = (f_water_int + r_protein_int_pls * (1 dimensionless / fu_m5b - f_water_pls)) * fu_m5b</code>
-            </p>
+                <code>K_int_pls_m5b = (f_water_int + r_protein_int_pls * (1 dimensionless / fu_m5b - f_water_pls)) * fu_m5b</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -2288,8 +2288,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Intracellular to plasma coefficient such that interstitium and cells together have the whole-tissue Kp, <code>(f_int*K_int_pls + f_cell*K_cell_pls)/(f_int + f_cell) = Kp</code>. The Kp must exceed the interstitial share <code>f_int*K_int_pls/(f_int + f_cell)</code> (the lower bound of a fitted Kp); below it the coefficient is floored at 1e-06.</p>
             <p>
-              <code>K_cell_pls_m5b = piecewise((Kp_m5b * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_m5b) / (1 dimensionless - f_vas_li - f_int_li), (Kp_m5b * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_m5b) / (1 dimensionless - f_vas_li - f_int_li) &gt; 1e-06 dimensionless, 1e-06 dimensionless)</code>
-            </p>
+                <code>K_cell_pls_m5b = piecewise((Kp_m5b * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_m5b) / (1 dimensionless - f_vas_li - f_int_li), (Kp_m5b * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_m5b) / (1 dimensionless - f_vas_li - f_int_li) &gt; 1e-06 dimensionless, 1e-06 dimensionless)</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -2354,8 +2354,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_m5b = kps_m5b * Vli * f_functional</code>
-            </p>
+                <code>PS_m5b = kps_m5b * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -2388,8 +2388,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Interstitial to plasma coefficient (Schmitt 2008): the water of the interstitium and the plasma proteins of the interstitial fluid.</p>
             <p>
-              <code>K_int_pls_m6 = (f_water_int + r_protein_int_pls * (1 dimensionless / fu_m6 - f_water_pls)) * fu_m6</code>
-            </p>
+                <code>K_int_pls_m6 = (f_water_int + r_protein_int_pls * (1 dimensionless / fu_m6 - f_water_pls)) * fu_m6</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -2422,8 +2422,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Intracellular to plasma coefficient such that interstitium and cells together have the whole-tissue Kp, <code>(f_int*K_int_pls + f_cell*K_cell_pls)/(f_int + f_cell) = Kp</code>. The Kp must exceed the interstitial share <code>f_int*K_int_pls/(f_int + f_cell)</code> (the lower bound of a fitted Kp); below it the coefficient is floored at 1e-06.</p>
             <p>
-              <code>K_cell_pls_m6 = piecewise((Kp_m6 * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_m6) / (1 dimensionless - f_vas_li - f_int_li), (Kp_m6 * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_m6) / (1 dimensionless - f_vas_li - f_int_li) &gt; 1e-06 dimensionless, 1e-06 dimensionless)</code>
-            </p>
+                <code>K_cell_pls_m6 = piecewise((Kp_m6 * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_m6) / (1 dimensionless - f_vas_li - f_int_li), (Kp_m6 * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_m6) / (1 dimensionless - f_vas_li - f_int_li) &gt; 1e-06 dimensionless, 1e-06 dimensionless)</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -2488,8 +2488,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_m6 = kps_m6 * Vli * f_functional</code>
-            </p>
+                <code>PS_m6 = kps_m6 * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -2693,8 +2693,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Clearance per litre of organ on the unbound concentration; the organ has <code>MON2M1_k * Vli</code>. A ratio of the k of the process <code>MON2M6</code> of the organ, which it follows.</p>
             <p>
-              <code>MON2M1_k = MON2M1_k_ratio * MON2M6_k</code>
-            </p>
+                <code>MON2M1_k = MON2M1_k_ratio * MON2M6_k</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -2766,8 +2766,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Clearance per litre of organ on the unbound concentration; the organ has <code>MON2M5A_k * Vli</code>. A ratio of the k of the process <code>MON2M6</code> of the organ, which it follows.</p>
             <p>
-              <code>MON2M5A_k = MON2M5A_k_ratio * MON2M6_k</code>
-            </p>
+                <code>MON2M5A_k = MON2M5A_k_ratio * MON2M6_k</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -2841,8 +2841,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Clearance per litre of organ on the unbound concentration; the organ has <code>MON2M5B_k * Vli</code>. A ratio of the k of the process <code>MON2M6</code> of the organ, which it follows.</p>
             <p>
-              <code>MON2M5B_k = MON2M5B_k_ratio * MON2M6_k</code>
-            </p>
+                <code>MON2M5B_k = MON2M5B_k_ratio * MON2M6_k</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -3168,8 +3168,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Clearance per litre of organ on the unbound concentration; the organ has <code>M5AEXBI_k * Vli</code>. A ratio of the k of the process <code>M4EXBI</code> of the organ, which it follows.</p>
             <p>
-              <code>M5AEXBI_k = M5AEXBI_k_ratio * M4EXBI_k</code>
-            </p>
+                <code>M5AEXBI_k = M5AEXBI_k_ratio * M4EXBI_k</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -3239,8 +3239,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Clearance per litre of organ on the unbound concentration; the organ has <code>M5BEXBI_k * Vli</code>. A ratio of the k of the process <code>M4EXBI</code> of the organ, which it follows.</p>
             <p>
-              <code>M5BEXBI_k = M5BEXBI_k_ratio * M4EXBI_k</code>
-            </p>
+                <code>M5BEXBI_k = M5BEXBI_k_ratio * M4EXBI_k</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -3310,8 +3310,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Clearance per litre of organ on the unbound concentration; the organ has <code>M6EXBI_k * Vli</code>. A ratio of the k of the process <code>M4EXBI</code> of the organ, which it follows.</p>
             <p>
-              <code>M6EXBI_k = M6EXBI_k_ratio * M4EXBI_k</code>
-            </p>
+                <code>M6EXBI_k = M6EXBI_k_ratio * M4EXBI_k</code>
+              </p>
           </body>
         </notes>
         <annotation>
