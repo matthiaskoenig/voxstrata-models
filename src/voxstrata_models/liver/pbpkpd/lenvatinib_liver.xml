@@ -259,7 +259,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vtissue" sboTerm="SBO:0000290" id="Vtissue" name="liver tissue" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vtissue" sboTerm="SBO:0000290" id="Vtissue" name="liver tissue" units="litre" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
@@ -363,7 +363,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vplasma_lvn" sboTerm="SBO:0000410" id="Vplasma_lvn" name="plasma-equivalent capacity V*f_vas*BP of lvn (liver)" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_lvn" sboTerm="SBO:0000410" id="Vplasma_lvn" name="plasma-equivalent capacity V*f_vas*BP of lvn (liver)" units="litre" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
@@ -669,7 +669,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_Vli" sboTerm="SBO:0000002" id="Vli" name="volume liver [l]" units="litre" constant="true" value="2.33">
+      <parameter metaid="meta_Vli" sboTerm="SBO:0000002" id="Vli" name="volume liver [l]" units="litre" constant="false" value="2.33">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Volume of the organ tissue and its blood, with the density of the tissue and the blood of the organ as fraction of the blood volume:</p>
@@ -1125,7 +1125,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_standard_li__PS_lvn" sboTerm="SBO:0000002" id="PS_lvn" name="exchange plasma and tissue lvn [l/min]" units="l_per_min" constant="true">
+      <parameter metaid="meta_standard_li__PS_lvn" sboTerm="SBO:0000002" id="PS_lvn" name="exchange plasma and tissue lvn [l/min]" units="l_per_min" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the share of the whole-body exchange <code>ftissue</code> by the tissue volume of the organ relative to the reference tissue volume. ftissue multiplies <code>fu*(Cpl - Cti/Kp)</code> (the unbound plasma concentration and the tissue concentration as plasma equivalent), so its fitted values differ from those of the hand-written models, where it multiplied the total concentrations.</p>
@@ -1335,7 +1335,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_standard_li__PS_vas" sboTerm="SBO:0000002" id="PS_vas" name="exchange plasma and interstitium [l/min]" units="l_per_min" constant="true">
+      <parameter metaid="meta_standard_li__PS_vas" sboTerm="SBO:0000002" id="PS_vas" name="exchange plasma and interstitium [l/min]" units="l_per_min" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Exchange between plasma and interstitium across the endothelium.</p>
@@ -1401,7 +1401,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_standard_li__PS_lvn_m2" sboTerm="SBO:0000002" id="PS_lvn_m2" name="exchange plasma and tissue lvn_m2 [l/min]" units="l_per_min" constant="true">
+      <parameter metaid="meta_standard_li__PS_lvn_m2" sboTerm="SBO:0000002" id="PS_lvn_m2" name="exchange plasma and tissue lvn_m2 [l/min]" units="l_per_min" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
@@ -1535,7 +1535,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_standard_li__PS_lvn_mx" sboTerm="SBO:0000002" id="PS_lvn_mx" name="exchange plasma and tissue lvn_mx [l/min]" units="l_per_min" constant="true">
+      <parameter metaid="meta_standard_li__PS_lvn_mx" sboTerm="SBO:0000002" id="PS_lvn_mx" name="exchange plasma and tissue lvn_mx [l/min]" units="l_per_min" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
@@ -1975,39 +1975,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       </parameter>
     </listOfParameters>
     <listOfInitialAssignments>
-      <initialAssignment sboTerm="SBO:0000064" name="tissue (liver)" symbol="Vtissue">
-        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
-          <apply>
-            <times/>
-            <ci> Vli </ci>
-            <apply>
-              <minus/>
-              <cn sbml:units="dimensionless" type="integer"> 1 </cn>
-              <ci> f_vas_li </ci>
-            </apply>
-            <ci> f_functional </ci>
-          </apply>
-        </math>
-      </initialAssignment>
-      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue lvn [l/min]" symbol="PS_lvn">
-        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
-          <apply>
-            <divide/>
-            <apply>
-              <times/>
-              <ci> ftissue_lvn </ci>
-              <ci> Vli </ci>
-              <apply>
-                <minus/>
-                <cn sbml:units="dimensionless" type="integer"> 1 </cn>
-                <ci> f_vas_li </ci>
-              </apply>
-              <ci> f_functional </ci>
-            </apply>
-            <ci> Vti_total_ref_lvn </ci>
-          </apply>
-        </math>
-      </initialAssignment>
       <initialAssignment sboTerm="SBO:0000064" name="interstitial to plasma coefficient lvn_m2" symbol="K_int_pls_lvn_m2">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
@@ -2120,25 +2087,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
               <cn sbml:units="dimensionless" type="e-notation"> 1 <sep/> -6 </cn>
             </otherwise>
           </piecewise>
-        </math>
-      </initialAssignment>
-      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and interstitium [l/min]" symbol="PS_vas">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <times/>
-            <ci> k_vas </ci>
-            <ci> Vli </ci>
-          </apply>
-        </math>
-      </initialAssignment>
-      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue lvn_m2 [l/min]" symbol="PS_lvn_m2">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <times/>
-            <ci> kps_lvn_m2 </ci>
-            <ci> Vli </ci>
-            <ci> f_functional </ci>
-          </apply>
         </math>
       </initialAssignment>
       <initialAssignment sboTerm="SBO:0000064" name="interstitial to plasma coefficient lvn_mx" symbol="K_int_pls_lvn_mx">
@@ -2255,16 +2203,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </piecewise>
         </math>
       </initialAssignment>
-      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue lvn_mx [l/min]" symbol="PS_lvn_mx">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <times/>
-            <ci> kps_lvn_mx </ci>
-            <ci> Vli </ci>
-            <ci> f_functional </ci>
-          </apply>
-        </math>
-      </initialAssignment>
       <initialAssignment sboTerm="SBO:0000064" name="clearance per volume LVN2M3 [1/min]" symbol="LVN2M3_k">
         <math xmlns="http://www.w3.org/1998/Math/MathML">
           <apply>
@@ -2274,7 +2212,9 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </apply>
         </math>
       </initialAssignment>
-      <initialAssignment symbol="Vplasma_lvn">
+    </listOfInitialAssignments>
+    <listOfRules>
+      <assignmentRule name="plasma-equivalent capacity V*f_vas*BP of lvn (liver)" variable="Vplasma_lvn">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
@@ -2290,8 +2230,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </apply>
           </apply>
         </math>
-      </initialAssignment>
-      <initialAssignment symbol="Vli">
+      </assignmentRule>
+      <assignmentRule name="volume liver [l]" variable="Vli">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
@@ -2311,8 +2251,70 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </apply>
           </apply>
         </math>
-      </initialAssignment>
-    </listOfInitialAssignments>
+      </assignmentRule>
+      <assignmentRule name="tissue (liver)" variable="Vtissue">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <times/>
+            <ci> Vli </ci>
+            <apply>
+              <minus/>
+              <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+              <ci> f_vas_li </ci>
+            </apply>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="exchange plasma and tissue lvn [l/min]" variable="PS_lvn">
+        <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
+          <apply>
+            <divide/>
+            <apply>
+              <times/>
+              <ci> ftissue_lvn </ci>
+              <ci> Vli </ci>
+              <apply>
+                <minus/>
+                <cn sbml:units="dimensionless" type="integer"> 1 </cn>
+                <ci> f_vas_li </ci>
+              </apply>
+              <ci> f_functional </ci>
+            </apply>
+            <ci> Vti_total_ref_lvn </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="exchange plasma and interstitium [l/min]" variable="PS_vas">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> k_vas </ci>
+            <ci> Vli </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="exchange plasma and tissue lvn_m2 [l/min]" variable="PS_lvn_m2">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> kps_lvn_m2 </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="exchange plasma and tissue lvn_mx [l/min]" variable="PS_lvn_mx">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> kps_lvn_mx </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+    </listOfRules>
     <listOfReactions>
       <reaction metaid="meta_standard_li__J_ti_lvn" sboTerm="SBO:0000655" id="J_ti_lvn" name="exchange lvn plasma and tissue" reversible="true">
         <annotation>

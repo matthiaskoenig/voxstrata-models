@@ -232,7 +232,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vplasma_dap" sboTerm="SBO:0000410" id="Vplasma_dap" name="plasma-equivalent capacity V*f_vas*BP of dap (liver)" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_dap" sboTerm="SBO:0000410" id="Vplasma_dap" name="plasma-equivalent capacity V*f_vas*BP of dap (liver)" units="litre" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
@@ -272,7 +272,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vplasma_d3g" sboTerm="SBO:0000410" id="Vplasma_d3g" name="plasma-equivalent capacity V*f_vas*BP of d3g (liver)" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_d3g" sboTerm="SBO:0000410" id="Vplasma_d3g" name="plasma-equivalent capacity V*f_vas*BP of d3g (liver)" units="litre" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
@@ -312,7 +312,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </compartment>
-      <compartment metaid="meta_standard_li__Vplasma_dapmet" sboTerm="SBO:0000410" id="Vplasma_dapmet" name="plasma-equivalent capacity V*f_vas*BP of dapmet (liver)" units="litre" constant="true">
+      <compartment metaid="meta_standard_li__Vplasma_dapmet" sboTerm="SBO:0000410" id="Vplasma_dapmet" name="plasma-equivalent capacity V*f_vas*BP of dapmet (liver)" units="litre" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
@@ -563,7 +563,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_Vli" sboTerm="SBO:0000002" id="Vli" name="volume liver [l]" units="litre" constant="true" value="2.33">
+      <parameter metaid="meta_Vli" sboTerm="SBO:0000002" id="Vli" name="volume liver [l]" units="litre" constant="false" value="2.33">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Volume of the organ tissue and its blood, with the density of the tissue and the blood of the organ as fraction of the blood volume:</p>
@@ -1024,7 +1024,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_standard_li__PS_dap" sboTerm="SBO:0000002" id="PS_dap" name="exchange plasma and tissue dap [l/min]" units="l_per_min" constant="true">
+      <parameter metaid="meta_standard_li__PS_dap" sboTerm="SBO:0000002" id="PS_dap" name="exchange plasma and tissue dap [l/min]" units="l_per_min" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
@@ -1090,7 +1090,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_standard_li__PS_d3g" sboTerm="SBO:0000002" id="PS_d3g" name="exchange plasma and tissue d3g [l/min]" units="l_per_min" constant="true">
+      <parameter metaid="meta_standard_li__PS_d3g" sboTerm="SBO:0000002" id="PS_d3g" name="exchange plasma and tissue d3g [l/min]" units="l_per_min" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
@@ -1156,7 +1156,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_standard_li__PS_dapmet" sboTerm="SBO:0000002" id="PS_dapmet" name="exchange plasma and tissue dapmet [l/min]" units="l_per_min" constant="true">
+      <parameter metaid="meta_standard_li__PS_dapmet" sboTerm="SBO:0000002" id="PS_dapmet" name="exchange plasma and tissue dapmet [l/min]" units="l_per_min" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
@@ -1372,36 +1372,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
       </parameter>
     </listOfParameters>
     <listOfInitialAssignments>
-      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue dap [l/min]" symbol="PS_dap">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <times/>
-            <ci> kps_dap </ci>
-            <ci> Vli </ci>
-            <ci> f_functional </ci>
-          </apply>
-        </math>
-      </initialAssignment>
-      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue d3g [l/min]" symbol="PS_d3g">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <times/>
-            <ci> kps_d3g </ci>
-            <ci> Vli </ci>
-            <ci> f_functional </ci>
-          </apply>
-        </math>
-      </initialAssignment>
-      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and tissue dapmet [l/min]" symbol="PS_dapmet">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <times/>
-            <ci> kps_dapmet </ci>
-            <ci> Vli </ci>
-            <ci> f_functional </ci>
-          </apply>
-        </math>
-      </initialAssignment>
       <initialAssignment sboTerm="SBO:0000064" name="clearance per volume DAP2MET [1/min]" symbol="DAP2MET_k">
         <math xmlns="http://www.w3.org/1998/Math/MathML">
           <apply>
@@ -1411,7 +1381,9 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </apply>
         </math>
       </initialAssignment>
-      <initialAssignment symbol="Vplasma_dap">
+    </listOfInitialAssignments>
+    <listOfRules>
+      <assignmentRule name="plasma-equivalent capacity V*f_vas*BP of dap (liver)" variable="Vplasma_dap">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
@@ -1427,8 +1399,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </apply>
           </apply>
         </math>
-      </initialAssignment>
-      <initialAssignment symbol="Vplasma_d3g">
+      </assignmentRule>
+      <assignmentRule name="plasma-equivalent capacity V*f_vas*BP of d3g (liver)" variable="Vplasma_d3g">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
@@ -1444,8 +1416,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </apply>
           </apply>
         </math>
-      </initialAssignment>
-      <initialAssignment symbol="Vplasma_dapmet">
+      </assignmentRule>
+      <assignmentRule name="plasma-equivalent capacity V*f_vas*BP of dapmet (liver)" variable="Vplasma_dapmet">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
@@ -1461,8 +1433,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </apply>
           </apply>
         </math>
-      </initialAssignment>
-      <initialAssignment symbol="Vli">
+      </assignmentRule>
+      <assignmentRule name="volume liver [l]" variable="Vli">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
@@ -1478,8 +1450,38 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </apply>
           </apply>
         </math>
-      </initialAssignment>
-    </listOfInitialAssignments>
+      </assignmentRule>
+      <assignmentRule name="exchange plasma and tissue dap [l/min]" variable="PS_dap">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> kps_dap </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="exchange plasma and tissue d3g [l/min]" variable="PS_d3g">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> kps_d3g </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+      <assignmentRule name="exchange plasma and tissue dapmet [l/min]" variable="PS_dapmet">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> kps_dapmet </ci>
+            <ci> Vli </ci>
+            <ci> f_functional </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+    </listOfRules>
     <listOfReactions>
       <reaction metaid="meta_standard_li__J_ti_dap" sboTerm="SBO:0000655" id="J_ti_dap" name="exchange dap plasma and tissue" reversible="true">
         <annotation>

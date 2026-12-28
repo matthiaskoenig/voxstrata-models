@@ -494,7 +494,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_Vli" sboTerm="SBO:0000002" id="Vli" name="volume liver [l]" units="litre" constant="true" value="2.33">
+      <parameter metaid="meta_Vli" sboTerm="SBO:0000002" id="Vli" name="volume liver [l]" units="litre" constant="false" value="2.33">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Volume of the organ tissue and its blood, with the density of the tissue and the blood of the organ as fraction of the blood volume:</p>
@@ -964,7 +964,7 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </distrib:uncertainty>
         </distrib:listOfUncertainties>
       </parameter>
-      <parameter metaid="meta_standard_li__PS_vas" sboTerm="SBO:0000002" id="PS_vas" name="exchange plasma and interstitium [l/min]" units="l_per_min" constant="true">
+      <parameter metaid="meta_standard_li__PS_vas" sboTerm="SBO:0000002" id="PS_vas" name="exchange plasma and interstitium [l/min]" units="l_per_min" constant="false">
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Exchange between plasma and interstitium across the endothelium.</p>
@@ -1615,15 +1615,6 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <ci> K_int_pls_ged </ci>
         </math>
       </initialAssignment>
-      <initialAssignment sboTerm="SBO:0000064" name="exchange plasma and interstitium [l/min]" symbol="PS_vas">
-        <math xmlns="http://www.w3.org/1998/Math/MathML">
-          <apply>
-            <times/>
-            <ci> k_vas </ci>
-            <ci> Vli </ci>
-          </apply>
-        </math>
-      </initialAssignment>
       <initialAssignment sboTerm="SBO:0000064" name="Vmax GEDIM_OATP1B3 [mmole/min/l]" symbol="GEDIM_OATP1B3_Vmax">
         <math xmlns="http://www.w3.org/1998/Math/MathML">
           <apply>
@@ -1633,7 +1624,9 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           </apply>
         </math>
       </initialAssignment>
-      <initialAssignment symbol="Vli">
+    </listOfInitialAssignments>
+    <listOfRules>
+      <assignmentRule name="volume liver [l]" variable="Vli">
         <math xmlns="http://www.w3.org/1998/Math/MathML" xmlns:sbml="http://www.sbml.org/sbml/level3/version2/core">
           <apply>
             <divide/>
@@ -1653,8 +1646,17 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </apply>
           </apply>
         </math>
-      </initialAssignment>
-    </listOfInitialAssignments>
+      </assignmentRule>
+      <assignmentRule name="exchange plasma and interstitium [l/min]" variable="PS_vas">
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply>
+            <times/>
+            <ci> k_vas </ci>
+            <ci> Vli </ci>
+          </apply>
+        </math>
+      </assignmentRule>
+    </listOfRules>
     <listOfReactions>
       <reaction metaid="meta_standard_li__J_is_ged" sboTerm="SBO:0000655" id="J_is_ged" name="exchange ged plasma and interstitium" reversible="true">
         <annotation>
