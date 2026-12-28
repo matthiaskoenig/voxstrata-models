@@ -57,10 +57,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-27T13:37:24Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-28T13:07:52Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-27T13:37:24Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-28T13:07:52Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:hasTaxon>
             <rdf:Bag>
@@ -138,8 +138,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>
-              <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
-            </p>
+                <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -176,8 +176,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vinterstitial = Vli * f_int_li * f_functional</code>
-            </p>
+                <code>Vinterstitial = Vli * f_int_li * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -213,8 +213,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vcell = Vli * (1 dimensionless - f_vas_li - f_int_li) * f_functional</code>
-            </p>
+                <code>Vcell = Vli * (1 dimensionless - f_vas_li - f_int_li) * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -249,8 +249,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vtissue = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
-            </p>
+                <code>Vtissue = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1071,8 +1071,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_tor = kps_tor * Vli * f_functional</code>
-            </p>
+                <code>PS_tor = kps_tor * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1137,8 +1137,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_tor_m1 = kps_tor_m1 * Vli * f_functional</code>
-            </p>
+                <code>PS_tor_m1 = kps_tor_m1 * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1203,8 +1203,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_tor_m3 = kps_tor_m3 * Vli * f_functional</code>
-            </p>
+                <code>PS_tor_m3 = kps_tor_m3 * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1269,8 +1269,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_tor_m5 = kps_tor_m5 * Vli * f_functional</code>
-            </p>
+                <code>PS_tor_m5 = kps_tor_m5 * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1384,8 +1384,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Interstitial to plasma coefficient (Schmitt 2008): the water of the interstitium and the plasma proteins of the interstitial fluid.</p>
             <p>
-              <code>K_int_pls_tor_mx = (f_water_int + r_protein_int_pls * (1 dimensionless / fu_tor_mx - f_water_pls)) * fu_tor_mx</code>
-            </p>
+                <code>K_int_pls_tor_mx = (f_water_int + r_protein_int_pls * (1 dimensionless / fu_tor_mx - f_water_pls)) * fu_tor_mx</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1418,8 +1418,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The substance does not distribute into the tissue of the organ: without a Kp the cells bind it as the interstitial fluid.</p>
             <p>
-              <code>K_cell_pls_tor_mx = K_int_pls_tor_mx</code>
-            </p>
+                <code>K_cell_pls_tor_mx = K_int_pls_tor_mx</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1479,8 +1479,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Exchange between plasma and interstitium across the endothelium.</p>
             <p>
-              <code>PS_vas = k_vas * Vli</code>
-            </p>
+                <code>PS_vas = k_vas * Vli</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1651,8 +1651,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The remainder of the fractions of <code>TOR2M</code>: the fraction of the substrate which forms <code>tor_m1</code>, one less the fractions of the other products.</p>
             <p>
-              <code>f_TOR2M_tor_m1 = 1 dimensionless - f_TOR2M_tor_m3 - f_TOR2M_tor_mx</code>
-            </p>
+                <code>f_TOR2M_tor_m1 = 1 dimensionless - f_TOR2M_tor_m3 - f_TOR2M_tor_mx</code>
+              </p>
           </body>
         </notes>
         <annotation>

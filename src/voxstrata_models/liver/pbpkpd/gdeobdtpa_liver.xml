@@ -72,10 +72,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-27T12:34:03Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-28T13:05:52Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-27T12:34:03Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-28T13:05:52Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:hasTaxon>
             <rdf:Bag>
@@ -166,8 +166,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>
-              <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
-            </p>
+                <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -204,8 +204,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vinterstitial = Vli * f_int_li * f_functional</code>
-            </p>
+                <code>Vinterstitial = Vli * f_int_li * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -241,8 +241,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vcell = Vli * (1 dimensionless - f_vas_li - f_int_li) * f_functional</code>
-            </p>
+                <code>Vcell = Vli * (1 dimensionless - f_vas_li - f_int_li) * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -874,8 +874,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Interstitial to plasma coefficient (Schmitt 2008): the water of the interstitium and the plasma proteins of the interstitial fluid.</p>
             <p>
-              <code>K_int_pls_ged = (f_water_int + r_protein_int_pls * (1 dimensionless / fu_ged - f_water_pls)) * fu_ged</code>
-            </p>
+                <code>K_int_pls_ged = (f_water_int + r_protein_int_pls * (1 dimensionless / fu_ged - f_water_pls)) * fu_ged</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -908,8 +908,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The substance does not distribute into the tissue of the organ: without a Kp the cells bind it as the interstitial fluid.</p>
             <p>
-              <code>K_cell_pls_ged = K_int_pls_ged</code>
-            </p>
+                <code>K_cell_pls_ged = K_int_pls_ged</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -969,8 +969,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Exchange between plasma and interstitium across the endothelium.</p>
             <p>
-              <code>PS_vas = k_vas * Vli</code>
-            </p>
+                <code>PS_vas = k_vas * Vli</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1272,8 +1272,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Maximal rate per litre of organ; the organ has <code>GEDIM_OATP1B3_Vmax * Vli</code>. A ratio of the Vmax of the process <code>GEDIM_OATP1B1</code> of the organ, which it follows.</p>
             <p>
-              <code>GEDIM_OATP1B3_Vmax = GEDIM_OATP1B3_Vmax_ratio * GEDIM_OATP1B1_Vmax</code>
-            </p>
+                <code>GEDIM_OATP1B3_Vmax = GEDIM_OATP1B3_Vmax_ratio * GEDIM_OATP1B1_Vmax</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1803,11 +1803,14 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <ci> GEDIM_OATP1B1_Vmax </ci>
                 <ci> Vli </ci>
                 <apply>
-                  <divide/>
-                  <ci> fu_ged </ci>
-                  <ci> K_int_pls_ged </ci>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_ged </ci>
+                    <ci> K_int_pls_ged </ci>
+                  </apply>
+                  <ci> Cis_ged </ci>
                 </apply>
-                <ci> Cis_ged </ci>
               </apply>
               <apply>
                 <plus/>
@@ -1872,11 +1875,14 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <ci> GEDIM_OATP1B3_Vmax </ci>
                 <ci> Vli </ci>
                 <apply>
-                  <divide/>
-                  <ci> fu_ged </ci>
-                  <ci> K_int_pls_ged </ci>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_ged </ci>
+                    <ci> K_int_pls_ged </ci>
+                  </apply>
+                  <ci> Cis_ged </ci>
                 </apply>
-                <ci> Cis_ged </ci>
               </apply>
               <apply>
                 <plus/>
@@ -1941,11 +1947,14 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <ci> GEDEX2PL_Vmax </ci>
                 <ci> Vli </ci>
                 <apply>
-                  <divide/>
-                  <ci> fu_ged </ci>
-                  <ci> K_cell_pls_ged </ci>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_ged </ci>
+                    <ci> K_cell_pls_ged </ci>
+                  </apply>
+                  <ci> Cic_ged </ci>
                 </apply>
-                <ci> Cic_ged </ci>
               </apply>
               <apply>
                 <plus/>
@@ -2010,11 +2019,14 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <ci> GEDEX_Vmax </ci>
                 <ci> Vli </ci>
                 <apply>
-                  <divide/>
-                  <ci> fu_ged </ci>
-                  <ci> K_cell_pls_ged </ci>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_ged </ci>
+                    <ci> K_cell_pls_ged </ci>
+                  </apply>
+                  <ci> Cic_ged </ci>
                 </apply>
-                <ci> Cic_ged </ci>
               </apply>
               <apply>
                 <plus/>
