@@ -74,10 +74,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-27T13:31:24Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-28T13:04:37Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-27T13:31:24Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-28T13:04:37Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:hasTaxon>
             <rdf:Bag>
@@ -126,8 +126,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>
-              <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
-            </p>
+                <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -164,8 +164,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vtissue = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
-            </p>
+                <code>Vtissue = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -995,8 +995,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the share of the whole-body exchange <code>ftissue</code> by the tissue volume of the organ relative to the reference tissue volume. ftissue multiplies <code>fu*(Cpl - Cti/Kp)</code> (the unbound plasma concentration and the tissue concentration as plasma equivalent), so its fitted values differ from those of the hand-written models, where it multiplied the total concentrations.</p>
             <p>
-              <code>PS_alb_r = ftissue_alb_r * Vli * (1 dimensionless - f_vas_li) * f_functional / Vti_total_ref_alb_r</code>
-            </p>
+                <code>PS_alb_r = ftissue_alb_r * Vli * (1 dimensionless - f_vas_li) * f_functional / Vti_total_ref_alb_r</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1029,8 +1029,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the share of the whole-body exchange <code>ftissue</code> by the tissue volume of the organ relative to the reference tissue volume. ftissue multiplies <code>fu*(Cpl - Cti/Kp)</code> (the unbound plasma concentration and the tissue concentration as plasma equivalent), so its fitted values differ from those of the hand-written models, where it multiplied the total concentrations.</p>
             <p>
-              <code>PS_alb_s = ftissue_alb_s * Vli * (1 dimensionless - f_vas_li) * f_functional / Vti_total_ref_alb_s</code>
-            </p>
+                <code>PS_alb_s = ftissue_alb_s * Vli * (1 dimensionless - f_vas_li) * f_functional / Vti_total_ref_alb_s</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1063,8 +1063,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the share of the whole-body exchange <code>ftissue</code> by the tissue volume of the organ relative to the reference tissue volume. ftissue multiplies <code>fu*(Cpl - Cti/Kp)</code> (the unbound plasma concentration and the tissue concentration as plasma equivalent), so its fitted values differ from those of the hand-written models, where it multiplied the total concentrations.</p>
             <p>
-              <code>PS_alb_r_sulf = ftissue_alb_r_sulf * Vli * (1 dimensionless - f_vas_li) * f_functional / Vti_total_ref_alb_r_sulf</code>
-            </p>
+                <code>PS_alb_r_sulf = ftissue_alb_r_sulf * Vli * (1 dimensionless - f_vas_li) * f_functional / Vti_total_ref_alb_r_sulf</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1097,8 +1097,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the share of the whole-body exchange <code>ftissue</code> by the tissue volume of the organ relative to the reference tissue volume. ftissue multiplies <code>fu*(Cpl - Cti/Kp)</code> (the unbound plasma concentration and the tissue concentration as plasma equivalent), so its fitted values differ from those of the hand-written models, where it multiplied the total concentrations.</p>
             <p>
-              <code>PS_alb_s_sulf = ftissue_alb_s_sulf * Vli * (1 dimensionless - f_vas_li) * f_functional / Vti_total_ref_alb_s_sulf</code>
-            </p>
+                <code>PS_alb_s_sulf = ftissue_alb_s_sulf * Vli * (1 dimensionless - f_vas_li) * f_functional / Vti_total_ref_alb_s_sulf</code>
+              </p>
           </body>
         </notes>
         <annotation>

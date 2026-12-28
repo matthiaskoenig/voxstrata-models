@@ -82,10 +82,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-27T13:32:37Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-28T13:07:07Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-27T13:32:37Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-28T13:07:07Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:hasTaxon>
             <rdf:Bag>
@@ -147,8 +147,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>
-              <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
-            </p>
+                <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -185,8 +185,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vtissue = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
-            </p>
+                <code>Vtissue = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -221,8 +221,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vplasma_ril = Vli * f_vas_li * BP_ril</code>
-            </p>
+                <code>Vplasma_ril = Vli * f_vas_li * BP_ril</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -261,8 +261,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vplasma_rat = Vli * f_vas_li * BP_rat</code>
-            </p>
+                <code>Vplasma_rat = Vli * f_vas_li * BP_rat</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -301,8 +301,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vplasma_ratmet = Vli * f_vas_li * BP_ratmet</code>
-            </p>
+                <code>Vplasma_ratmet = Vli * f_vas_li * BP_ratmet</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -899,8 +899,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_ril = kps_ril * Vli * f_functional</code>
-            </p>
+                <code>PS_ril = kps_ril * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1002,8 +1002,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_rat = kps_rat * Vli * f_functional</code>
-            </p>
+                <code>PS_rat = kps_rat * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1068,8 +1068,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_ratmet = kps_ratmet * Vli * f_functional</code>
-            </p>
+                <code>PS_ratmet = kps_ratmet * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1572,11 +1572,14 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <ci> RIL2RAT_Vmax </ci>
                 <ci> Vli </ci>
                 <apply>
-                  <divide/>
-                  <ci> fu_ril </ci>
-                  <ci> Kp_ril </ci>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_ril </ci>
+                    <ci> Kp_ril </ci>
+                  </apply>
+                  <ci> Cti_ril </ci>
                 </apply>
-                <ci> Cti_ril </ci>
               </apply>
               <apply>
                 <plus/>
@@ -1637,11 +1640,14 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <ci> RAT2RATMET_Vmax </ci>
                 <ci> Vli </ci>
                 <apply>
-                  <divide/>
-                  <ci> fu_rat </ci>
-                  <ci> Kp_rat </ci>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_rat </ci>
+                    <ci> Kp_rat </ci>
+                  </apply>
+                  <ci> Cti_rat </ci>
                 </apply>
-                <ci> Cti_rat </ci>
               </apply>
               <apply>
                 <plus/>

@@ -100,10 +100,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-27T13:32:50Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-28T13:07:29Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-27T13:32:50Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-28T13:07:29Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:hasTaxon>
             <rdf:Bag>
@@ -152,8 +152,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>
-              <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
-            </p>
+                <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -190,8 +190,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vtissue = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
-            </p>
+                <code>Vtissue = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -226,8 +226,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vplasma_sem = Vli * f_vas_li * BP_sem</code>
-            </p>
+                <code>Vplasma_sem = Vli * f_vas_li * BP_sem</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -266,8 +266,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vplasma_snac = Vli * f_vas_li * BP_snac</code>
-            </p>
+                <code>Vplasma_snac = Vli * f_vas_li * BP_snac</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -306,8 +306,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vplasma_snacmet = Vli * f_vas_li * BP_snacmet</code>
-            </p>
+                <code>Vplasma_snacmet = Vli * f_vas_li * BP_snacmet</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -940,8 +940,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_sem = kps_sem * Vli * f_functional</code>
-            </p>
+                <code>PS_sem = kps_sem * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1005,8 +1005,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_snac = kps_snac * Vli * f_functional</code>
-            </p>
+                <code>PS_snac = kps_snac * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1070,8 +1070,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_snacmet = kps_snacmet * Vli * f_functional</code>
-            </p>
+                <code>PS_snacmet = kps_snacmet * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>

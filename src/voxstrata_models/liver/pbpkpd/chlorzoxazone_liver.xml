@@ -85,10 +85,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-27T13:31:36Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-28T13:05:00Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-27T13:31:36Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-28T13:05:00Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:hasTaxon>
             <rdf:Bag>
@@ -150,8 +150,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>
-              <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
-            </p>
+                <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -188,8 +188,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vtissue = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
-            </p>
+                <code>Vtissue = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -224,8 +224,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vplasma_czx = Vli * f_vas_li * BP_czx</code>
-            </p>
+                <code>Vplasma_czx = Vli * f_vas_li * BP_czx</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -264,8 +264,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vplasma_czx6oh = Vli * f_vas_li * BP_czx6oh</code>
-            </p>
+                <code>Vplasma_czx6oh = Vli * f_vas_li * BP_czx6oh</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -304,8 +304,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vplasma_czxoglu = Vli * f_vas_li * BP_czxoglu</code>
-            </p>
+                <code>Vplasma_czxoglu = Vli * f_vas_li * BP_czxoglu</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -344,8 +344,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vplasma_eth = Vli * f_vas_li * BP_eth</code>
-            </p>
+                <code>Vplasma_eth = Vli * f_vas_li * BP_eth</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1292,8 +1292,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_czx = kps_czx * Vli * f_functional</code>
-            </p>
+                <code>PS_czx = kps_czx * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1358,8 +1358,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_czx6oh = kps_czx6oh * Vli * f_functional</code>
-            </p>
+                <code>PS_czx6oh = kps_czx6oh * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1424,8 +1424,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_czxoglu = kps_czxoglu * Vli * f_functional</code>
-            </p>
+                <code>PS_czxoglu = kps_czxoglu * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1490,8 +1490,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_eth = kps_eth * Vli * f_functional</code>
-            </p>
+                <code>PS_eth = kps_eth * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1524,8 +1524,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Unbound concentration of the tissue; an observer.</p>
             <p>
-              <code>Cu_ti_eth = fu_eth / Kp_eth * Cti_eth</code>
-            </p>
+                <code>Cu_ti_eth = fu_eth / Kp_eth * Cti_eth</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1656,8 +1656,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The unbound concentration <code>Cu_ti_eth</code> of the organ, an output which a PD component reads.</p>
             <p>
-              <code>Cu_li_ti_eth = Cu_ti_eth</code>
-            </p>
+                <code>Cu_li_ti_eth = Cu_ti_eth</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1992,7 +1992,7 @@ maximal rate of the 6-hydroxylation of chlorzoxazone reads.</p>
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>
-              <code>ln(2)</code> over the half-life of CYP2E1 without ethanol,
+                <code>ln(2)</code> over the half-life of CYP2E1 without ethanol,
 1.8 days: about 7 hr for the
 unstabilized and about 37 hr for the ethanol stabilized
 protein in rats (Roberts1995), and the activity of drinkers
@@ -2452,11 +2452,14 @@ identified by the data.</p>
                 <ci> CZXOX_Vmax </ci>
                 <ci> Vli </ci>
                 <apply>
-                  <divide/>
-                  <ci> fu_czx </ci>
-                  <ci> Kp_czx </ci>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_czx </ci>
+                    <ci> Kp_czx </ci>
+                  </apply>
+                  <ci> Cti_czx </ci>
                 </apply>
-                <ci> Cti_czx </ci>
               </apply>
               <apply>
                 <plus/>
@@ -2622,11 +2625,14 @@ identified by the data.</p>
                 <ci> ETHEL_Vmax </ci>
                 <ci> Vli </ci>
                 <apply>
-                  <divide/>
-                  <ci> fu_eth </ci>
-                  <ci> Kp_eth </ci>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_eth </ci>
+                    <ci> Kp_eth </ci>
+                  </apply>
+                  <ci> Cti_eth </ci>
                 </apply>
-                <ci> Cti_eth </ci>
               </apply>
               <apply>
                 <plus/>

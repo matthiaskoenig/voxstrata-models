@@ -102,10 +102,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-27T13:31:51Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-28T13:05:22Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-27T13:31:51Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-28T13:05:22Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:hasTaxon>
             <rdf:Bag>
@@ -183,8 +183,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>
-              <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
-            </p>
+                <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -221,8 +221,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vinterstitial = Vli * f_int_li * f_functional</code>
-            </p>
+                <code>Vinterstitial = Vli * f_int_li * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -258,8 +258,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vcell = Vli * (1 dimensionless - f_vas_li - f_int_li) * f_functional</code>
-            </p>
+                <code>Vcell = Vli * (1 dimensionless - f_vas_li - f_int_li) * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -294,8 +294,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vtissue = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
-            </p>
+                <code>Vtissue = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -329,8 +329,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>
-              <code>Vorgan = Vli</code>
-            </p>
+                <code>Vorgan = Vli</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -428,8 +428,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vplasma_dmdiaz = Vli * f_vas_li * BP_dmdiaz</code>
-            </p>
+                <code>Vplasma_dmdiaz = Vli * f_vas_li * BP_dmdiaz</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -468,8 +468,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vplasma_oxazglu = Vli * f_vas_li * BP_oxazglu</code>
-            </p>
+                <code>Vplasma_oxazglu = Vli * f_vas_li * BP_oxazglu</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1550,8 +1550,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Organ to plasma coefficient of the flow-limited organ, <code>(Vplasma + Verythrocytes*Kbc + Vtissue*Kp)/V</code>: the organ is in equilibrium with the plasma leaving it. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>K_or_diaz = f_vas_li * BP_diaz + (1 dimensionless - f_vas_li) * Kp_diaz * f_functional</code>
-            </p>
+                <code>K_or_diaz = f_vas_li * BP_diaz + (1 dimensionless - f_vas_li) * Kp_diaz * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1616,8 +1616,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_dmdiaz = kps_dmdiaz * Vli * f_functional</code>
-            </p>
+                <code>PS_dmdiaz = kps_dmdiaz * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1650,8 +1650,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Organ to plasma coefficient of the flow-limited organ, <code>(Vplasma + Verythrocytes*Kbc + Vtissue*Kp)/V</code>: the organ is in equilibrium with the plasma leaving it. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>K_or_tem = f_vas_li * BP_tem + (1 dimensionless - f_vas_li) * Kp_tem * f_functional</code>
-            </p>
+                <code>K_or_tem = f_vas_li * BP_tem + (1 dimensionless - f_vas_li) * Kp_tem * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1684,8 +1684,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Organ to plasma coefficient of the flow-limited organ, <code>(Vplasma + Verythrocytes*Kbc + Vtissue*Kp)/V</code>: the organ is in equilibrium with the plasma leaving it. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>K_or_oxaz = f_vas_li * BP_oxaz + (1 dimensionless - f_vas_li) * Kp_oxaz * f_functional</code>
-            </p>
+                <code>K_or_oxaz = f_vas_li * BP_oxaz + (1 dimensionless - f_vas_li) * Kp_oxaz * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1799,8 +1799,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Interstitial to plasma coefficient (Schmitt 2008): the water of the interstitium and the plasma proteins of the interstitial fluid.</p>
             <p>
-              <code>K_int_pls_oxazglu = (f_water_int + r_protein_int_pls * (1 dimensionless / fu_oxazglu - f_water_pls)) * fu_oxazglu</code>
-            </p>
+                <code>K_int_pls_oxazglu = (f_water_int + r_protein_int_pls * (1 dimensionless / fu_oxazglu - f_water_pls)) * fu_oxazglu</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1833,8 +1833,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Intracellular to plasma coefficient such that interstitium and cells together have the whole-tissue Kp, <code>(f_int*K_int_pls + f_cell*K_cell_pls)/(f_int + f_cell) = Kp</code>. The Kp must exceed the interstitial share <code>f_int*K_int_pls/(f_int + f_cell)</code> (the lower bound of a fitted Kp); below it the coefficient is floored at 1e-06.</p>
             <p>
-              <code>K_cell_pls_oxazglu = piecewise((Kp_oxazglu * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_oxazglu) / (1 dimensionless - f_vas_li - f_int_li), (Kp_oxazglu * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_oxazglu) / (1 dimensionless - f_vas_li - f_int_li) &gt; 1e-06 dimensionless, 1e-06 dimensionless)</code>
-            </p>
+                <code>K_cell_pls_oxazglu = piecewise((Kp_oxazglu * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_oxazglu) / (1 dimensionless - f_vas_li - f_int_li), (Kp_oxazglu * (f_int_li + (1 dimensionless - f_vas_li - f_int_li)) - f_int_li * K_int_pls_oxazglu) / (1 dimensionless - f_vas_li - f_int_li) &gt; 1e-06 dimensionless, 1e-06 dimensionless)</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1894,8 +1894,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Exchange between plasma and interstitium across the endothelium.</p>
             <p>
-              <code>PS_vas = k_vas * Vli</code>
-            </p>
+                <code>PS_vas = k_vas * Vli</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1960,8 +1960,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_oxazglu = kps_oxazglu * Vli * f_functional</code>
-            </p>
+                <code>PS_oxazglu = kps_oxazglu * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -2235,8 +2235,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Clearance per litre of organ on the unbound concentration; the organ has <code>DIAZDM3A4_k * Vli</code>. A ratio of the k of the process <code>DIAZDM</code> of the organ, which it follows.</p>
             <p>
-              <code>DIAZDM3A4_k = DIAZDM3A4_k_ratio * DIAZDM_k</code>
-            </p>
+                <code>DIAZDM3A4_k = DIAZDM3A4_k_ratio * DIAZDM_k</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -2386,8 +2386,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Clearance per litre of organ on the unbound concentration; the organ has <code>DIAZHY3A4_k * Vli</code>. A ratio of the k of the process <code>DIAZHY</code> of the organ, which it follows.</p>
             <p>
-              <code>DIAZHY3A4_k = DIAZHY3A4_k_ratio * DIAZHY_k</code>
-            </p>
+                <code>DIAZHY3A4_k = DIAZHY3A4_k_ratio * DIAZHY_k</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -2537,8 +2537,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Clearance per litre of organ on the unbound concentration; the organ has <code>DMDIAZHY3A4_k * Vli</code>. A ratio of the k of the process <code>DMDIAZHY</code> of the organ, which it follows.</p>
             <p>
-              <code>DMDIAZHY3A4_k = DMDIAZHY3A4_k_ratio * DMDIAZHY_k</code>
-            </p>
+                <code>DMDIAZHY3A4_k = DMDIAZHY3A4_k_ratio * DMDIAZHY_k</code>
+              </p>
           </body>
         </notes>
         <annotation>

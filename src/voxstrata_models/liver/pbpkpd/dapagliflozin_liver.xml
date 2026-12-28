@@ -111,10 +111,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-27T13:31:48Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-28T13:05:14Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-27T13:31:48Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-28T13:05:14Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:hasTaxon>
             <rdf:Bag>
@@ -163,8 +163,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>
-              <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
-            </p>
+                <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -201,8 +201,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vtissue = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
-            </p>
+                <code>Vtissue = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -237,8 +237,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vplasma_dap = Vli * f_vas_li * BP_dap</code>
-            </p>
+                <code>Vplasma_dap = Vli * f_vas_li * BP_dap</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -277,8 +277,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vplasma_d3g = Vli * f_vas_li * BP_d3g</code>
-            </p>
+                <code>Vplasma_d3g = Vli * f_vas_li * BP_d3g</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -317,8 +317,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Not a physical volume: the plasma-equivalent capacity of the blood of a substance with erythrocytes in equilibrium, the vascular volume times the blood to plasma ratio, so that the plasma concentration in it gives the amount in the blood.</p>
             <p>
-              <code>Vplasma_dapmet = Vli * f_vas_li * BP_dapmet</code>
-            </p>
+                <code>Vplasma_dapmet = Vli * f_vas_li * BP_dapmet</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1029,8 +1029,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_dap = kps_dap * Vli * f_functional</code>
-            </p>
+                <code>PS_dap = kps_dap * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1095,8 +1095,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_d3g = kps_d3g * Vli * f_functional</code>
-            </p>
+                <code>PS_d3g = kps_d3g * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1161,8 +1161,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_dapmet = kps_dapmet * Vli * f_functional</code>
-            </p>
+                <code>PS_dapmet = kps_dapmet * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1304,8 +1304,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Clearance per litre of organ on the unbound concentration; the organ has <code>DAP2MET_k * Vli</code>. A ratio of the k of the process <code>DAP2D3G</code> of the organ, which it follows.</p>
             <p>
-              <code>DAP2MET_k = DAP2MET_k_ratio * DAP2D3G_k</code>
-            </p>
+                <code>DAP2MET_k = DAP2MET_k_ratio * DAP2D3G_k</code>
+              </p>
           </body>
         </notes>
         <annotation>

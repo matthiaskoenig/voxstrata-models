@@ -94,10 +94,10 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
             </rdf:Bag>
           </dcterms:creator>
           <dcterms:created rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-27T13:31:38Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-28T13:05:09Z</dcterms:W3CDTF>
           </dcterms:created>
           <dcterms:modified rdf:parseType="Resource">
-            <dcterms:W3CDTF>2026-12-27T13:31:38Z</dcterms:W3CDTF>
+            <dcterms:W3CDTF>2026-12-28T13:05:09Z</dcterms:W3CDTF>
           </dcterms:modified>
           <bqbiol:hasTaxon>
             <rdf:Bag>
@@ -159,8 +159,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
         <notes>
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>
-              <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
-            </p>
+                <code>Vplasma = Vli * f_vas_li * (1 dimensionless - HCT)</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -197,8 +197,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>Vtissue = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
-            </p>
+                <code>Vtissue = Vli * (1 dimensionless - f_vas_li) * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1408,8 +1408,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_cod = kps_cod * Vli * f_functional</code>
-            </p>
+                <code>PS_cod = kps_cod * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1474,8 +1474,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_c6g = kps_c6g * Vli * f_functional</code>
-            </p>
+                <code>PS_c6g = kps_c6g * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1540,8 +1540,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_ncod = kps_ncod * Vli * f_functional</code>
-            </p>
+                <code>PS_ncod = kps_ncod * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1606,8 +1606,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_ncg = kps_ncg * Vli * f_functional</code>
-            </p>
+                <code>PS_ncg = kps_ncg * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1672,8 +1672,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_mor = kps_mor * Vli * f_functional</code>
-            </p>
+                <code>PS_mor = kps_mor * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1738,8 +1738,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_m3g = kps_m3g * Vli * f_functional</code>
-            </p>
+                <code>PS_m3g = kps_m3g * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1804,8 +1804,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_m6g = kps_m6g * Vli * f_functional</code>
-            </p>
+                <code>PS_m6g = kps_m6g * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1870,8 +1870,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_nmor = kps_nmor * Vli * f_functional</code>
-            </p>
+                <code>PS_nmor = kps_nmor * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -1936,8 +1936,8 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
           <body xmlns="http://www.w3.org/1999/xhtml">
             <p>Passive exchange between plasma and tissue: the exchange per litre of organ times the organ volume, so it follows the organ of the individual. The functional share <code>f_functional</code> of the tissue of the liver.</p>
             <p>
-              <code>PS_nmg = kps_nmg * Vli * f_functional</code>
-            </p>
+                <code>PS_nmg = kps_nmg * Vli * f_functional</code>
+              </p>
           </body>
         </notes>
         <annotation>
@@ -3494,11 +3494,14 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <ci> CODC6G_Vmax </ci>
                 <ci> Vli </ci>
                 <apply>
-                  <divide/>
-                  <ci> fu_cod </ci>
-                  <ci> Kp_cod </ci>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_cod </ci>
+                    <ci> Kp_cod </ci>
+                  </apply>
+                  <ci> Cti_cod </ci>
                 </apply>
-                <ci> Cti_cod </ci>
               </apply>
               <apply>
                 <plus/>
@@ -3563,11 +3566,14 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <ci> CODNCOD_Vmax </ci>
                 <ci> Vli </ci>
                 <apply>
-                  <divide/>
-                  <ci> fu_cod </ci>
-                  <ci> Kp_cod </ci>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_cod </ci>
+                    <ci> Kp_cod </ci>
+                  </apply>
+                  <ci> Cti_cod </ci>
                 </apply>
-                <ci> Cti_cod </ci>
               </apply>
               <apply>
                 <plus/>
@@ -3632,11 +3638,14 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <ci> CODMOR_Vmax </ci>
                 <ci> Vli </ci>
                 <apply>
-                  <divide/>
-                  <ci> fu_cod </ci>
-                  <ci> Kp_cod </ci>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_cod </ci>
+                    <ci> Kp_cod </ci>
+                  </apply>
+                  <ci> Cti_cod </ci>
                 </apply>
-                <ci> Cti_cod </ci>
               </apply>
               <apply>
                 <plus/>
@@ -3701,11 +3710,14 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <ci> NCODNCG_Vmax </ci>
                 <ci> Vli </ci>
                 <apply>
-                  <divide/>
-                  <ci> fu_ncod </ci>
-                  <ci> Kp_ncod </ci>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_ncod </ci>
+                    <ci> Kp_ncod </ci>
+                  </apply>
+                  <ci> Cti_ncod </ci>
                 </apply>
-                <ci> Cti_ncod </ci>
               </apply>
               <apply>
                 <plus/>
@@ -3770,11 +3782,14 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <ci> NCODNMOR_Vmax </ci>
                 <ci> Vli </ci>
                 <apply>
-                  <divide/>
-                  <ci> fu_ncod </ci>
-                  <ci> Kp_ncod </ci>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_ncod </ci>
+                    <ci> Kp_ncod </ci>
+                  </apply>
+                  <ci> Cti_ncod </ci>
                 </apply>
-                <ci> Cti_ncod </ci>
               </apply>
               <apply>
                 <plus/>
@@ -3839,11 +3854,14 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <ci> MORM3G_Vmax </ci>
                 <ci> Vli </ci>
                 <apply>
-                  <divide/>
-                  <ci> fu_mor </ci>
-                  <ci> Kp_mor </ci>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_mor </ci>
+                    <ci> Kp_mor </ci>
+                  </apply>
+                  <ci> Cti_mor </ci>
                 </apply>
-                <ci> Cti_mor </ci>
               </apply>
               <apply>
                 <plus/>
@@ -3908,11 +3926,14 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <ci> MORM6G_Vmax </ci>
                 <ci> Vli </ci>
                 <apply>
-                  <divide/>
-                  <ci> fu_mor </ci>
-                  <ci> Kp_mor </ci>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_mor </ci>
+                    <ci> Kp_mor </ci>
+                  </apply>
+                  <ci> Cti_mor </ci>
                 </apply>
-                <ci> Cti_mor </ci>
               </apply>
               <apply>
                 <plus/>
@@ -3977,11 +3998,14 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <ci> NMORNMG_Vmax </ci>
                 <ci> Vli </ci>
                 <apply>
-                  <divide/>
-                  <ci> fu_nmor </ci>
-                  <ci> Kp_nmor </ci>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_nmor </ci>
+                    <ci> Kp_nmor </ci>
+                  </apply>
+                  <ci> Cti_nmor </ci>
                 </apply>
-                <ci> Cti_nmor </ci>
               </apply>
               <apply>
                 <plus/>
@@ -4046,11 +4070,14 @@ implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.</p></bo
                 <ci> MORNMOR_Vmax </ci>
                 <ci> Vli </ci>
                 <apply>
-                  <divide/>
-                  <ci> fu_mor </ci>
-                  <ci> Kp_mor </ci>
+                  <times/>
+                  <apply>
+                    <divide/>
+                    <ci> fu_mor </ci>
+                    <ci> Kp_mor </ci>
+                  </apply>
+                  <ci> Cti_mor </ci>
                 </apply>
-                <ci> Cti_mor </ci>
               </apply>
               <apply>
                 <plus/>
